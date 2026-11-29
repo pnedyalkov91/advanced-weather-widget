@@ -997,6 +997,7 @@ var WidgetMapLibreAdapter = function (maplibregl) {
         haloBlur: p['text-halo-blur'] !== undefined ? p['text-halo-blur'] : 0,
         font: lay['text-font'], size: lay['text-size'],
         opacity: p['text-opacity'], visibility: lay.visibility || 'visible',
+        filter: WidgetEarth.unwrapEdgeFilter(l.filter),
         // The regions (Grand Est, Bavaria...) a step back from the towns.
         region: /state|province|region/i.test(l.id) };
       // In the widget's language where the tiles have it: name:fr, name:bg...
@@ -1009,6 +1010,8 @@ var WidgetMapLibreAdapter = function (maplibregl) {
     // layer under them, and the base map's other layers (its other names,
     // its icons) under the weather.
     for (var id in baseLabels) map.moveLayer(id);
+    nameEdgeKey = null;
+    applyNameEdge();
   }
   // The relief of the base maps that ask for it (`relief` in the widget's
   // list): MapLibre shades it from open elevation tiles (AWS Terrain Tiles,
@@ -1310,6 +1313,50 @@ var WidgetMapLibreAdapter = function (maplibregl) {
   // A raster base map has its names in the picture: names drawn over them
   // would read twice. None are added there.
   function citiesWanted() { return false; }
+  /** The globe's near side as MapLibre's camera sees it: the unit vector
+      of the camera's point (placeVector's frame), the cosine of the angle
+      from it where the Earth's edge is (limb), the edge's distance from
+      the middle of the globe on screen (px). */
+  function nearSide() {
+    var c = map.getCenter(), h = map.getContainer().clientHeight;
+    var mid = map.project(c), f = WidgetEarth.CAMERA * h, edge = globeEdge(c, mid);
+    var earthR = WidgetEarth.earthRadiusPx(edge, f);
+    var cam = WidgetEarth.camera(c.lat, c.lng, map.getBearing(), map.getPitch());
+    var pos = WidgetEarth.cameraPosition(cam, WidgetEarth.placeVector(c.lat, c.lng), earthR, f);
+    var dist = Math.hypot(pos[0], pos[1], pos[2]);
+    return { pu: [pos[0] / dist, pos[1] / dist, pos[2] / dist], limb: earthR / dist, edge: edge, mid: mid };
+  }
+
+  // The names of the base map on the globe, left out near its edge, where
+  // they are crushed against it: those past NAME_EDGE of the globe's
+  // radius on screen (MapLibre's `distance`, a filter on each layer of
+  // names, set again when the map stops). Only while the edge is on
+  // screen; flat, the layers' own filters.
+  var NAME_EDGE = 0.85, nameEdgeKey = null;
+  function applyNameEdge() {
+    if (!map || !styleReady || !baseLabels || typeof map.setFilter !== 'function') return;
+    var key = 'off', center = null, radius = 0;
+    if (projection === 'globe') {
+      var ns = nearSide(), box = map.getContainer();
+      // The edge on screen: closer to the globe's middle than the farthest corner.
+      var far = Math.max(Math.hypot(ns.mid.x, ns.mid.y), Math.hypot(box.clientWidth - ns.mid.x, ns.mid.y),
+                         Math.hypot(ns.mid.x, box.clientHeight - ns.mid.y), Math.hypot(box.clientWidth - ns.mid.x, box.clientHeight - ns.mid.y));
+      if (ns.edge < far) {
+        var ll = WidgetEarth.vectorLatLon(ns.pu);
+        center = [ll.lon, ll.lat];
+        radius = Math.round(WidgetEarth.nameEdgeRadius(ns.limb, NAME_EDGE));
+        key = center[0].toFixed(2) + ',' + center[1].toFixed(2) + ',' + Math.round(radius / 1000);
+      }
+    }
+    if (key === nameEdgeKey) return;
+    nameEdgeKey = key;
+    for (var id in baseLabels) {
+      if (!map.getLayer(id)) continue;
+      var own = baseLabels[id].filter;
+      map.setFilter(id, center ? WidgetEarth.edgeFilter(own, center, radius) : (own === undefined ? null : own));
+    }
+  }
+
   function drawCitiesSoon() {
     // (No animation frames in the unit tests' stand-in page.)
     if (!map || cityFrame || typeof requestAnimationFrame !== 'function') return;
@@ -1368,13 +1415,9 @@ var WidgetMapLibreAdapter = function (maplibregl) {
     // less, where their names would be crushed against it.
     var pu = null, cosMin = -2;
     if (globe) {
-      var mid = map.project(c), f = WidgetEarth.CAMERA * h, edge = globeEdge(c, mid);
-      var earthR = WidgetEarth.earthRadiusPx(edge, f);
-      var cam = WidgetEarth.camera(c.lat, c.lng, map.getBearing(), map.getPitch());
-      var pos = WidgetEarth.cameraPosition(cam, WidgetEarth.placeVector(c.lat, c.lng), earthR, f);
-      var dist = Math.hypot(pos[0], pos[1], pos[2]), limb = earthR / dist;
-      pu = [pos[0] / dist, pos[1] / dist, pos[2] / dist];
-      cosMin = limb + 0.12 * (1 - limb);
+      var ns = nearSide();
+      pu = ns.pu;
+      cosMin = ns.limb + 0.12 * (1 - ns.limb);
     }
     var items = [], i, k, ct;
     for (i = 0; i < cityData.length && items.length < CITY_MAX; i++) {
@@ -1692,6 +1735,7 @@ var WidgetMapLibreAdapter = function (maplibregl) {
     map.setSky(sky);
     drawSpaceSoon();
     drawCitiesSoon();
+    applyNameEdge();
   }
 
   // Around the globe, a small model of the sky seen by MapLibre's camera,
@@ -2121,7 +2165,8 @@ var WidgetMapLibreAdapter = function (maplibregl) {
       // loaded (the radar, switched on as soon as the page is up) get them now.
       map.once('load', function () { styleReady = true; applyProjection(); applyDayNight(); addTempLayer(); applyLines(); applyBaseExtras(); collectBaseLabels(); applyBaseLabels(); restack(); drawCitiesSoon(); fitMinZoom(); });
       map.on('movestart', function () { holdHiddenFrames(true); });
-      map.on('moveend', function () { holdHiddenFrames(false); });
+      map.on('moveend', function () { holdHiddenFrames(false); applyNameEdge(); });
+      map.on('resize', applyNameEdge);
       map.on('resize', fitMinZoom);
       map.on('move', drawSpaceSoon);
       map.on('resize', drawSpaceSoon);

@@ -674,3 +674,36 @@ test('labelBox: the text box of a name from its anchor and offset', () => {
   // Variable anchors: the first one, its radial offset away from the point.
   assert.deepEqual(E.labelBox({ size: 10, variable: ['bottom', 'top'], radial: 0.5 }, 100, 50, 60), { x0: 70, y0: 33, x1: 130, y1: 45 });
 });
+
+test('nameEdgeRadius: the names kept within a share of the globe\'s radius on screen', () => {
+  // Seen from 4 Earth radii (limb 0.25), a place `a` radians from the
+  // camera's point is sin(a) / (4 - cos(a)) from the middle on screen.
+  const r = (a) => Math.sin(a) / (4 - Math.cos(a)), edge = r(Math.acos(0.25));
+  const a85 = E.nameEdgeRadius(0.25, 0.85) / 6371008.8;
+  near(r(a85) / edge, 0.85, 1e-6, '85 % of the radius');
+  // The whole radius: the edge itself.
+  near(E.nameEdgeRadius(0.25, 1) / 6371008.8, Math.acos(0.25), 1e-6, 'edge');
+  // Closer in, the same share is a smaller angle.
+  assert.ok(E.nameEdgeRadius(0.6, 0.85) < E.nameEdgeRadius(0.25, 0.85));
+});
+
+test('vectorLatLon: back from placeVector', () => {
+  const p = E.vectorLatLon(E.placeVector(47.5, -120.25));
+  near(p.lat, 47.5, 1e-9, 'lat'); near(p.lon, -120.25, 1e-9, 'lon');
+});
+
+test('edgeFilter / unwrapEdgeFilter: the distance added to a filter, and taken off again', () => {
+  const own = ['==', ['get', 'class'], 'country'];
+  const f = E.edgeFilter(own, [-20, 30], 7000000);
+  assert.deepEqual(f, ['all', own, ['<', ['distance', { type: 'Point', coordinates: [-20, 30] }], 7000000]]);
+  assert.deepEqual(E.unwrapEdgeFilter(f), own);
+  // A layer without a filter of its own.
+  const g = E.edgeFilter(undefined, [0, 0], 5);
+  assert.deepEqual(g, ['<', ['distance', { type: 'Point', coordinates: [0, 0] }], 5]);
+  assert.equal(E.unwrapEdgeFilter(g), undefined);
+  // Wrapped twice (a filter read back after it was set): the layer's own.
+  assert.deepEqual(E.unwrapEdgeFilter(E.edgeFilter(f, [1, 2], 3)), own);
+  // Any other filter as it is, its own 'all' included.
+  const all = ['all', own, ['==', ['get', 'rank'], 1]];
+  assert.deepEqual(E.unwrapEdgeFilter(all), all);
+});

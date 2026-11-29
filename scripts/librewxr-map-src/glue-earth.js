@@ -603,6 +603,47 @@ var WidgetEarth = (function () {
       it keeps `gap` px of air from the screen's edges, from the names placed
       before it and from their dots. A place with no room is left out, its dot
       too. Returns [{ i, x, y }]: the item, and the top left of its name. */
+  /** Latitude and longitude (degrees) of a unit vector of placeVector's frame. */
+  function vectorLatLon(v) {
+    return { lat: Math.asin(Math.max(-1, Math.min(1, v[1]))) * DEG, lon: Math.atan2(v[0], v[2]) * DEG };
+  }
+
+  /** How far (m, on the ground) from the camera's point the names of the
+      globe are kept: as far as `share` of the globe's radius on screen.
+      Seen from D Earth radii (limb = 1 / D), a place an angle a from the
+      camera's point is sin(a) / (D - cos(a)) from the middle, and the edge
+      1 / sqrt(D^2 - 1): the last tens of degrees are crushed into the last
+      few percent of the radius, where the names would be piled up. */
+  function nameEdgeRadius(limb, share) {
+    var D = 1 / Math.max(1e-6, Math.min(0.999999, limb));
+    var horizon = Math.acos(1 / D), want = share / Math.sqrt(D * D - 1);
+    var lo = 0, hi = horizon;
+    for (var i = 0; i < 50; i++) {
+      var a = (lo + hi) / 2;
+      if (Math.sin(a) / (D - Math.cos(a)) < want) lo = a; else hi = a;
+    }
+    return (lo + hi) / 2 * 6371008.8;
+  }
+
+  /** A layer's filter with the names farther than `radius` m from `lonLat`
+      left out (MapLibre's `distance`), and the layer's own filter back
+      from it. */
+  function isEdgeClause(f) {
+    return Array.isArray(f) && f[0] === '<' && Array.isArray(f[1]) && f[1][0] === 'distance';
+  }
+  function unwrapEdgeFilter(f) {
+    while (true) {
+      if (isEdgeClause(f)) return undefined;
+      if (Array.isArray(f) && f[0] === 'all' && f.length === 3 && isEdgeClause(f[2])) { f = f[1]; continue; }
+      return f;
+    }
+  }
+  function edgeFilter(own, lonLat, radius) {
+    own = unwrapEdgeFilter(own);
+    var clause = ['<', ['distance', { type: 'Point', coordinates: [lonLat[0], lonLat[1]] }], radius];
+    return own === undefined || own === null ? clause : ['all', own, clause];
+  }
+
   /** A layout value of a style at a zoom: a number, zoom stops, or an
       `interpolate` (taken as linear) or `step` on the zoom; `fallback` for
       anything else (data driven). */
@@ -688,6 +729,7 @@ var WidgetEarth = (function () {
 
   return {
     cityLanguage: cityLanguage, layoutLabels: layoutLabels, zoomValue: zoomValue, labelBox: labelBox,
+    vectorLatLon: vectorLatLon, nameEdgeRadius: nameEdgeRadius, edgeFilter: edgeFilter, unwrapEdgeFilter: unwrapEdgeFilter,
     gmst: gmst, sublunarPoint: sublunarPoint, placeVector: placeVector, moonPhase: moonPhase,
     camera: camera, projectDir: projectDir, earthRadiusPx: earthRadiusPx,
     cameraPosition: cameraPosition, projectPoint: projectPoint, moonView: moonView, renderMoon: renderMoon,
