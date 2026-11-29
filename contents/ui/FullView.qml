@@ -538,8 +538,8 @@ Rectangle {
                     source: Qt.resolvedUrl(fullView.isSimpleMode ? "../icons/header/layout-simple.svg" : "../icons/header/layout-advanced.svg")
                     isMask: true
                     color: Kirigami.Theme.textColor
-                    implicitWidth: Kirigami.Units.iconSizes.smallMedium
-                    implicitHeight: Kirigami.Units.iconSizes.smallMedium
+                    implicitWidth: Kirigami.Units.iconSizes.small
+                    implicitHeight: Kirigami.Units.iconSizes.small
                 }
                 width: 26
                 height: 26
