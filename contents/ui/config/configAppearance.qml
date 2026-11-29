@@ -1605,6 +1605,7 @@ KCM.AbstractKCM {
     property bool cfg_headerShowPinButton: true
     property bool cfg_headerShowDetectButton: true
     property bool cfg_headerShowRefreshButton: true
+    property bool cfg_headerShowLayoutButton: true
     property bool cfg_headerShowDateTime: false
     property string cfg_headerDateFormat: "locale-long"
     property string cfg_headerTimeFormat: "locale"

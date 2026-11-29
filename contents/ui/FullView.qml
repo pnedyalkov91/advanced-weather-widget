@@ -199,13 +199,14 @@ Rectangle {
     readonly property bool _hdrShowPin: Plasmoid.configuration.headerShowPinButton !== false && !inSystemTray && Plasmoid.formFactor !== 0
     readonly property bool _hdrShowDetect: Plasmoid.configuration.headerShowDetectButton !== false && !inSystemTray
     readonly property bool _hdrShowRefresh: Plasmoid.configuration.headerShowRefreshButton !== false && !inSystemTray
+    readonly property bool _hdrShowLayout: Plasmoid.configuration.headerShowLayoutButton !== false && !inSystemTray
     readonly property bool _hdrShowUpdating: !inSystemTray && !!weatherRoot && weatherRoot.loading === true
     // Expand / collapse all cards: only on the Details tab of the Advanced layout,
     // and only while the (lazily-built) Details view has expandable cards.
     readonly property var _detailsView: detailsLoader.item
     readonly property bool _hdrShowToggleAll: Plasmoid.configuration.headerShowExpandAllButton !== false && !isSimpleMode && showDetailsTab && activeTab === 0 && !!_detailsView && _detailsView.canToggleAll === true
     readonly property bool _detailsAllExpanded: !!_detailsView && _detailsView.allExpanded === true
-    readonly property bool _headerHasContent: _hdrShowLocation || _hdrShowDateTime || _hdrShowSwitcher || _hdrShowToggleAll || _hdrShowPin || _hdrShowDetect || _hdrShowRefresh || _hdrShowUpdating
+    readonly property bool _headerHasContent: _hdrShowLocation || _hdrShowDateTime || _hdrShowSwitcher || _hdrShowToggleAll || _hdrShowPin || _hdrShowDetect || _hdrShowRefresh || _hdrShowLayout || _hdrShowUpdating
 
     // Whether not-currently-shown tabs stay instantiated. True while the
     // popup is open and always on the desktop (Planar), which has no popup.
@@ -523,6 +524,20 @@ Rectangle {
                 ToolTip.text: i18n("Detect / change location…")
                 onClicked: if (weatherRoot)
                     weatherRoot.openLocationSettings()
+            }
+
+            // Toggles the popup between the simple and the advanced layout
+            // (same setting as Widget > General > Layout mode).
+            ToolButton {
+                icon.name: fullView.isSimpleMode ? "view-list-details" : "view-list-icons"
+                flat: true
+                display: AbstractButton.IconOnly
+                width: 26
+                height: 26
+                visible: fullView._hdrShowLayout
+                ToolTip.visible: hovered
+                ToolTip.text: fullView.isSimpleMode ? i18n("Switch to advanced view") : i18n("Switch to simple view")
+                onClicked: Plasmoid.configuration.widgetLayoutMode = fullView.isSimpleMode ? "advanced" : "simple"
             }
 
             Label {
