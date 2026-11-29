@@ -225,6 +225,9 @@ var _OTM_REFS = [
       paint: { "text-color": "#333333", "text-halo-color": "rgba(255, 255, 255, 0.9)", "text-halo-width": 1.5 } }
 ];
 var _MUTED_GREENS = { natureWood: "#BBDAA5", natureGrass: "#BFD9AD", naturePark: "#C4D19D", natureAgriculture: "#D9E4B3", natureWetland: "#B8D7C4", natureLeisure: "#D0DBC1" };
+// The satellite's: plain white, a little bigger, in a dark soft halo seen
+// enough to read them over the busy imagery.
+var _SATELLITE_NAMES = { color: "#FFFFFF", halo: "rgba(0, 0, 0, 0.55)", haloWidth: 1.3, regionHaloWidth: 1, haloBlur: 0.8, bold: false, size: 1.15 };
 
 var MAP_BACKGROUNDS = {
     /*
@@ -355,6 +358,25 @@ var MAP_BACKGROUNDS = {
         maxZoom: 19,
         attribution: _OSM_LINK + " | Tiles by <a href='https://versatiles.org/'>VersaTiles</a>"
     },
+    // Sentinel-2 over the world, national orthophotos where there are some;
+    // the names of the OSM vector map over it (`namesFrom`).
+    "versatiles-satellite": {
+        styleUrl: "https://tiles.versatiles.org/assets/styles/satellite/style.json",
+        vector: true,
+        darkInk: true,
+        versatiles: { builder: "satellite", labels: _SATELLITE_NAMES, options: {} },
+        dark: true,
+        // The imagery stays bright on the night side: a deeper night here only.
+        nightScale: 1.5,
+        namesFrom: "https://vector.openstreetmap.org/styles/shortbread/colorful.json",
+        relief: true,
+        reliefTiles: "https://tiles.versatiles.org/tiles/elevation-raster/{z}/{x}/{y}",
+        reliefTileSize: 512,
+        reliefMaxZoom: 12,
+        reliefExaggeration: [[6, 0.35], [9, 0.5], [12, 0.85]],
+        maxZoom: 19,
+        attribution: _OSM_LINK + " | Imagery: <a href='https://versatiles.org/sources/'>VersaTiles sources</a> (Copernicus Sentinel-2, IGN...) | Relief: © <a href='https://mapterhorn.com/'>Mapterhorn</a>"
+    },
     "openfreemap-positron": {
         styleUrl: "https://tiles.openfreemap.org/styles/positron",
         vector: true,
@@ -409,7 +431,7 @@ var AUTO_MAP_BACKGROUND = "auto";
 var MAP_BACKGROUND_ORDER = ["auto",
     "osm-standard", "osm-dark-vector", "osm-eclipse",
     "osm-humanitarian-vector", "versatiles-muted",
-    "cyclosm-vector", "opentopomap-vector",
+    "cyclosm-vector", "opentopomap-vector", "versatiles-satellite",
     "openfreemap-positron", "openfreemap-liberty", "openfreemap-liberty-relief", "openfreemap-fiord", "openfreemap-dark"];
 
 /*
@@ -423,8 +445,7 @@ var MAP_BACKGROUND_REPLACED = {
     "cyclosm": "cyclosm-vector",
     "osm-cycle": "cyclosm-vector",
     "opentopomap": "opentopomap-vector",
-    "versatiles-natural-relief": "openfreemap-liberty-relief",
-    "versatiles-satellite": "openfreemap-liberty-relief"
+    "versatiles-natural-relief": "openfreemap-liberty-relief"
 };
 
 /**

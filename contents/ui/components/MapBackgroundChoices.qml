@@ -47,6 +47,7 @@ QtObject {
             "versatiles-muted": i18n("VersaTiles Muted"),
             "cyclosm-vector": i18n("CyclOSM (cycling)"),
             "opentopomap-vector": i18n("OpenTopoMap (topographic)"),
+            "versatiles-satellite": i18n("Satellite"),
             "openfreemap-positron": i18n("OpenFreeMap Positron (light)"),
             "openfreemap-liberty": i18n("OpenFreeMap Liberty (light)"),
             "openfreemap-liberty-relief": i18n("OpenFreeMap Liberty with relief"),
