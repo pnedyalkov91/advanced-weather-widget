@@ -46,7 +46,7 @@ Item {
         return "rainviewer";
     }
     readonly property int    initialZoom: Plasmoid.configuration.radarZoom || 9
-    readonly property string mapBackground: Plasmoid.configuration.mapBackground || "auto"
+    readonly property string mapBackground: backgroundChoices.normalize(Plasmoid.configuration.mapBackground)
     /** Set while the in-map layer button is what changed the background. */
     property bool _backgroundFromMap: false
 

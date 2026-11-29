@@ -41,26 +41,22 @@ QtObject {
     readonly property var labels: ({
             "auto": i18n("Automatic"),
             "osm-standard": i18n("OpenStreetMap (standard)"),
-            "osm-standard-raster": i18n("OpenStreetMap (standard, raster)"),
-            "osm-dark": i18n("OpenStreetMap (dark)"),
-            "osm-dark-vector": i18n("OpenStreetMap (dark, vector)"),
+            "osm-dark-vector": i18n("OpenStreetMap (dark)"),
             "osm-eclipse": i18n("OpenStreetMap Eclipse (dark)"),
-            "osm-humanitarian": i18n("Humanitarian (HOT)"),
-            "osm-humanitarian-vector": i18n("Humanitarian (HOT, vector)"),
+            "osm-humanitarian-vector": i18n("Humanitarian (HOT)"),
             "versatiles-muted": i18n("VersaTiles Muted"),
-            "cyclosm": i18n("CyclOSM (cycling)"),
-            "cyclosm-vector": i18n("CyclOSM (vector)"),
-            "osm-cycle": i18n("OpenStreetMap cycling"),
-            "opentopomap": i18n("OpenTopoMap (topographic)"),
-            "opentopomap-vector": i18n("OpenTopoMap (vector)"),
-            "versatiles-natural-relief": i18n("VersaTiles Natural with relief"),
-            "versatiles-satellite": i18n("Satellite"),
+            "cyclosm-vector": i18n("CyclOSM (cycling)"),
+            "opentopomap-vector": i18n("OpenTopoMap (topographic)"),
             "openfreemap-positron": i18n("OpenFreeMap Positron (light)"),
             "openfreemap-liberty": i18n("OpenFreeMap Liberty (light)"),
             "openfreemap-liberty-relief": i18n("OpenFreeMap Liberty with relief"),
             "openfreemap-fiord": i18n("OpenFreeMap Fiord (dark)"),
             "openfreemap-dark": i18n("OpenFreeMap Dark")
         })
+
+    /** The background a saved setting stands for (a map taken out turns
+        into its replacement). */
+    function normalize(id) { return MapProvidersJS.normalizeMapBackground(id); }
 
     /** Choices plus their resolved tile data, ready to inject into a page. */
     readonly property var list: {

@@ -59,8 +59,6 @@ var _OSM_VECTOR_TILES = { tilejson: "3.0.0", tiles: ["https://vector.openstreetm
  * points darker and a little more saturated than the theme's own, which fade
  * into the land under the weather layers.
  */
-var _COLORFUL_GREENS = { natureWood: "#AEE08A", natureGrass: "#B4DE97", naturePark: "#BED47B", natureAgriculture: "#DAEE9F", natureWetland: "#ABDBBF", natureLeisure: "#D0E1B7" };
-var _NATURAL_GREENS = { natureWood: "#99D86A", natureGrass: "#A2D57D", naturePark: "#AEC956", natureAgriculture: "#D0E788", natureWetland: "#98D1B0", natureLeisure: "#C4D9A7" };
 /*
  * The colours of the raster map of openstreetmap.org (OSM Carto) for the
  * vector one, matched on screen against its tiles: woods, meadows, built-up
@@ -155,9 +153,6 @@ var _CYCLOSM_ROADS = [
     { layers: "^boundary-state$", paint: { "line-color": "#9A9A9A", "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.5, 10, 1] } },
     { layers: "^boundary-state:outline$", paint: { "line-opacity": 0.3 } }
 ];
-// The satellite's: plain white, a little bigger, in a dark soft halo seen
-// enough to read them over the busy imagery.
-var _SATELLITE_NAMES = { color: "#FFFFFF", halo: "rgba(0, 0, 0, 0.55)", haloWidth: 1.3, regionHaloWidth: 1, haloBlur: 0.8, bold: false, size: 1.15 };
 /*
  * The colours of the Humanitarian map (HOT's HDM-CartoCSS palette.mss):
  * off-white land, grey-green woods, mauve motorways, old-rose primary
@@ -180,7 +175,7 @@ var _HOT_ROADS = [
     { layers: "^land-(agriculture|grass|vegetation|forest|park|leisure|wetland)$", minzoom: 7, paint: { "fill-opacity": 1 } },
     { layers: "^(tunnel-|bridge-)?street-(motorway|trunk|primary|secondary)(-link)?:outline$", minzoom: 10 }
 ];
-var _HOT_NAMES = { color: "#222222", halo: "rgba(255, 255, 255, 0.66)", haloWidth: 1, regionHaloWidth: 0.8, haloBlur: 0, bold: false, size: 1 };
+var _HOT_NAMES = { color: "#222222", halo: "rgba(255, 255, 255, 0.66)", haloWidth: 1, regionHaloWidth: 0.8, haloBlur: 0, bold: false, size: 1.15 };
 /*
  * The colours of OpenTopoMap (its own vector style, otm_layers.json): grey
  * land, pale green woods, cyan water with blue rivers, orange motorways,
@@ -213,7 +208,21 @@ var _OTM_ROADS = [
         "line-width": ["interpolate", ["linear"], ["zoom"], 12, 0.3, 14, 0.6, 16, 1] } },
     { layers: "^land-forest$", minzoom: 5, paint: { "fill-opacity": 1 } },
     // Its secondary roads from zoom 8, as its tiles have them.
-    { layers: "^(tunnel-|bridge-)?street-secondary(-link)?(:outline)?$", minzoom: 8, paint: { "line-opacity": 1 } }
+    { layers: "^(tunnel-|bridge-)?street-secondary(-link)?(:outline)?$", minzoom: 8, paint: { "line-opacity": 1 } },
+    // The streets of the towns drawn at 12 (the closest the widget goes),
+    // where the style only begins to fade them in: thin and grey-cased, the
+    // outline of the town as its tiles show it.
+    { layers: "^(tunnel-|bridge-)?street-(minor|livingstreet)$", minzoom: 12, paint: { "line-opacity": 1 } },
+    { layers: "^(tunnel-|bridge-)?street-(minor|livingstreet):outline$", minzoom: 12, paint: { "line-opacity": 1, "line-color": "#505050" } }
+];
+// Its road numbers (N 57, D 9...) along the main roads, dark grey in a
+// white halo; the OSM tiles carry them from 12.
+var _OTM_REFS = [
+    { id: "label-street-ref", type: "symbol", "source-layer": "street_labels", minzoom: 12,
+      filter: ["all", ["has", "ref"], ["in", ["get", "kind"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary"]]]],
+      layout: { "symbol-placement": "line", "text-field": ["get", "ref"], "text-size": 11, "symbol-spacing": 250,
+                "text-max-angle": 30, "text-padding": 2 },
+      paint: { "text-color": "#333333", "text-halo-color": "rgba(255, 255, 255, 0.9)", "text-halo-width": 1.5 } }
 ];
 var _MUTED_GREENS = { natureWood: "#BBDAA5", natureGrass: "#BFD9AD", naturePark: "#C4D19D", natureAgriculture: "#D9E4B3", natureWetland: "#B8D7C4", natureLeisure: "#D0DBC1" };
 
@@ -233,19 +242,6 @@ var MAP_BACKGROUNDS = {
         maxZoom: 19,
         attribution: _OSM_LINK
     },
-    // The raster tiles of openstreetmap.org, to compare with the vector map.
-    "osm-standard-raster": {
-        tileUrlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        singleHost: "https://tile.openstreetmap.org/",
-        maxZoom: 19,
-        attribution: _OSM_LINK
-    },
-    "osm-humanitarian": {
-        tileUrlTemplate: "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
-        singleHost: "https://a.tile.openstreetmap.fr/hot/",
-        maxZoom: 20,
-        attribution: _OSM_LINK + " | Tiles style by <a href='https://www.hotosm.org/'>HOT</a>"
-    },
     // The Humanitarian map drawn from the OSM vector tiles in its colours.
     "osm-humanitarian-vector": {
         styleUrl: "https://vector.openstreetmap.org/styles/shortbread/colorful.json",
@@ -257,12 +253,6 @@ var MAP_BACKGROUNDS = {
         relief: true,
         maxZoom: 19,
         attribution: _OSM_LINK + " | Style: <a href='https://www.hotosm.org/'>HOT</a> | Relief: <a href='https://registry.opendata.aws/terrain-tiles/'>Terrain Tiles</a> | Land cover at low zoom: <a href='https://esa-worldcover.org/'>ESA WorldCover</a>"
-    },
-    "cyclosm": {
-        tileUrlTemplate: "https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png",
-        singleHost: "https://a.tile-cyclosm.openstreetmap.fr/cyclosm/",
-        maxZoom: 20,
-        attribution: _OSM_LINK + " | Tiles style by <a href='https://www.cyclosm.org/'>CyclOSM</a>"
     },
     // CyclOSM drawn from the OSM vector tiles in its own colours, with its
     // relief (multiplied, strong when zoomed out) and its blue cycle ways.
@@ -303,12 +293,6 @@ var MAP_BACKGROUNDS = {
         maxZoom: 19,
         attribution: _OSM_LINK + " | Style: <a href='https://www.cyclosm.org/'>CyclOSM</a> | Cycle and MTB routes: <a href='https://waymarkedtrails.org/'>Waymarked Trails</a> | Relief and contours: <a href='https://registry.opendata.aws/terrain-tiles/'>Terrain Tiles</a> | Woods at low zoom: <a href='https://esa-worldcover.org/'>ESA WorldCover</a>"
     },
-    "opentopomap": {
-        tileUrlTemplate: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
-        singleHost: "https://a.tile.opentopomap.org/",
-        maxZoom: 17,
-        attribution: _OSM_LINK + ", SRTM | © <a href='https://opentopomap.org/'>OpenTopoMap</a> (CC-BY-SA)"
-    },
     /*
      * OpenTopoMap drawn from the OSM vector tiles in the colours of its own
      * vector style: the land tinted by height when zoomed out (colorRelief,
@@ -318,7 +302,7 @@ var MAP_BACKGROUNDS = {
         styleUrl: "https://vector.openstreetmap.org/styles/shortbread/colorful.json",
         vector: true,
         darkInk: true,
-        versatiles: { builder: "osm", labelHalo: { width: 0.6, blur: 0 }, labels: _OTM_NAMES, overrides: _OTM_ROADS,
+        versatiles: { builder: "osm", labelHalo: { width: 0.6, blur: 0 }, labels: _OTM_NAMES, overrides: _OTM_ROADS, addLayers: _OTM_REFS,
                       options: { theme: "colorful", colors: _OTM_COLORS, urls: { osm: _OSM_VECTOR_TILES } } },
         relief: true,
         reliefExaggeration: [[5, 0.8], [9, 0.7], [12, 0.8]],
@@ -330,25 +314,13 @@ var MAP_BACKGROUNDS = {
         attribution: _OSM_LINK + " | Style: <a href='https://opentopomap.org/'>OpenTopoMap</a> (CC-BY-SA) | Relief and contours: <a href='https://registry.opendata.aws/terrain-tiles/'>Terrain Tiles</a>"
     },
     /*
-     * The dark basemap LibreWXR itself moved to when CARTO closed its keyless
-     * tiles: plain OSM raster recoloured in CSS. `invert` tells the consumer
-     * to put the filter class on the base layer's own container, never on the
-     * tile pane, which radar and overlays share in RainViewer.
-     *
-     * It is the only dark background that needs no WebGL. The OpenFreeMap
-     * dark styles are vector, so a machine without a GL context falls back to
-     * raster and loses every dark option without this one.
+     * The look of the dark map LibreWXR moved to when CARTO closed its
+     * keyless tiles (OSM inverted), drawn from the OSM vector tiles. Without
+     * WebGL, the OSM raster recoloured in CSS: `invert` tells the consumer to
+     * put the filter class on the base layer's own container, never on the
+     * tile pane, which radar and overlays share in RainViewer. The only dark
+     * background left on a machine without a GL context.
      */
-    "osm-dark": {
-        tileUrlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        singleHost: "https://tile.openstreetmap.org/",
-        maxZoom: 19,
-        invert: true,
-        dark: true,
-        attribution: _OSM_LINK
-    },
-    // The look of "osm-dark" drawn from the OSM vector tiles; the inverted
-    // raster without WebGL.
     "osm-dark-vector": {
         styleUrl: "https://vector.openstreetmap.org/styles/shortbread/colorful.json",
         vector: true,
@@ -371,19 +343,6 @@ var MAP_BACKGROUNDS = {
         attribution: _OSM_LINK
     },
     /*
-     * The OSM vector map with its cycle ways in strong blue (`cycle`), and
-     * the cycle routes of Waymarked Trails over it (`cycleRoutes`).
-     */
-    "osm-cycle": {
-        styleUrl: "https://vector.openstreetmap.org/styles/shortbread/colorful.json",
-        vector: true,
-        versatiles: { builder: "osm", options: { theme: "colorful", colors: _COLORFUL_GREENS, urls: { osm: _OSM_VECTOR_TILES } } },
-        cycle: true,
-        cycleRoutes: "https://tile.waymarkedtrails.org/cycling/{z}/{x}/{y}.png",
-        maxZoom: 19,
-        attribution: _OSM_LINK + " | Cycle routes: <a href='https://cycling.waymarkedtrails.org/'>Waymarked Trails</a>"
-    },
-    /*
      * VersaTiles (free public server, no key, no guarantee): OSM vector
      * tiles in their own styles. `versatiles` is what the page gives their
      * style builder (vendor/versatiles-style.js), for the labels in the
@@ -395,33 +354,6 @@ var MAP_BACKGROUNDS = {
         versatiles: { builder: "osm", options: { theme: "muted", colors: _MUTED_GREENS } },
         maxZoom: 19,
         attribution: _OSM_LINK + " | Tiles by <a href='https://versatiles.org/'>VersaTiles</a>"
-    },
-    "versatiles-natural-relief": {
-        styleUrl: "https://tiles.versatiles.org/assets/styles/natural/style.json",
-        vector: true,
-        versatiles: { builder: "osm", options: { theme: "natural", colors: _NATURAL_GREENS } },
-        relief: true,
-        maxZoom: 19,
-        attribution: _OSM_LINK + " | Tiles by <a href='https://versatiles.org/'>VersaTiles</a> | Relief: <a href='https://registry.opendata.aws/terrain-tiles/'>Terrain Tiles</a>"
-    },
-    // Sentinel-2 over the world, national orthophotos where there are some;
-    // the names of the OSM vector map over it (`namesFrom`).
-    "versatiles-satellite": {
-        styleUrl: "https://tiles.versatiles.org/assets/styles/satellite/style.json",
-        vector: true,
-        darkInk: true,
-        versatiles: { builder: "satellite", labels: _SATELLITE_NAMES, options: {} },
-        dark: true,
-        // The imagery stays bright on the night side: a deeper night here only.
-        nightScale: 1.5,
-        namesFrom: "https://vector.openstreetmap.org/styles/shortbread/colorful.json",
-        relief: true,
-        reliefTiles: "https://tiles.versatiles.org/tiles/elevation-raster/{z}/{x}/{y}",
-        reliefTileSize: 512,
-        reliefMaxZoom: 12,
-        reliefExaggeration: [[6, 0.35], [9, 0.5], [12, 0.85]],
-        maxZoom: 19,
-        attribution: _OSM_LINK + " | Imagery: <a href='https://versatiles.org/sources/'>VersaTiles sources</a> (Copernicus Sentinel-2, IGN...) | Relief: © <a href='https://mapterhorn.com/'>Mapterhorn</a>"
     },
     "openfreemap-positron": {
         styleUrl: "https://tiles.openfreemap.org/styles/positron",
@@ -475,12 +407,37 @@ var AUTO_MAP_BACKGROUND = "auto";
 
 /** Ids offered by the "Map background" picker, in display order. */
 var MAP_BACKGROUND_ORDER = ["auto",
-    "osm-standard", "osm-standard-raster", "osm-dark", "osm-dark-vector", "osm-eclipse",
-    "osm-humanitarian", "osm-humanitarian-vector", "versatiles-muted",
-    "cyclosm", "cyclosm-vector", "osm-cycle",
-    "opentopomap", "opentopomap-vector", "versatiles-natural-relief",
-    "versatiles-satellite",
+    "osm-standard", "osm-dark-vector", "osm-eclipse",
+    "osm-humanitarian-vector", "versatiles-muted",
+    "cyclosm-vector", "opentopomap-vector",
     "openfreemap-positron", "openfreemap-liberty", "openfreemap-liberty-relief", "openfreemap-fiord", "openfreemap-dark"];
+
+/*
+ * Ids of backgrounds taken out (the raster maps, now drawn from the vector
+ * tiles, and a few vector ones), to what a saved setting turns into.
+ */
+var MAP_BACKGROUND_REPLACED = {
+    "osm-standard-raster": "osm-standard",
+    "osm-dark": "osm-dark-vector",
+    "osm-humanitarian": "osm-humanitarian-vector",
+    "cyclosm": "cyclosm-vector",
+    "osm-cycle": "cyclosm-vector",
+    "opentopomap": "opentopomap-vector",
+    "versatiles-natural-relief": "openfreemap-liberty-relief",
+    "versatiles-satellite": "openfreemap-liberty-relief"
+};
+
+/**
+ * The background a saved setting stands for: "auto" or a known id as it
+ * is, a background taken out as its replacement, anything else the default.
+ */
+function normalizeMapBackground(id) {
+    if (!id || id === AUTO_MAP_BACKGROUND)
+        return AUTO_MAP_BACKGROUND;
+    if (MAP_BACKGROUNDS[id])
+        return id;
+    return MAP_BACKGROUND_REPLACED[id] || DEFAULT_MAP_BACKGROUND;
+}
 
 /**
  * Resolve a background id to its definition.
@@ -494,7 +451,7 @@ function resolveMapBackground(id, themeHint) {
     if (id === AUTO_MAP_BACKGROUND)
         return MAP_BACKGROUNDS[themeHint === "dark" ? "openfreemap-dark"
                                : themeHint === "light" ? "openfreemap-liberty-relief" : DEFAULT_MAP_BACKGROUND];
-    return MAP_BACKGROUNDS[id] || MAP_BACKGROUNDS[DEFAULT_MAP_BACKGROUND];
+    return MAP_BACKGROUNDS[normalizeMapBackground(id)] || MAP_BACKGROUNDS[DEFAULT_MAP_BACKGROUND];
 }
 
 /** True for backgrounds that need MapLibre GL rather than a raster tile layer. */

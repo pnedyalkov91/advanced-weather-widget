@@ -2017,3 +2017,25 @@ test('base names: a vector base map with names of its own needs no city file', a
   assert.deepEqual(fetched.filter((u) => /places/.test(u)), []);
   assert.equal(adapter.citiesState(), null);
 });
+
+test('VersaTiles base map: layers added by the entry (addLayers) under the place names, on the source of their source layer', () => {
+  const layers = [
+    { id: 'street-primary', type: 'line', source: 'versatiles-shortbread', 'source-layer': 'streets', paint: {} },
+    { id: 'label-street-primary', type: 'symbol', source: 'versatiles-shortbread', 'source-layer': 'street_labels', layout: { 'text-font': ['noto_sans_regular'] }, paint: {} },
+    { id: 'label-place-city', type: 'symbol', source: 'versatiles-shortbread', 'source-layer': 'place_labels', layout: {}, paint: {} }
+  ];
+  const builder = { osm: () => ({ version: 8, sources: {}, layers: JSON.parse(JSON.stringify(layers)) }) };
+  const addLayers = [{ id: 'label-street-ref', type: 'symbol', 'source-layer': 'street_labels', minzoom: 12,
+    layout: { 'text-field': ['get', 'ref'] }, paint: { 'text-color': '#333' } }];
+  const { map } = loadAdapter({ BG_CURRENT: 'vt', SYS_LOCALE: 'fr-FR', VersaTilesStyle: builder,
+    resolveBg: () => ({ vector: true, styleUrl: 'https://osm/colorful.json', versatiles: { builder: 'osm', addLayers, options: { theme: 'colorful' } } }) });
+  const ids = map.opts.style.layers.map((l) => l.id);
+  assert.deepEqual(ids, ['street-primary', 'label-street-primary', 'label-street-ref', 'label-place-city']);
+  const ref = map.opts.style.layers[2];
+  assert.equal(ref.source, 'versatiles-shortbread');
+  // The font of the style's own street names when the entry names none.
+  assert.deepEqual(ref.layout['text-font'], ['noto_sans_regular']);
+  assert.equal(ref.minzoom, 12);
+  // The entry's own list is left as it was.
+  assert.equal(addLayers[0].source, undefined);
+});

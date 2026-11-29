@@ -361,6 +361,26 @@ var WidgetMapLibreAdapter = function (maplibregl) {
       });
     });
   }
+  // Layers of the entry's own added to the built style (`addLayers`): the
+  // route numbers of a map, say. Each goes under the place names, on the
+  // source of the layers of its source layer, in the font of the style's
+  // street names when it names none.
+  function addEntryLayers(style, extra) {
+    var places = /^(place|place_labels|boundary_labels)$/;
+    var at = style.layers.findIndex(function (l) { return places.test(l['source-layer']); });
+    extra.forEach(function (x) {
+      var l = JSON.parse(JSON.stringify(x));
+      var kin = style.layers.find(function (o) { return o['source-layer'] === l['source-layer'] && o.source; });
+      if (!l.source && kin) l.source = kin.source;
+      if (!l.source) return;
+      if (l.type === 'symbol') {
+        l.layout = l.layout || {};
+        var font = style.layers.find(function (o) { return /^label-street-/.test(o.id) && o.layout && o.layout['text-font']; });
+        if (!l.layout['text-font'] && font) l.layout['text-font'] = font.layout['text-font'];
+      }
+      if (at < 0) style.layers.push(l); else style.layers.splice(at++, 0, l);
+    });
+  }
   // Land cover under the map at the levels the OSM tiles carry none
   // (`lowLand` of the entry: kinds and their colours, their opacity, up
   // to maxzoom; the entry's attribution credits it):
@@ -403,8 +423,9 @@ var WidgetMapLibreAdapter = function (maplibregl) {
       if (vt.labelHalo) tuneLabelHalos(style, vt.labelHalo);
       if (vt.labels) styleMapNames(style, vt.labels);
       if (vt.overrides) overrideLayers(style, vt.overrides);
+      if (vt.addLayers) addEntryLayers(style, vt.addLayers);
       if (vt.lowLand) addLowLand(style, vt.lowLand, base);
-      return { key: 'versatiles:' + vt.builder + ':' + JSON.stringify(vt.lowLand || null) + ':' + (vt.roadWidth || 1) + ':' + JSON.stringify(vt.labelHalo || null) + ':' + JSON.stringify(vt.labels || null) + ':' + JSON.stringify(vt.overrides || null) + ':' + JSON.stringify(opts), style: style };
+      return { key: 'versatiles:' + vt.builder + ':' + JSON.stringify(vt.lowLand || null) + ':' + (vt.roadWidth || 1) + ':' + JSON.stringify(vt.labelHalo || null) + ':' + JSON.stringify(vt.labels || null) + ':' + JSON.stringify(vt.overrides || null) + ':' + JSON.stringify(vt.addLayers || null) + ':' + JSON.stringify(opts), style: style };
     } catch (e) {
       console.warn('versatiles style: ' + e);
       return null;

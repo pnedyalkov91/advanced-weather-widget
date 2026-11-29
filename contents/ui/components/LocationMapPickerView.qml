@@ -50,7 +50,7 @@ Item {
     onThemeChanged: _run("window.setTheme(" + JSON.stringify(theme) + ");")
 
     function start(lat, lon, zoom) {
-        var bg = Plasmoid.configuration.mapBackground || "auto";
+        var bg = backgroundChoices.normalize(Plasmoid.configuration.mapBackground);
         var list = backgroundChoices.toJson();
         webView.url = Qt.resolvedUrl("location-map-picker.html") + "?lat=" + lat + "&lon=" + lon + "&zoom=" + zoom + "&theme=" + theme + "&bg=" + encodeURIComponent(bg) + "&bglist=" + encodeURIComponent(list) + "&font=" + encodeURIComponent(Kirigami.Theme.defaultFont.family || "") + "&zin=" + encodeURIComponent(i18n("Zoom in")) + "&zout=" + encodeURIComponent(i18n("Zoom out"));
     }
