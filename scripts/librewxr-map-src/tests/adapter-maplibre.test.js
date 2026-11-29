@@ -105,7 +105,7 @@ function loadAdapter(globals, opts = {}) {
   const markers = [];
   const parallel = { n: 16 };
   const maplibregl = {
-    Map: function () { map = new FakeMap(); return map; },
+    Map: function (opts) { map = new FakeMap(); map.opts = opts; return map; },
     addProtocol: (name, handler) => { protocols[name] = handler; },
     setMaxParallelImageRequests: (n) => { parallel.n = n; },
     NavigationControl: function () {},
@@ -284,6 +284,25 @@ test('with the chip, the night is one layer it draws: no tiles made again for ea
   assert.equal(nightUniforms(map).u_ln[1], 0, 'no veil on a light map');
   adapter.setDayNight(false);
   assert.equal(map.getLayer('lv-night'), undefined);
+});
+
+test('a map with its own night (nightScale) is darker at night, the others keep the setting', async () => {
+  const resolveBg = (id) => id === 'versatiles-satellite'
+    ? { url: 'https://sat/{z}/{x}/{y}.png', dark: true, nightScale: 1.5 }
+    : { url: 'https://' + id + '/{z}/{x}/{y}.png' };
+  const E = require('../glue-earth.js');
+  const chip = loadAdapter({ WidgetTemp: fakeGL(), resolveBg, BG_CURRENT: 'versatiles-satellite' });
+  chip.adapter.setDayNight(true);
+  const t = Date.UTC(2026, 10, 14, 12), sun = E.subsolarPoint(new Date(t));
+  chip.adapter.setSkyTime(t);
+  assert.ok(Math.abs(nightUniforms(chip.map).u_ln[0] - E.shadeUniforms(sun, 0.6, 0).ln[0]) < 1e-9, '40 % x 1.5');
+  chip.adapter.setNightDepth(80);
+  assert.ok(Math.abs(nightUniforms(chip.map).u_ln[0] - E.shadeUniforms(sun, 0.95, 0).ln[0]) < 1e-9, 'never past 95 %');
+  chip.ctx.BG_CURRENT = 'osm-dark';
+  assert.ok(Math.abs(nightUniforms(chip.map).u_ln[0] - E.shadeUniforms(sun, 0.8, 0).ln[0]) < 1e-9, 'another map: the setting as it is');
+  const tiles = loadAdapter({ resolveBg, BG_CURRENT: 'versatiles-satellite' });
+  tiles.adapter.setDayNight(true);
+  assert.ok(Math.abs((await shadeOf(tiles.map, tiles.protocols)).night - 0.6) <= 1 / 255, 'the tiles too');
 });
 
 test('with the chip, the night stays right over the base map, under the lights', () => {
@@ -864,83 +883,15 @@ test('city names: nothing is read or drawn until a color layer is on', async () 
   assert.equal(h.canvases.length, 0);
 });
 
-test('city names: with a color layer, the big cities that fit, most important first', async () => {
-  const h = citiesHarness();
-  h.adapter.setLines('pressure', true);
-  h.adapter.redrawCities();
-  await tick(); await tick(); await tick();
-  assert.deepEqual(h.places(), ['vendor/places.json.gz']);
-  h.adapter.redrawCities();
-  const st = h.adapter.citiesState();
-  // "Small" (zoom 4) is a candidate but its dot lands on Strasbourg's name.
-  assert.deepEqual(st.names, ['Strasbourg', 'Far']);
-  assert.equal(st.candidates, 3);
-  assert.deepEqual(h.drawn, ['Strasbourg', 'Far']);
-  assert.equal(h.canvases.length, 1);
-  assert.equal(h.canvases[0].style.display, '');
-  h.adapter.redrawCities();
-  assert.equal(h.places().length, 1, 'read once');
-  assert.equal(h.canvases.length, 1, 'one canvas');
-});
-
-test('city names: smaller places wait for their zoom', async () => {
-  const h = citiesHarness();
-  h.adapter.setLines('pressure', true);
-  h.adapter.redrawCities();
-  await tick(); await tick(); await tick();
-  h.map.getZoom = () => 3;
-  h.adapter.redrawCities();
-  assert.equal(h.adapter.citiesState().candidates, 2);
-});
-
-test('city names: in the widget\'s language where the file has the name, else the default', async () => {
-  for (const [locale, name] of [['de-DE', 'Straßburg'], ['fr-FR', 'Strasbourg'], ['bg-BG', 'Strasbourg'], ['', 'Strasbourg']]) {
-    const h = citiesHarness({ globals: { SYS_LOCALE: locale } });
-    h.adapter.setLines('pressure', true);
-    h.adapter.redrawCities();
-    await tick(); await tick(); await tick();
-    h.adapter.redrawCities();
-    assert.ok(h.adapter.citiesState().names.includes(name), locale + ': ' + h.adapter.citiesState().names);
-  }
-});
-
-test('city names: their own setting, apart from the lines\'', async () => {
+test('city names: a raster base map gets none added, its own are in the picture', async () => {
   const h = citiesHarness();
   h.adapter.setLines('pressure', true);
   h.adapter.redrawCities();
   await tick(); await tick(); await tick();
   h.adapter.redrawCities();
-  assert.equal(h.adapter.getCitiesShown(), true);
-  h.adapter.setCitiesShown(false);
-  h.adapter.redrawCities();
+  assert.deepEqual(h.places(), []);
   assert.equal(h.adapter.citiesState(), null);
-  assert.equal(h.canvases[0].style.display, 'none');
-  // The lines go on, with the names off.
-  h.adapter.setLinesShown(true);
-  assert.ok(linesVisible(h.map));
-  h.adapter.setCitiesShown(true);
-  h.adapter.redrawCities();
-  assert.ok(h.adapter.citiesState().names.length > 0);
-  // And the names go on with the lines off.
-  h.adapter.setLinesShown(false);
-  h.adapter.redrawCities();
-  assert.ok(h.adapter.citiesState().names.length > 0);
-});
-
-test('city names: gone with the last color layer; the page asks for the file once even if it fails', async () => {
-  const h = citiesHarness();
-  h.adapter.setLines('pressure', true);
-  h.adapter.redrawCities();
-  await tick(); await tick(); await tick();
-  h.adapter.redrawCities();
-  h.adapter.setLines('pressure', false);
-  h.adapter.redrawCities();
-  assert.equal(h.adapter.citiesState(), null);
-  const bad = citiesHarness({ failPlaces: true });
-  bad.adapter.setLines('pressure', true);
-  for (let i = 0; i < 4; i++) { bad.adapter.redrawCities(); await tick(); await tick(); }
-  assert.equal(bad.places().length, 1, 'not hammered');
-  assert.equal(bad.adapter.citiesState(), null);
+  assert.deepEqual(h.drawn, []);
 });
 
 test('a layer that asks for the lines before the style loads gets them once it has', async () => {
@@ -1368,4 +1319,701 @@ test('the caps\' layer whose shader does not build goes, and does not come back'
 test('without the chip, no caps\' layer', () => {
   const { map } = loadAdapter();
   assert.equal(map.getLayer('lv-caps'), undefined);
+});
+
+// === Names of a vector base map, lifted over the weather layers ===
+function labelsHarness(globals) {
+  const fetched = [];
+  const r = loadAdapter(Object.assign({}, linesGlobals(fetched), { BG_CURRENT: 'openfreemap-dark',
+    resolveBg: (id) => ({ vector: true, styleUrl: 'https://tiles/' + id, dark: /dark/.test(id) }) }, globals || {}), { load: false });
+  r.map.layers = [
+    { id: 'water', type: 'fill', layout: {}, paint: {} },
+    { id: 'place_city', type: 'symbol', 'source-layer': 'place',
+      layout: { 'text-field': ['get', 'name:latin'], 'text-font': ['noto_sans_regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 8, 10, 12, 20] },
+      paint: { 'text-color': 'rgb(101,101,101)', 'text-halo-width': 1 } },
+    { id: 'poi', type: 'symbol', 'source-layer': 'poi', layout: {}, paint: {} }
+  ];
+  r.map.fire('load');
+  return Object.assign(r, { fetched });
+}
+
+test('base names: the place labels go over the weather layers and the lines, the others stay under', async () => {
+  const { adapter, map } = labelsHarness();
+  adapter.setLines('pressure', true);
+  map.addLayer({ id: 'lv-pres-gl', type: 'custom' }, undefined);
+  adapter.restack();
+  await tick();
+  const ids = map.getLayersOrder();
+  assert.ok(ids.indexOf('place_city') > ids.indexOf('lv-pres-gl'), ids.join());
+  assert.ok(ids.indexOf('poi') < ids.indexOf('lv-pres-gl'), ids.join());
+});
+
+test('base names: strong ink and halo of the other tone with a color layer, the style\'s own without', () => {
+  const { adapter, map } = labelsHarness();
+  const paint = () => map.getLayer('place_city').paint;
+  assert.equal(paint()['text-color'], 'rgb(101,101,101)');
+  adapter.setLines('pressure', true);
+  assert.equal(paint()['text-color'], '#8f8f8f');
+  assert.equal(paint()['text-halo-color'], 'rgba(0, 0, 0, 0.3)');
+  assert.equal(paint()['text-halo-width'], 1.3);
+  adapter.setLines('pressure', false);
+  assert.equal(paint()['text-color'], 'rgb(101,101,101)');
+  assert.equal(paint()['text-halo-width'], 1);
+});
+
+test('base names over the colors: bold dark ink a little bigger on a light map, plain grey bigger still on a dark one', () => {
+  const layout = (map) => map.getLayer('place_city').layout;
+  const dark = labelsHarness();
+  dark.adapter.setLines('pressure', true);
+  assert.deepEqual(layout(dark.map)['text-font'], ['noto_sans_regular']);
+  assert.deepEqual(layout(dark.map)['text-size'], ['interpolate', ['linear'], ['zoom'], 8, 13.8, 12, 27.6]);
+  assert.equal(dark.map.getLayer('place_city').paint['text-color'], '#8f8f8f');
+  assert.equal(dark.map.getLayer('place_city').paint['text-halo-blur'], 0.8);
+  const light = labelsHarness({ BG_CURRENT: 'openfreemap-liberty' });
+  light.adapter.setLines('pressure', true);
+  const p = light.map.getLayer('place_city').paint;
+  assert.equal(p['text-color'], '#141414');
+  assert.equal(p['text-halo-color'], 'rgba(255, 255, 255, 0.3)');
+  assert.deepEqual(layout(light.map)['text-size'], ['interpolate', ['linear'], ['zoom'], 8, 11.5, 12, 23]);
+  assert.deepEqual(layout(light.map)['text-font'], ['noto_sans_bold']);
+  light.adapter.setLines('pressure', false);
+  assert.deepEqual(layout(light.map)['text-font'], ['noto_sans_regular']);
+  assert.deepEqual(layout(light.map)['text-size'], ['interpolate', ['linear'], ['zoom'], 8, 10, 12, 20]);
+  assert.equal(light.map.getLayer('place_city').paint['text-halo-blur'], 0);
+});
+
+test('base names: a map with its own names (labels) keeps them over the colors too', () => {
+  const { adapter, map } = labelsHarness({ resolveBg: (id) => ({ vector: true, styleUrl: 'https://tiles/' + id, dark: false,
+    versatiles: { builder: 'osm', labels: { color: '#141414' }, options: {} } }) });
+  const before = JSON.stringify(map.getLayer('place_city'));
+  adapter.setLines('pressure', true);
+  const l = map.getLayer('place_city');
+  assert.equal(l.paint['text-color'], 'rgb(101,101,101)');
+  assert.deepEqual(l.layout['text-font'], ['noto_sans_regular']);
+  adapter.setLines('pressure', false);
+  assert.equal(JSON.stringify(map.getLayer('place_city')), before);
+});
+
+test('base names: the switch off hides them over the colors only', () => {
+  const { adapter, map } = labelsHarness();
+  adapter.setLines('pressure', true);
+  adapter.setCitiesShown(false);
+  assert.equal(map.getLayer('place_city').layout.visibility, 'none');
+  adapter.setLines('pressure', false);
+  assert.equal(map.getLayer('place_city').layout.visibility, 'visible');
+});
+
+test('base names: in the widget\'s language where the tiles have it', () => {
+  const { map } = labelsHarness({ SYS_LOCALE: 'bg-BG' });
+  assert.equal(JSON.stringify(map.getLayer('place_city').layout['text-field']), JSON.stringify(['coalesce', ['get', 'name:bg'], ['get', 'name_bg'], ['get', 'name:latin']]));
+  const zh = labelsHarness({ SYS_LOCALE: 'zh-CN' });
+  assert.equal(JSON.stringify(zh.map.getLayer('place_city').layout['text-field']), JSON.stringify(['get', 'name:latin']));
+});
+
+test('base names: the OSM Shortbread schema too (place_labels, boundary_labels)', async () => {
+  const fetched = [];
+  const r = loadAdapter(Object.assign({}, linesGlobals(fetched), { BG_CURRENT: 'osm-standard', SYS_LOCALE: 'en-GB',
+    resolveBg: () => ({ vector: true, styleUrl: 'https://vector/colorful.json' }) }), { load: false });
+  r.map.layers = [
+    { id: 'label-street-primary', type: 'symbol', 'source-layer': 'street_labels', layout: {}, paint: {} },
+    { id: 'label-place-city', type: 'symbol', 'source-layer': 'place_labels', layout: { 'text-field': ['get', 'name'] }, paint: {} },
+    { id: 'label-boundary-state', type: 'symbol', 'source-layer': 'boundary_labels', layout: { 'text-field': ['get', 'name'] }, paint: {} }
+  ];
+  r.map.fire('load');
+  r.adapter.setLines('pressure', true);
+  r.map.addLayer({ id: 'lv-pres-gl', type: 'custom' }, undefined);
+  r.adapter.restack();
+  await tick();
+  const ids = r.map.getLayersOrder();
+  assert.ok(ids.indexOf('label-place-city') > ids.indexOf('lv-pres-gl'), ids.join());
+  assert.ok(ids.indexOf('label-boundary-state') > ids.indexOf('lv-pres-gl'), ids.join());
+  assert.ok(ids.indexOf('label-street-primary') < ids.indexOf('lv-pres-gl'), ids.join());
+  assert.equal(r.map.getLayer('label-boundary-state').paint['text-opacity'], 0.6);
+  assert.equal(JSON.stringify(r.map.getLayer('label-place-city').layout['text-field']), JSON.stringify(['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name']]));
+});
+
+// === Base map extras: the cycling look, the names over the satellite ===
+function extrasHarness(entry, layers, fetchImpl) {
+  const fetched = [];
+  const g = Object.assign({}, linesGlobals(fetched), { BG_CURRENT: 'x', resolveBg: () => entry });
+  if (fetchImpl) g.fetch = (url) => { fetched.push(url); return fetchImpl(url); };
+  const r = loadAdapter(g, { load: false });
+  r.map.layers = layers.map((l) => Object.assign({ layout: {}, paint: {} }, l));
+  r.map.fire('load');
+  return Object.assign(r, { fetched });
+}
+
+test('cycling base map: the cycle ways stand out, the routes go over the land under the names', () => {
+  const { map } = extrasHarness({ vector: true, styleUrl: 'https://osm/colorful.json', cycle: true, cycleRoutes: 'https://routes/{z}/{x}/{y}.png' }, [
+    { id: 'land', type: 'fill' },
+    { id: 'way-cycleway:outline', type: 'line', paint: { 'line-color': 'grey' } },
+    { id: 'way-cycleway', type: 'line', paint: { 'line-color': 'white' } },
+    { id: 'street-residential-bicycle', type: 'line', paint: { 'line-color': 'white' } },
+    { id: 'street-residential', type: 'line', paint: { 'line-color': 'white' } },
+    { id: 'label-place-city', type: 'symbol', 'source-layer': 'place_labels', layout: { 'text-field': ['get', 'name'] } }
+  ]);
+  const color = (id) => map.getLayer(id).paint['line-color'];
+  assert.notEqual(color('way-cycleway'), 'white');
+  assert.equal(color('street-residential-bicycle'), color('way-cycleway'));
+  assert.equal(color('street-residential'), 'white');
+  assert.equal(color('way-cycleway:outline'), 'grey');
+  const ids = map.getLayersOrder();
+  assert.equal(map.getSource('base-cycle-routes-src').tiles[0], 'https://routes/{z}/{x}/{y}.png');
+  assert.ok(ids.indexOf('base-cycle-routes') > ids.indexOf('street-residential'), ids.join());
+  assert.ok(ids.indexOf('base-cycle-routes') < ids.indexOf('label-place-city'), ids.join());
+});
+
+/** One RGBA pixel through recolorRoutes. */
+function recolor(ctx, rgba, pairs) {
+  const px = new Uint8ClampedArray(rgba);
+  ctx.recolorRoutes(px, pairs);
+  return Array.from(px);
+}
+
+test('route tiles recoloured colour by colour: each network to the map, the pale edges paled the same, the rest kept', () => {
+  const { ctx } = loadAdapter({});
+  const pairs = [['#B20303', '#FF00FF'], ['#152EEC', '#AA00FF'], ['#F59D06', '#5500FF'], ['#7D31C6', '#0000FF']];
+  assert.deepEqual(recolor(ctx, [0xB2, 0x03, 0x03, 255], pairs), [255, 0, 255, 255], 'international');
+  assert.deepEqual(recolor(ctx, [0x15, 0x2E, 0xEC, 200], pairs), [0xAA, 0, 255, 200], 'national, its alpha kept');
+  assert.deepEqual(recolor(ctx, [0x7D, 0x31, 0xC6, 255], pairs), [0, 0, 255, 255], 'local');
+  const pale = recolor(ctx, [0xF0, 0xCC, 0xCC, 255], pairs);
+  assert.ok(pale[0] > 240 && pale[1] > 150 && pale[2] > 240, 'the pale red edge turns pale magenta: ' + pale);
+  assert.deepEqual(recolor(ctx, [255, 255, 255, 255], pairs), [255, 255, 255, 255], 'white kept');
+  assert.deepEqual(recolor(ctx, [0, 0, 0, 255], pairs), [0, 0, 0, 255], 'black text kept');
+  assert.deepEqual(recolor(ctx, [0x20, 0xC0, 0x20, 255], pairs), [0x20, 0xC0, 0x20, 255], 'a colour far from all kept');
+});
+
+test('cycle and mountain bike routes with colours of their own go through the page recolouring, MTB under the cycle routes', () => {
+  const { map, protocols } = extrasHarness({ vector: true, styleUrl: 'https://osm/colorful.json', cycle: true,
+    cycleRoutes: 'https://routes/{z}/{x}/{y}.png', cycleRoutesColors: [['#B20303', '#FF00FF']],
+    mtbRoutes: 'https://mtb/{z}/{x}/{y}.png', mtbRoutesColors: [['#152EEC', '#D15000']] }, [
+    { id: 'land', type: 'fill' },
+    { id: 'street-residential', type: 'line', paint: { 'line-color': 'white' } },
+    { id: 'label-place-city', type: 'symbol', 'source-layer': 'place_labels', layout: { 'text-field': ['get', 'name'] } }
+  ]);
+  assert.match(map.getSource('base-cycle-routes-src').tiles[0], /^lvrecolor:\/\/\d+\/\{z\}\/\{x\}\/\{y\}$/);
+  assert.match(map.getSource('base-mtb-routes-src').tiles[0], /^lvrecolor:/);
+  assert.notEqual(map.getSource('base-mtb-routes-src').tiles[0], map.getSource('base-cycle-routes-src').tiles[0]);
+  assert.equal(typeof protocols.lvrecolor, 'function');
+  const ids = map.getLayersOrder();
+  assert.equal(ids[ids.indexOf('base-mtb-routes') + 1], 'base-cycle-routes', ids.join());
+  assert.ok(ids.indexOf('base-mtb-routes') > ids.indexOf('street-residential'), ids.join());
+});
+
+test('route tiles made see-through as the map draws them, their white edges fainter, the label text kept', () => {
+  const { ctx } = loadAdapter({});
+  const pairs = [['#B20303', '#FF00FF']], look = { opacity: 0.25, halo: 0.3 };
+  assert.deepEqual(recolor2(ctx, [0xB2, 0x03, 0x03, 255], pairs, look), [255, 0, 255, 64]);
+  assert.deepEqual(recolor2(ctx, [255, 255, 255, 200], pairs, look), [255, 255, 255, 60]);
+  assert.deepEqual(recolor2(ctx, [0, 0, 0, 255], pairs, look), [0, 0, 0, 255]);
+});
+function recolor2(ctx, rgba, pairs, look) { const px = new Uint8ClampedArray(rgba); ctx.recolorRoutes(px, pairs, look); return Array.from(px); }
+
+test('a route tile a level above composeFrom is made of its four children at half size, the others taken whole', async () => {
+  const fetched = [], drawn = [];
+  function OffscreenCanvas(w, h) { this.width = w; this.height = h; }
+  OffscreenCanvas.prototype.getContext = function () {
+    const cv = this;
+    return { drawImage: (b, ...a) => drawn.push(a), putImageData: () => {}, getImageData: () => ({ data: new Uint8ClampedArray(cv.width * cv.height * 4) }) };
+  };
+  const g = Object.assign({}, linesGlobals([]), { BG_CURRENT: 'x', OffscreenCanvas,
+    fetch: (url) => { fetched.push(url); return Promise.resolve({ ok: true, blob: () => Promise.resolve({ width: 256, height: 256 }) }); },
+    resolveBg: () => ({ vector: true, styleUrl: 'https://osm/colorful.json', cycle: true, mtbRoutes: 'https://mtb/{z}/{x}/{y}.png',
+      mtbRoutesColors: [['#152EEC', '#D15000']], mtbRoutesLook: { opacity: [[0, 0.8]], composeFrom: 12 } }) });
+  const r = loadAdapter(g, { load: false });
+  r.map.layers = [{ id: 'land', type: 'fill', layout: {}, paint: {} }];
+  r.map.fire('load');
+  const url = r.map.getSource('base-mtb-routes-src').tiles[0].replace('{z}/{x}/{y}', '11/1061/711');
+  await r.protocols.lvrecolor({ url }, new AbortController());
+  assert.deepEqual(fetched, ['https://mtb/12/2122/1422.png', 'https://mtb/12/2123/1422.png', 'https://mtb/12/2122/1423.png', 'https://mtb/12/2123/1423.png']);
+  assert.deepEqual(drawn.filter((a) => a.length === 4), [[0, 0, 128, 128], [128, 0, 128, 128], [0, 128, 128, 128], [128, 128, 128, 128]]);
+  fetched.length = 0; drawn.length = 0;
+  await r.protocols.lvrecolor({ url: url.replace('11/1061/711', '12/2123/1423') }, new AbortController());
+  assert.deepEqual(fetched, ['https://mtb/12/2123/1423.png']);
+});
+
+test('a route tile made of the level below at half size (detail by zoom), or of four levels below at a quarter', async () => {
+  const fetched = [], drawn = [];
+  function OffscreenCanvas(w, h) { this.width = w; this.height = h; }
+  OffscreenCanvas.prototype.getContext = function () {
+    const cv = this;
+    return { drawImage: (b, ...a) => drawn.push(a), putImageData: () => {}, getImageData: () => ({ data: new Uint8ClampedArray(cv.width * cv.height * 4) }) };
+  };
+  const g = Object.assign({}, linesGlobals([]), { BG_CURRENT: 'x', OffscreenCanvas,
+    fetch: (url) => { fetched.push(url); return Promise.resolve({ ok: true, blob: () => Promise.resolve({ width: 256, height: 256 }) }); },
+    resolveBg: () => ({ vector: true, styleUrl: 'https://osm/colorful.json', cycle: true, cycleRoutes: 'https://c/{z}/{x}/{y}.png',
+      cycleRoutesColors: [['#B20303', '#FF00FF']], cycleRoutesLook: { detail: [[0, 2], [8, 1], [11, 0]] } }) });
+  const r = loadAdapter(g, { load: false });
+  r.map.layers = [{ id: 'land', type: 'fill', layout: {}, paint: {} }];
+  r.map.fire('load');
+  const tpl = r.map.getSource('base-cycle-routes-src').tiles[0];
+  await r.protocols.lvrecolor({ url: tpl.replace('{z}/{x}/{y}', '8/132/88') }, new AbortController());
+  assert.deepEqual(fetched, ['https://c/9/264/176.png', 'https://c/9/265/176.png', 'https://c/9/264/177.png', 'https://c/9/265/177.png']);
+  assert.deepEqual(drawn.filter((a) => a.length === 4), [[0, 0, 128, 128], [128, 0, 128, 128], [0, 128, 128, 128], [128, 128, 128, 128]]);
+  fetched.length = 0; drawn.length = 0;
+  await r.protocols.lvrecolor({ url: tpl.replace('{z}/{x}/{y}', '6/33/22') }, new AbortController());
+  assert.equal(fetched.length, 16);
+  assert.equal(fetched[0], 'https://c/8/132/88.png');
+  assert.deepEqual(drawn.filter((a) => a.length === 4)[5], [64, 64, 64, 64]);
+  fetched.length = 0;
+  await r.protocols.lvrecolor({ url: tpl.replace('{z}/{x}/{y}', '11/1061/711') }, new AbortController());
+  assert.deepEqual(fetched, ['https://c/11/1061/711.png']);
+});
+
+test('a route network shows from its own zoom (a third value in its colour pair), hidden below', () => {
+  const { ctx } = loadAdapter({});
+  const pairs = [['#B20303', '#FF00FF'], ['#F59D06', '#5500FF', 8]];
+  const run = (rgba, zoom) => { const px = new Uint8ClampedArray(rgba); ctx.recolorRoutes(px, pairs, null, { zoom }); return Array.from(px); };
+  assert.deepEqual(run([0xF5, 0x9D, 0x06, 255], 7), [0xF5, 0x9D, 0x06, 0]);
+  assert.deepEqual(run([0xF5, 0x9D, 0x06, 255], 8), [0x55, 0, 255, 255]);
+  assert.deepEqual(run([0xB2, 0x03, 0x03, 255], 5), [255, 0, 255, 255]);
+});
+
+/**
+ * A route label of the server, 12 x 7: a white box with a black letter in
+ * a border of the network's colour, nothing around; and a white line edge
+ * open to the outside at the bottom right.
+ */
+function shieldTile() {
+  const w = 12, h = 9, px = new Uint8ClampedArray(w * h * 4);
+  const set = (x, y, c) => px.set(c, (y * w + x) * 4);
+  for (let y = 1; y <= 6; y++) for (let x = 1; x <= 10; x++) {
+    set(x, y, (y === 1 || y === 6 || x === 1 || x === 10) ? [0x15, 0x2E, 0xEC, 255] : [255, 255, 255, 255]);
+  }
+  set(4, 3, [0, 0, 0, 255]);
+  set(11, 8, [255, 255, 255, 255]);
+  return { w, px, at: (x, y) => Array.from(px.slice((y * w + x) * 4, (y * w + x) * 4 + 4)) };
+}
+
+test('route labels painted as the map draws them: the box in the network\'s colour, the text light, all opaque', () => {
+  const { ctx } = loadAdapter({});
+  const t = shieldTile();
+  ctx.recolorRoutes(t.px, [['#152EEC', '#D15000']], { opacity: 0.5, halo: 0.3 }, { width: t.w, shields: 'fill', shieldText: '#F6F6F6' });
+  assert.deepEqual(t.at(5, 4), [0xD1, 0x50, 0x00, 255], 'box');
+  assert.deepEqual(t.at(4, 3), [0xF6, 0xF6, 0xF6, 255], 'text');
+  assert.deepEqual(t.at(1, 1), [0xD1, 0x50, 0x00, 255], 'border, not see-through');
+  assert.deepEqual(t.at(11, 8), [255, 255, 255, 77], 'a white edge open to the outside is a halo');
+});
+
+test('the bar the server draws under a route label\'s text takes the box colour, the text stays light', () => {
+  const { ctx } = loadAdapter({});
+  const t = shieldTile();
+  for (let x = 2; x <= 9; x++) t.px.set([0, 0, 0, 255], (5 * t.w + x) * 4);
+  for (let x = 2; x <= 9; x++) t.px.set([0x99, 0x99, 0x99, 255], (4 * t.w + x) * 4);
+  t.px.set([0, 0, 0, 255], (3 * t.w + 4) * 4);
+  ctx.recolorRoutes(t.px, [['#152EEC', '#D15000']], null, { width: t.w, shields: 'fill', shieldText: '#F6F6F6' });
+  assert.deepEqual(t.at(5, 5), [0xD1, 0x50, 0x00, 255], 'bar');
+  assert.deepEqual(t.at(5, 4), [0xD1, 0x50, 0x00, 255], 'its soft edge');
+  assert.deepEqual(t.at(4, 3), [0xF6, 0xF6, 0xF6, 255], 'text');
+});
+
+test('the waymark the server draws under a route label\'s text (a short bar, black or coloured) takes the box colour', () => {
+  const { ctx } = loadAdapter({});
+  const t = shieldTile();
+  for (let x = 3; x <= 7; x++) t.px.set([0, 0, 0, 255], (5 * t.w + x) * 4);
+  for (let x = 3; x <= 7; x++) t.px.set([0x20, 0xC0, 0x20, 255], (4 * t.w + x) * 4);
+  t.px.set([0, 0, 0, 255], (3 * t.w + 4) * 4);
+  t.px.set([0, 0, 0, 255], (3 * t.w + 6) * 4);
+  ctx.recolorRoutes(t.px, [['#152EEC', '#D15000']], null, { width: t.w, shields: 'fill', shieldText: '#F6F6F6' });
+  assert.deepEqual(t.at(5, 5), [0xD1, 0x50, 0x00, 255], 'black bar');
+  assert.deepEqual(t.at(5, 4), [0xD1, 0x50, 0x00, 255], 'green bar');
+  assert.deepEqual(t.at(4, 3), [0xF6, 0xF6, 0xF6, 255], 'text');
+  assert.deepEqual(t.at(6, 3), [0xF6, 0xF6, 0xF6, 255], 'text');
+});
+
+test('the soft edge of the waymark, on the row of the letters\' feet, takes the box colour, the feet stay text', () => {
+  const { ctx } = loadAdapter({});
+  const t = shieldTile();
+  for (let x = 2; x <= 9; x++) t.px.set([0, 0, 0, 255], (5 * t.w + x) * 4);
+  for (let x = 2; x <= 9; x++) t.px.set([0x99, 0x99, 0x99, 255], (4 * t.w + x) * 4);
+  t.px.set([0, 0, 0, 255], (4 * t.w + 3) * 4);
+  t.px.set([0, 0, 0, 255], (3 * t.w + 3) * 4);
+  ctx.recolorRoutes(t.px, [['#152EEC', '#D15000']], null, { width: t.w, shields: 'fill', shieldText: '#F6F6F6' });
+  for (const x of [5, 6, 7, 8]) assert.deepEqual(t.at(x, 4), [0xD1, 0x50, 0x00, 255], 'edge ' + x);
+  assert.deepEqual(t.at(3, 4), [0xF6, 0xF6, 0xF6, 255], 'foot of a letter');
+});
+
+test('route labels dropped from a tile drawn smaller, where they could not be read', () => {
+  const { ctx } = loadAdapter({});
+  const t = shieldTile();
+  ctx.recolorRoutes(t.px, [['#152EEC', '#D15000']], { opacity: 0.5 }, { width: t.w, shields: 'drop' });
+  assert.equal(t.at(5, 4)[3], 0);
+  assert.equal(t.at(4, 3)[3], 0);
+  assert.equal(t.at(1, 1)[3], 0);
+});
+
+test('a route label cut by the tile edge is dropped, so the two tiles agree', () => {
+  const { ctx } = loadAdapter({});
+  const w = 10, h = 7, px = new Uint8ClampedArray(w * h * 4);
+  const set = (x, y, c) => px.set(c, (y * w + x) * 4);
+  for (let y = 1; y <= 5; y++) for (let x = 0; x <= 6; x++) {
+    set(x, y, (y === 1 || y === 5 || x === 6) ? [0x15, 0x2E, 0xEC, 255] : [255, 255, 255, 255]);
+  }
+  ctx.recolorRoutes(px, [['#152EEC', '#D15000']], null, { width: w, shields: 'fill' });
+  assert.equal(px[(3 * w + 2) * 4 + 3], 0);
+});
+
+test('a route label dropped leaves no gap: the line on both sides joined across it', () => {
+  const { ctx } = loadAdapter({});
+  const w = 20, h = 9, px = new Uint8ClampedArray(w * h * 4);
+  const set = (x, y, c) => px.set(c, (y * w + x) * 4);
+  for (let x = 0; x < w; x++) set(x, 4, [0x15, 0x2E, 0xEC, 255]);
+  for (let y = 1; y <= 7; y++) for (let x = 6; x <= 13; x++) {
+    set(x, y, (y === 1 || y === 7 || x === 6 || x === 13) ? [0x15, 0x2E, 0xEC, 255] : [255, 255, 255, 255]);
+  }
+  set(9, 3, [0, 0, 0, 255]);
+  ctx.recolorRoutes(px, [['#152EEC', '#AA00FF']], null, { width: w, shields: 'drop' });
+  const at = (x, y) => Array.from(px.slice((y * w + x) * 4, (y * w + x) * 4 + 4));
+  for (let x = 0; x < w; x++) assert.deepEqual(at(x, 4), [0xAA, 0, 255, 255], 'x ' + x);
+  assert.equal(at(9, 2)[3], 0);
+  assert.equal(at(9, 7)[3], 0);
+});
+
+test('VersaTiles base map: land cover of its own under the map where the OSM tiles have none yet (lowLand)', () => {
+  const layers = [{ id: 'background', type: 'background' }, { id: 'water-ocean', type: 'fill' }, { id: 'land-forest', type: 'fill' },
+    { id: 'slot-below-streets', type: 'background' }, { id: 'street-motorway', type: 'line' }];
+  const builder = { osm: () => ({ version: 8, sources: {}, layers: JSON.parse(JSON.stringify(layers)) }) };
+  const { map } = loadAdapter({ BG_CURRENT: 'vt', SYS_LOCALE: 'fr-FR', VersaTilesStyle: builder,
+    resolveBg: () => ({ vector: true, styleUrl: 'https://osm/colorful.json',
+      versatiles: { builder: 'osm', lowLand: { maxzoom: 7, kinds: { forest: '#95BD84' } }, options: { theme: 'colorful' } } }) });
+  const st = map.opts.style, ids = st.layers.map((l) => l.id);
+  assert.deepEqual([...st.sources['lv-lowland'].tiles], ['https://tiles.versatiles.org/tiles/landcover-vector/{z}/{x}/{y}']);
+  assert.equal(st.sources['lv-lowland'].maxzoom, 10);
+  const l = st.layers[ids.indexOf('lowland-forest')];
+  assert.equal(ids.indexOf('lowland-forest'), 1, ids.join());
+  assert.equal(l['source-layer'], 'landcover');
+  assert.equal(l.maxzoom, 7);
+  assert.equal(JSON.stringify(l.filter), JSON.stringify(['==', ['get', 'kind'], 'forest']));
+  assert.equal(l.paint['fill-color'], '#95BD84');
+  assert.equal(l.paint['fill-opacity'], 1);
+});
+
+test('route tiles without colours of their own are taken as they are', () => {
+  const { map } = extrasHarness({ vector: true, styleUrl: 'https://osm/colorful.json', cycle: true, cycleRoutes: 'https://routes/{z}/{x}/{y}.png' },
+    [{ id: 'land', type: 'fill' }]);
+  assert.equal(map.getSource('base-cycle-routes-src').tiles[0], 'https://routes/{z}/{x}/{y}.png');
+});
+
+test('a cycling map may give its own colour to the cycle ways (cycleColor)', () => {
+  const { map } = extrasHarness({ vector: true, styleUrl: 'https://osm/colorful.json', cycle: true, cycleColor: '#0000CE' }, [
+    { id: 'land', type: 'fill' },
+    { id: 'way-cycleway', type: 'line', paint: { 'line-color': 'white' } },
+    { id: 'street-residential-bicycle', type: 'line', paint: { 'line-color': 'white' } }
+  ]);
+  assert.equal(map.getLayer('way-cycleway').paint['line-color'], '#0000CE');
+  assert.equal(map.getLayer('street-residential-bicycle').paint['line-color'], '#0000CE');
+});
+
+test('relief on a Shortbread style: over its land fills, under its rivers', () => {
+  const { map } = extrasHarness({ vector: true, styleUrl: 'https://vt/natural.json', relief: true }, [
+    { id: 'background', type: 'background' },
+    { id: 'landcover-land-forest', type: 'fill' },
+    { id: 'water-ocean', type: 'fill' },
+    { id: 'land-forest', type: 'fill' },
+    { id: 'land-park', type: 'fill' },
+    { id: 'water-river', type: 'line' },
+    { id: 'label-place-city', type: 'symbol', 'source-layer': 'place_labels', layout: { 'text-field': ['get', 'name'] } }
+  ]);
+  const ids = map.getLayersOrder();
+  assert.equal(ids[ids.indexOf('base-relief') - 1], 'land-park', ids.join());
+});
+
+test('a map may darken its relief (reliefShade), the others keep the soft one', () => {
+  const layers = [{ id: 'background', type: 'background' }, { id: 'land-park', type: 'fill' }, { id: 'water-river', type: 'line' }];
+  const strong = extrasHarness({ vector: true, styleUrl: 'https://osm/colorful.json', relief: true,
+    reliefShade: { shadow: 'rgba(50, 45, 40, 0.85)', highlight: 'rgba(255, 255, 255, 0.3)', accent: 'rgba(50, 45, 40, 0.5)' } }, layers).map;
+  assert.equal(strong.getLayer('base-relief').paint['hillshade-shadow-color'], 'rgba(50, 45, 40, 0.85)');
+  assert.equal(strong.getLayer('base-relief').paint['hillshade-accent-color'], 'rgba(50, 45, 40, 0.5)');
+  const soft = extrasHarness({ vector: true, styleUrl: 'https://osm/colorful.json', relief: true }, layers).map;
+  assert.equal(soft.getLayer('base-relief').paint['hillshade-shadow-color'], 'rgba(60, 50, 40, 0.55)');
+});
+
+test('a map may tint its land by height when zoomed out (colorRelief), right over the background', () => {
+  const layers = [{ id: 'background', type: 'background' }, { id: 'land-park', type: 'fill' }, { id: 'water-river', type: 'line' },
+    { id: 'slot-below-labels', type: 'background' }, { id: 'label-place-city', type: 'symbol' }];
+  const { map } = extrasHarness({ vector: true, styleUrl: 'https://osm/colorful.json', relief: true,
+    colorRelief: { colors: [[0, '#117803'], [1500, '#A14300']], maxzoom: 8, opacity: 0.6 } }, layers);
+  const ids = map.getLayersOrder(), l = map.getLayer('base-color-relief');
+  assert.equal(ids[ids.indexOf('background') + 1], 'base-color-relief', ids.join());
+  assert.equal(l.type, 'color-relief');
+  assert.equal(l.source, 'base-relief-dem');
+  assert.equal(l.maxzoom, 8);
+  assert.equal(JSON.stringify(l.paint['color-relief-color']), JSON.stringify(['interpolate', ['linear'], ['elevation'], 0, '#117803', 1500, '#A14300']));
+  assert.equal(l.paint['color-relief-opacity'], 0.6);
+  const plain = extrasHarness({ vector: true, styleUrl: 'https://osm/colorful.json', relief: true }, layers).map;
+  assert.equal(plain.getLayer('base-color-relief'), undefined);
+});
+
+/** A stand-in for maplibre-contour's global (mlcontour). */
+function fakeContour() {
+  const made = [];
+  function DemSource(opts) {
+    this.opts = opts; this.setups = 0; made.push(this);
+    this.setupMaplibre = () => { this.setups++; };
+    this.contourProtocolUrl = (o) => 'dem-contour://{z}/{x}/{y}?' + JSON.stringify(o);
+  }
+  return { mlcontour: { DemSource }, made };
+}
+const CONTOURS = { color: '#C45700', labelColor: '#FFA970', labelHalo: 'rgba(0, 0, 0, 0.3)', thresholds: { 11: [50, 100], 12: [20, 100], 13: [10, 50] } };
+const contourLayers = () => [
+  { id: 'background', type: 'background' }, { id: 'land-park', type: 'fill' }, { id: 'water-river', type: 'line' },
+  { id: 'street-residential', type: 'line' },
+  { id: 'label-place-city', type: 'symbol', 'source-layer': 'place_labels', layout: { 'text-field': ['get', 'name'], 'text-font': ['noto_sans_bold'] } }
+];
+
+test('contour lines (contours) from the elevation tiles of the relief, over it, their heights under the names', () => {
+  const fc = fakeContour();
+  const g = Object.assign({}, linesGlobals([]), { BG_CURRENT: 'x', mlcontour: fc.mlcontour,
+    resolveBg: () => ({ vector: true, styleUrl: 'https://osm/colorful.json', relief: true, contours: CONTOURS }) });
+  const r = loadAdapter(g, { load: false });
+  r.map.layers = contourLayers().map((l) => Object.assign({ layout: {}, paint: {} }, l));
+  r.map.fire('load');
+  const map = r.map;
+  assert.equal(fc.made.length, 1);
+  assert.equal(fc.made[0].opts.encoding, 'terrarium');
+  assert.match(fc.made[0].opts.url, /terrarium/);
+  assert.equal(fc.made[0].setups, 1);
+  const src = map.getSource('base-contours');
+  assert.equal(src.type, 'vector');
+  assert.match(src.tiles[0], /^dem-contour:/);
+  assert.match(src.tiles[0], /"13":\[10,50\]/);
+  const ids = map.getLayersOrder();
+  assert.equal(ids[ids.indexOf('base-relief') + 1], 'base-contours', ids.join());
+  assert.equal(map.getLayer('base-contours').paint['line-color'], '#C45700');
+  assert.equal(map.getLayer('base-contours').minzoom, 11);
+  assert.ok(ids.indexOf('base-contours-label') < ids.indexOf('label-place-city'), ids.join());
+  assert.ok(ids.indexOf('base-contours-label') > ids.indexOf('street-residential'), ids.join());
+  const lab = map.getLayer('base-contours-label');
+  assert.deepEqual(lab.layout['text-font'], ['noto_sans_regular']);
+  assert.equal(lab.paint['text-color'], '#FFA970');
+});
+
+test('no contour lines without maplibre-contour, nor on a map that does not ask for them', () => {
+  const none = extrasHarness({ vector: true, styleUrl: 'https://osm/colorful.json', relief: true, contours: CONTOURS }, contourLayers()).map;
+  assert.equal(none.getLayer('base-contours'), undefined);
+  const fc = fakeContour();
+  const g = Object.assign({}, linesGlobals([]), { BG_CURRENT: 'x', mlcontour: fc.mlcontour,
+    resolveBg: () => ({ vector: true, styleUrl: 'https://osm/colorful.json', relief: true }) });
+  const r = loadAdapter(g, { load: false });
+  r.map.layers = contourLayers().map((l) => Object.assign({ layout: {}, paint: {} }, l));
+  r.map.fire('load');
+  assert.equal(r.map.getLayer('base-contours'), undefined);
+  assert.equal(fc.made.length, 0);
+});
+
+test('relief on an OpenMapTiles style: under its first water layer as before', () => {
+  const { map } = extrasHarness({ vector: true, styleUrl: 'https://ofm/liberty', relief: true }, [
+    { id: 'background', type: 'background' },
+    { id: 'landcover_wood', type: 'fill' },
+    { id: 'water', type: 'fill' },
+    { id: 'park', type: 'fill' }
+  ]);
+  const ids = map.getLayersOrder();
+  assert.equal(ids[ids.indexOf('base-relief') + 1], 'water', ids.join());
+});
+
+test('relief on the satellite: right over the imagery, from the tiles the entry names', () => {
+  const { map } = extrasHarness({ vector: true, styleUrl: 'https://sat/style.json', relief: true,
+    reliefTiles: 'https://elev/{z}/{x}/{y}', reliefTileSize: 512, reliefMaxZoom: 12,
+    reliefExaggeration: [[6, 0.35], [12, 0.8]] }, [
+    { id: 'background', type: 'background' },
+    { id: 'satellite', type: 'raster' },
+    { id: 'slot-below-labels', type: 'background' }
+  ]);
+  const ids = map.getLayersOrder();
+  assert.equal(ids[ids.indexOf('base-relief') - 1], 'satellite', ids.join());
+  const src = map.getSource('base-relief-dem');
+  assert.equal(src.tiles[0], 'https://elev/{z}/{x}/{y}');
+  assert.equal(src.tileSize, 512);
+  assert.equal(src.maxzoom, 12);
+  assert.equal(JSON.stringify(map.getLayer('base-relief').paint['hillshade-exaggeration']),
+    JSON.stringify(['interpolate', ['linear'], ['zoom'], 6, 0.35, 12, 0.8]));
+});
+
+// === VersaTiles base maps built in the page ===
+function vtBuilder(calls) {
+  const mk = (kind) => (opts) => { calls.push([kind, JSON.parse(JSON.stringify(opts))]); return { version: 8, sources: {}, layers: [], built: kind }; };
+  return { osm: mk('osm'), satellite: mk('satellite') };
+}
+
+test('VersaTiles base map: built in the page with its options, the labels in the widget\'s language', () => {
+  const calls = [];
+  const { map } = loadAdapter({ BG_CURRENT: 'vt', SYS_LOCALE: 'fr-FR', VersaTilesStyle: vtBuilder(calls),
+    resolveBg: () => ({ vector: true, styleUrl: 'https://vt/muted/style.json', versatiles: { builder: 'osm', options: { theme: 'muted' } } }) });
+  const vtTiles = (name, max) => ({ tilejson: '3.0.0', tiles: ['https://tiles.versatiles.org/tiles/' + name + '/{z}/{x}/{y}'], minzoom: 0, maxzoom: max });
+  assert.deepEqual(calls, [['osm', { theme: 'muted', urls: { base: 'https://tiles.versatiles.org', osm: vtTiles('osm-vector', 14) }, text: { language: 'fr' } }]]);
+  assert.equal(map.opts.style.built, 'osm');
+});
+
+test('VersaTiles builder with the tiles of another server (OSM\'s own vector tiles)', () => {
+  const calls = [];
+  const osmTiles = { tilejson: '3.0.0', tiles: ['https://osm/{z}/{x}/{y}.mvt'], minzoom: 0, maxzoom: 14 };
+  loadAdapter({ BG_CURRENT: 'vt', SYS_LOCALE: 'fr-FR', VersaTilesStyle: vtBuilder(calls),
+    resolveBg: () => ({ vector: true, styleUrl: 'https://osm/colorful.json', versatiles: { builder: 'osm', options: { theme: 'colorful', urls: { osm: osmTiles } } } }) });
+  assert.deepEqual(calls[0][1].urls, { base: 'https://tiles.versatiles.org', osm: osmTiles });
+});
+
+test('VersaTiles satellite: the language goes to its OSM overlay', () => {
+  const calls = [];
+  loadAdapter({ BG_CURRENT: 'vt', SYS_LOCALE: 'de-DE', VersaTilesStyle: vtBuilder(calls),
+    resolveBg: () => ({ vector: true, styleUrl: 'https://vt/satellite/style.json', versatiles: { builder: 'satellite', options: {} } }) });
+  const vtTiles = (name, max) => ({ tilejson: '3.0.0', tiles: ['https://tiles.versatiles.org/tiles/' + name + '/{z}/{x}/{y}'], minzoom: 0, maxzoom: max });
+  assert.deepEqual(calls, [['satellite', { urls: { base: 'https://tiles.versatiles.org', osm: vtTiles('osm-vector', 14), satellite: vtTiles('satellite-raster', 12) },
+    osmOverlay: { text: { language: 'de' } } }]]);
+});
+
+test('VersaTiles base map: road widths scaled by the entry\'s roadWidth, other lines kept', () => {
+  const layers = [
+    { id: 'street-primary', type: 'line', paint: { 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1, 14, 10] } },
+    { id: 'bridge-street-trunk:outline', type: 'line', paint: { 'line-width': 4 } },
+    { id: 'water-river', type: 'line', paint: { 'line-width': 2 } },
+    { id: 'label-street-primary', type: 'symbol', layout: { 'text-size': 12 } }
+  ];
+  const builder = { osm: () => ({ version: 8, sources: {}, layers: JSON.parse(JSON.stringify(layers)) }) };
+  const { map } = loadAdapter({ BG_CURRENT: 'vt', SYS_LOCALE: 'fr-FR', VersaTilesStyle: builder,
+    resolveBg: () => ({ vector: true, styleUrl: 'https://osm/colorful.json', versatiles: { builder: 'osm', roadWidth: 1.5, options: { theme: 'colorful' } } }) });
+  const byId = {};
+  map.opts.style.layers.forEach((l) => { byId[l.id] = l; });
+  assert.deepEqual(byId['street-primary'].paint['line-width'], ['interpolate', ['linear'], ['zoom'], 8, 1.5, 14, 15]);
+  assert.equal(byId['bridge-street-trunk:outline'].paint['line-width'], 6);
+  assert.equal(byId['water-river'].paint['line-width'], 2);
+  assert.equal(byId['label-street-primary'].layout['text-size'], 12);
+});
+
+test('VersaTiles base map: layers retouched by the entry (overrides: ids matched, paint and layout set)', () => {
+  const layers = [
+    { id: 'street-track', type: 'line', paint: { 'line-color': 'white', 'line-opacity': 0.5 }, layout: {} },
+    { id: 'bridge-street-track', type: 'line', paint: { 'line-color': 'white' }, layout: {} },
+    { id: 'street-track:outline', type: 'line', paint: { 'line-color': 'grey' }, layout: {} },
+    { id: 'street-minor', type: 'line', paint: { 'line-color': 'white' } }
+  ];
+  const builder = { osm: () => ({ version: 8, sources: {}, layers: JSON.parse(JSON.stringify(layers)) }) };
+  const overrides = [
+    { layers: '^(bridge-)?street-track$', paint: { 'line-color': '#114021', 'line-opacity': 1 } },
+    { layers: '^street-track:outline$', layout: { visibility: 'none' } },
+    { layers: '^street-minor$', minzoom: 9 }
+  ];
+  const { map } = loadAdapter({ BG_CURRENT: 'vt', SYS_LOCALE: 'fr-FR', VersaTilesStyle: builder,
+    resolveBg: () => ({ vector: true, styleUrl: 'https://osm/colorful.json', versatiles: { builder: 'osm', overrides, options: { theme: 'colorful' } } }) });
+  const byId = {};
+  map.opts.style.layers.forEach((l) => { byId[l.id] = l; });
+  assert.equal(byId['street-track'].paint['line-color'], '#114021');
+  assert.equal(byId['street-track'].paint['line-opacity'], 1);
+  assert.equal(byId['bridge-street-track'].paint['line-color'], '#114021');
+  assert.equal(byId['street-track:outline'].layout.visibility, 'none');
+  assert.equal(byId['street-minor'].paint['line-color'], 'white');
+  assert.equal(byId['street-minor'].minzoom, 9);
+});
+
+test('VersaTiles base map: label halos thinned and sharpened by the entry\'s labelHalo', () => {
+  const layers = [
+    { id: 'label-place-town', type: 'symbol', paint: { 'text-halo-width': 2, 'text-halo-blur': 1 } },
+    { id: 'label-street-primary', type: 'symbol', paint: { 'text-halo-width': ['interpolate', ['linear'], ['zoom'], 12, 1, 16, 2] } },
+    { id: 'poi-shop', type: 'symbol', paint: {} },
+    { id: 'street-primary', type: 'line', paint: { 'line-width': 3 } }
+  ];
+  const builder = { osm: () => ({ version: 8, sources: {}, layers: JSON.parse(JSON.stringify(layers)) }) };
+  const { map } = loadAdapter({ BG_CURRENT: 'vt', SYS_LOCALE: 'fr-FR', VersaTilesStyle: builder,
+    resolveBg: () => ({ vector: true, styleUrl: 'https://osm/colorful.json', versatiles: { builder: 'osm', labelHalo: { width: 0.5, blur: 0 }, options: { theme: 'colorful' } } }) });
+  const byId = {};
+  map.opts.style.layers.forEach((l) => { byId[l.id] = l; });
+  assert.equal(byId['label-place-town'].paint['text-halo-width'], 1);
+  assert.equal(byId['label-place-town'].paint['text-halo-blur'], 0);
+  assert.deepEqual(byId['label-street-primary'].paint['text-halo-width'], ['interpolate', ['linear'], ['zoom'], 12, 0.5, 16, 1]);
+  assert.equal(byId['label-street-primary'].paint['text-halo-blur'], 0);
+  assert.equal(byId['poi-shop'].paint['text-halo-width'], undefined);
+  assert.equal(byId['street-primary'].paint['line-width'], 3);
+});
+
+test('VersaTiles base map: the place and region names styled by the entry\'s labels, the others kept', () => {
+  const layers = [
+    { id: 'label-place-town', type: 'symbol', 'source-layer': 'place_labels',
+      layout: { 'text-font': ['noto_sans_regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 8, 10, 12, 20] },
+      paint: { 'text-color': '#333344', 'text-halo-color': '#ffffff', 'text-halo-width': 2, 'text-halo-blur': 1 } },
+    { id: 'label-boundary-state', type: 'symbol', 'source-layer': 'boundary_labels',
+      layout: { 'text-font': ['noto_sans_regular'], 'text-size': 12 }, paint: { 'text-halo-width': 2 } },
+    { id: 'label-street-primary', type: 'symbol', 'source-layer': 'street_labels',
+      layout: { 'text-font': ['noto_sans_regular'], 'text-size': 10 }, paint: { 'text-color': '#666666', 'text-halo-width': 2 } }
+  ];
+  const builder = { osm: () => ({ version: 8, sources: {}, layers: JSON.parse(JSON.stringify(layers)) }) };
+  const labels = { color: '#141414', halo: 'rgba(255, 255, 255, 0.3)', haloWidth: 1.3, regionHaloWidth: 1, haloBlur: 0.8, bold: true, size: 1.15 };
+  const { map } = loadAdapter({ BG_CURRENT: 'vt', SYS_LOCALE: 'fr-FR', VersaTilesStyle: builder,
+    resolveBg: () => ({ vector: true, styleUrl: 'https://osm/colorful.json', versatiles: { builder: 'osm', labels, options: { theme: 'colorful' } } }) });
+  const byId = {};
+  map.opts.style.layers.forEach((l) => { byId[l.id] = l; });
+  const town = byId['label-place-town'];
+  assert.equal(town.paint['text-color'], '#141414');
+  assert.equal(town.paint['text-halo-color'], 'rgba(255, 255, 255, 0.3)');
+  assert.equal(town.paint['text-halo-width'], 1.3);
+  assert.equal(town.paint['text-halo-blur'], 0.8);
+  assert.deepEqual(town.layout['text-font'], ['noto_sans_bold']);
+  assert.deepEqual(town.layout['text-size'], ['interpolate', ['linear'], ['zoom'], 8, 11.5, 12, 23]);
+  assert.equal(byId['label-boundary-state'].paint['text-halo-width'], 1);
+  assert.equal(byId['label-boundary-state'].layout['text-size'], 13.8);
+  assert.equal(byId['label-street-primary'].paint['text-color'], '#666666');
+  assert.deepEqual(byId['label-street-primary'].layout['text-font'], ['noto_sans_regular']);
+});
+
+test('VersaTiles base map: the ready-made style without the builder, and local names for Chinese', () => {
+  const none = loadAdapter({ BG_CURRENT: 'vt', SYS_LOCALE: 'fr-FR',
+    resolveBg: () => ({ vector: true, styleUrl: 'https://vt/muted/style.json', versatiles: { builder: 'osm', options: { theme: 'muted' } } }) });
+  assert.equal(none.map.opts.style, 'https://vt/muted/style.json');
+  const calls = [];
+  loadAdapter({ BG_CURRENT: 'vt', SYS_LOCALE: 'zh-CN', VersaTilesStyle: vtBuilder(calls),
+    resolveBg: () => ({ vector: true, styleUrl: 'https://vt/muted/style.json', versatiles: { builder: 'osm', options: { theme: 'muted' } } }) });
+  assert.equal(calls[0][1].text.language, 'local');
+});
+
+test('names from another style: none fetched when the style has its own', async () => {
+  const { fetched } = extrasHarness({ vector: true, styleUrl: 'https://sat/style.json', namesFrom: 'https://osm/colorful.json' }, [
+    { id: 'satellite', type: 'raster' },
+    { id: 'label-place-city', type: 'symbol', 'source-layer': 'place_labels', layout: { 'text-field': ['get', 'name'] } }
+  ], () => Promise.resolve({ ok: true, json: () => Promise.resolve({ sources: {}, layers: [] }) }));
+  await tick();
+  assert.deepEqual(fetched.filter((u) => /colorful/.test(u)), []);
+});
+
+test('a base map without the cycling flag is left as it is', () => {
+  const { map } = extrasHarness({ vector: true, styleUrl: 'https://osm/colorful.json' }, [
+    { id: 'way-cycleway', type: 'line', paint: { 'line-color': 'white' } }
+  ]);
+  assert.equal(map.getLayer('way-cycleway').paint['line-color'], 'white');
+  assert.equal(map.getLayer('base-cycle-routes'), undefined);
+});
+
+test('satellite base map: the names of another style go over it, lifted like the style\'s own', async () => {
+  const names = {
+    sources: { 'versatiles-shortbread': { type: 'vector', tiles: ['https://osm/{z}/{x}/{y}.mvt'] } },
+    layers: [
+      { id: 'water', type: 'fill', source: 'versatiles-shortbread', 'source-layer': 'water_polygons' },
+      { id: 'label-street-primary', type: 'symbol', source: 'versatiles-shortbread', 'source-layer': 'street_labels' },
+      { id: 'label-place-city', type: 'symbol', source: 'versatiles-shortbread', 'source-layer': 'place_labels', layout: { 'text-field': ['get', 'name'] }, paint: { 'text-color': 'black' } },
+      { id: 'label-boundary-country-large', type: 'symbol', source: 'versatiles-shortbread', 'source-layer': 'boundary_labels', layout: { 'text-field': ['get', 'name'] } }
+    ]
+  };
+  const { adapter, map, fetched } = extrasHarness({ vector: true, dark: true, styleUrl: 'https://sat/style.json', namesFrom: 'https://osm/colorful.json' },
+    [{ id: 'satellite', type: 'raster' }],
+    () => Promise.resolve({ ok: true, json: () => Promise.resolve(names) }));
+  await tick(); await tick();
+  assert.ok(fetched.includes('https://osm/colorful.json'));
+  assert.equal(map.getSource('names-versatiles-shortbread').tiles[0], 'https://osm/{z}/{x}/{y}.mvt');
+  assert.equal(map.getLayer('names-label-place-city').source, 'names-versatiles-shortbread');
+  assert.ok(map.getLayer('names-label-boundary-country-large'));
+  assert.equal(map.getLayer('names-label-street-primary'), undefined);
+  assert.equal(map.getLayer('names-water'), undefined);
+  adapter.setLines('pressure', true);
+  map.addLayer({ id: 'lv-pres-gl', type: 'custom' }, undefined);
+  adapter.restack();
+  const ids = map.getLayersOrder();
+  assert.ok(ids.indexOf('names-label-place-city') > ids.indexOf('lv-pres-gl'), ids.join());
+  assert.equal(map.getLayer('names-label-place-city').paint['text-color'], '#8f8f8f');
+});
+
+test('base names: a vector base map with names of its own needs no city file', async () => {
+  const { adapter, fetched } = labelsHarness();
+  adapter.setLines('pressure', true);
+  adapter.redrawCities();
+  await tick(); await tick();
+  assert.deepEqual(fetched.filter((u) => /places/.test(u)), []);
+  assert.equal(adapter.citiesState(), null);
 });

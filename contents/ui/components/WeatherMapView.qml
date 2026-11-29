@@ -44,7 +44,7 @@ Item {
 
     readonly property double lat: weatherRoot ? (Plasmoid.configuration.latitude || 0) : 0
     readonly property double lon: weatherRoot ? (Plasmoid.configuration.longitude || 0) : 0
-    readonly property int initialZoom: Math.min(12, Plasmoid.configuration.radarZoom || 7)
+    readonly property int initialZoom: Math.min(13, Plasmoid.configuration.radarZoom || 7)
     readonly property int colorScheme: Plasmoid.configuration.librewxrColorScheme !== undefined ? Plasmoid.configuration.librewxrColorScheme : 10
     readonly property bool arrowsOn: Plasmoid.configuration.librewxrArrows === true
     // Frame-rate budget of the wind from the settings: [base fps, ceiling fps].
@@ -177,6 +177,15 @@ Item {
     // active. The Dark map switch is locked while one is selected, since
     // toggling it would have no visible effect on the map.
     readonly property bool darkMapLocked: radarRoot.mapBackground !== "auto"
+    // Whether the base map's own names can go over the color layers: a
+    // vector one only (a raster one has them in the picture).
+    readonly property bool mapNamesLiftable: {
+        var l = backgroundChoices.list;
+        for (var i = 0; i < l.length; ++i)
+            if (l[i].id === radarRoot.mapBackground)
+                return !!l[i].vector;
+        return false;
+    }
 
     // A manual "Dark map" toggle only sticks until the Plasma theme itself
     // actually changes - at that point the override is cleared so the map
@@ -513,6 +522,20 @@ Item {
     // saved once it is let go.
     property int panelOpacity: Plasmoid.configuration.weatherMapPanelOpacity
     property int panelBlur: Plasmoid.configuration.weatherMapPanelBlur
+    // Whether the base map is a dark one (its entry's `dark`, "auto" resolved
+    // by the theme).
+    readonly property bool mapIsDark: {
+        var l = backgroundChoices.list;
+        for (var i = 0; i < l.length; ++i)
+            if (l[i].id === radarRoot.mapBackground)
+                return !!l[i].dark;
+        return radarRoot.mapTheme === "dark";
+    }
+    // The tint under the controls over the map: the user's; over a map of
+    // the other tone than the theme's (a light map under a dark theme, or
+    // the reverse), where a thinner one turns to a middle grey the theme's
+    // text and icons are lost on, the slider runs from 60 to 100 % instead.
+    readonly property int panelAlpha: mapIsDark !== isDark ? Math.round(60 + 0.4 * panelOpacity) : panelOpacity
     // What the menus blur under them, as the page does under the column and the bar.
     readonly property Item menuStage: mapStage
     function setPanelOpacity(v, save) {

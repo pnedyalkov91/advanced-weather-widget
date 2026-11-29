@@ -4,7 +4,7 @@
 var config = {
   apiFixed: API_BASE,
   strings: STRINGS,
-  view: { lat: LAT, lon: LON, zoom: INIT_ZOOM, maxZoom: 12 },
+  view: { lat: LAT, lon: LON, zoom: INIT_ZOOM, maxZoom: 13 },
   layerMode: ACTIVE_LAYER,                      // 'radar' | 'satellite' | 'both'
   colorScheme: CURRENT_COLOR,                   // clamped 0..12
   cells: CELLS_INIT,                            // 'light' | 'dark' | '' (URL)

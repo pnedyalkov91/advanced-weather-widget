@@ -46,3 +46,20 @@ the night side. Made by
 2016, grey, 3 km (`BlackMarble_2016_3km_gray.jpg`, 13500 x 6750, Suomi NPP
 VIIRS), public domain
 (https://earthobservatory.nasa.gov/features/NightLights).
+
+# VersaTiles style builder
+
+`versatiles-style.js`: `@versatiles/style` 9.1.3, the browser bundle of the
+release (https://github.com/versatiles-org/versatiles-style/releases/tag/v9.1.3).
+The radar map builds its VersaTiles base maps with it (`VersaTilesStyle.osm()`,
+`VersaTilesStyle.satellite()`), with the labels in the widget's language.
+
+License: MIT (https://github.com/versatiles-org/versatiles-style).
+
+# Contour lines
+
+`maplibre-contour.js`: maplibre-contour 0.1.1 (`dist/index.min.js`), which
+draws contour lines in the page from the same elevation tiles as the relief,
+for the base maps that ask for them (CyclOSM). BSD-3-Clause, Michael Barry
+and contributors, license text in `maplibre-contour.LICENSE`
+(https://github.com/onthegomap/maplibre-contour).

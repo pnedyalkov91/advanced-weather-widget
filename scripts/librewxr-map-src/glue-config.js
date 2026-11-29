@@ -8,11 +8,11 @@ function paramNum(name, fallback) {
   return isNaN(v) ? fallback : v;
 }
 
-// Contract defaults: lat/lon (0), zoom (7 clamped 3..12), server, hour12,
+// Contract defaults: lat/lon (0), zoom (7 clamped 3..13), server, hour12,
 // locale, strings, bglist, bg, layer, color (rounded 0..12), arrows, theme.
 var LAT = paramNum('lat', 0);
 var LON = paramNum('lon', 0);
-var INIT_ZOOM = Math.max(3, Math.min(12, paramNum('zoom', 7)));
+var INIT_ZOOM = Math.max(3, Math.min(13, paramNum('zoom', 7)));
 var API_BASE = PARAMS.get('server') || 'https://api.librewxr.net';
 var HOUR12 = PARAMS.get('hour12') === '1';
 var SYS_LOCALE = PARAMS.get('locale') || undefined;
@@ -60,7 +60,8 @@ var FALLBACK_BG = {
 
 function resolveBg(id, theme) {
   if (id === 'auto') {
-    var themed = bgEntry(theme === 'dark' ? 'openfreemap-dark' : 'osm-standard');
+    var themed = bgEntry(theme === 'dark' ? 'openfreemap-dark' : 'openfreemap-liberty-relief') ||
+      (theme === 'dark' ? null : bgEntry('osm-standard'));
     return themed || FALLBACK_BG[theme] || FALLBACK_BG.dark;
   }
   return bgEntry(id) || FALLBACK_BG[theme] || FALLBACK_BG.dark;

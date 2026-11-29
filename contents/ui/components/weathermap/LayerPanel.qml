@@ -55,13 +55,13 @@ Rectangle {
     // See-through as the widget's frame: the page blurs the map under it.
     // The Plasma look takes the theme's frame, its edge on the map's side;
     // the clean look a plain tint and a thin line.
-    color: panel.map.ownControls ? Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, panel.map.panelOpacity / 100) : "transparent"
+    color: panel.map.ownControls ? Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, panel.map.panelAlpha / 100) : "transparent"
     KSvg.FrameSvgItem {
         visible: !panel.map.ownControls
         anchors.fill: parent
         imagePath: "widgets/background"
         enabledBorders: KSvg.FrameSvg.LeftBorder
-        opacity: panel.map.panelOpacity / 100
+        opacity: panel.map.panelAlpha / 100
     }
     Rectangle { visible: panel.map.ownControls; width: 1; height: parent.height; color: panel.tint(0.10) }
     // The column lies over the map: a click, a drag, a wheel or the hand
@@ -625,6 +625,8 @@ Rectangle {
                         MapSwitch {
                             own: panel.map.ownControls
                             text: i18n("City names")
+                            // Raster base maps have their names in the picture.
+                            enabled: panel.map.mapNamesLiftable
                             checked: panel.map.mapCitiesOn
                             onToggled: {
                                 panel.map.setMapCities(checked);

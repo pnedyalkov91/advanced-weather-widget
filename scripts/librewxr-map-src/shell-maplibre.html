@@ -49,6 +49,17 @@
     <script type="importmap">
       { "imports": { "@openmeteo/file-format-wasm": "./vendor/om_file_format.web.js" } }
     </script>
+    <!--
+      VersaTiles' style builder (vendor/, MIT): makes the VersaTiles base maps
+      in the page, in the widget's language. The page falls back to their
+      ready-made style.json when it is missing.
+    -->
+    <script src="./vendor/versatiles-style.js"></script>
+    <!--
+      maplibre-contour (vendor/, BSD-3-Clause): contour lines worked out in
+      the page from the elevation tiles, for the maps that show them.
+    -->
+    <script src="./vendor/maplibre-contour.js"></script>
     <style>
 /*__VIEWER_CSS__*/
 /*__WIDGET_OVERRIDES_CSS__*/
