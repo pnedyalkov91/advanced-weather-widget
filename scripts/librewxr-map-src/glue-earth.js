@@ -644,6 +644,37 @@ var WidgetEarth = (function () {
     return own === undefined || own === null ? clause : ['all', own, clause];
   }
 
+  /** The opacity of names fading toward the edge of the globe: whole
+      within `inner` m of `lonLat`, none at `outer` m (MapLibre's
+      `distance`). */
+  function edgeFade(lonLat, inner, outer) {
+    return ['interpolate', ['linear'], ['distance', { type: 'Point', coordinates: [lonLat[0], lonLat[1]] }], inner, 1, outer, 0];
+  }
+
+  /** A layer's own text opacity times a fade: a number times it, a zoom
+      curve with each stop times it (the zoom must stay on top), the fade
+      alone without one; one driven by the data already as it is. */
+  function fadeOpacity(own, fade) {
+    if (!fade) return own;
+    if (own === undefined || own === null || own === 1) return fade;
+    if (typeof own === 'number') return ['*', own, fade];
+    var times = function (v) { return typeof v === 'number' ? ['*', v, fade] : null; };
+    var out, i;
+    if (Array.isArray(own) && /^interpolate/.test(own[0]) && Array.isArray(own[2]) && own[2][0] === 'zoom') {
+      out = own.slice(0, 3);
+      for (i = 3; i + 1 < own.length; i += 2) { var v = times(own[i + 1]); if (!v) return own; out.push(own[i], v); }
+      return out;
+    }
+    if (Array.isArray(own) && own[0] === 'step' && Array.isArray(own[1]) && own[1][0] === 'zoom') {
+      var first = times(own[2]);
+      if (!first) return own;
+      out = [own[0], own[1], first];
+      for (i = 3; i + 1 < own.length; i += 2) { var w = times(own[i + 1]); if (!w) return own; out.push(own[i], w); }
+      return out;
+    }
+    return own;
+  }
+
   /** A layout value of a style at a zoom: a number, zoom stops, or an
       `interpolate` (taken as linear) or `step` on the zoom; `fallback` for
       anything else (data driven). */
@@ -730,6 +761,7 @@ var WidgetEarth = (function () {
   return {
     cityLanguage: cityLanguage, layoutLabels: layoutLabels, zoomValue: zoomValue, labelBox: labelBox,
     vectorLatLon: vectorLatLon, nameEdgeRadius: nameEdgeRadius, edgeFilter: edgeFilter, unwrapEdgeFilter: unwrapEdgeFilter,
+    edgeFade: edgeFade, fadeOpacity: fadeOpacity,
     gmst: gmst, sublunarPoint: sublunarPoint, placeVector: placeVector, moonPhase: moonPhase,
     camera: camera, projectDir: projectDir, earthRadiusPx: earthRadiusPx,
     cameraPosition: cameraPosition, projectPoint: projectPoint, moonView: moonView, renderMoon: renderMoon,

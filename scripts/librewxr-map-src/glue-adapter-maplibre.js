@@ -981,13 +981,18 @@ var WidgetMapLibreAdapter = function (maplibregl) {
   // base map's own being drawn for the bare map (grey on the dark one).
   // Raster base maps have their names in the picture, under the colors: the
   // page's own names (below) stand in for them there.
-  var baseLabels = null;   // id -> its paint and layout as the style had them; null before a style
+  var baseLabels = null, baseLabelsKey = null;   // id -> its paint and layout as the style had them; null before a style
   // The town, region and country names: `place` in the OpenMapTiles schema
   // (OpenFreeMap), `place_labels` and `boundary_labels` in Shortbread (OSM,
   // VersaTiles).
   var BASE_LABEL_SOURCES = { place: true, place_labels: true, boundary_labels: true };
   function collectBaseLabels() {
+    // Collected again on the same style (names added from another one): the
+    // layers already known keep their own opacity and filter, not the fade
+    // set on them since.
+    var prev = baseLabels && baseLabelsKey === appliedKey ? baseLabels : {};
     baseLabels = {};
+    baseLabelsKey = appliedKey;
     var style = map.getStyle(), layers = (style && style.layers) || [];
     var lang = labelLanguage();
     layers.forEach(function (l) {
@@ -996,8 +1001,8 @@ var WidgetMapLibreAdapter = function (maplibregl) {
       baseLabels[l.id] = { color: p['text-color'], halo: p['text-halo-color'], haloWidth: p['text-halo-width'],
         haloBlur: p['text-halo-blur'] !== undefined ? p['text-halo-blur'] : 0,
         font: lay['text-font'], size: lay['text-size'],
-        opacity: p['text-opacity'], visibility: lay.visibility || 'visible',
-        filter: WidgetEarth.unwrapEdgeFilter(l.filter),
+        opacity: prev[l.id] ? prev[l.id].opacity : p['text-opacity'], visibility: lay.visibility || 'visible',
+        filter: prev[l.id] ? prev[l.id].filter : WidgetEarth.unwrapEdgeFilter(l.filter),
         // The regions (Grand Est, Bavaria...) a step back from the towns.
         region: /state|province|region/i.test(l.id) };
       // In the widget's language where the tiles have it: name:fr, name:bg...
@@ -1241,7 +1246,8 @@ var WidgetMapLibreAdapter = function (maplibregl) {
         map.setLayoutProperty(id, 'text-font', strong && !dark ? o.font.map(function (f) { return String(f).replace(/regular/i, 'bold'); }) : o.font);
       }
       if (o.size !== undefined) map.setLayoutProperty(id, 'text-size', strong ? scaleWidth(o.size, grow) : o.size);
-      map.setPaintProperty(id, 'text-opacity', strong && o.region ? 0.6 : o.opacity);
+      o.shown = strong && o.region ? 0.6 : o.opacity;
+      map.setPaintProperty(id, 'text-opacity', WidgetEarth.fadeOpacity(o.shown, nameFade));
       // The city-names switch off: no names over the colors.
       map.setLayoutProperty(id, 'visibility', over && !citiesShown ? 'none' : o.visibility);
     }
@@ -1327,15 +1333,18 @@ var WidgetMapLibreAdapter = function (maplibregl) {
     return { pu: [pos[0] / dist, pos[1] / dist, pos[2] / dist], limb: earthR / dist, edge: edge, mid: mid };
   }
 
-  // The names of the base map on the globe, left out near its edge, where
-  // they are crushed against it: those past NAME_EDGE of the globe's
-  // radius on screen (MapLibre's `distance`, a filter on each layer of
-  // names, set again when the map stops). Only while the edge is on
-  // screen; flat, the layers' own filters.
-  var NAME_EDGE = 0.85, nameEdgeKey = null;
+  // The names of the base map on the globe, faded out toward its edge,
+  // where they would be crushed against it: whole within NAME_FADE[0] of
+  // the globe's radius on screen, gone at NAME_FADE[1] and left out past
+  // it (MapLibre's `distance`, in each layer's opacity and filter). Set
+  // again while the globe turns, at most every NAME_FADE_MS (each change
+  // lays the names' tiles out again in the worker), and when it stops.
+  // Only while the edge is on screen; flat, the layers' own.
+  var NAME_FADE = [0.55, 0.8], NAME_FADE_MS = 250, nameEdgeKey = null, nameFade = null, nameEdgeTimer = null;
   function applyNameEdge() {
+    if (nameEdgeTimer) { clearTimeout(nameEdgeTimer); nameEdgeTimer = null; }
     if (!map || !styleReady || !baseLabels || typeof map.setFilter !== 'function') return;
-    var key = 'off', center = null, radius = 0;
+    var key = 'off', center = null, outer = 0, inner = 0;
     if (projection === 'globe') {
       var ns = nearSide(), box = map.getContainer();
       // The edge on screen: closer to the globe's middle than the farthest corner.
@@ -1343,18 +1352,26 @@ var WidgetMapLibreAdapter = function (maplibregl) {
                          Math.hypot(ns.mid.x, box.clientHeight - ns.mid.y), Math.hypot(box.clientWidth - ns.mid.x, box.clientHeight - ns.mid.y));
       if (ns.edge < far) {
         var ll = WidgetEarth.vectorLatLon(ns.pu);
-        center = [ll.lon, ll.lat];
-        radius = Math.round(WidgetEarth.nameEdgeRadius(ns.limb, NAME_EDGE));
-        key = center[0].toFixed(2) + ',' + center[1].toFixed(2) + ',' + Math.round(radius / 1000);
+        center = [Math.round(ll.lon * 100) / 100, Math.round(ll.lat * 100) / 100];
+        inner = Math.round(WidgetEarth.nameEdgeRadius(ns.limb, NAME_FADE[0]));
+        outer = Math.round(WidgetEarth.nameEdgeRadius(ns.limb, NAME_FADE[1]));
+        key = center.join(',') + ',' + Math.round(outer / 1000);
       }
     }
     if (key === nameEdgeKey) return;
     nameEdgeKey = key;
+    nameFade = center ? WidgetEarth.edgeFade(center, inner, outer) : null;
     for (var id in baseLabels) {
       if (!map.getLayer(id)) continue;
-      var own = baseLabels[id].filter;
-      map.setFilter(id, center ? WidgetEarth.edgeFilter(own, center, radius) : (own === undefined ? null : own));
+      var o = baseLabels[id];
+      map.setFilter(id, center ? WidgetEarth.edgeFilter(o.filter, center, outer) : (o.filter === undefined ? null : o.filter));
+      map.setPaintProperty(id, 'text-opacity', WidgetEarth.fadeOpacity(o.shown !== undefined ? o.shown : o.opacity, nameFade));
     }
+  }
+  /** While the globe turns: the fade follows, a few times a second. */
+  function nameEdgeSoon() {
+    if (nameEdgeTimer || projection !== 'globe') return;
+    nameEdgeTimer = setTimeout(function () { nameEdgeTimer = null; applyNameEdge(); }, NAME_FADE_MS);
   }
 
   function drawCitiesSoon() {
@@ -2167,6 +2184,7 @@ var WidgetMapLibreAdapter = function (maplibregl) {
       map.on('movestart', function () { holdHiddenFrames(true); });
       map.on('moveend', function () { holdHiddenFrames(false); applyNameEdge(); });
       map.on('resize', applyNameEdge);
+      map.on('move', nameEdgeSoon);
       map.on('resize', fitMinZoom);
       map.on('move', drawSpaceSoon);
       map.on('resize', drawSpaceSoon);

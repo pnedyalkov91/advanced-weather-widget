@@ -707,3 +707,21 @@ test('edgeFilter / unwrapEdgeFilter: the distance added to a filter, and taken o
   const all = ['all', own, ['==', ['get', 'rank'], 1]];
   assert.deepEqual(E.unwrapEdgeFilter(all), all);
 });
+
+test('edgeFade / fadeOpacity: the names fading toward the edge, times the layer\'s own opacity', () => {
+  const fade = E.edgeFade([-15, 25], 5000000, 7000000);
+  assert.deepEqual(fade, ['interpolate', ['linear'], ['distance', { type: 'Point', coordinates: [-15, 25] }], 5000000, 1, 7000000, 0]);
+  // No opacity of its own, or a plain 1: the fade alone.
+  assert.deepEqual(E.fadeOpacity(undefined, fade), fade);
+  assert.deepEqual(E.fadeOpacity(1, fade), fade);
+  assert.deepEqual(E.fadeOpacity(0.6, fade), ['*', 0.6, fade]);
+  // By zoom: each stop times the fade, the zoom kept on top.
+  assert.deepEqual(E.fadeOpacity(['interpolate', ['linear'], ['zoom'], 3, 0, 4, 1], fade),
+    ['interpolate', ['linear'], ['zoom'], 3, ['*', 0, fade], 4, ['*', 1, fade]]);
+  assert.deepEqual(E.fadeOpacity(['step', ['zoom'], 0, 5, 1], fade), ['step', ['zoom'], ['*', 0, fade], 5, ['*', 1, fade]]);
+  // No fade: the layer's own.
+  assert.equal(E.fadeOpacity(0.6, null), 0.6);
+  // Anything else (data driven already): left as it is.
+  const own = ['get', 'o'];
+  assert.deepEqual(E.fadeOpacity(own, fade), own);
+});
