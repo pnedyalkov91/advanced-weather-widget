@@ -60,7 +60,7 @@ var FALLBACK_BG = {
 
 function resolveBg(id, theme) {
   if (id === 'auto') {
-    var themed = bgEntry(theme === 'dark' ? 'openfreemap-dark' : 'openfreemap-liberty-relief') ||
+    var themed = bgEntry(theme === 'dark' ? 'osm-eclipse' : 'openfreemap-liberty-relief') ||
       (theme === 'dark' ? null : bgEntry('osm-standard'));
     return themed || FALLBACK_BG[theme] || FALLBACK_BG.dark;
   }

@@ -449,7 +449,7 @@ function normalizeMapBackground(id) {
  */
 function resolveMapBackground(id, themeHint) {
     if (id === AUTO_MAP_BACKGROUND)
-        return MAP_BACKGROUNDS[themeHint === "dark" ? "openfreemap-dark"
+        return MAP_BACKGROUNDS[themeHint === "dark" ? "osm-eclipse"
                                : themeHint === "light" ? "openfreemap-liberty-relief" : DEFAULT_MAP_BACKGROUND];
     return MAP_BACKGROUNDS[normalizeMapBackground(id)] || MAP_BACKGROUNDS[DEFAULT_MAP_BACKGROUND];
 }

@@ -159,9 +159,9 @@ Item {
     }
 
     // ── Base map background ──────────────────────────────────────────────
-    // "auto" keeps the theme-driven pair this map uses (OSM in light,
-    // OpenFreeMap Dark in dark); any other id pins one background
-    // regardless of the theme. The page re-resolves "auto" itself on theme
+    // "auto" keeps the theme-driven pair this map uses (OpenFreeMap Liberty
+    // with relief in light, OSM Eclipse in dark); any other id pins one
+    // background regardless of the theme. The page re-resolves "auto" itself on theme
     // switches, so themeHint only seeds the initial load.
     readonly property string mapBackground: backgroundChoices.normalize(Plasmoid.configuration.mapBackground)
     /** Set while the in-map picker is what changed the background. */
