@@ -489,6 +489,11 @@ var WidgetMapLibreAdapter = function (maplibregl) {
   // 16 by default: the animation preloads a few hundred tiles at once,
   // and a server over HTTP/2 takes more in parallel.
   if (maplibregl.setMaxParallelImageRequests) maplibregl.setMaxParallelImageRequests(32);
+  // MapLibre lays the vector tiles out in a single worker outside Safari.
+  // Two bring the base map up about a fifth sooner (1.8 s to 1.45 s, warm
+  // cache); more gain nothing and cost some 350 MB each. Set before the
+  // map is made: the workers start with the first one.
+  if (maplibregl.setWorkerCount) maplibregl.setWorkerCount(2);
   maplibregl.addProtocol('lvshade', function (params) {
     var m = /^lvshade:\/\/\d+\/(\d+)\/(\d+)\/(\d+)/.exec(params.url);
     var img = WidgetEarth.shadeTile(shade.sun, { z: +m[1], x: +m[2], y: +m[3] }, SHADE_TILE,

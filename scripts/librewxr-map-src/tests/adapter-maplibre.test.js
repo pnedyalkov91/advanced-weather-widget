@@ -103,11 +103,12 @@ function loadAdapter(globals, opts = {}) {
   vm.runInNewContext(src + '\nthis.WidgetMapLibreAdapter = WidgetMapLibreAdapter;', ctx);
   const protocols = {};
   const markers = [];
-  const parallel = { n: 16 };
+  const parallel = { n: 16, workers: 1 };
   const maplibregl = {
     Map: function (opts) { map = new FakeMap(); map.opts = opts; return map; },
     addProtocol: (name, handler) => { protocols[name] = handler; },
     setMaxParallelImageRequests: (n) => { parallel.n = n; },
+    setWorkerCount: (n) => { parallel.workers = n; },
     NavigationControl: function () {},
     AttributionControl: function (opts) { this.opts = opts || {}; },
     Marker: function () {
@@ -1221,6 +1222,11 @@ test('a local server is reached under several names, six connections each; a rem
 test('MapLibre may load 32 images at once, not 16', () => {
   const { parallel } = loadAdapter();
   assert.equal(parallel.n, 32);
+});
+
+test('MapLibre lays the vector tiles out in two workers, not one', () => {
+  const { parallel } = loadAdapter();
+  assert.equal(parallel.workers, 2);
 });
 
 const order = (map) => map.getLayersOrder();
