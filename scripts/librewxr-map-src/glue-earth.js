@@ -603,6 +603,60 @@ var WidgetEarth = (function () {
       it keeps `gap` px of air from the screen's edges, from the names placed
       before it and from their dots. A place with no room is left out, its dot
       too. Returns [{ i, x, y }]: the item, and the top left of its name. */
+  /** A layout value of a style at a zoom: a number, zoom stops, or an
+      `interpolate` (taken as linear) or `step` on the zoom; `fallback` for
+      anything else (data driven). */
+  function zoomValue(v, zoom, fallback) {
+    if (typeof v === 'number') return v;
+    var pairs = null, step = false, i;
+    if (v && Array.isArray(v.stops)) {
+      pairs = v.stops;
+    } else if (Array.isArray(v) && (v[0] === 'interpolate' || v[0] === 'interpolate-hcl' || v[0] === 'interpolate-lab') &&
+               Array.isArray(v[2]) && v[2][0] === 'zoom') {
+      pairs = [];
+      for (i = 3; i + 1 < v.length; i += 2) pairs.push([v[i], v[i + 1]]);
+    } else if (Array.isArray(v) && v[0] === 'step' && Array.isArray(v[1]) && v[1][0] === 'zoom') {
+      step = true;
+      pairs = [[-Infinity, v[2]]];
+      for (i = 3; i + 1 < v.length; i += 2) pairs.push([v[i], v[i + 1]]);
+    }
+    if (!pairs || !pairs.length) return fallback;
+    for (i = 0; i < pairs.length; i++) if (typeof pairs[i][1] !== 'number') return fallback;
+    if (zoom <= pairs[0][0]) return pairs[0][1];
+    for (i = 1; i < pairs.length; i++) {
+      if (zoom < pairs[i][0]) {
+        if (step) return pairs[i - 1][1];
+        var a = pairs[i - 1], b = pairs[i], t = (zoom - a[0]) / (b[0] - a[0]);
+        return a[1] + t * (b[1] - a[1]);
+      }
+    }
+    return pairs[pairs.length - 1][1];
+  }
+
+  /** The box a name takes on screen, { x0, y0, x1, y1 } px: its point
+      (x, y), its text `textWidth` px wide on one line, and its layout
+      (size px, anchor, offset in ems, maxWidth in ems, variable anchors
+      with their radial offset in ems, the first one taken). Broken on as
+      many lines as its max width asks, 1.2 em each, as MapLibre does. */
+  function labelBox(lay, x, y, textWidth) {
+    var s = lay.size || 14, maxW = (lay.maxWidth || 10) * s;
+    var lines = Math.max(1, Math.ceil(textWidth / maxW));
+    var w = Math.min(textWidth, maxW), h = lines * s * 1.2;
+    var anchor = lay.anchor || 'center', dx = 0, dy = 0;
+    if (Array.isArray(lay.variable) && lay.variable.length) {
+      anchor = lay.variable[0];
+      var r = (lay.radial || 0) * s;
+      if (/top/.test(anchor)) dy = r; else if (/bottom/.test(anchor)) dy = -r;
+      if (/left/.test(anchor)) dx = r; else if (/right/.test(anchor)) dx = -r;
+    } else if (Array.isArray(lay.offset)) {
+      dx = (lay.offset[0] || 0) * s; dy = (lay.offset[1] || 0) * s;
+    }
+    var cx = x + dx, cy = y + dy;
+    if (/left/.test(anchor)) cx += w / 2; else if (/right/.test(anchor)) cx -= w / 2;
+    if (/top/.test(anchor)) cy += h / 2; else if (/bottom/.test(anchor)) cy -= h / 2;
+    return { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
+  }
+
   function layoutLabels(items, w, h, gap) {
     var boxes = [], out = [], DOT = 3;
     function free(x0, y0, x1, y1) {
@@ -633,7 +687,7 @@ var WidgetEarth = (function () {
   }
 
   return {
-    cityLanguage: cityLanguage, layoutLabels: layoutLabels,
+    cityLanguage: cityLanguage, layoutLabels: layoutLabels, zoomValue: zoomValue, labelBox: labelBox,
     gmst: gmst, sublunarPoint: sublunarPoint, placeVector: placeVector, moonPhase: moonPhase,
     camera: camera, projectDir: projectDir, earthRadiusPx: earthRadiusPx,
     cameraPosition: cameraPosition, projectPoint: projectPoint, moonView: moonView, renderMoon: renderMoon,

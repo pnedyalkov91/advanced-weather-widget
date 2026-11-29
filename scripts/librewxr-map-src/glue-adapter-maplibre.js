@@ -1223,6 +1223,54 @@ var WidgetMapLibreAdapter = function (maplibregl) {
     }
   }
 
+  // The boxes of the names the map shows now ({ x0, y0, x1, y1 } px), for
+  // the wind to keep off them: it is drawn on its own canvas over the map,
+  // names and all. From the symbols MapLibre placed (the hidden ones are
+  // not returned), measured here; the names along lines (roads, rivers)
+  // are left out.
+  var measureCtx = null;
+  function labelBoxes() {
+    if (!map || !styleReady || typeof map.queryRenderedFeatures !== 'function') return [];
+    var style = map.getStyle(), ids = [];
+    ((style && style.layers) || []).forEach(function (l) {
+      if (l.type === 'symbol' && String(l.id).indexOf('lv-') !== 0 && !(l.layout && l.layout.visibility === 'none')) ids.push(l.id);
+    });
+    if (!ids.length) return [];
+    var feats;
+    try { feats = map.queryRenderedFeatures({ layers: ids }); } catch (e) { return []; }
+    if (!measureCtx) {
+      try { measureCtx = document.createElement('canvas').getContext('2d'); } catch (e) { return []; }
+      if (!measureCtx) return [];
+    }
+    var zoom = map.getZoom(), lang = labelLanguage(), out = [], seen = {};
+    var strings = function (a) { return Array.isArray(a) && a.length && a.every(function (x) { return typeof x === 'string'; }); };
+    for (var i = 0; i < feats.length; i++) {
+      var f = feats[i], g = f.geometry;
+      if (!g || g.type !== 'Point') continue;
+      var pr = f.properties || {}, lay = (f.layer && f.layer.layout) || {};
+      var text = (lang && (pr['name:' + lang] || pr['name_' + lang])) || pr.name || pr.name_en || '';
+      if (!text) continue;
+      text = String(text);
+      if (lay['text-transform'] === 'uppercase') text = text.toUpperCase();
+      var p = map.project(g.coordinates), key = Math.round(p.x) + ',' + Math.round(p.y) + ',' + text;
+      if (seen[key]) continue;   // the same name from two tiles
+      seen[key] = true;
+      var size = WidgetEarth.zoomValue(lay['text-size'], zoom, 14);
+      measureCtx.font = '600 ' + size + 'px "Noto Sans", sans-serif';
+      var tw = measureCtx.measureText(text).width + text.length * WidgetEarth.zoomValue(lay['text-letter-spacing'], zoom, 0) * size;
+      var off = lay['text-offset'];
+      out.push(WidgetEarth.labelBox({
+        size: size,
+        anchor: typeof lay['text-anchor'] === 'string' ? lay['text-anchor'] : undefined,
+        offset: Array.isArray(off) && typeof off[0] === 'number' && typeof off[1] === 'number' ? off : undefined,
+        maxWidth: WidgetEarth.zoomValue(lay['text-max-width'], zoom, 10),
+        variable: strings(lay['text-variable-anchor']) ? lay['text-variable-anchor'] : undefined,
+        radial: WidgetEarth.zoomValue(lay['text-radial-offset'], zoom, 0)
+      }, p.x, p.y, tw));
+    }
+    return out;
+  }
+
   // The names of the big cities over the color layers, which hide those of
   // the base map: drawn by the page on a canvas over the map, from its own
   // file (vendor/places.json.gz, Natural Earth), so they read the same on
@@ -2011,6 +2059,7 @@ var WidgetMapLibreAdapter = function (maplibregl) {
       restack();
     },
     restack: restack,
+    labelBoxes: labelBoxes,
 
     // MapLibre takes no sources or layers before its style has loaded.
     onMapReady: function (cb) {
@@ -2513,6 +2562,8 @@ var WidgetMapLibreAdapter = function (maplibregl) {
     createWindLayer: function (source, openData, dem, options) {
       if (!WidgetWind.createTableWindLayer) return null;
       var Layer = WidgetWind.createTableWindLayer(maplibregl);
+      // The particles kept off the names of the map.
+      options = Object.assign({ labelBoxes: labelBoxes }, options);
       return new Layer(source, openData, dem, options);
     }
   };

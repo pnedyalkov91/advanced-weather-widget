@@ -648,3 +648,29 @@ test('layoutLabels: names beside their dots, the first ones first, none over ano
     assert.ok(o.x >= 0 && o.y >= 0 && o.x + 50 <= 500 && o.y + 14 <= 300);
   }
 });
+
+test('zoomValue: a number, zoom stops, interpolate and step on the zoom', () => {
+  assert.equal(E.zoomValue(12, 5, 14), 12);
+  assert.equal(E.zoomValue({ stops: [[4, 10], [8, 18]] }, 6, 14), 14);
+  assert.equal(E.zoomValue({ stops: [[4, 10], [8, 18]] }, 2, 14), 10);
+  assert.equal(E.zoomValue(['interpolate', ['linear'], ['zoom'], 3, 11, 7, 19], 5, 14), 15);
+  assert.equal(E.zoomValue(['interpolate', ['linear'], ['zoom'], 3, 11, 7, 19], 9, 14), 19);
+  assert.equal(E.zoomValue(['step', ['zoom'], 10, 6, 13, 9, 16], 7, 14), 13);
+  assert.equal(E.zoomValue(['step', ['zoom'], 10, 6, 13], 2, 14), 10);
+  // Anything else (data driven): the fallback.
+  assert.equal(E.zoomValue(['get', 'size'], 5, 14), 14);
+  assert.equal(E.zoomValue(undefined, 5, 14), 14);
+});
+
+test('labelBox: the text box of a name from its anchor and offset', () => {
+  // Centered on its point: 60 px wide, one line of a 10 px font.
+  assert.deepEqual(E.labelBox({ size: 10 }, 100, 50, 60), { x0: 70, y0: 44, x1: 130, y1: 56 });
+  // Hung under its point (anchor top), pushed 1 em lower.
+  assert.deepEqual(E.labelBox({ size: 10, anchor: 'top', offset: [0, 1] }, 100, 50, 60), { x0: 70, y0: 60, x1: 130, y1: 72 });
+  // On the right of its point (anchor left).
+  assert.deepEqual(E.labelBox({ size: 10, anchor: 'left' }, 100, 50, 60), { x0: 100, y0: 44, x1: 160, y1: 56 });
+  // Wider than its max width (10 em): broken on two lines.
+  assert.deepEqual(E.labelBox({ size: 10 }, 100, 50, 150), { x0: 50, y0: 38, x1: 150, y1: 62 });
+  // Variable anchors: the first one, its radial offset away from the point.
+  assert.deepEqual(E.labelBox({ size: 10, variable: ['bottom', 'top'], radial: 0.5 }, 100, 50, 60), { x0: 70, y0: 33, x1: 130, y1: 45 });
+});
