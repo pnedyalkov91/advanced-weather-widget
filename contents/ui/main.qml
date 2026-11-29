@@ -1004,7 +1004,13 @@ PlasmoidItem {
             icon.name: root._isSimpleMode ? "view-list-details-symbolic" : "view-list-icons-symbolic"
             priority: PlasmaCore.Action.HighPriority
             visible: Plasmoid.configuration.headerShowLayoutButton !== false
-            onTriggered: Plasmoid.configuration.widgetLayoutMode = root._isSimpleMode ? "advanced" : "simple"
+            onTriggered: {
+                // Through the popup when it exists, so each mode keeps its popup size.
+                if (root.fullRepresentationItem && root.fullRepresentationItem.switchLayoutMode)
+                    root.fullRepresentationItem.switchLayoutMode();
+                else
+                    Plasmoid.configuration.widgetLayoutMode = root._isSimpleMode ? "advanced" : "simple";
+            }
         }
     ]
 
