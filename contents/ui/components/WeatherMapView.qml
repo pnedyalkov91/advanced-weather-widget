@@ -531,11 +531,17 @@ Item {
                 return !!l[i].dark;
         return radarRoot.mapTheme === "dark";
     }
+    // The layers that cover the map with their colors (bright, whatever the
+    // base map): the wind, the isobars, the radar and the satellite leave
+    // most of it seen.
+    readonly property var colorLayerIds: ["temperature", "precipitation", "clouds", "pressure", "humidity", "dewpoint", "airquality"]
+    readonly property bool colorLayerShown: colorLayerIds.some(function (id) { return layerOn(id); })
     // The tint under the controls over the map: the user's; over a map of
     // the other tone than the theme's (a light map under a dark theme, or
-    // the reverse), where a thinner one turns to a middle grey the theme's
-    // text and icons are lost on, the slider runs from 60 to 100 % instead.
-    readonly property int panelAlpha: mapIsDark !== isDark ? Math.round(60 + 0.4 * panelOpacity) : panelOpacity
+    // the reverse) or under a color layer, where a thinner one turns to a
+    // middle tone the theme's text and icons are lost on, the slider runs
+    // from 60 to 100 % instead.
+    readonly property int panelAlpha: mapIsDark !== isDark || colorLayerShown ? Math.round(60 + 0.4 * panelOpacity) : panelOpacity
     // What the menus blur under them, as the page does under the column and the bar.
     readonly property Item menuStage: mapStage
     function setPanelOpacity(v, save) {

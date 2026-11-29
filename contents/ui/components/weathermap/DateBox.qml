@@ -88,11 +88,13 @@ Rectangle {
             implicitWidth: box.fromNowWidth + 12
             implicitHeight: 22
             radius: 11
-            color: box.tint(0.08)
+            color: box.tint(0.12)
+            // The theme's text a step back: its disabled color is lost
+            // over the colors of the map.
             PlasmaComponents.Label {
                 anchors.centerIn: parent
                 text: box.fromNowText()
-                color: box.dimText
+                color: box.tint(0.8)
                 font.pixelSize: 13
             }
         }
