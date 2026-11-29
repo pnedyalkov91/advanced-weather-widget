@@ -529,13 +529,18 @@ Rectangle {
             // Toggles the popup between the simple and the advanced layout
             // (same setting as Widget > General > Layout mode).
             ToolButton {
-                // Drawn for the widget: three columns = simple view, framed curve = advanced view.
-                icon.source: Qt.resolvedUrl(fullView.isSimpleMode ? "../icons/header/layout-simple.svg" : "../icons/header/layout-advanced.svg")
-                icon.color: Kirigami.Theme.textColor
-                icon.width: Kirigami.Units.iconSizes.smallMedium
-                icon.height: Kirigami.Units.iconSizes.smallMedium
                 flat: true
                 display: AbstractButton.IconOnly
+                // Drawn for the widget: three columns = simple view, framed curve = advanced view.
+                // Drawn as a mask so it takes the theme text colour (icon.color does not
+                // tint a file icon here, it stayed dark on dark themes).
+                contentItem: Kirigami.Icon {
+                    source: Qt.resolvedUrl(fullView.isSimpleMode ? "../icons/header/layout-simple.svg" : "../icons/header/layout-advanced.svg")
+                    isMask: true
+                    color: Kirigami.Theme.textColor
+                    implicitWidth: Kirigami.Units.iconSizes.smallMedium
+                    implicitHeight: Kirigami.Units.iconSizes.smallMedium
+                }
                 width: 26
                 height: 26
                 visible: fullView._hdrShowLayout
