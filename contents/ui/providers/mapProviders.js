@@ -225,9 +225,10 @@ var _OTM_REFS = [
       paint: { "text-color": "#333333", "text-halo-color": "rgba(255, 255, 255, 0.9)", "text-halo-width": 1.5 } }
 ];
 var _MUTED_GREENS = { natureWood: "#BBDAA5", natureGrass: "#BFD9AD", naturePark: "#C4D19D", natureAgriculture: "#D9E4B3", natureWetland: "#B8D7C4", natureLeisure: "#D0DBC1" };
-// The satellite's: plain white, a little bigger, in a dark soft halo seen
-// enough to read them over the busy imagery.
-var _SATELLITE_NAMES = { color: "#FFFFFF", halo: "rgba(0, 0, 0, 0.55)", haloWidth: 1.3, regionHaloWidth: 1, haloBlur: 0.8, bold: false, size: 1.15 };
+// The satellite's: off-white (pure white glares over the imagery), a
+// little bigger, in a dark soft halo seen enough to read them over it.
+// Over the color layers they take the dark ink (`darkInk`).
+var _SATELLITE_NAMES = { color: "#EEEBE4", halo: "rgba(0, 0, 0, 0.55)", haloWidth: 1.3, regionHaloWidth: 1, haloBlur: 0.8, bold: false, size: 1.15 };
 
 var MAP_BACKGROUNDS = {
     /*
