@@ -34,6 +34,8 @@
  *
  * `dark: true` marks the dark base maps: the radar page draws its coast and
  * border lines and its city names light on them, dark on the others.
+ * `darkInk: true` keeps them dark over the weather layers all the same, and
+ * gives the map's own names the look they take on the light maps there.
  *
  * All providers are free and require no API key. Attribution strings are HTML
  * because both consumers render rich text.
@@ -315,6 +317,7 @@ var MAP_BACKGROUNDS = {
     "opentopomap-vector": {
         styleUrl: "https://vector.openstreetmap.org/styles/shortbread/colorful.json",
         vector: true,
+        darkInk: true,
         versatiles: { builder: "osm", labelHalo: { width: 0.6, blur: 0 }, labels: _OTM_NAMES, overrides: _OTM_ROADS,
                       options: { theme: "colorful", colors: _OTM_COLORS, urls: { osm: _OSM_VECTOR_TILES } } },
         relief: true,
@@ -361,6 +364,7 @@ var MAP_BACKGROUNDS = {
     "osm-eclipse": {
         styleUrl: "https://vector.openstreetmap.org/styles/shortbread/eclipse.json",
         vector: true,
+        darkInk: true,
         versatiles: { builder: "osm", options: { theme: "colorful-dark", urls: { osm: _OSM_VECTOR_TILES } } },
         dark: true,
         maxZoom: 19,
@@ -405,6 +409,7 @@ var MAP_BACKGROUNDS = {
     "versatiles-satellite": {
         styleUrl: "https://tiles.versatiles.org/assets/styles/satellite/style.json",
         vector: true,
+        darkInk: true,
         versatiles: { builder: "satellite", labels: _SATELLITE_NAMES, options: {} },
         dark: true,
         // The imagery stays bright on the night side: a deeper night here only.
@@ -442,6 +447,7 @@ var MAP_BACKGROUNDS = {
     "openfreemap-fiord": {
         styleUrl: "https://tiles.openfreemap.org/styles/fiord",
         vector: true,
+        darkInk: true,
         dark: true,
         maxZoom: 20,
         attribution: _OSM_LINK + " | Tiles by <a href='https://openfreemap.org/'>OpenFreeMap</a>"
@@ -449,6 +455,7 @@ var MAP_BACKGROUNDS = {
     "openfreemap-dark": {
         styleUrl: "https://tiles.openfreemap.org/styles/dark",
         vector: true,
+        darkInk: true,
         dark: true,
         maxZoom: 20,
         attribution: _OSM_LINK + " | Tiles by <a href='https://openfreemap.org/'>OpenFreeMap</a>"

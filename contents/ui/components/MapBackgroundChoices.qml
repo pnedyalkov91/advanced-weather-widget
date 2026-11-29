@@ -77,6 +77,7 @@ QtObject {
                 vector: MapProvidersJS.isVectorBackground(p),
                 invert: !!p.invert,
                 dark: !!p.dark,
+                darkInk: !!p.darkInk,
                 nightScale: p.nightScale || 1,
                 relief: !!p.relief,
                 cycle: !!p.cycle,
