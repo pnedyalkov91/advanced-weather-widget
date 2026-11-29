@@ -1388,6 +1388,25 @@ test('base names over the colors: bold dark ink a little bigger on a light map, 
   assert.equal(light.map.getLayer('place_city').paint['text-halo-blur'], 0);
 });
 
+test('base names: a map\'s nameSize scales its names, the bigger of it and the colors\' size over the colors', () => {
+  const layout = (map) => map.getLayer('place_city').layout;
+  const entry = (k) => (id) => ({ vector: true, styleUrl: 'https://tiles/' + id, dark: /dark/.test(id), nameSize: k });
+  // 1.5 on a dark map: bigger than the 1.38 over the colors, it stays.
+  const big = labelsHarness({ resolveBg: entry(1.5) });
+  assert.deepEqual(layout(big.map)['text-size'], ['interpolate', ['linear'], ['zoom'], 8, 15, 12, 30]);
+  big.adapter.setLines('pressure', true);
+  assert.deepEqual(layout(big.map)['text-size'], ['interpolate', ['linear'], ['zoom'], 8, 15, 12, 30]);
+  big.adapter.setLines('pressure', false);
+  assert.deepEqual(layout(big.map)['text-size'], ['interpolate', ['linear'], ['zoom'], 8, 15, 12, 30]);
+  // 1.05 on a light map: the colors' 1.15 over them, not 1.05 x 1.15.
+  const small = labelsHarness({ BG_CURRENT: 'openfreemap-liberty', resolveBg: entry(1.05) });
+  assert.deepEqual(layout(small.map)['text-size'], ['interpolate', ['linear'], ['zoom'], 8, 10.5, 12, 21]);
+  small.adapter.setLines('pressure', true);
+  assert.deepEqual(layout(small.map)['text-size'], ['interpolate', ['linear'], ['zoom'], 8, 11.5, 12, 23]);
+  small.adapter.setLines('pressure', false);
+  assert.deepEqual(layout(small.map)['text-size'], ['interpolate', ['linear'], ['zoom'], 8, 10.5, 12, 21]);
+});
+
 test('base names: a map with its own names (labels) keeps them over the colors too', () => {
   const { adapter, map } = labelsHarness({ resolveBg: (id) => ({ vector: true, styleUrl: 'https://tiles/' + id, dark: false,
     versatiles: { builder: 'osm', labels: { color: '#141414' }, options: {} } }) });

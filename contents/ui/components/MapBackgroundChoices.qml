@@ -75,6 +75,7 @@ QtObject {
                 invert: !!p.invert,
                 dark: !!p.dark,
                 darkInk: !!p.darkInk,
+                nameSize: p.nameSize || 1,
                 nightScale: p.nightScale || 1,
                 relief: !!p.relief,
                 cycle: !!p.cycle,

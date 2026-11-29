@@ -122,8 +122,9 @@ var _CYCLOSM_COLORS = {
     transitSubway: "#999999", transitCycle: "#0000CE", transitFoot: "#7A5B36", boundary: "#333333",
     boundaryDisputed: "#888888", label: "#222222", labelHalo: "#FFFFFFA8", labelWater: "#557A8D"
 };
-// Its names: near black, small and plain, in a white halo of 1 px at two thirds.
-var _CYCLOSM_NAMES = { color: "#222222", halo: "rgba(255, 255, 255, 0.66)", haloWidth: 1, regionHaloWidth: 0.8, haloBlur: 0, bold: false, size: 0.9 };
+// Its names: near black and plain, in a white halo of 1 px at two thirds,
+// as big as the standard OSM map's.
+var _CYCLOSM_NAMES = { color: "#222222", halo: "rgba(255, 255, 255, 0.66)", haloWidth: 1, regionHaloWidth: 0.8, haloBlur: 0, bold: false, size: 1.15 };
 /*
  * Its roads and paths, matched on screen against its tiles: the small
  * streets, service roads and paths shown a zoom level earlier (the raster
@@ -192,7 +193,8 @@ var _OTM_COLORS = {
     transitSubway: "#555555", transitFoot: "#000000", boundary: "#CE60EF", boundaryDisputed: "#CE60EF",
     label: "#000000", labelHalo: "#FFFFFF", labelWater: "#0000FF"
 };
-var _OTM_NAMES = { color: "#000000", halo: "rgba(255, 255, 255, 1)", haloWidth: 1.5, regionHaloWidth: 1.5, haloBlur: 0, bold: false, size: 1 };
+// Its names as big as the standard OSM map's.
+var _OTM_NAMES = { color: "#000000", halo: "rgba(255, 255, 255, 1)", haloWidth: 1.5, regionHaloWidth: 1.5, haloBlur: 0, bold: false, size: 1.15 };
 // Its rivers blue, its borders violet and see-through, its tracks dashed black.
 var _OTM_ROADS = [
     { layers: "^water-(river|canal)$", minzoom: 6, paint: { "line-color": "#0000FF", "line-opacity": 1,
@@ -338,6 +340,8 @@ var MAP_BACKGROUNDS = {
     },
     // The dark style of the OSM vector tiles.
     "osm-eclipse": {
+        // Names as big as the dark OSM map's (1.38 there).
+        nameSize: 1.38,
         styleUrl: "https://vector.openstreetmap.org/styles/shortbread/eclipse.json",
         vector: true,
         darkInk: true,
@@ -353,6 +357,8 @@ var MAP_BACKGROUNDS = {
      * widget's language; `styleUrl` is the ready-made style without it.
      */
     "versatiles-muted": {
+        // Names as big as the standard OSM map's (1.15 there).
+        nameSize: 1.15,
         styleUrl: "https://tiles.versatiles.org/assets/styles/muted/style.json",
         vector: true,
         versatiles: { builder: "osm", options: { theme: "muted", colors: _MUTED_GREENS } },
@@ -379,12 +385,16 @@ var MAP_BACKGROUNDS = {
         attribution: _OSM_LINK + " | Imagery: <a href='https://versatiles.org/sources/'>VersaTiles sources</a> (Copernicus Sentinel-2, IGN...) | Relief: © <a href='https://mapterhorn.com/'>Mapterhorn</a>"
     },
     "openfreemap-positron": {
+        // Its towns a little smaller than the standard OSM map's.
+        nameSize: 1.05,
         styleUrl: "https://tiles.openfreemap.org/styles/positron",
         vector: true,
         maxZoom: 20,
         attribution: _OSM_LINK + " | Tiles by <a href='https://openfreemap.org/'>OpenFreeMap</a>"
     },
     "openfreemap-liberty": {
+        // Its towns a little smaller than the standard OSM map's.
+        nameSize: 1.05,
         styleUrl: "https://tiles.openfreemap.org/styles/liberty",
         vector: true,
         maxZoom: 20,
@@ -393,6 +403,8 @@ var MAP_BACKGROUNDS = {
     // Liberty with the relief shaded by the page from open elevation tiles
     // (AWS Terrain Tiles, Terrarium encoding): `relief: true`.
     "openfreemap-liberty-relief": {
+        // Its towns a little smaller than the standard OSM map's.
+        nameSize: 1.05,
         styleUrl: "https://tiles.openfreemap.org/styles/liberty",
         vector: true,
         relief: true,
@@ -400,6 +412,8 @@ var MAP_BACKGROUNDS = {
         attribution: _OSM_LINK + " | Tiles by <a href='https://openfreemap.org/'>OpenFreeMap</a> | Relief: <a href='https://registry.opendata.aws/terrain-tiles/'>Terrain Tiles</a>"
     },
     "openfreemap-fiord": {
+        // Its names a fixed 10 px: as big as the dark OSM map's.
+        nameSize: 1.6,
         styleUrl: "https://tiles.openfreemap.org/styles/fiord",
         vector: true,
         darkInk: true,
@@ -408,6 +422,8 @@ var MAP_BACKGROUNDS = {
         attribution: _OSM_LINK + " | Tiles by <a href='https://openfreemap.org/'>OpenFreeMap</a>"
     },
     "openfreemap-dark": {
+        // Its names a fixed 10 px: as big as the dark OSM map's.
+        nameSize: 1.6,
         styleUrl: "https://tiles.openfreemap.org/styles/dark",
         vector: true,
         darkInk: true,
