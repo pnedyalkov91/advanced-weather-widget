@@ -39,36 +39,53 @@ function _iconToWmo(icon) {
         case "clear-day":
         case "clear-night":
             return 0;
-        case "partly-cloudy-day":
-        case "partly-cloudy-night":
         case "mostly-clear-day":
         case "mostly-clear-night":
-            return 2;
-        case "cloudy":
+            return 1;
+        case "partly-cloudy-day":
+        case "partly-cloudy-night":
         case "mostly-cloudy-day":
         case "mostly-cloudy-night":
+            return 2;
+        case "cloudy":
             return 3;
-        case "rain":
-        case "light-rain":
-        case "heavy-rain":
         case "drizzle":
+            return 53;
+        case "light-rain":
+            return 61;
+        case "rain":
+            return 63;
+        case "heavy-rain":
+            return 65;
         case "possible-rain-day":
         case "possible-rain-night":
-            return 63;
-        case "snow":
-        case "light-snow":
-        case "heavy-snow":
+            return 81;
         case "flurries":
+        case "light-snow":
+            return 71;
+        case "snow":
+            return 73;
+        case "heavy-snow":
+            return 75;
         case "possible-snow-day":
         case "possible-snow-night":
-            return 73;
+            return 85;
+        case "freezing-drizzle":
+            return 57;
         case "sleet":
         case "light-sleet":
-        case "heavy-sleet":
+        case "mixed":
         case "very-light-sleet":
         case "possible-sleet-day":
         case "possible-sleet-night":
+        case "light-freezing-rain":
+        case "freezing-rain":
+        case "heavy-freezing-rain":
+        case "possible-freezing-rain-day":
+        case "possible-freezing-rain-night":
             return 66;
+        case "heavy-sleet":
+            return 67;
         case "wind":
         case "breezy":
         case "dangerous-wind":
@@ -76,13 +93,12 @@ function _iconToWmo(icon) {
         case "fog":
         case "mist":
         case "haze":
+        case "smoke":
             return 45;
         case "thunderstorm":
         case "possible-thunderstorm-day":
         case "possible-thunderstorm-night":
             return 95;
-        case "hail":
-            return 99;
         default:
             return 2;
     }
@@ -123,7 +139,7 @@ function _forecastUrl(service, key) {
     return "https://api.pirateweather.net/forecast/"
         + encodeURIComponent(key) + "/"
         + service.latitude + "," + service.longitude
-        + "?units=ca&exclude=minutely&version=2&extend=hourly";
+        + "?units=ca&exclude=minutely&version=2&extend=hourly&icon=pirate";
 }
 
 function fetchCurrent(service, W, chain, idx) {
