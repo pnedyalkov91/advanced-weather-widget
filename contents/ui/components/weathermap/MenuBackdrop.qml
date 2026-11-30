@@ -22,7 +22,7 @@ import org.kde.ksvg as KSvg
 // bar), cut to its own rectangle, and only while it is shown.
 Item {
     id: bd
-    property var map                  // WeatherMapView: menuStage, panelBlur, panelOpacity, ownControls
+    property var map                  // WeatherMapView: menuStage, panelBlur, panelAlpha, ownControls
     property var popup                // the popup this is the background of
     property int borders: KSvg.FrameSvg.AllBorders
     readonly property alias margins: frame.margins
@@ -30,7 +30,7 @@ Item {
     readonly property Item stage: map ? map.menuStage : null
     readonly property bool shown: !!popup && popup.visible && !!stage
     readonly property real blurPx: map ? map.panelBlur : 0
-    readonly property real alpha: map ? map.panelOpacity / 100 : 1
+    readonly property real alpha: map ? map.panelAlpha / 100 : 1
     readonly property bool own: map ? map.ownControls : false
     readonly property real radius: borders === KSvg.FrameSvg.AllBorders ? Kirigami.Units.cornerRadius : 0
     // How far past the menu the copy reaches, so that its edges blur what

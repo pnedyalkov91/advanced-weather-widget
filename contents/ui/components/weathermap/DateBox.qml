@@ -62,7 +62,7 @@ Rectangle {
     width: dateRow.implicitWidth + 24
     height: 36
     radius: 8
-    color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, box.map.panelOpacity / 100)
+    color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, box.map.panelAlpha / 100)
     border.width: 1
     border.color: box.tint(0.10)
 
@@ -88,11 +88,13 @@ Rectangle {
             implicitWidth: box.fromNowWidth + 12
             implicitHeight: 22
             radius: 11
-            color: box.tint(0.08)
+            color: box.tint(0.12)
+            // The theme's text a step back: its disabled color is lost
+            // over the colors of the map.
             PlasmaComponents.Label {
                 anchors.centerIn: parent
                 text: box.fromNowText()
-                color: box.dimText
+                color: box.tint(0.8)
                 font.pixelSize: 13
             }
         }

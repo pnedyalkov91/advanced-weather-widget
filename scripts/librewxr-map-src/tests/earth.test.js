@@ -592,3 +592,136 @@ test('moonDiameter: the size asked, never touching the Earth', () => {
   const d = E.moonDiameter(10, E.MOON_DRAWN_ORBIT);
   assert.ok(E.MOON_DRAWN_ORBIT - d / 2 > 1, 'its near side stays off the surface: ' + d);
 });
+
+// === City names (vendor/places.json.gz) ===
+test('cityLanguage: the file\'s language for the system locale, -1 where it has none', () => {
+  const langs = ['de', 'es', 'pt', 'ru', 'uk', 'ja', 'zh', 'zh-TW'];
+  const at = (loc) => E.cityLanguage(loc, langs);
+  assert.equal(at('de'), 0);
+  assert.equal(at('de-AT'), 0);
+  assert.equal(at('pt-BR'), 2);
+  assert.equal(at('pt_BR'), 2);
+  assert.equal(at('uk'), 4);
+  assert.equal(at('zh-CN'), 6);
+  assert.equal(at('zh_CN'), 6);
+  assert.equal(at('zh-Hans-CN'), 6);
+  assert.equal(at('zh-TW'), 7);
+  assert.equal(at('zh_TW'), 7);
+  assert.equal(at('zh-HK'), 7);
+  assert.equal(at('zh-Hant'), 7);
+  // No Bulgarian or Czech in the file, nor English (the default names).
+  assert.equal(at('bg-BG'), -1);
+  assert.equal(at('cs_CZ'), -1);
+  assert.equal(at('en-US'), -1);
+  assert.equal(at(''), -1);
+  assert.equal(at(undefined), -1);
+});
+
+test('layoutLabels: names beside their dots, the first ones first, none over another', () => {
+  const item = (x, y, tw) => ({ x, y, tw: tw || 40, th: 14 });
+  // Two far apart: both right of the dot.
+  let out = E.layoutLabels([item(100, 100), item(300, 100)], 500, 300, 2);
+  assert.equal(out.length, 2);
+  assert.ok(out[0].x > 100 && out[1].x > 300);
+  // The same place twice: the second has no room anywhere (its dot is under the first's).
+  out = E.layoutLabels([item(100, 100), item(101, 101)], 500, 300, 2);
+  assert.deepEqual(out.map((o) => o.i), [0]);
+  // A dot under a name placed before it: left out.
+  out = E.layoutLabels([item(100, 100, 60), item(130, 100, 60)], 500, 300, 2);
+  assert.deepEqual(out.map((o) => o.i), [0]);
+  // Right of the dot taken by the first name, the second goes to the left.
+  out = E.layoutLabels([item(100, 100, 60), item(100, 112, 60)], 500, 300, 2);
+  assert.equal(out.length, 2);
+  assert.ok(out[0].x > 100 && out[1].x + 60 < 100, 'right, then left');
+  const overlap = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  assert.ok(!overlap([out[0].x, out[0].y, out[0].x + 60, out[0].y + 14], [out[1].x, out[1].y, out[1].x + 60, out[1].y + 14]));
+  // At the right edge the name goes to the left of its dot.
+  out = E.layoutLabels([item(480, 100, 60)], 500, 300, 2);
+  assert.equal(out.length, 1);
+  assert.ok(out[0].x + 60 <= 500 && out[0].x < 480);
+  // No room at all: left out.
+  assert.deepEqual(E.layoutLabels([item(20, 5, 600)], 500, 300, 2), []);
+  // Never off the screen.
+  const many = [];
+  for (let i = 0; i < 200; i++) many.push(item((i * 37) % 500, (i * 53) % 300, 50));
+  for (const o of E.layoutLabels(many, 500, 300, 2)) {
+    assert.ok(o.x >= 0 && o.y >= 0 && o.x + 50 <= 500 && o.y + 14 <= 300);
+  }
+});
+
+test('zoomValue: a number, zoom stops, interpolate and step on the zoom', () => {
+  assert.equal(E.zoomValue(12, 5, 14), 12);
+  assert.equal(E.zoomValue({ stops: [[4, 10], [8, 18]] }, 6, 14), 14);
+  assert.equal(E.zoomValue({ stops: [[4, 10], [8, 18]] }, 2, 14), 10);
+  assert.equal(E.zoomValue(['interpolate', ['linear'], ['zoom'], 3, 11, 7, 19], 5, 14), 15);
+  assert.equal(E.zoomValue(['interpolate', ['linear'], ['zoom'], 3, 11, 7, 19], 9, 14), 19);
+  assert.equal(E.zoomValue(['step', ['zoom'], 10, 6, 13, 9, 16], 7, 14), 13);
+  assert.equal(E.zoomValue(['step', ['zoom'], 10, 6, 13], 2, 14), 10);
+  // Anything else (data driven): the fallback.
+  assert.equal(E.zoomValue(['get', 'size'], 5, 14), 14);
+  assert.equal(E.zoomValue(undefined, 5, 14), 14);
+});
+
+test('labelBox: the text box of a name from its anchor and offset', () => {
+  // Centered on its point: 60 px wide, one line of a 10 px font.
+  assert.deepEqual(E.labelBox({ size: 10 }, 100, 50, 60), { x0: 70, y0: 44, x1: 130, y1: 56 });
+  // Hung under its point (anchor top), pushed 1 em lower.
+  assert.deepEqual(E.labelBox({ size: 10, anchor: 'top', offset: [0, 1] }, 100, 50, 60), { x0: 70, y0: 60, x1: 130, y1: 72 });
+  // On the right of its point (anchor left).
+  assert.deepEqual(E.labelBox({ size: 10, anchor: 'left' }, 100, 50, 60), { x0: 100, y0: 44, x1: 160, y1: 56 });
+  // Wider than its max width (10 em): broken on two lines.
+  assert.deepEqual(E.labelBox({ size: 10 }, 100, 50, 150), { x0: 50, y0: 38, x1: 150, y1: 62 });
+  // Variable anchors: the first one, its radial offset away from the point.
+  assert.deepEqual(E.labelBox({ size: 10, variable: ['bottom', 'top'], radial: 0.5 }, 100, 50, 60), { x0: 70, y0: 33, x1: 130, y1: 45 });
+});
+
+test('nameEdgeRadius: the names kept within a share of the globe\'s radius on screen', () => {
+  // Seen from 4 Earth radii (limb 0.25), a place `a` radians from the
+  // camera's point is sin(a) / (4 - cos(a)) from the middle on screen.
+  const r = (a) => Math.sin(a) / (4 - Math.cos(a)), edge = r(Math.acos(0.25));
+  const a85 = E.nameEdgeRadius(0.25, 0.85) / 6371008.8;
+  near(r(a85) / edge, 0.85, 1e-6, '85 % of the radius');
+  // The whole radius: the edge itself.
+  near(E.nameEdgeRadius(0.25, 1) / 6371008.8, Math.acos(0.25), 1e-6, 'edge');
+  // Closer in, the same share is a smaller angle.
+  assert.ok(E.nameEdgeRadius(0.6, 0.85) < E.nameEdgeRadius(0.25, 0.85));
+});
+
+test('vectorLatLon: back from placeVector', () => {
+  const p = E.vectorLatLon(E.placeVector(47.5, -120.25));
+  near(p.lat, 47.5, 1e-9, 'lat'); near(p.lon, -120.25, 1e-9, 'lon');
+});
+
+test('edgeFilter / unwrapEdgeFilter: the distance added to a filter, and taken off again', () => {
+  const own = ['==', ['get', 'class'], 'country'];
+  const f = E.edgeFilter(own, [-20, 30], 7000000);
+  assert.deepEqual(f, ['all', own, ['<', ['distance', { type: 'Point', coordinates: [-20, 30] }], 7000000]]);
+  assert.deepEqual(E.unwrapEdgeFilter(f), own);
+  // A layer without a filter of its own.
+  const g = E.edgeFilter(undefined, [0, 0], 5);
+  assert.deepEqual(g, ['<', ['distance', { type: 'Point', coordinates: [0, 0] }], 5]);
+  assert.equal(E.unwrapEdgeFilter(g), undefined);
+  // Wrapped twice (a filter read back after it was set): the layer's own.
+  assert.deepEqual(E.unwrapEdgeFilter(E.edgeFilter(f, [1, 2], 3)), own);
+  // Any other filter as it is, its own 'all' included.
+  const all = ['all', own, ['==', ['get', 'rank'], 1]];
+  assert.deepEqual(E.unwrapEdgeFilter(all), all);
+});
+
+test('edgeFade / fadeOpacity: the names fading toward the edge, times the layer\'s own opacity', () => {
+  const fade = E.edgeFade([-15, 25], 5000000, 7000000);
+  assert.deepEqual(fade, ['interpolate', ['linear'], ['distance', { type: 'Point', coordinates: [-15, 25] }], 5000000, 1, 7000000, 0]);
+  // No opacity of its own, or a plain 1: the fade alone.
+  assert.deepEqual(E.fadeOpacity(undefined, fade), fade);
+  assert.deepEqual(E.fadeOpacity(1, fade), fade);
+  assert.deepEqual(E.fadeOpacity(0.6, fade), ['*', 0.6, fade]);
+  // By zoom: each stop times the fade, the zoom kept on top.
+  assert.deepEqual(E.fadeOpacity(['interpolate', ['linear'], ['zoom'], 3, 0, 4, 1], fade),
+    ['interpolate', ['linear'], ['zoom'], 3, ['*', 0, fade], 4, ['*', 1, fade]]);
+  assert.deepEqual(E.fadeOpacity(['step', ['zoom'], 0, 5, 1], fade), ['step', ['zoom'], ['*', 0, fade], 5, ['*', 1, fade]]);
+  // No fade: the layer's own.
+  assert.equal(E.fadeOpacity(0.6, null), 0.6);
+  // Anything else (data driven already): left as it is.
+  const own = ['get', 'o'];
+  assert.deepEqual(E.fadeOpacity(own, fade), own);
+});

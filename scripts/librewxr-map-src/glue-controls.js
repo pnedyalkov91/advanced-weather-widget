@@ -4,7 +4,7 @@
 var config = {
   apiFixed: API_BASE,
   strings: STRINGS,
-  view: { lat: LAT, lon: LON, zoom: INIT_ZOOM, maxZoom: 12 },
+  view: { lat: LAT, lon: LON, zoom: INIT_ZOOM, maxZoom: 13 },
   layerMode: ACTIVE_LAYER,                      // 'radar' | 'satellite' | 'both'
   colorScheme: CURRENT_COLOR,                   // clamped 0..12
   cells: CELLS_INIT,                            // 'light' | 'dark' | '' (URL)
@@ -304,6 +304,11 @@ window.setMapLines = function (on) {
 // Their width, a factor on the one drawn by default.
 window.setMapLinesWidth = function (f) {
   if (_widgetAdapter.setLinesWidth) _widgetAdapter.setLinesWidth(f);
+};
+
+// The names of the big cities over the color layers, from the widget's setting.
+window.setMapCities = function (on) {
+  if (_widgetAdapter.setCitiesShown) _widgetAdapter.setCitiesShown(!!on);
 };
 
 // The stars, the Sun and the Moon around the globe, from the widget's setting.

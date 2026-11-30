@@ -41,15 +41,23 @@ QtObject {
     readonly property var labels: ({
             "auto": i18n("Automatic"),
             "osm-standard": i18n("OpenStreetMap (standard)"),
-            "osm-dark": i18n("OpenStreetMap (dark)"),
-            "osm-humanitarian": i18n("Humanitarian (HOT)"),
-            "cyclosm": i18n("CyclOSM (cycling)"),
-            "opentopomap": i18n("OpenTopoMap (topographic)"),
+            "osm-dark-vector": i18n("OpenStreetMap (dark)"),
+            "osm-eclipse": i18n("OpenStreetMap Eclipse (dark)"),
+            "osm-humanitarian-vector": i18n("Humanitarian (HOT)"),
+            "versatiles-muted": i18n("VersaTiles Muted"),
+            "cyclosm-vector": i18n("CyclOSM (cycling)"),
+            "opentopomap-vector": i18n("OpenTopoMap (topographic)"),
+            "versatiles-satellite": i18n("Satellite"),
             "openfreemap-positron": i18n("OpenFreeMap Positron (light)"),
             "openfreemap-liberty": i18n("OpenFreeMap Liberty (light)"),
+            "openfreemap-liberty-relief": i18n("OpenFreeMap Liberty with relief"),
             "openfreemap-fiord": i18n("OpenFreeMap Fiord (dark)"),
             "openfreemap-dark": i18n("OpenFreeMap Dark")
         })
+
+    /** The background a saved setting stands for (a map taken out turns
+        into its replacement). */
+    function normalize(id) { return MapProvidersJS.normalizeMapBackground(id); }
 
     /** Choices plus their resolved tile data, ready to inject into a page. */
     readonly property var list: {
@@ -65,6 +73,28 @@ QtObject {
                 styleUrl: p.styleUrl || "",
                 vector: MapProvidersJS.isVectorBackground(p),
                 invert: !!p.invert,
+                dark: !!p.dark,
+                darkInk: !!p.darkInk,
+                nameSize: p.nameSize || 1,
+                nightScale: p.nightScale || 1,
+                relief: !!p.relief,
+                cycle: !!p.cycle,
+                cycleColor: p.cycleColor || "",
+                cycleRoutes: p.cycleRoutes || "",
+                cycleRoutesColors: p.cycleRoutesColors || null,
+                cycleRoutesLook: p.cycleRoutesLook || null,
+                mtbRoutes: p.mtbRoutes || "",
+                mtbRoutesColors: p.mtbRoutesColors || null,
+                mtbRoutesLook: p.mtbRoutesLook || null,
+                namesFrom: p.namesFrom || "",
+                reliefTiles: p.reliefTiles || "",
+                reliefTileSize: p.reliefTileSize || 0,
+                reliefMaxZoom: p.reliefMaxZoom || 0,
+                reliefExaggeration: p.reliefExaggeration || null,
+                reliefShade: p.reliefShade || null,
+                colorRelief: p.colorRelief || null,
+                contours: p.contours || null,
+                versatiles: p.versatiles || null,
                 attribution: p.attribution + choices.attributionSuffix,
                 maxZoom: p.maxZoom
             });

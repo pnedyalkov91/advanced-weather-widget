@@ -333,3 +333,45 @@ test('table layer, globe: an east wind runs around the pole at one speed, near i
     layer.remove();
   }
 });
+
+test('table layer: the particles are rubbed out under the names of the map, the boxes asked again when the map is idle', async () => {
+  const Layer = WidgetWind.createTableWindLayer({});
+  const outs = [], rects = [];
+  let asked = 0, box = { x0: 100, y0: 50, x1: 160, y1: 62 };
+  const rec = {
+    clearRect() {}, fillRect() {}, stroke() {}, beginPath() {}, fill() {},
+    rect(x, y, w, h) { rects.push([x, y, w, h]); },
+    drawImage(src) { if (this.globalCompositeOperation === 'destination-out') outs.push(src); },
+    globalCompositeOperation: 'source-over', filter: 'none'
+  };
+  const make = global.document.createElement;
+  global.document.createElement = () => ({ style: {}, getContext: () => rec, remove() {} });
+  const map = fakeMap();
+  const layer = new Layer(source, fakeOpen(), {}, { labelBoxes: () => { asked++; return [box]; } });
+  layer.addTo(map);
+  try {
+    await new Promise((r) => setImmediate(r));
+    layer.settle();
+    flushRaf();
+    assert.equal(layer.isDrawing(), true);
+    assert.ok(outs.length > 0, 'frames rub the mask out');
+    assert.ok(outs.every((c) => c === layer._mask));
+    // The box with its margin, at the canvas's scale (dpr 1 here).
+    assert.ok(rects.some(([x, y, w, h]) => x < 100 && y < 50 && x + w > 160 && y + h > 62));
+    const before = asked;
+    box = { x0: 10, y0: 10, x1: 40, y1: 20 };
+    map.fire('idle');
+    assert.equal(asked, before + 1);
+    assert.ok(rects.some(([x, y]) => x < 10 && y < 10 && x > 0));
+    // No names: no rubbing out.
+    box = null;
+    layer.options.labelBoxes = () => [];
+    map.fire('idle');
+    const n = outs.length;
+    layer._frame();
+    assert.equal(outs.length, n);
+  } finally {
+    layer.remove();
+    global.document.createElement = make;
+  }
+});
