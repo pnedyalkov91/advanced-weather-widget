@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright 2026 rcspam
+  SPDX-License-Identifier: GPL-2.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <g fill="none" stroke="#232629" stroke-width="1">
+    <rect x="1.5" y="2.5" width="2" height="11"/>
+    <rect x="6.5" y="2.5" width="2" height="11"/>
+    <rect x="11.5" y="2.5" width="2" height="11"/>
+  </g>
+</svg>

@@ -424,6 +424,10 @@
     <entry name="headerShowRefreshButton"  type="Bool"><default>true</default></entry>
     <!-- Expand / collapse all button, shown on the Details tab (Advanced layout, cards mode) -->
     <entry name="headerShowExpandAllButton" type="Bool"><default>true</default></entry>
+    <entry name="headerShowLayoutButton"   type="Bool"><default>true</default></entry>
+    <!-- Panel popup size kept per layout mode, "WIDTHxHEIGHT"; empty = not set yet. -->
+    <entry name="widgetPopupSizeSimple"    type="String"><default></default></entry>
+    <entry name="widgetPopupSizeAdvanced"  type="String"><default></default></entry>
     <entry name="headerShowDateTime" type="Bool"><default>false</default></entry>
     <entry name="headerDateFormat"   type="String"><default>locale-long</default></entry>
     <entry name="headerTimeFormat"   type="String"><default>locale</default></entry>
