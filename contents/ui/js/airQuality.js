@@ -85,6 +85,32 @@ function resolveStandard(countryCode, override) {
     return "us";
 }
 
+var PIRATE_WEATHER_AQI_CODES = ["uk", "eu", "ca", "us", "hk", "ie", "il", "id", "cn", "my", "vn"];
+var PIRATE_WEATHER_COUNTRY_CODES = {
+    GB: "uk",
+    UK: "uk",
+    IE: "ie",
+    CA: "ca",
+    US: "us",
+    HK: "hk",
+    IL: "il",
+    ID: "id",
+    CN: "cn",
+    MY: "my",
+    VN: "vn"
+};
+
+function pirateWeatherAqiUnits(countryCode, override) {
+    if (PIRATE_WEATHER_AQI_CODES.indexOf(override) >= 0)
+        return override;
+    var cc = (countryCode || "").trim().toUpperCase();
+    if (PIRATE_WEATHER_COUNTRY_CODES[cc])
+        return PIRATE_WEATHER_COUNTRY_CODES[cc];
+    if (EEA_COUNTRIES.indexOf(cc) >= 0)
+        return "eu";
+    return "us";
+}
+
 // ─── European CAQI band definitions ──────────────────────────────────────
 
 var BANDS = [
@@ -129,6 +155,45 @@ function bandForAqhi(aqhi) {
     for (var i = 0; i < AQHI_BANDS.length; i++)
         if (aqhi <= AQHI_BANDS[i].max) return AQHI_BANDS[i];
     return AQHI_BANDS[AQHI_BANDS.length - 1];
+}
+
+function pirateWeatherAqiLabel(units) {
+    switch (units) {
+    case "uk": return I18N_NOOP("UK DAQI");
+    case "eu": return I18N_NOOP("European CAQI");
+    case "ca": return I18N_NOOP("Canadian AQHI");
+    case "us": return I18N_NOOP("US AQI");
+    case "hk": return I18N_NOOP("Hong Kong AQHI");
+    case "ie": return I18N_NOOP("Ireland AQIH");
+    case "il": return I18N_NOOP("Israel AQHI");
+    case "id": return I18N_NOOP("Indonesia SPU");
+    case "cn": return I18N_NOOP("China AQI");
+    case "my": return I18N_NOOP("Malaysia API");
+    case "vn": return I18N_NOOP("Vietnam AQI");
+    default: return I18N_NOOP("Air Quality Index");
+    }
+}
+
+function pirateWeatherDisplay(units, value) {
+    if (value === null || value === undefined || isNaN(value)) {
+        return {
+            value: NaN,
+            band: null,
+            standardLabel: pirateWeatherAqiLabel(units)
+        };
+    }
+    var band = null;
+    if (units === "us")
+        band = bandForUsAqi(value);
+    else if (units === "eu")
+        band = bandForIndex(value);
+    else if (units === "ca")
+        band = bandForAqhi(value);
+    return {
+        value: value,
+        band: band,
+        standardLabel: pirateWeatherAqiLabel(units)
+    };
 }
 
 // Molar masses (g/mol) for the two AQHI gases that need µg/m³ → ppb conversion.

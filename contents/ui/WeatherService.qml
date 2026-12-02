@@ -275,13 +275,14 @@ QtObject {
     // up front (which would hide a still-valid alert for the fetch duration).
     property bool _nativeAlertsSetThisGen: false
     // True once the selected provider has written a native air-quality index
-    // for this refresh generation. The shared Open-Meteo air-quality fetch
-    // always runs alongside it, and uses this flag to contribute only the
-    // pollutant concentrations rather than overwriting the provider's index.
+    // for this refresh generation. The shared Open-Meteo AQ fetch uses this
+    // flag to avoid overwriting it; Pirate Weather requests pollen only.
     property bool _nativeAqiSetThisGen: false
-    // Per-generation accumulator behind _mergeAqiData(), which merges the
-    // provider's index with the shared Open-Meteo fetch's pollutants instead
-    // of letting the later response overwrite the earlier one.
+    // Independent from weather refresh generations: changing AQ display
+    // settings can fetch Pirate Weather AQ data without restarting weather.
+    property int _aqiSettingsGen: 0
+    // Per-generation accumulator behind _mergeAqiData(), which combines
+    // partial AQ patches without letting a later response overwrite fields.
     property var _aqiAccum: null
     property int _aqiAccumGen: -1
 
@@ -375,6 +376,7 @@ QtObject {
      *  timer's own retries don't reset their own backoff. */
     function refreshNow(force, isAutoRetry, retryChain, retryIndex) {
         _refreshGen++;
+        _aqiSettingsGen++;
         _safetyTimer.stop();
         _totalFailureRetryTimer.stop();
         // A refresh that starts now makes a pending AEMET auto-retry redundant (it would only run a second
@@ -450,21 +452,18 @@ QtObject {
 
         _tryProvider(chain, retryIndex === undefined ? 0 : retryIndex);
         // Fetch air quality + pollen in parallel with the main weather request.
-        // Pirate Weather supplies AQI natively; other providers (and pollen,
-        // which has no PW equivalent) fall back to Open-Meteo.
+        // Pirate Weather supplies AQI natively and uses Open-Meteo for pollen
+        // only; other providers use the shared Open-Meteo AQ/pollen response.
         var ap = (provider === "adaptive") ? "openMeteo" : provider;
         var _pAQ = _providers();
         if (!_pAQ || !_pAQ.fetchAirQuality(ap, service)) {
             Dbg.log("Air quality", "provider '" + ap + "' has no native AQI → using the shared Open-Meteo air-quality/pollen fetch");
             _fetchAqi();
         } else {
-            Dbg.log("Air quality", "provider '" + ap + "' supplies a native AQI; its handler then runs the shared Open-Meteo fetch for pollutants/pollen");
+            Dbg.log("Air quality", "provider '" + ap + "' supplies a native AQI; its handler runs the Open-Meteo pollen-only fetch");
         }
-        // When ap === "pirateWeather", the branch above dispatched PW's own
-        // native fetch instead - PW's own completion handler calls _fetchAqi()
-        // itself once it settles (see pirateWeather.js), so pollen and the
-        // non-CAQI standards still resolve even though PW only ever supplies
-        // the European figure natively.
+        // Pirate Weather's native AQI is read from its main forecast response;
+        // the handler above requests pollen only, not Open-Meteo AQ data.
         // Fetch NOAA space weather independently (location-independent)
         // Skip if data was fetched recently (< 10 min) since it doesn't change
         // with location - unless this is a forced (manual) refresh.
@@ -1035,18 +1034,52 @@ QtObject {
         }
     }
 
-    /**
-     * Fetches the shared Open-Meteo air-quality/pollen data. Named _fetchAqi()
-     * rather than "...IfNeeded" deliberately: it now always runs, regardless
-     * of whether a provider (Pirate Weather) supplied a native AQI reading -
-     * pollen has no provider equivalent, and US AQI / Canadian AQHI (and the
-     * extra hourly pollutant history AQHI needs) only ever come from here.
-     * _nativeAqiSetThisGen still matters *inside* _fetchAirQualityOpenMeteo():
-     * it only gates that one function's europeanAqi contribution, so a
-     * provider's native CAQI reading isn't overwritten by this call.
-     */
+    /** Fetches shared Open-Meteo air quality and pollen for non-native providers. */
     function _fetchAqi() {
-        _fetchAirQualityOpenMeteo();
+        _fetchAirQualityOpenMeteo(false);
+    }
+
+    /** Fetches only pollen when the selected provider supplies native air quality. */
+    function _fetchPollen() {
+        _fetchAirQualityOpenMeteo(true);
+    }
+
+    function invalidateAqiRequests() {
+        _aqiSettingsGen++;
+    }
+
+    /** Refresh only Pirate Weather's selected native AQ indexes. */
+    function refreshPirateWeatherAirQuality() {
+        if ((Plasmoid.configuration.weatherProvider || "adaptive") !== "pirateWeather")
+            return false;
+        if (!weatherRoot.hasSelectedTown) {
+            Dbg.log("Air quality", "no location selected yet - Pirate Weather AQ refresh skipped");
+            return false;
+        }
+
+        var standards = [];
+        if (weatherRoot.airQualityMultiMode()) {
+            var active = weatherRoot.airQualityActiveStandards();
+            for (var i = 0; i < active.length; i++) {
+                if (active[i] === "us" || active[i] === "eu" || active[i] === "ca")
+                    standards.push(active[i]);
+            }
+        } else {
+            standards.push(AQI.pirateWeatherAqiUnits(countryCode, aqiStandardOverride));
+        }
+        if (standards.length === 0) {
+            Dbg.log("Air quality", "no AQ standards selected - Pirate Weather AQ refresh skipped");
+            return false;
+        }
+
+        var p = _providers();
+        if (!p) {
+            Dbg.warn("WeatherService", "could not load provider dispatcher for Pirate Weather AQ refresh");
+            return false;
+        }
+        _aqiSettingsGen++;
+        Dbg.log("Air quality", "requesting Pirate Weather native AQ scale(s) only: " + standards.join(", "));
+        return p.fetchPirateWeatherAirQuality(service, standards, _aqiSettingsGen);
     }
 
     function _formatUpdateText(p) {
@@ -1293,28 +1326,25 @@ QtObject {
     /**
      * Merges a partial air-quality patch into weatherRoot.aqiDataStaged.
      *
-     * Two independent sources write air-quality data on every refresh: the
-     * selected provider (Pirate Weather, natively CAQI-only) and the shared
-     * Open-Meteo fetch below (all six pollutant concentrations, us_aqi, and
-     * - only when the resolved standard is Canadian - aqhi). They race, so a
-     * plain assignment lets whichever response lands second discard the
-     * other's fields - which is what used to leave PM2.5 and the rest of the
-     * pollutant rows showing "--" under OpenWeather / WeatherAPI / QWeather.
+     * Native Pirate Weather and the shared Open-Meteo AQ fetch can both write
+     * air-quality data during a refresh. They race, so a plain assignment
+     * lets whichever response lands second discard the other's fields.
      *
      * Ownership is therefore split per field: a provider may claim
-     * europeanAqi and set _nativeAqiSetThisGen; the shared fetch always
-     * contributes the pollutants, usAqi, and (when relevant) aqhi, and only
-     * fills in europeanAqi itself when no provider already claimed it.
+     * europeanAqi and set _nativeAqiSetThisGen; when used, the shared AQ fetch
+     * contributes pollutants, usAqi, and (when relevant) aqhi, and only fills
+     * in europeanAqi when no provider already claimed it.
      * Neither clobbers the other regardless of arrival order. Which of
      * europeanAqi/usAqi/aqhi is actually shown is decided at render time by
      * airQuality.js's resolveStandard() + standardDisplay() - see
      * weatherRoot.airQualityText() in main.qml.
+     * Pirate Weather's parallel native-index replies merge into a per-scale map.
      *
      * At the start of each refresh generation the accumulator is seeded from
      * the data already on screen rather than from an empty object, so the
      * card doesn't flash "--" between the first and second response of the
      * new generation (same reasoning as weatherAlerts in refreshNow()). A
-     * successful shared fetch rewrites all its own keys, so a stale reading
+     * successful full AQ fetch rewrites all its own keys, so a stale reading
      * only survives a fetch that failed outright.
      */
     function _mergeAqiData(patch) {
@@ -1331,7 +1361,18 @@ QtObject {
         for (k in patch) {
             if (patch[k] === undefined)
                 continue;
-            merged[k] = patch[k];
+            if (k === "pirateWeatherAqiByStandard" && patch[k] && typeof patch[k] === "object") {
+                var indexes = {};
+                var previous = merged[k] || {};
+                var standard;
+                for (standard in previous)
+                    indexes[standard] = previous[standard];
+                for (standard in patch[k])
+                    indexes[standard] = patch[k][standard];
+                merged[k] = indexes;
+            } else {
+                merged[k] = patch[k];
+            }
         }
         _aqiAccum = merged;
         // Hand the staging property a fresh object - QML compares by
@@ -1343,25 +1384,21 @@ QtObject {
     }
 
     /**
-     * Fetches pollutant concentrations, pollen, and the raw index values for
-     * all three air-quality standards from the Open-Meteo air-quality API,
-     * and writes them into weatherRoot. Always runs on every refresh (see
-     * _fetchAqi() above) since pollen has no provider equivalent, and US AQI
-     * / Canadian AQHI have no provider equivalent either.
+     * Fetches air-quality data and pollen from Open-Meteo. With pollenOnly,
+     * requests pollen fields only, for providers that supply their own AQ data.
+     * That path neither requests nor processes AQ indexes or concentrations.
      *
-     * european_aqi and us_aqi are both requested in the same "current" call
-     * regardless of which standard is actually resolved for this location -
-     * that costs nothing extra (same request, a couple more numbers in the
-     * response) and means switching the Misc-tab override between "auto" /
-     * "US AQI" / "European CAQI" is instant, with no refetch needed.
+     * In full AQ mode, european_aqi and us_aqi are both requested in the same
+     * "current" call regardless of which standard is resolved for this
+     * location, so changing the Misc-tab override needs no refetch.
      *
-     * AQHI is different: it's defined over 3-hour moving averages, which the
-     * "current" snapshot can't give us. Only when Canadian AQHI is actually
-     * needed - the resolved standard is Canadian, or the Misc-tab "show
-     * standards" switches have the AQHI one on - does this add an
-     * &hourly=...&past_hours=2 request for the three pollutants the ECCC
-     * formula needs, scoped deliberately small and only fetched when it'll
-     * actually be used.
+     * In full AQ mode, AQHI is different: it's defined over 3-hour moving
+     * averages, which the "current" snapshot can't give us. Only when
+     * Canadian AQHI is actually needed - the resolved standard is Canadian,
+     * or the Misc-tab "show standards" switches have the AQHI one on - does
+     * this add an &hourly=...&past_hours=2 request for the three pollutants
+     * the ECCC formula needs, scoped deliberately small and only fetched when
+     * it'll actually be used.
      *
      * forecast_hours is set to 1, not 0, to actually include the current
      * hour: Open-Meteo's own time-range builder (forecastTimeRange2 in
@@ -1372,22 +1409,24 @@ QtObject {
      * pushes the exclusive end one hour past "now", which is what actually
      * makes the current hour the last of the 3 included points.
      */
-    function _fetchAirQualityOpenMeteo() {
+    function _fetchAirQualityOpenMeteo(pollenOnly) {
         var gen = _refreshGen;
         var r = weatherRoot;
         var tz = (Plasmoid.configuration.timezone || "").trim();
-        var standard = AQI.resolveStandard(Plasmoid.configuration.countryCode, Plasmoid.configuration.aqiStandard || "auto");
+        var standard = pollenOnly ? "" : AQI.resolveStandard(Plasmoid.configuration.countryCode, Plasmoid.configuration.aqiStandard || "auto");
         // The three "show standards" switches (Misc tab) can request AQHI
         // even when it isn't the single resolved standard above - whenever
         // any of the three is on, they take over from the single-standard
         // selector, so the resolved standard on its own is not enough to
         // decide whether the AQHI hourly block is needed.
         var multiMode = (Plasmoid.configuration.aqiShowUs === true) || (Plasmoid.configuration.aqiShowEu === true) || (Plasmoid.configuration.aqiShowCa === true);
-        var needsAqhi = multiMode ? (Plasmoid.configuration.aqiShowCa === true) : (standard === "ca");
-        var url = "https://air-quality-api.open-meteo.com/v1/air-quality" + "?latitude=" + Plasmoid.configuration.latitude + "&longitude=" + Plasmoid.configuration.longitude + "&current=european_aqi,us_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone" + ",alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen" + "&timezone=" + encodeURIComponent(tz.length > 0 ? tz : "auto");
+        var needsAqhi = !pollenOnly && (multiMode ? (Plasmoid.configuration.aqiShowCa === true) : (standard === "ca"));
+        var pollenFields = "alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen";
+        var currentFields = pollenOnly ? pollenFields : "european_aqi,us_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone," + pollenFields;
+        var url = "https://air-quality-api.open-meteo.com/v1/air-quality" + "?latitude=" + Plasmoid.configuration.latitude + "&longitude=" + Plasmoid.configuration.longitude + "&current=" + currentFields + "&timezone=" + encodeURIComponent(tz.length > 0 ? tz : "auto");
         if (needsAqhi)
             url += "&hourly=pm2_5,nitrogen_dioxide,ozone&past_hours=2&forecast_hours=1";
-        var req = Dbg.xhr("WeatherService", "air quality + pollen (Open-Meteo)");
+        var req = Dbg.xhr("WeatherService", pollenOnly ? "pollen (Open-Meteo)" : "air quality + pollen (Open-Meteo)");
         req.open("GET", url);
         req.onreadystatechange = function () {
             if (req.readyState !== XMLHttpRequest.DONE)
@@ -1400,64 +1439,72 @@ QtObject {
                 var d = JSON.parse(req.responseText);
                 var c = d.current || {};
 
-                // Pollutants and us_aqi always come from here - they are the
-                // only source the UI has for them. europeanAqi is
-                // contributed only when no provider already claimed it
-                // natively this generation (see pirateWeather.js).
-                var patch = {
-                    pm10: (c.pm10 !== undefined) ? c.pm10 : NaN,
-                    pm2_5: (c.pm2_5 !== undefined) ? c.pm2_5 : NaN,
-                    no2: (c.nitrogen_dioxide !== undefined) ? c.nitrogen_dioxide : NaN,
-                    so2: (c.sulphur_dioxide !== undefined) ? c.sulphur_dioxide : NaN,
-                    o3: (c.ozone !== undefined) ? c.ozone : NaN,
-                    co: (c.carbon_monoxide !== undefined) ? c.carbon_monoxide / 1000.0 : NaN,
-                    usAqi: (c.us_aqi !== undefined) ? c.us_aqi : NaN
-                };
-                if (!_nativeAqiSetThisGen)
-                    patch.europeanAqi = (c.european_aqi !== undefined) ? c.european_aqi : NaN;
+                if (!pollenOnly) {
+                    // Pollutants and us_aqi always come from here - they are
+                    // the only source the UI has for them. europeanAqi is
+                    // contributed only when no provider claimed it natively.
+                    var patch = {
+                        pm10: (c.pm10 !== undefined) ? c.pm10 : NaN,
+                        pm2_5: (c.pm2_5 !== undefined) ? c.pm2_5 : NaN,
+                        no2: (c.nitrogen_dioxide !== undefined) ? c.nitrogen_dioxide : NaN,
+                        so2: (c.sulphur_dioxide !== undefined) ? c.sulphur_dioxide : NaN,
+                        o3: (c.ozone !== undefined) ? c.ozone : NaN,
+                        co: (c.carbon_monoxide !== undefined) ? c.carbon_monoxide / 1000.0 : NaN,
+                        usAqi: (c.us_aqi !== undefined) ? c.us_aqi : NaN
+                    };
+                    if (!_nativeAqiSetThisGen)
+                        patch.europeanAqi = (c.european_aqi !== undefined) ? c.european_aqi : NaN;
 
-                // aqhi is only ever populated on a generation that actually
-                // requested the hourly block above (needsAqhi) - explicitly
-                // NaN otherwise, so a stale reading from a previous
-                // Canadian location (or from AQHI being switched off) can't
-                // linger unused in the accumulator and be mistaken for
-                // fresh data.
-                //
-                // The average is taken over whatever trailing hours are
-                // actually present (up to 3) rather than requiring exactly
-                // 3, so a request-boundary edge case degrades to a shorter
-                // average instead of an empty result - the forecast_hours=1
-                // fix above should always yield exactly 3, but this doesn't
-                // depend on that holding precisely.
-                if (needsAqhi) {
-                    var aqhi = NaN;
-                    var h = d.hourly;
-                    if (h && h.pm2_5 && h.nitrogen_dioxide && h.ozone && h.pm2_5.length >= 1) {
-                        var n = h.pm2_5.length;
-                        var take = Math.min(3, n);
-                        var avgLast = function (arr) {
-                            var sum = 0, count = 0;
-                            for (var k = n - take; k < n; k++) {
-                                var v = arr[k];
-                                if (v === null || v === undefined || isNaN(v))
-                                    continue;
-                                sum += v;
-                                count++;
-                            }
-                            return count > 0 ? sum / count : NaN;
-                        };
-                        var pm25_3h = avgLast(h.pm2_5);
-                        var no2Ppb_3h = AQI.ugm3ToPpb(avgLast(h.nitrogen_dioxide), "no2");
-                        var o3Ppb_3h = AQI.ugm3ToPpb(avgLast(h.ozone), "o3");
-                        aqhi = AQI.aqhiFromPollutants(no2Ppb_3h, o3Ppb_3h, pm25_3h);
+                    // aqhi is only ever populated on a generation that actually
+                    // requested the hourly block above (needsAqhi) - explicitly
+                    // NaN otherwise, so a stale reading from a previous
+                    // Canadian location (or from AQHI being switched off) can't
+                    // linger unused in the accumulator and be mistaken for
+                    // fresh data.
+                    //
+                    // The average is taken over whatever trailing hours are
+                    // actually present (up to 3) rather than requiring exactly
+                    // 3, so a request-boundary edge case degrades to a shorter
+                    // average instead of an empty result - the forecast_hours=1
+                    // fix above should always yield exactly 3, but this doesn't
+                    // depend on that holding precisely.
+                    if (needsAqhi) {
+                        var aqhi = NaN;
+                        var h = d.hourly;
+                        if (h && h.pm2_5 && h.nitrogen_dioxide && h.ozone && h.pm2_5.length >= 1) {
+                            var n = h.pm2_5.length;
+                            var take = Math.min(3, n);
+                            var avgLast = function (arr) {
+                                var sum = 0, count = 0;
+                                for (var k = n - take; k < n; k++) {
+                                    var v = arr[k];
+                                    if (v === null || v === undefined || isNaN(v))
+                                        continue;
+                                    sum += v;
+                                    count++;
+                                }
+                                return count > 0 ? sum / count : NaN;
+                            };
+                            var pm25_3h = avgLast(h.pm2_5);
+                            var no2Ppb_3h = AQI.ugm3ToPpb(avgLast(h.nitrogen_dioxide), "no2");
+                            var o3Ppb_3h = AQI.ugm3ToPpb(avgLast(h.ozone), "o3");
+                            aqhi = AQI.aqhiFromPollutants(no2Ppb_3h, o3Ppb_3h, pm25_3h);
+                        }
+                        patch.aqhi = aqhi;
+                    } else {
+                        patch.aqhi = NaN;
                     }
-                    patch.aqhi = aqhi;
+
+                    if (!_nativeAqiSetThisGen) {
+                        patch.pirateWeatherAqi = NaN;
+                        patch.pirateWeatherAqiUnits = "";
+                    }
+                    _mergeAqiData(patch);
+                    Dbg.log("Air quality", "Open-Meteo answer parsed (resolved standard=" + standard + (needsAqhi ? ", AQHI hourly block requested" : "") + (_nativeAqiSetThisGen ? ", European index kept from the weather provider" : "") + "): " + Dbg.json(patch));
                 } else {
-                    patch.aqhi = NaN;
+                    Dbg.log("Air quality", "Open-Meteo pollen-only answer parsed");
                 }
 
-                _mergeAqiData(patch);
-                Dbg.log("Air quality", "Open-Meteo answer parsed (resolved standard=" + standard + (needsAqhi ? ", AQHI hourly block requested" : "") + (_nativeAqiSetThisGen ? ", European index kept from the weather provider" : "") + "): " + Dbg.json(patch));
                 var pollenKeys = [
                     {
                         key: "alder",
@@ -1497,7 +1544,7 @@ QtObject {
                     return !isNaN(x.value);
                 }).length + " of " + pd.length + " pollen types have data (none = outside the pollen model's coverage, usually Europe-only)");
             } catch (e) {
-                Dbg.warn("Air quality", "could not parse the Open-Meteo air-quality response:", e);
+                Dbg.warn("Air quality", "could not parse the Open-Meteo " + (pollenOnly ? "pollen" : "air-quality") + " response:", e);
             }
         };
         req.send();
