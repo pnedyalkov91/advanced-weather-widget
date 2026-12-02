@@ -593,6 +593,13 @@ function animFineMoved() {
   animSetFines(ids);
 }
 
+// A regional model left out (its newest run too old, its files or its
+// grid unreadable: WidgetModels.drop): the view picks again without it,
+// so the next models, or the global one alone, take its place.
+if (typeof WidgetModels !== 'undefined' && WidgetModels.onDrop) {
+  WidgetModels.onDrop(function () { setTimeout(animFineMoved, 0); });
+}
+
 function animSetFines(ids) {
   animFineModels = ids;
   if (!anim) return;

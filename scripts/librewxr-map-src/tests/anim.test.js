@@ -1483,3 +1483,83 @@ test('Group.posAt: the position of a time between the frames, held to the range'
   assert.equal(g.posAt(-H), 0);
   assert.equal(g.posAt(9 * H), 2);
 });
+
+/** A loader over ICON-D2 files: latest run ref, the native table as
+    table() gives it; reads lists the urls asked. */
+function d2Loader(reads, ref, table) {
+  return {
+    base: 'b/', model: 'ecmwf_ifs025',
+    fetch: async (url) => {
+      reads.push(url);
+      if (ref === null) throw new Error('offline');
+      return { ok: true, json: async () => ({ reference_time: ref }) };
+    },
+    nativeTable: async (id) => { reads.push('table ' + id); return table(); },
+    _readVars: async (f) => {
+      reads.push(f.url);
+      return { data: [new Float32Array(746 * 1215).fill(4)], ny: 746, nx: 1215 };
+    }
+  };
+}
+
+const D2 = 'dwd_icon_d2';
+const d2Frames = (loader) => new A.Frames(loader, { field: A.FIELDS.temperatureFine, fileModel: D2, now: () => at('2026-12-02T17:10:00Z'), pastH: 3, futureH: 3, slices: A.runSlicesNow });
+const quietly = async (fn) => { const w = console.warn; console.warn = () => {}; try { return await fn(); } finally { console.warn = w; } };
+
+test('Frames of ICON-D2: latest.json and files from the native folder, once its table is in', async () => {
+  global.WidgetOpenData = require('../glue-wind-open.js');
+  global.WidgetTemp = require('../glue-temp.js');
+  global.WidgetGrids = require('../glue-grids.js');
+  global.WidgetModels = require('../glue-models.js');
+  WidgetModels.resetDrops();
+  A._forgetWeights();
+  const reads = [];
+  const f = d2Frames(d2Loader(reads, '2026-12-02T12:00:00Z', () => ({ cells: 542040 })));
+  await f.load();
+  assert.deepEqual(reads.slice(0, 2), ['b/dwd_icon_d2_native/latest.json', 'table dwd_icon_d2']);
+  assert.ok(reads.includes('b/dwd_icon_d2_native/2026/12/02/1200Z/2026-12-02T1800.om'), reads.join('\n'));
+  assert.equal(f.grid(1).desc.id, D2);
+  assert.equal(WidgetModels.usable(D2), true);
+});
+
+test('Frames of ICON-D2: a newest run too old fails at once, no file read, the model dropped', async () => {
+  WidgetModels.resetDrops();
+  const reads = [], dropped = [];
+  WidgetModels.onDrop((id) => dropped.push(id));
+  // The regular-grid folder froze on the run of 2026-11-30 15Z.
+  const f = d2Frames(d2Loader(reads, '2026-11-30T15:00:00Z', () => assert.fail('no table for a stale model')));
+  await quietly(() => assert.rejects(f.load(), /too old/));
+  assert.deepEqual(reads, ['b/dwd_icon_d2_native/latest.json']);
+  assert.ok(f.failed.every(Boolean));
+  assert.ok(f.gone(0) && f.gone(f.times.length - 1));     // nothing waited for
+  assert.equal(f.fineAt(1), null);
+  assert.equal(WidgetModels.usable(D2, at('2026-12-02T17:10:00Z')), false);
+  assert.deepEqual(dropped, [D2]);
+  WidgetModels.resetDrops();
+});
+
+test('Frames of ICON-D2: coordinates that cannot be read drop the model, no file read', async () => {
+  WidgetModels.resetDrops();
+  const reads = [];
+  const f = d2Frames(d2Loader(reads, '2026-12-02T12:00:00Z', () => { throw new Error('HEAD 503'); }));
+  await quietly(() => assert.rejects(f.load(), /HEAD 503/));
+  assert.deepEqual(reads, ['b/dwd_icon_d2_native/latest.json', 'table dwd_icon_d2']);
+  assert.ok(f.done && f.failed.every(Boolean));
+  assert.equal(WidgetModels.usable(D2, at('2026-12-02T17:10:00Z')), false);
+  WidgetModels.resetDrops();
+});
+
+test('Frames of a regional model: latest.json out of reach drops it', async () => {
+  WidgetModels.resetDrops();
+  const f = d2Frames(d2Loader([], null, () => ({})));
+  await quietly(() => assert.rejects(f.load(), /offline/));
+  assert.equal(WidgetModels.usable(D2, at('2026-12-02T17:10:00Z')), false);
+  WidgetModels.resetDrops();
+});
+
+test('Frames of the global model: a failure drops nothing', async () => {
+  WidgetModels.resetDrops();
+  const f = new A.Frames({ base: 'b/', model: 'ecmwf_ifs025', fetch: async () => { throw new Error('offline'); } }, { now: () => 0, pastH: 0, futureH: 0 });
+  await assert.rejects(f.load(), /offline/);
+  assert.equal(f.done, false);
+});
