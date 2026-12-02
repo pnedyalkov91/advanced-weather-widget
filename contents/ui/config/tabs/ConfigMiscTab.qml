@@ -733,7 +733,7 @@ GridLayout {
         implicitHeight: 0
     }
     Label {
-        text: i18n("Turn on any combination to show them side by side instead of a single standard below.")
+        text: i18n("Pirate Weather returns one native index per request, so each enabled standard needs its own air-quality request. The live endpoint may also need a dev-endpoint fallback. Other providers can return multiple standards together.")
         wrapMode: Text.WordWrap
         opacity: 0.65
         font: Kirigami.Theme.smallFont
@@ -781,7 +781,7 @@ GridLayout {
         implicitHeight: 0
     }
     Label {
-        text: (miscTab.configRoot.cfg_aqiShowUs || miscTab.configRoot.cfg_aqiShowEu || miscTab.configRoot.cfg_aqiShowCa) ? i18n("Turn off all three switches above to pick a single standard here instead.") : i18n("Automatic uses US AQI worldwide, switching to European CAQI or Canadian AQHI based on your location's country.")
+        text: (miscTab.configRoot.cfg_aqiShowUs || miscTab.configRoot.cfg_aqiShowEu || miscTab.configRoot.cfg_aqiShowCa) ? i18n("Turn off all three switches above to pick a single standard here instead.") : i18n("Automatic uses Pirate Weather's location-specific scale where available; other providers use US AQI globally, European CAQI in Europe, or Canadian AQHI in Canada.")
         wrapMode: Text.WordWrap
         opacity: 0.65
         font: Kirigami.Theme.smallFont

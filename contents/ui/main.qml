@@ -716,8 +716,8 @@ PlasmoidItem {
     // Which standard is displayed (US AQI / European CAQI / Canadian AQHI)
     // is resolved fresh on every call from the location's country code, or
     // the user's manual override in the Misc tab - see airQuality.js's
-    // resolveStandard(). aqiData itself always carries all three raw
-    // figures (europeanAqi/usAqi/aqhi); only which one gets *read* changes.
+    // resolveStandard(). Pirate Weather stores its location-selected native
+    // scale separately because its regional codes extend beyond these three.
     function airQualityStandard() {
         return AQI.resolveStandard(Plasmoid.configuration.countryCode, Plasmoid.configuration.aqiStandard || "auto");
     }
@@ -728,6 +728,15 @@ PlasmoidItem {
                 band: null,
                 standardLabel: ""
             };
+        if (aqiData.pirateWeatherAqiUnits) {
+            var standards = pirateWeatherStandards();
+            var standard = standards.length > 0 ? standards[0] : aqiData.pirateWeatherAqiUnits;
+            var indexes = aqiData.pirateWeatherAqiByStandard || {};
+            var value = indexes[standard];
+            if (value === undefined && aqiData.pirateWeatherAqiUnits === standard)
+                value = aqiData.pirateWeatherAqi;
+            return AQI.pirateWeatherDisplay(standard, value);
+        }
         return AQI.standardDisplay(airQualityStandard(), aqiData.europeanAqi, aqiData.usAqi, aqiData.aqhi);
     }
     function airQualityIndex() {
@@ -762,9 +771,25 @@ PlasmoidItem {
             list.push("ca");
         return list;
     }
+    function pirateWeatherStandards() {
+        if (airQualityMultiMode())
+            return airQualityActiveStandards();
+        return [AQI.pirateWeatherAqiUnits(Plasmoid.configuration.countryCode, Plasmoid.configuration.aqiStandard || "auto")];
+    }
     function airQualityDisplays() {
         if (!aqiData)
             return [];
+        if (aqiData.pirateWeatherAqiUnits) {
+            var indexes = aqiData.pirateWeatherAqiByStandard || {};
+            return pirateWeatherStandards().map(function (standard) {
+                var value = indexes[standard];
+                if (value === undefined && aqiData.pirateWeatherAqiUnits === standard)
+                    value = aqiData.pirateWeatherAqi;
+                return AQI.pirateWeatherDisplay(standard, value);
+            }).filter(function (display) {
+                return !isNaN(display.value);
+            });
+        }
         var d = aqiData;
         return airQualityActiveStandards().map(function (std) {
             return AQI.standardDisplay(std, d.europeanAqi, d.usAqi, d.aqhi);
@@ -998,6 +1023,19 @@ PlasmoidItem {
             priority: PlasmaCore.Action.HighPriority
             enabled: !root.loading
             onTriggered: refreshWeather(true)
+        },
+        PlasmaCore.Action {
+            text: root._isSimpleMode ? i18n("Switch to advanced view") : i18n("Switch to simple view")
+            icon.name: root._isSimpleMode ? "view-list-details-symbolic" : "view-list-icons-symbolic"
+            priority: PlasmaCore.Action.HighPriority
+            visible: Plasmoid.configuration.headerShowLayoutButton !== false
+            onTriggered: {
+                // Through the popup when it exists, so each mode keeps its popup size.
+                if (root.fullRepresentationItem && root.fullRepresentationItem.switchLayoutMode)
+                    root.fullRepresentationItem.switchLayoutMode();
+                else
+                    Plasmoid.configuration.widgetLayoutMode = root._isSimpleMode ? "advanced" : "simple";
+            }
         }
     ]
 
@@ -1438,6 +1476,7 @@ PlasmoidItem {
         if (loc.countryCode)
             Plasmoid.configuration.countryCode = loc.countryCode;
         _batchingLocation = false;
+        _pendingFullRefresh = true;
         refreshDebounce.restart();
     }
 
@@ -1464,6 +1503,8 @@ PlasmoidItem {
     function refreshWeather(force) {
         Dbg.log("Refresh", "refreshWeather(" + (force === true ? "force" : "") + ") called");
         refreshDebounce.stop();
+        _pendingFullRefresh = false;
+        _pendingAqiOnlyRefresh = false;
         if (force === true)
             _manualRefreshPending = true;
         weatherService.refreshNow(force === true);
@@ -1904,9 +1945,10 @@ PlasmoidItem {
         var parts = [];
         for (var i = 0; i < displays.length; i++) {
             var d = displays[i];
-            if (!d.band || isNaN(d.value))
+            if (isNaN(d.value))
                 continue;
-            parts.push(d.band.emoji + " " + i18n(d.band.label) + " \u00B7 " + i18n(d.standardLabel) + ": " + Math.round(d.value));
+            var bandText = d.band ? (d.band.emoji + " " + i18n(d.band.label) + " \u00B7 ") : "";
+            parts.push(bandText + i18n(d.standardLabel) + ": " + Math.round(d.value));
         }
         return parts.length > 0 ? parts.join("   |   ") : "--";
     }
@@ -2523,7 +2565,7 @@ PlasmoidItem {
 
     /** Builds an absolute file path to a bundled flat-color weather icon. */
     function _bundledAlertIcon(stem) {
-        return _iconsBaseDir + "flat-color/32/wi-" + stem + ".svg";
+        return _iconsBaseDir + "flat-color/wi-" + stem + ".svg";
     }
 
     /**
@@ -3502,9 +3544,8 @@ PlasmoidItem {
             return W.weatherCodeToIcon(code, night);
         }
         // Bundled SVG themes: the style itself names the folder under contents/icons/.
-        // Only the 32 px variants are requested - every size folder holds the same
-        // artwork (identical viewBox), they differ only by the SVG width attribute,
-        // and Kirigami.Icon sizes the result itself.
+        // There is one SVG per icon (no size folders): it is vector artwork and
+        // Kirigami.Icon sizes the result itself.
         if (style === "symbolic-bundled" || style === "flat-color" || style === "3d-oxygen" || style === "meteocons") {
             var bundledTheme = (style === "symbolic-bundled") ? "symbolic" : style;
             return IconResolver.svgUrl(IconResolver._conditionSvgStem(code, night), 32, _iconsBaseDir, bundledTheme);
@@ -4217,13 +4258,31 @@ PlasmoidItem {
     // rain/upcoming-hours notification silently has no data after a location
     // switch. Deferring it here guarantees coordinates have settled first.
     property bool _pendingRainWindowRefresh: false
+    property bool _pendingFullRefresh: false
+    property bool _pendingAqiOnlyRefresh: false
+    function _scheduleAqiSettingsRefresh() {
+        weatherService.invalidateAqiRequests();
+        _pendingAqiOnlyRefresh = true;
+        if (Plasmoid.configuration.weatherProvider !== "pirateWeather")
+            _pendingFullRefresh = true;
+        refreshDebounce.restart();
+    }
     Timer {
         id: refreshDebounce
         interval: 600
         repeat: false
         onTriggered: {
-            Dbg.log("Refresh", "settings/location settled (debounce done or skipped) → refreshing");
-            refreshWeather();
+            var aqOnly = root._pendingAqiOnlyRefresh && !root._pendingFullRefresh
+                && Plasmoid.configuration.weatherProvider === "pirateWeather";
+            root._pendingAqiOnlyRefresh = false;
+            root._pendingFullRefresh = false;
+            if (aqOnly) {
+                Dbg.log("Refresh", "air-quality settings settled → refreshing Pirate Weather AQ only");
+                weatherService.refreshPirateWeatherAirQuality();
+            } else {
+                Dbg.log("Refresh", "settings/location settled (debounce done or skipped) → refreshing");
+                refreshWeather();
+            }
             if (root._pendingRainWindowRefresh) {
                 root._pendingRainWindowRefresh = false;
                 root._refreshNotificationRainWindowIfNeeded(true);
@@ -4262,6 +4321,7 @@ PlasmoidItem {
             // If more than 3 minutes passed since last tick, system was likely suspended
             if (elapsed > 180000) {
                 Dbg.log("Refresh", "heartbeat gap of " + Math.round(elapsed / 1000) + " s → the system was probably asleep, refreshing after resume");
+                root._pendingFullRefresh = true;
                 refreshDebounce.restart();
             }
         }
@@ -4369,6 +4429,7 @@ PlasmoidItem {
         _restoreWeatherCache();   // the last known weather at once, replaced by the first refresh
         _pressureHistLoad();      // earlier pressure readings, for the tendency
         Dbg.log("Startup", "first refresh scheduled in 600 ms (debounce)");
+        _pendingFullRefresh = true;
         refreshDebounce.restart();
         // Timer items can stay silent for the first ~2-2.5 s after plasmashell starts (see the "Stall"
         // lines in the debug log), which would hold the first refresh back although the debounce is only
@@ -4428,45 +4489,74 @@ PlasmoidItem {
             Dbg.log("Refresh", "setting changed: locationName → \"" + Plasmoid.configuration.locationName + "\"" + (root._batchingLocation ? " (batched, refresh follows once)" : " → refresh scheduled"));
             root._updateHasSelectedTown();
             root.weatherAlerts = [];
-            if (!root._batchingLocation)
+            if (!root._batchingLocation) {
+                root._pendingFullRefresh = true;
                 refreshDebounce.restart();
+            }
         }
         function onLatitudeChanged() {
             Dbg.log("Refresh", "setting changed: latitude → " + Plasmoid.configuration.latitude + (root._batchingLocation ? " (batched)" : " → refresh scheduled"));
             root._pendingRainWindowRefresh = true;
             root.weatherAlerts = [];
-            if (!root._batchingLocation)
+            if (!root._batchingLocation) {
+                root._pendingFullRefresh = true;
                 refreshDebounce.restart();
+            }
         }
         function onLongitudeChanged() {
             Dbg.log("Refresh", "setting changed: longitude → " + Plasmoid.configuration.longitude + (root._batchingLocation ? " (batched)" : " → refresh scheduled"));
             root._pendingRainWindowRefresh = true;
             root.weatherAlerts = [];
-            if (!root._batchingLocation)
+            if (!root._batchingLocation) {
+                root._pendingFullRefresh = true;
                 refreshDebounce.restart();
+            }
         }
         function onTimezoneChanged() {
             Dbg.log("Refresh", "setting changed: timezone → " + Plasmoid.configuration.timezone);
             root._pendingRainWindowRefresh = true;
-            if (!root._batchingLocation)
+            if (!root._batchingLocation) {
+                root._pendingFullRefresh = true;
                 refreshDebounce.restart();
+            }
         }
         function onWeatherProviderChanged() {
             Dbg.log("Refresh", "setting changed: weather provider → " + Plasmoid.configuration.weatherProvider + " → refresh scheduled");
             root._pendingRainWindowRefresh = true;
+            root._pendingFullRefresh = true;
+            weatherService.invalidateAqiRequests();
             refreshDebounce.restart();
         }
         function onForecastDaysChanged() {
             Dbg.log("Refresh", "setting changed: forecast days → " + Plasmoid.configuration.forecastDays + " → refresh scheduled");
             root._pendingRainWindowRefresh = true;
+            root._pendingFullRefresh = true;
             refreshDebounce.restart();
+        }
+        function onAqiStandardChanged() {
+            Dbg.log("Refresh", "setting changed: air-quality standard → " + Plasmoid.configuration.aqiStandard + " → AQ refresh scheduled");
+            root._scheduleAqiSettingsRefresh();
+        }
+        function onAqiShowUsChanged() {
+            Dbg.log("Refresh", "setting changed: US AQI display → AQ refresh scheduled");
+            root._scheduleAqiSettingsRefresh();
+        }
+        function onAqiShowEuChanged() {
+            Dbg.log("Refresh", "setting changed: European CAQI display → AQ refresh scheduled");
+            root._scheduleAqiSettingsRefresh();
+        }
+        function onAqiShowCaChanged() {
+            Dbg.log("Refresh", "setting changed: Canadian AQHI display → AQ refresh scheduled");
+            root._scheduleAqiSettingsRefresh();
         }
         // The alert language is resolved when alerts are fetched, so refetch
         // when it is changed (debounced: both keys are written on Apply).
         function onAlertsLanguageNativeChanged() {
+            root._pendingFullRefresh = true;
             refreshDebounce.restart();
         }
         function onAlertsLanguageByLocationChanged() {
+            root._pendingFullRefresh = true;
             refreshDebounce.restart();
         }
         // These must NOT call _resetAlertNotificationState(): that wipes the

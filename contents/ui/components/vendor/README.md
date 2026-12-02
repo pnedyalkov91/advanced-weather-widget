@@ -19,6 +19,15 @@ its color layers (temperature...). Natural Earth 1:10m, public domain
 (https://www.naturalearthdata.com/), simplified to about 500 m and packed by
 `scripts/make_coast_lines.py`.
 
+# City names
+
+`places.json.gz`: the names of the big cities the radar map draws over its
+color layers (every national capital and every place of 100 000 or more
+people, about 3 100), with their names in the widget's languages that
+Natural Earth has (not Bulgarian or Czech: those show the default name).
+Natural Earth 1:10m populated places, public domain
+(https://www.naturalearthdata.com/), packed by `scripts/make_places.py`.
+
 # Moon
 
 `moon.jpg`: the Moon's colors, equirectangular, 0 degrees of longitude in
@@ -37,3 +46,20 @@ the night side. Made by
 2016, grey, 3 km (`BlackMarble_2016_3km_gray.jpg`, 13500 x 6750, Suomi NPP
 VIIRS), public domain
 (https://earthobservatory.nasa.gov/features/NightLights).
+
+# VersaTiles style builder
+
+`versatiles-style.js`: `@versatiles/style` 9.1.3, the browser bundle of the
+release (https://github.com/versatiles-org/versatiles-style/releases/tag/v9.1.3).
+The radar map builds its VersaTiles base maps with it (`VersaTilesStyle.osm()`,
+`VersaTilesStyle.satellite()`), with the labels in the widget's language.
+
+License: MIT (https://github.com/versatiles-org/versatiles-style).
+
+# Contour lines
+
+`maplibre-contour.js`: maplibre-contour 0.1.1 (`dist/index.min.js`), which
+draws contour lines in the page from the same elevation tiles as the relief,
+for the base maps that ask for them (CyclOSM). BSD-3-Clause, Michael Barry
+and contributors, license text in `maplibre-contour.LICENSE`
+(https://github.com/onthegomap/maplibre-contour).

@@ -23,7 +23,7 @@
 
 var WidgetLeafletAdapter = function () {
   var map = null;
-  var maxZoom = 12;
+  var maxZoom = 13;
   var currentBaseMap = null;
   var alertLayers = [];
   var alertClickCb = null;

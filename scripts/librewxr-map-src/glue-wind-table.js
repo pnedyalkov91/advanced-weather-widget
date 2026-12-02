@@ -20,6 +20,9 @@ WidgetWind.createTableWindLayer = function (maplibregl) {
   // this spread (degrees) the table's slopes mean nothing, and the node is
   // left out (a few px of calm right at the pole).
   var POLE_SPREAD = 90;
+  // The names of the map, under this canvas, are kept clear of particles:
+  // their boxes this much wider (px) and blurred this much at the edge.
+  var MASK_PAD = 4, MASK_BLUR = 3;
 
   // Nested grids: every zoom of a band samples the same points (the map
   // zooms in fractions), and a finer grid holds the points of a coarser one.
@@ -39,7 +42,8 @@ WidgetWind.createTableWindLayer = function (maplibregl) {
       fade: 0.90, maxAge: 60, density: 1, lineWidth: 1, palette: null, theme: 'dark',
       speedScale: 3, minPx: 2, maxPx: 60,
       fetchDelayMs: 600, settleMs: 1500, level: '10m',
-      manual: false          // the file grid comes from showFile() (the animation); the API as usual
+      manual: false,         // the file grid comes from showFile() (the animation); the API as usual
+      labelBoxes: null       // () => the boxes of the map's names, px ({ x0, y0, x1, y1 }), kept clear
     };
     for (var k in options) if (options[k] !== undefined) this.options[k] = options[k];
     this.options.lineWidth = WindField.lineWidth(this.options.lineWidth);
@@ -84,6 +88,9 @@ WidgetWind.createTableWindLayer = function (maplibregl) {
         self._reset();
       };
       this._onVisibility = function () { if (document.hidden) self._stop(false); else self._reset(); };
+      // The names are all placed once the map is idle (tiles in, fades done).
+      this._onIdle = function () { if (self._map) self._buildMask(); };
+      map.on('idle', this._onIdle);
       map.on('move', this._onMove);
       map.on('moveend', this._onMoveEnd);
       map.on('resize', this._onMoveEnd);
@@ -108,9 +115,11 @@ WidgetWind.createTableWindLayer = function (maplibregl) {
       this._map.off('move', this._onMove);
       this._map.off('moveend', this._onMoveEnd);
       this._map.off('resize', this._onMoveEnd);
+      this._map.off('idle', this._onIdle);
       document.removeEventListener('visibilitychange', this._onVisibility);
       this._canvas.remove();
-      this._canvas = this._ctx = this._map = null;
+      this._canvas = this._ctx = this._map = this._mask = null;
+      this._maskOn = false;
     },
 
     /** Fade in or out (0..1): the canvas's opacity, the particles go on. */
@@ -269,6 +278,7 @@ WidgetWind.createTableWindLayer = function (maplibregl) {
       this._h = c.clientHeight;
       this._canvas.width = Math.round(this._w * this._dpr);
       this._canvas.height = Math.round(this._h * this._dpr);
+      this._buildMask();
       if (!this._active || document.hidden || !this._settled) return;
       var view = this._view(), self = this, token = ++this._resetToken, level = this.options.level;
       // Far out, the open-data file: the model's own field, no API call. The
@@ -361,6 +371,31 @@ WidgetWind.createTableWindLayer = function (maplibregl) {
       }
       // Drawn from the API: switch only when this view belongs to the file.
       if (!WindField.wantApi(WindField.gridSpec(this._view().bounds), this._open.res)) this._reset();
+    },
+
+    /** The mask of the map's names at the canvas's size: their boxes, a
+        little wider, blurred at the edge. Built when the map stops (once
+        per view, from the symbols MapLibre placed), then rubbed out of
+        each frame: one drawImage. None without names. */
+    _buildMask: function () {
+      var boxes = this._map && this._canvas && this.options.labelBoxes ? this.options.labelBoxes() : [];
+      if (!boxes || !boxes.length) { this._maskOn = false; return; }
+      var w = this._canvas.width, h = this._canvas.height, dpr = this._dpr || 1;
+      var c = this._mask || (this._mask = document.createElement('canvas'));
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      var ctx = c.getContext('2d');
+      if (!ctx) { this._maskOn = false; return; }
+      ctx.clearRect(0, 0, w, h);
+      ctx.filter = 'blur(' + Math.round(MASK_BLUR * dpr) + 'px)';
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      for (var i = 0; i < boxes.length; i++) {
+        var b = boxes[i];
+        ctx.rect((b.x0 - MASK_PAD) * dpr, (b.y0 - MASK_PAD) * dpr, (b.x1 - b.x0 + 2 * MASK_PAD) * dpr, (b.y1 - b.y0 + 2 * MASK_PAD) * dpr);
+      }
+      ctx.fill();
+      ctx.filter = 'none';
+      this._maskOn = true;
     },
 
     _demZoom: function () { return Math.min(10, Math.max(9, Math.round(this._map.getZoom() + 1))); },
@@ -564,6 +599,11 @@ WidgetWind.createTableWindLayer = function (maplibregl) {
         this._py[i] = ny;
       }
       this._stroke(ctx, paths, dpr, pxCount);
+      if (this._maskOn) {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.drawImage(this._mask, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
+      }
       if (!this._warming) this._stat(performance.now() - t0);
     }
   });

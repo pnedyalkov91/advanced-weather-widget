@@ -34,7 +34,7 @@ The README has the same names with their links and licence notes, in "Code Contr
 | Hungarian | [summoner001](https://github.com/summoner001) |
 | Italian | [Aldo Latino](https://github.com/aldolat) |
 | Japanese | [presire](https://github.com/presire) |
-| Korean | [vitneum](https://github.com/vitneum) |
+| Korean | [vitneum](https://github.com/vitneum) | [morzi2021-droid](https://github.com/morzi2021-droid) 
 | Polish | [l3monik](https://github.com/l3monik) |
 | Russian | Dmaliog, [PhvntxmX](https://github.com/PhvntxmX) and [Katze-942](https://github.com/Katze-942) |
 | Spanish | [NecaX](https://github.com/NecaX) and [BroxiCoros](https://github.com/BroxiCoros) |

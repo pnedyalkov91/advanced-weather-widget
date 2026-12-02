@@ -248,16 +248,20 @@ QtObject {
         SpaceWeatherJS.recomputeAuroraForLocation(service);
     }
 
-    /** Native air-quality fetch for providers that support it. Returns true if
-     *  handled (a native request is in flight), false if this provider has no
-     *  native AQI support and the caller should go straight to Open-Meteo. */
+    /** Dispatch provider-specific air-quality handling. Returns true if the
+     *  provider handles its native data and complementary fetch, or false if
+     *  the caller should use Open-Meteo alone. */
     function fetchAirQuality(p, service) {
         switch (p) {
         case "pirateWeather":
-            PirateWeatherJS.fetchAirQuality(service, W);
+            PirateWeatherJS.fetchAirQuality(service);
             return true;
         default:
             return false;
         }
+    }
+
+    function fetchPirateWeatherAirQuality(service, standards, generation) {
+        return PirateWeatherJS.fetchAirQualityOnly(service, standards, generation);
     }
 }
