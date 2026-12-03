@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Advanced Weather Widget\n"
 "Report-Msgid-Bugs-To: https://github.com/pnedyalkov91/advanced-weather-widget/issues\n"
 "POT-Creation-Date: 2026-12-02 17:17+0200\n"
-"PO-Revision-Date: 2026-11-21 13:05+0100\n"
+"PO-Revision-Date: 2026-12-03 20:00+0100\n"
 "Last-Translator: Aldo Latino <aldolat@gmail.com>\n"
 "Language-Team: Italian <kde-i18n-it@kde.org>\n"
 "Language: it_IT\n"
@@ -105,7 +105,7 @@ msgstr "%1 in vista %2."
 #: contents/ui/components/weathermap/LayerPanel.qml:674
 msgctxt "distance of the Moon from the Earth's centre"
 msgid "%1 km"
-msgstr ""
+msgstr "%1 km"
 
 #: contents/ui/components/WeatherMapView.qml:889
 #: contents/ui/components/WeatherMapView.qml:900
@@ -470,7 +470,7 @@ msgstr "Qualità dell'aria"
 
 #: contents/ui/js/airQuality.js:173
 msgid "Air Quality Index"
-msgstr ""
+msgstr "Indice di qualità dell'aria"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:745
 msgid "Air Quality index standard:"
@@ -786,7 +786,7 @@ msgstr "Automatico (in base alla posizione)"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:784
 msgid "Automatic uses Pirate Weather's location-specific scale where available; other providers use US AQI globally, European CAQI in Europe, or Canadian AQHI in Canada."
-msgstr ""
+msgstr "La modalità automatica usa la scala specifica della posizione di Pirate Weather, dove disponibile; gli altri fornitori usano l'AQI statunitense in tutto il mondo, il CAQI europeo in Europa o l'AQHI canadese in Canada."
 
 #: contents/ui/config/configLocation.qml:1600
 msgid "Automatically detect location"
@@ -952,7 +952,7 @@ msgstr "Calma"
 
 #: contents/ui/js/airQuality.js:164
 msgid "Canadian AQHI"
-msgstr ""
+msgstr "AQHI canadese"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:725
 #: contents/ui/config/tabs/ConfigMiscTab.qml:769
@@ -1050,7 +1050,7 @@ msgstr "Controllo in corso…"
 
 #: contents/ui/js/airQuality.js:170
 msgid "China AQI"
-msgstr ""
+msgstr "AQI cinese"
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:201
 msgid "Chinese weather provider with global coverage. API key required below."
@@ -1106,7 +1106,7 @@ msgstr "Nome città o posizione"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:627
 msgid "City names"
-msgstr ""
+msgstr "Nomi delle città"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:686
 msgid "Clean style"
@@ -1216,7 +1216,7 @@ msgstr "Notte più fredda"
 
 #: contents/ui/FullView.qml:513
 msgid "Collapse all cards"
-msgstr ""
+msgstr "Comprimi tutte le schede"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:105
 #: contents/ui/components/weathermap/LayerPanel.qml:1011
@@ -1403,7 +1403,7 @@ msgstr "Personalizzato (imposta ogni unità manualmente)"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:660
 msgid "Custom Moon"
-msgstr ""
+msgstr "Luna personalizzata"
 
 #: contents/ui/config/configAppearance.qml:915
 msgid "Custom per-condition icons"
@@ -1923,7 +1923,7 @@ msgstr "Esc"
 
 #: contents/ui/js/airQuality.js:163
 msgid "European CAQI"
-msgstr ""
+msgstr "CAQI europeo"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:713
 #: contents/ui/config/tabs/ConfigMiscTab.qml:765
@@ -1949,7 +1949,7 @@ msgstr "Eccellente"
 
 #: contents/ui/FullView.qml:513
 msgid "Expand all cards"
-msgstr ""
+msgstr "Espandi tutte le schede"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2072
 msgid "Expand all days:"
@@ -2500,7 +2500,7 @@ msgstr "Inizio / Fine"
 
 #: contents/ui/js/airQuality.js:166
 msgid "Hong Kong AQHI"
-msgstr ""
+msgstr "AQHI di Hong Kong"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:210
 msgid "Horizontal"
@@ -2663,7 +2663,7 @@ msgstr "Singole unità"
 
 #: contents/ui/js/airQuality.js:169
 msgid "Indonesia SPU"
-msgstr ""
+msgstr "SPU indonesiano"
 
 #: contents/ui/config/configLocation.qml:1199
 msgid ""
@@ -2728,7 +2728,7 @@ msgstr "Risposta non valida da QWeather."
 
 #: contents/ui/js/airQuality.js:167
 msgid "Ireland AQIH"
-msgstr ""
+msgstr "AQIH irlandese"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:78
 msgid "Irish"
@@ -2744,7 +2744,7 @@ msgstr "Isobare"
 
 #: contents/ui/js/airQuality.js:168
 msgid "Israel AQHI"
-msgstr ""
+msgstr "AQHI israeliano"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:68
 msgid "Italian"
@@ -3241,7 +3241,7 @@ msgstr "Prevalentemente sereno (notte)"
 
 #: contents/ui/js/airQuality.js:171
 msgid "Malaysia API"
-msgstr ""
+msgstr "API malese"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:81
 msgid "Maltese"
@@ -3423,7 +3423,7 @@ msgstr "Fase lunare"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:673
 msgid "Moon distance"
-msgstr ""
+msgstr "Distanza della luna"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:510
 msgid "Moon mode:"
@@ -3459,7 +3459,7 @@ msgstr "Fase lunare, salita e calata della luna"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:685
 msgid "Moon size"
-msgstr ""
+msgstr "Dimensione della luna"
 
 #: contents/ui/TooltipContent.qml:521 contents/ui/TooltipContent.qml:568
 #: contents/ui/TooltipContent.qml:596
@@ -3910,7 +3910,7 @@ msgstr "OpenFreeMap Liberty (chiaro)"
 
 #: contents/ui/components/MapBackgroundChoices.qml:53
 msgid "OpenFreeMap Liberty with relief"
-msgstr ""
+msgstr "OpenFreeMap Liberty con rilievo"
 
 #: contents/ui/components/MapBackgroundChoices.qml:51
 msgid "OpenFreeMap Positron (light)"
@@ -3926,7 +3926,7 @@ msgstr "OpenStreetMap (standard)"
 
 #: contents/ui/components/MapBackgroundChoices.qml:45
 msgid "OpenStreetMap Eclipse (dark)"
-msgstr ""
+msgstr "OpenStreetMap Eclipse (scuro)"
 
 #: contents/ui/components/MapBackgroundChoices.qml:49
 msgid "OpenTopoMap (topographic)"
@@ -4132,7 +4132,7 @@ msgstr "Chiave API Pirate Weather:"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:736
 msgid "Pirate Weather returns one native index per request, so each enabled standard needs its own air-quality request. The live endpoint may also need a dev-endpoint fallback. Other providers can return multiple standards together."
-msgstr ""
+msgstr "Pirate Weather restituisce un solo indice nativo per richiesta, quindi ogni standard abilitato richiede una propria richiesta sulla qualità dell'aria. L'endpoint di produzione potrebbe anche aver bisogno dell'endpoint di sviluppo come riserva. Gli altri fornitori possono restituire più standard insieme."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:686
 msgid "Plasma theme"
@@ -4485,7 +4485,7 @@ msgstr "In sola lettura quando la Modalità adattiva è in uso: disattivala qui 
 #: contents/ui/components/weathermap/LayerPanel.qml:686
 msgctxt "Moon drawn at its real size"
 msgid "Real"
-msgstr ""
+msgstr "Reale"
 
 #: contents/ui/components/RadarWebEngineView.qml:185
 msgid "Real-time"
@@ -4981,7 +4981,7 @@ msgstr "Semplice (icona + temperatura)"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1310
 msgid "Simple / advanced view"
-msgstr ""
+msgstr "Vista semplice o avanzata"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:118
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1769
@@ -5372,11 +5372,11 @@ msgstr "Cambia posizione"
 
 #: contents/ui/FullView.qml:622 contents/ui/main.qml:1028
 msgid "Switch to advanced view"
-msgstr ""
+msgstr "Passa alla vista avanzata"
 
 #: contents/ui/FullView.qml:622 contents/ui/main.qml:1028
 msgid "Switch to simple view"
-msgstr ""
+msgstr "Passa alla vista semplice"
 
 #: contents/ui/config/configAppearance.qml:268
 #: contents/ui/config/tabs/ConfigPanelTab.qml:411
@@ -5906,7 +5906,7 @@ msgstr "Disattiva tutti e tre gli interruttori qui sopra per scegliere invece un
 
 #: contents/ui/js/airQuality.js:162
 msgid "UK DAQI"
-msgstr ""
+msgstr "DAQI britannico"
 
 #: contents/ui/main.qml:2537
 msgctxt "Alert severity"
@@ -5915,7 +5915,7 @@ msgstr "SCONOSCIUTA"
 
 #: contents/ui/js/airQuality.js:165
 msgid "US AQI"
-msgstr ""
+msgstr "AQI statunitense"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:701
 #: contents/ui/config/tabs/ConfigMiscTab.qml:761
@@ -6116,7 +6116,7 @@ msgstr "I valori mostrano i decimali"
 
 #: contents/ui/components/MapBackgroundChoices.qml:47
 msgid "VersaTiles Muted"
-msgstr ""
+msgstr "VersaTiles tenue"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:214
 msgid "Vertical"
@@ -6153,7 +6153,7 @@ msgstr "Molto umido"
 
 #: contents/ui/js/airQuality.js:172
 msgid "Vietnam AQI"
-msgstr ""
+msgstr "AQI vietnamita"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:654
 msgid "Violent rain showers"
@@ -7116,7 +7116,7 @@ msgstr "×%1"
 #: contents/ui/components/weathermap/LayerPanel.qml:687
 msgctxt "Moon size, as a multiple of the real Moon's"
 msgid "×%1"
-msgstr ""
+msgstr "×%1"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:615
 msgctxt "coasts and borders width, as a multiple"
