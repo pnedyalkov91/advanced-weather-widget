@@ -418,7 +418,9 @@ var WidgetWebcams = (function () {
     else m.addImage(id, data, { pixelRatio: PR });
   }
   /** The pictures (again when the theme's colors changed). A group's
-      picture, named by its size and label, is made when first asked. */
+      picture is named by its size and label; those of 2 to 99 cameras are
+      made here, ahead: one asked by a tile while it is being built may
+      come too late for it, and the tile stays without its badge. */
   function ensureImages(m) {
     colors = readColors();
     var key = JSON.stringify(colors);
@@ -427,8 +429,11 @@ var WidgetWebcams = (function () {
     putImage(m, 'lv-cam', cameraPicture(colors.accent));
     putImage(m, 'lv-cam-user', cameraPicture(colors.user));
     putImage(m, 'lv-cam-beam', beamPicture());
-    groupImages.forEach(function (id) { if (m.hasImage(id)) putImage(m, id, groupPictureOf(id)); });
+    for (var n = 2; n < 100; n++) groupImages.add(groupImageId(n));
+    groupImages.forEach(function (id) { putImage(m, id, groupPictureOf(id)); });
   }
+  /** The picture's name for a group of n cameras (the layer's icon-image). */
+  function groupImageId(n) { return 'lv-camc-' + (n < 10 ? 26 : n < 100 ? 32 : 38) + '-' + n; }
   var groupImages = new Set();
   function groupPictureOf(id) {
     var parts = /^lv-camc-(\d+)-(.+)$/.exec(id);
@@ -440,7 +445,11 @@ var WidgetWebcams = (function () {
     if (!colors) colors = readColors();
     groupImages.add(e.id);
     putImage(m, e.id, groupPictureOf(e.id));
+    // A bigger group (100 and more, rare): its tile may be built already
+    // without it, so the groups are made again once it is there.
+    if (!retile) retile = setTimeout(function () { retile = 0; apply(); }, 200);
   }
+  var retile = 0;
 
   var IS_GROUP = ['has', 'point_count'];
   function groupFilter() { return spreadId === null ? IS_GROUP : ['all', IS_GROUP, ['!=', ['get', 'cluster_id'], spreadId]]; }
