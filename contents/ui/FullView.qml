@@ -598,7 +598,7 @@ Rectangle {
             ToolButton {
                 flat: true
                 display: AbstractButton.IconOnly
-                // Drawn for the widget: three columns = simple view, framed curve = advanced view.
+                // Drawn for the widget: it shows the view a click switches to (framed curve = advanced, three columns = simple).
                 // Drawn as a mask so it takes the theme text colour (icon.color does not
                 // tint a file icon here, it stayed dark on dark themes).
                 // The icon sits centred at its own size: a bare contentItem is
@@ -610,7 +610,7 @@ Rectangle {
                         anchors.centerIn: parent
                         width: Kirigami.Units.iconSizes.small
                         height: Kirigami.Units.iconSizes.small
-                        source: Qt.resolvedUrl(fullView.isSimpleMode ? "../icons/header/layout-simple.svg" : "../icons/header/layout-advanced.svg")
+                        source: Qt.resolvedUrl(fullView.isSimpleMode ? "../icons/header/layout-advanced.svg" : "../icons/header/layout-simple.svg")
                         isMask: true
                         color: Kirigami.Theme.textColor
                     }
