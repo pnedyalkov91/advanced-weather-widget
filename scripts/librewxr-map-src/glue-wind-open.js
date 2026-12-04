@@ -10,6 +10,9 @@ var WidgetOpenData = (function () {
   'use strict';
   // The regional grids (glue-grids.js): a global in the page, required under Node.
   var Grids = typeof WidgetGrids !== 'undefined' ? WidgetGrids : require('./glue-grids.js');
+  // ICON on its native grid (glue-native.js): the folder a model is read
+  // from, and its fields put back on the old regular grid.
+  var Native = typeof WidgetNative !== 'undefined' ? WidgetNative : require('./glue-native.js');
 
   var BASE = 'https://openmeteo.s3.amazonaws.com/data_spatial/';
   var MERGE_GAP = 65536;   // bytes between two reads that still share one request
@@ -30,7 +33,7 @@ var WidgetOpenData = (function () {
       return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate()) + 'T' + p2(d.getUTCHours()) + '00';
     };
     return {
-      url: (base || BASE) + model + '/' + day(ref) + '/' + p2(ref.getUTCHours()) + '00Z/' + stamp(valid) + '.om',
+      url: (base || BASE) + Native.folder(model) + '/' + day(ref) + '/' + p2(ref.getUTCHours()) + '00Z/' + stamp(valid) + '.om',
       validMs: valid.getTime()
     };
   }
@@ -199,7 +202,7 @@ var WidgetOpenData = (function () {
   var DATA_BASE = 'https://openmeteo.s3.amazonaws.com/data/';
 
   /** The model's ground height per cell, which its temperature is valid at. */
-  function SURFACE_URL(model, dataBase) { return (dataBase || DATA_BASE) + model + '/static/HSURF.om'; }
+  function SURFACE_URL(model, dataBase) { return (dataBase || DATA_BASE) + Native.folder(model) + '/static/HSURF.om'; }
 
   /** Key of a kept wind: one per model and level. */
   function cacheKey(model, level) { return model + ':' + level; }
@@ -270,7 +273,27 @@ var WidgetOpenData = (function () {
     this.loading = {};
     this.surface = null;
     this.surfaceLoading = null;
+    // Where the tables of the native grids are kept across page loads
+    // (null: read again on each load).
+    this.nativeStore = opts.nativeStore !== undefined ? opts.nativeStore : sharedNativeStore();
   }
+
+  var nativeStoreMade;
+  /** The page's store of native-grid tables, null without IndexedDB. */
+  function sharedNativeStore() {
+    if (nativeStoreMade === undefined) nativeStoreMade = typeof indexedDB === 'undefined' ? null : idbStore('awwNativeGrid', 'tables');
+    return nativeStoreMade;
+  }
+
+  /** The table putting model's native cells back on its regular grid
+      (WidgetNative.tableFor), read through this loader. */
+  Loader.prototype.nativeTable = function (model) {
+    return Native.tableFor(model, this._nativeOpts());
+  };
+
+  Loader.prototype._nativeOpts = function () {
+    return { fetch: this.fetch, importReader: this.importReader, dataBase: this.dataBase, store: this.nativeStore, now: this.now };
+  };
 
   Loader.prototype._use = function (level, entry) {
     var grid = level === TEMP_KEY ? toScalarGrid(entry.d, entry.ny, entry.nx, entry.validMs)
@@ -298,7 +321,7 @@ var WidgetOpenData = (function () {
       return Promise.resolve({ grid: this.grids[level], changed: false });
     }
     var t0 = now;
-    this.loading[level] = this.fetch(this.base + this.model + '/latest.json', { cache: 'no-store' }).then(function (r) {
+    this.loading[level] = this.fetch(this.base + Native.folder(this.model) + '/latest.json', { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('latest.json ' + r.status);
       return r.json();
     }).then(function (latest) {
@@ -369,9 +392,13 @@ var WidgetOpenData = (function () {
 
   /** Named fields of a file, all the same size: { url, validMs, ny, nx,
       data: [Float32Array] }. names null reads the root itself, for a file
-      holding a single field (HSURF.om). */
+      holding a single field (HSURF.om). A file of a native folder (one
+      row of cells) comes back on its model's old regular grid. */
   Loader.prototype._readVars = function (f, names) {
-    var self = this, lib = null;
+    var self = this, lib = null, native = Native.modelOfUrl(f.url);
+    // The table is asked for along with the file, not after it.
+    var table = native ? this.nativeTable(native) : null;
+    if (table) table.catch(function () {});
     return this.importReader().then(function (m) {
       lib = m;
       return lib.OmFileReader.create(new TailBackend(f.url, TAIL_BYTES, self.fetch));
@@ -395,7 +422,11 @@ var WidgetOpenData = (function () {
         ioSizeMerge: BigInt(65536)
       };
       return Promise.all(vars.map(function (v) { return v.read(args); })).then(function (data) {
-        return { url: f.url, validMs: f.validMs, ny: ny, nx: nx, data: data };
+        if (!native) return { url: f.url, validMs: f.validMs, ny: ny, nx: nx, data: data };
+        if (ny !== 1) throw new Error(f.url + ' is ' + ny + ' x ' + nx + ', not a row of cells');
+        return Native.toRegular(native, nx, data, !names, self._nativeOpts()).then(function (g) {
+          return { url: f.url, validMs: f.validMs, ny: g.ny, nx: g.nx, data: g.data };
+        });
       });
     });
   };

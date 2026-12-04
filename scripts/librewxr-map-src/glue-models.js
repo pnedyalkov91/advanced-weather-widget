@@ -62,6 +62,51 @@ var WidgetModels = (function () {
 
   function get(id) { return byId[id] || null; }
 
+  /* Models left out for a while: one whose newest run is too old (DWD's
+     regular ICON-D2 grid stopped on 2026-11-30 and its folder froze on
+     that run), or whose files or grid cannot be read. The view's pick
+     skips them, so the next ones (or the global model) take their place;
+     they are tried again after DROP_MS (the widget's page lives for days,
+     and a network still down after a wake-up would drop them all). */
+  var STALE_MARGIN_H = 9;       // a run may come this long after the next is due
+  var DROP_MS = 15 * 60e3;
+  var dropped = {}, dropListeners = [];
+
+  /** Whether a model whose newest run started at refMs is still kept up
+      at nowMs: no older than its run interval plus STALE_MARGIN_H (12 h
+      for a model run every 3 h). */
+  function fresh(id, refMs, nowMs) {
+    var m = byId[id];
+    if (!m) return true;
+    return isFinite(refMs) && nowMs - refMs <= (m.every + STALE_MARGIN_H) * HOUR;
+  }
+
+  /** Leave model id out of the picks until nowMs + DROP_MS, for why. The
+      listeners (onDrop) are told the first time. */
+  function drop(id, why, nowMs) {
+    if (!byId[id]) return;
+    var now = nowMs == null ? Date.now() : nowMs, was = usable(id, now);
+    dropped[id] = { until: now + DROP_MS, why: String(why) };
+    if (!was) return;
+    console.warn('[models] ' + id + ' left out for ' + Math.round(DROP_MS / 60e3) + ' min: ' + why);
+    dropListeners.forEach(function (fn) { try { fn(id, why); } catch (e) { console.warn('[models] ' + e); } });
+  }
+
+  /** Whether model id may be picked at nowMs (not dropped, or no more). */
+  function usable(id, nowMs) {
+    var d = dropped[id];
+    if (!d) return true;
+    if ((nowMs == null ? Date.now() : nowMs) < d.until) return false;
+    delete dropped[id];
+    return true;
+  }
+
+  /** fn(id, why) whenever a model is dropped. */
+  function onDrop(fn) { dropListeners.push(fn); }
+
+  /** Forget the dropped models (tests). */
+  function resetDrops() { dropped = {}; }
+
   // The short names of the global models the layers start from.
   var GLOBAL_LABELS = { ecmwf_ifs025: 'ECMWF', gfs_global: 'GFS', icon_global: 'ICON' };
 
@@ -88,12 +133,12 @@ var WidgetModels = (function () {
 
   /** The models to draw over view { south, west, north, east }: none when
       it is wider than VIEW_MAX_DEG; else the VIEW_MAX_MODELS covering most
-      of it (each at least MIN_SHARE), finest first. */
+      of it (each at least MIN_SHARE), finest first; dropped ones left out. */
   function pickForView(view, opts) {
     opts = opts || {};
-    var maxDeg = opts.maxDeg || VIEW_MAX_DEG, max = opts.max || VIEW_MAX_MODELS;
+    var maxDeg = opts.maxDeg || VIEW_MAX_DEG, max = opts.max || VIEW_MAX_MODELS, now = opts.now;
     if (view.east - view.west > maxDeg) return [];
-    return list.map(function (m) { return { m: m, share: coverage(m, view) }; })
+    return list.filter(function (m) { return usable(m.id, now); }).map(function (m) { return { m: m, share: coverage(m, view) }; })
       .filter(function (c) { return c.share >= MIN_SHARE; })
       .sort(function (a, b) { return b.share - a.share || a.m.res - b.m.res; })
       .slice(0, max)
@@ -174,7 +219,8 @@ var WidgetModels = (function () {
 
   return {
     list: list, get: get, runFor: runFor, hasFile: hasFile, coverage: coverage, pickForView: pickForView, labels: labels,
-    windVars: windVars, toEarthWind: toEarthWind
+    windVars: windVars, toEarthWind: toEarthWind,
+    fresh: fresh, drop: drop, usable: usable, onDrop: onDrop, resetDrops: resetDrops, STALE_MARGIN_H: STALE_MARGIN_H, DROP_MS: DROP_MS
   };
 })();
 

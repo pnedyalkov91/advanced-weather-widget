@@ -149,10 +149,23 @@ var WidgetAnim = (function () {
 
   function p2(n) { return (n < 10 ? '0' : '') + n; }
 
+  /** WidgetNative (glue-native.js): a global in the page, required under Node. */
+  function nativeLib() {
+    if (typeof WidgetNative !== 'undefined') return WidgetNative;
+    return typeof require === 'function' ? require('./glue-native.js') : null;
+  }
+
+  /** The folder the files of model are in (ICON's native one, see
+      glue-native.js). */
+  function folderOf(model) {
+    var N = nativeLib();
+    return N ? N.folder(model) : model;
+  }
+
   /** Address of the file of run runMs valid at validMs. */
   function frameUrl(validMs, runMs, model, base) {
     var r = new Date(runMs), v = new Date(validMs);
-    return base + model + '/' + r.getUTCFullYear() + '/' + p2(r.getUTCMonth() + 1) + '/' + p2(r.getUTCDate()) + '/' +
+    return base + folderOf(model) + '/' + r.getUTCFullYear() + '/' + p2(r.getUTCMonth() + 1) + '/' + p2(r.getUTCDate()) + '/' +
       p2(r.getUTCHours()) + '00Z/' + v.getUTCFullYear() + '-' + p2(v.getUTCMonth() + 1) + '-' + p2(v.getUTCDate()) +
       'T' + p2(v.getUTCHours()) + '00.om';
   }
@@ -452,10 +465,22 @@ var WidgetAnim = (function () {
     }
   }
 
-  /** Read every picture; resolves once all are in or failed. */
+  /** Read every picture; resolves once all are in or failed. A regional
+      model that cannot be used (see _usable) rejects at once, every
+      picture failed: the view's pick then leaves it out. */
   Frames.prototype.load = function () {
     var self = this;
     return this._latest().then(function (latest) {
+      return self._usable(latest).then(function () { return latest; });
+    }).catch(function (err) {
+      var M = regionalModels(self.fileModel);
+      if (M && !self.stopped) {
+        M.drop(self.fileModel, err && err.message || err, self.now());
+        self.failed = self.times.map(function () { return true; });
+        self.done = true;
+      }
+      throw err;
+    }).then(function (latest) {
       self.ref = latest.reference_time;
       var plan = self._plan(latest);
       self.between = self.times.map(function (t) { return plan.between(t); });
@@ -478,6 +503,26 @@ var WidgetAnim = (function () {
     };
   };
 
+  /** WidgetModels when model is one of its regional models, else null. */
+  function regionalModels(model) {
+    return typeof WidgetModels !== 'undefined' && WidgetModels.get(model) ? WidgetModels : null;
+  }
+
+  /** Resolves when the files of a regional model can be read: its newest
+      run (latest) not too old (WidgetModels.fresh), and for ICON on its
+      native grid, the table that puts it back on its regular grid read
+      (WidgetNative.tableFor). Rejects otherwise. The global model always
+      resolves. */
+  Frames.prototype._usable = function (latest) {
+    var id = this.fileModel, M = regionalModels(id), N = nativeLib();
+    if (!M) return Promise.resolve();
+    if (!M.fresh(id, Date.parse(latest.reference_time), this.now())) {
+      return Promise.reject(new Error('newest run ' + latest.reference_time + ' is too old'));
+    }
+    if (!N || N.folder(id) === id) return Promise.resolve();
+    return this.loader.nativeTable(id);
+  };
+
   /** Whether the model published a run newer than the one these pictures
       were read from (latest.json read again); false before a load, or
       when latest.json cannot be read. */
@@ -492,7 +537,7 @@ var WidgetAnim = (function () {
   /** latest.json of the model the files come from. */
   Frames.prototype._latest = function () {
     var loader = this.loader;
-    return loader.fetch(loader.base + this.fileModel + '/latest.json', { cache: 'no-store' }).then(function (r) {
+    return loader.fetch(loader.base + folderOf(this.fileModel) + '/latest.json', { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('latest.json ' + r.status);
       return r.json();
     });
