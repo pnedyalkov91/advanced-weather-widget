@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Advanced Weather Widget\n"
 "Report-Msgid-Bugs-To: https://github.com/pnedyalkov91/advanced-weather-widget/issues\n"
 "POT-Creation-Date: 2026-12-02 17:17+0200\n"
-"PO-Revision-Date: 2026-11-22 10:44+0100\n"
+"PO-Revision-Date: 2026-12-03 17:04+0100\n"
 "Last-Translator: summoner <summoner@disroot.org>\n"
 "Language-Team: Hungarian <>\n"
 "Language: hu_HU\n"
@@ -105,7 +105,7 @@ msgstr "%1 várható %2."
 #: contents/ui/components/weathermap/LayerPanel.qml:674
 msgctxt "distance of the Moon from the Earth's centre"
 msgid "%1 km"
-msgstr ""
+msgstr "%1 km"
 
 #: contents/ui/components/WeatherMapView.qml:889
 #: contents/ui/components/WeatherMapView.qml:900
@@ -470,7 +470,7 @@ msgstr "Levegőminőség"
 
 #: contents/ui/js/airQuality.js:173
 msgid "Air Quality Index"
-msgstr ""
+msgstr "Levegőminőségi index"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:745
 msgid "Air Quality index standard:"
@@ -786,7 +786,7 @@ msgstr "Automatikus (hely alapján)"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:784
 msgid "Automatic uses Pirate Weather's location-specific scale where available; other providers use US AQI globally, European CAQI in Europe, or Canadian AQHI in Canada."
-msgstr ""
+msgstr "Az „Automatikus” beállítás – ahol elérhető – a Pirate Weather helyspecifikus skáláját használja; a többi szolgáltató globálisan az amerikai AQI-t, Európában az európai CAQI-t, Kanadában pedig a kanadai AQHI-t alkalmazza."
 
 #: contents/ui/config/configLocation.qml:1600
 msgid "Automatically detect location"
@@ -952,7 +952,7 @@ msgstr "Szélcsend"
 
 #: contents/ui/js/airQuality.js:164
 msgid "Canadian AQHI"
-msgstr ""
+msgstr "Kanadai AQHI"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:725
 #: contents/ui/config/tabs/ConfigMiscTab.qml:769
@@ -1050,7 +1050,7 @@ msgstr "Ellenőrzés…"
 
 #: contents/ui/js/airQuality.js:170
 msgid "China AQI"
-msgstr ""
+msgstr "Kínai AQI"
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:201
 msgid "Chinese weather provider with global coverage. API key required below."
@@ -1106,7 +1106,7 @@ msgstr "Város / helység neve"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:627
 msgid "City names"
-msgstr ""
+msgstr "Városnevek"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:686
 msgid "Clean style"
@@ -1216,7 +1216,7 @@ msgstr "Leghidegebb éjszaka"
 
 #: contents/ui/FullView.qml:513
 msgid "Collapse all cards"
-msgstr ""
+msgstr "Összes kártya összecsukása"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:105
 #: contents/ui/components/weathermap/LayerPanel.qml:1011
@@ -1403,7 +1403,7 @@ msgstr "Egyéni (minden mértékegység kézi beállítása)"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:660
 msgid "Custom Moon"
-msgstr ""
+msgstr "Egyéni Hold"
 
 #: contents/ui/config/configAppearance.qml:915
 msgid "Custom per-condition icons"
@@ -1923,7 +1923,7 @@ msgstr "Esc"
 
 #: contents/ui/js/airQuality.js:163
 msgid "European CAQI"
-msgstr ""
+msgstr "European CAQI"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:713
 #: contents/ui/config/tabs/ConfigMiscTab.qml:765
@@ -1949,7 +1949,7 @@ msgstr "Kiváló"
 
 #: contents/ui/FullView.qml:513
 msgid "Expand all cards"
-msgstr ""
+msgstr "Összes kártya kibontása"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2072
 msgid "Expand all days:"
@@ -2500,7 +2500,7 @@ msgstr "Home / End"
 
 #: contents/ui/js/airQuality.js:166
 msgid "Hong Kong AQHI"
-msgstr ""
+msgstr "Hong Kong AQHI"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:210
 msgid "Horizontal"
@@ -2663,7 +2663,7 @@ msgstr "Egyéni mértékegységek"
 
 #: contents/ui/js/airQuality.js:169
 msgid "Indonesia SPU"
-msgstr ""
+msgstr "Indonéz SPU"
 
 #: contents/ui/config/configLocation.qml:1199
 msgid ""
@@ -2728,7 +2728,7 @@ msgstr "Érvénytelen válasz érkezett a QWeathertől."
 
 #: contents/ui/js/airQuality.js:167
 msgid "Ireland AQIH"
-msgstr ""
+msgstr "Ír AQIH"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:78
 msgid "Irish"
@@ -2744,7 +2744,7 @@ msgstr "Izobárok"
 
 #: contents/ui/js/airQuality.js:168
 msgid "Israel AQHI"
-msgstr ""
+msgstr "Izraeli AQHI"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:68
 msgid "Italian"
@@ -3241,7 +3241,7 @@ msgstr "Többnyire tiszta (éjszaka)"
 
 #: contents/ui/js/airQuality.js:171
 msgid "Malaysia API"
-msgstr ""
+msgstr "Maláj API"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:81
 msgid "Maltese"
@@ -3423,7 +3423,7 @@ msgstr "Holdfázis"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:673
 msgid "Moon distance"
-msgstr ""
+msgstr "Hold távolsága"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:510
 msgid "Moon mode:"
@@ -3459,7 +3459,7 @@ msgstr "Holdfázis, Holdkelte és -nyugta"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:685
 msgid "Moon size"
-msgstr ""
+msgstr "Hold mérete"
 
 #: contents/ui/TooltipContent.qml:521 contents/ui/TooltipContent.qml:568
 #: contents/ui/TooltipContent.qml:596
@@ -3910,7 +3910,7 @@ msgstr "OpenFreeMap Liberty (világos)"
 
 #: contents/ui/components/MapBackgroundChoices.qml:53
 msgid "OpenFreeMap Liberty with relief"
-msgstr ""
+msgstr "OpenFreeMap Liberty domborzattal"
 
 #: contents/ui/components/MapBackgroundChoices.qml:51
 msgid "OpenFreeMap Positron (light)"
@@ -3926,7 +3926,7 @@ msgstr "OpenStreetMap (szabványos)"
 
 #: contents/ui/components/MapBackgroundChoices.qml:45
 msgid "OpenStreetMap Eclipse (dark)"
-msgstr ""
+msgstr "OpenStreetMap Eclipse (sötét)"
 
 #: contents/ui/components/MapBackgroundChoices.qml:49
 msgid "OpenTopoMap (topographic)"
@@ -4132,7 +4132,7 @@ msgstr "Pirate Weather API-kulcs:"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:736
 msgid "Pirate Weather returns one native index per request, so each enabled standard needs its own air-quality request. The live endpoint may also need a dev-endpoint fallback. Other providers can return multiple standards together."
-msgstr ""
+msgstr "A Pirate Weather kérésenként egyetlen natív indexet ad vissza, így minden engedélyezett szabványhoz külön levegőminőségi lekérdezésre van szükség. Előfordulhat, hogy az élő végponthoz egy fejlesztői végponti tartalékot is be kell állítani. A többi szolgáltató képes egyszerre több szabványt is visszaadni."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:686
 msgid "Plasma theme"
@@ -4485,7 +4485,7 @@ msgstr "Az adaptív mód bekapcsolt állapotában csak olvasható – konkrét s
 #: contents/ui/components/weathermap/LayerPanel.qml:686
 msgctxt "Moon drawn at its real size"
 msgid "Real"
-msgstr ""
+msgstr "Valós"
 
 #: contents/ui/components/RadarWebEngineView.qml:185
 msgid "Real-time"
@@ -4981,7 +4981,7 @@ msgstr "Egyszerű (ikon + hőmérséklet)"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1310
 msgid "Simple / advanced view"
-msgstr ""
+msgstr "Egyszerű / speciális nézet"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:118
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1769
@@ -5372,11 +5372,11 @@ msgstr "Hely váltása"
 
 #: contents/ui/FullView.qml:622 contents/ui/main.qml:1028
 msgid "Switch to advanced view"
-msgstr ""
+msgstr "Átváltás speciális nézetre"
 
 #: contents/ui/FullView.qml:622 contents/ui/main.qml:1028
 msgid "Switch to simple view"
-msgstr ""
+msgstr "Átváltás egyszerű nézetre"
 
 #: contents/ui/config/configAppearance.qml:268
 #: contents/ui/config/tabs/ConfigPanelTab.qml:411
@@ -5906,7 +5906,7 @@ msgstr "Kapcsolja ki a fenti mindhárom kapcsolót, ha ehelyett egyetlen szabvá
 
 #: contents/ui/js/airQuality.js:162
 msgid "UK DAQI"
-msgstr ""
+msgstr "Brit DAQI"
 
 #: contents/ui/main.qml:2537
 msgctxt "Alert severity"
@@ -5915,7 +5915,7 @@ msgstr "ISMERETLEN"
 
 #: contents/ui/js/airQuality.js:165
 msgid "US AQI"
-msgstr ""
+msgstr "Amerikai AQI"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:701
 #: contents/ui/config/tabs/ConfigMiscTab.qml:761
@@ -6116,7 +6116,7 @@ msgstr "Értékek tizedesjegyeinek megjelenítése"
 
 #: contents/ui/components/MapBackgroundChoices.qml:47
 msgid "VersaTiles Muted"
-msgstr ""
+msgstr "VersaTiles Muted"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:214
 msgid "Vertical"
@@ -6153,7 +6153,7 @@ msgstr "Nagyon párás"
 
 #: contents/ui/js/airQuality.js:172
 msgid "Vietnam AQI"
-msgstr ""
+msgstr "Vietnami AQI"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:654
 msgid "Violent rain showers"
@@ -7116,7 +7116,7 @@ msgstr "×%1"
 #: contents/ui/components/weathermap/LayerPanel.qml:687
 msgctxt "Moon size, as a multiple of the real Moon's"
 msgid "×%1"
-msgstr ""
+msgstr "×%1"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:615
 msgctxt "coasts and borders width, as a multiple"
