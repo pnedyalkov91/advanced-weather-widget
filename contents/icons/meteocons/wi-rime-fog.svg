@@ -1,0 +1,24 @@
+<svg viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="fog" clip-path="url(#clip0_1858_9374)">
+<g id="Sky">
+<g id="Clouds">
+<g id="Cloud">
+<path id="Cloud_2" d="M55.2623 48.4746C60.1227 40.6111 70.2975 37.38 78.8151 40.9434C87.3214 44.5023 92.138 54.0026 89.903 62.9648L89.7418 63.6143L90.4108 63.585C97.4203 63.2791 103.5 68.9917 103.5 76.0283C103.5 82.8395 97.7717 88.4997 90.9772 88.5H37.9537C31.1275 88.5018 25.2029 83.1709 24.5592 76.3604C23.9158 69.5518 28.7369 63.2124 35.443 61.9453L35.9264 61.8535L35.8424 61.3691C35.0256 56.6239 37.1258 51.7168 41.1051 49.0127C45.0951 46.3014 50.4459 46.1537 54.5797 48.6396L55.0026 48.8945L55.2623 48.4746Z" fill="url(#paint0_linear_1858_9374)" stroke="#E6EFFC" stroke-miterlimit="10"/>
+</g>
+</g>
+</g>
+<g id="Precipitation"><path d="M91.00 90.00L91.00 108.00" stroke="#86C3DB" stroke-width="2.6" stroke-linecap="round"/><path d="M83.21 94.50L98.79 103.50" stroke="#86C3DB" stroke-width="2.6" stroke-linecap="round"/><path d="M98.79 94.50L83.21 103.50" stroke="#86C3DB" stroke-width="2.6" stroke-linecap="round"/><path d="M91.00 103.95L93.90 106.38" stroke="#86C3DB" stroke-width="2.21" stroke-linecap="round"/><path d="M91.00 103.95L88.10 106.38" stroke="#86C3DB" stroke-width="2.21" stroke-linecap="round"/><path d="M86.71 101.47L86.06 105.20" stroke="#86C3DB" stroke-width="2.21" stroke-linecap="round"/><path d="M86.71 101.47L83.16 100.18" stroke="#86C3DB" stroke-width="2.21" stroke-linecap="round"/><path d="M86.71 96.53L83.16 97.82" stroke="#86C3DB" stroke-width="2.21" stroke-linecap="round"/><path d="M86.71 96.53L86.06 92.80" stroke="#86C3DB" stroke-width="2.21" stroke-linecap="round"/><path d="M91.00 94.05L88.10 91.62" stroke="#86C3DB" stroke-width="2.21" stroke-linecap="round"/><path d="M91.00 94.05L93.90 91.62" stroke="#86C3DB" stroke-width="2.21" stroke-linecap="round"/><path d="M95.29 96.52L95.94 92.80" stroke="#86C3DB" stroke-width="2.21" stroke-linecap="round"/><path d="M95.29 96.52L98.84 97.82" stroke="#86C3DB" stroke-width="2.21" stroke-linecap="round"/><path d="M95.29 101.47L98.84 100.18" stroke="#86C3DB" stroke-width="2.21" stroke-linecap="round"/><path d="M95.29 101.47L95.94 105.20" stroke="#86C3DB" stroke-width="2.21" stroke-linecap="round"/>
+<path id="Line 2" d="M36 95H80" stroke="#E2E8F0" stroke-width="3" stroke-miterlimit="10" stroke-linecap="round"/>
+<path id="Line 1" d="M36 103H80" stroke="#E2E8F0" stroke-width="3" stroke-miterlimit="10" stroke-linecap="round"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_1858_9374" x1="64.0008" y1="39" x2="64.0008" y2="89" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F3F7FE"/>
+<stop offset="1" stop-color="#E6EFFC"/>
+</linearGradient>
+<clipPath id="clip0_1858_9374">
+<rect width="128" height="128" fill="white"/>
+</clipPath>
+</defs>
+</svg>
