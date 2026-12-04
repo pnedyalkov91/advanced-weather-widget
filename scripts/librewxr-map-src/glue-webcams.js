@@ -566,6 +566,7 @@ var WidgetWebcams = (function () {
 
   // ---- The picture in large, over the map ----
   var viewer = null;      // { v, img, stop() } while open
+  var ZOOM_MAX = 8;   // the most a large webcam picture is zoomed in with the wheel
   var PLAY_MS = 600;      // a picture shown this long at least while playing
 
   /** A promise of the past pictures of the camera whose picture is at url,
@@ -756,16 +757,49 @@ var WidgetWebcams = (function () {
       else if (what === 'seek') { setPlaying(false); var i = Math.round(+value) || 0; show(i, i < at ? -1 : 1); }
     }
 
-    // A click closes it, but not the end of a drag through a panorama.
-    var down = null;
-    pane.addEventListener('pointerdown', function (e) { down = [e.clientX, e.clientY, pane.scrollLeft]; });
+    // The wheel zooms into the picture under the hand (up to ZOOM_MAX), a
+    // drag moves it then, or goes through a panorama. A click closes it,
+    // but not the end of a drag, nor while zoomed in.
+    var zoom = 1, tx = 0, ty = 0, down = null;
+    function setZoom(z, cx, cy) {
+      var r = img.getBoundingClientRect();
+      var w = img.offsetWidth, h = img.offsetHeight;
+      var ox = r.left - tx, oy = r.top - ty;          // the picture's place unzoomed
+      var lx = (cx - ox - tx) / zoom, ly = (cy - oy - ty) / zoom;
+      zoom = Math.max(1, Math.min(ZOOM_MAX, z));
+      tx = cx - ox - zoom * lx;
+      ty = cy - oy - zoom * ly;
+      place(w, h);
+    }
+    function place(w, h) {
+      if (zoom <= 1) { zoom = 1; tx = 0; ty = 0; }
+      tx = Math.min(0, Math.max(w - zoom * w, tx));
+      ty = Math.min(0, Math.max(h - zoom * h, ty));
+      img.style.transform = zoom > 1 ? 'translate(' + tx + 'px, ' + ty + 'px) scale(' + zoom + ')' : '';
+      v.classList.toggle('lv-cam-viewer-zoomed', zoom > 1);
+    }
+    pane.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      setZoom(zoom * Math.pow(1.0015, -e.deltaY), e.clientX, e.clientY);
+    }, { passive: false });
+    pane.addEventListener('pointerdown', function (e) { down = [e.clientX, e.clientY, pane.scrollLeft, tx, ty]; });
     pane.addEventListener('pointermove', function (e) {
-      if (down && e.buttons === 1 && v.classList.contains('lv-cam-viewer-wide')) pane.scrollLeft = down[2] - (e.clientX - down[0]);
+      if (!down || e.buttons !== 1) return;
+      if (zoom > 1) {
+        tx = down[3] + e.clientX - down[0];
+        ty = down[4] + e.clientY - down[1];
+        place(img.offsetWidth, img.offsetHeight);
+      } else if (v.classList.contains('lv-cam-viewer-wide')) {
+        pane.scrollLeft = down[2] - (e.clientX - down[0]);
+      }
     });
     pane.addEventListener('click', function (e) {
       if (down && Math.abs(e.clientX - down[0]) + Math.abs(e.clientY - down[1]) > 5) return;
+      if (zoom > 1) return;
       closeViewer();
     });
+    // A double click goes back to the whole picture.
+    pane.addEventListener('dblclick', function () { zoom = 1; place(0, 0); });
     document.body.appendChild(v);
     viewer = {
       v: v, img: img, cam: camUrl, act: act,
