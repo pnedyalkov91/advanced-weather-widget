@@ -208,6 +208,14 @@
         color: var(--accent);
         border-color: var(--accent);
       }
+      /* Webcams button, under the day and night one. */
+      .cam-btn {
+        top: calc(var(--space-2) + 4 * (38px + var(--space-1)));
+      }
+      .cam-btn.active {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
       /* The map's four buttons (locate, base map, globe, day and night)
          share one look, the globe's: under the hand and while on,
          the drawing turns accent with an accent frame. */
@@ -217,7 +225,8 @@
       .bg-btn:hover svg,
       .bg-picker:has(.bg-menu.open) .bg-btn svg,
       .proj-btn.active svg,
-      .night-btn.active svg {
+      .night-btn.active svg,
+      .cam-btn.active svg {
         stroke: var(--accent);
       }
       .night-btn:hover svg path,
@@ -384,7 +393,7 @@ body.lv-anim .replayer { display: none; }
    drawn --aww-scale times as large. zoom scales the offsets from the
    corners too, so each group grows from its corner; the translations,
    zoomed as well, are divided back. */
-body.lv-anim #lv-locate, body.lv-anim #lv-proj, body.lv-anim #lv-night, body.lv-anim #bgPicker,
+body.lv-anim #lv-locate, body.lv-anim #lv-proj, body.lv-anim #lv-night, body.lv-anim #lv-webcams, body.lv-anim #bgPicker,
 body.lv-anim .maplibregl-ctrl-top-right {
   translate: calc(-1 * (var(--aww-inset, 0px) + var(--aww-edge-x, 0px)) / var(--aww-scale, 1)) calc(var(--aww-edge-top, 0px) / var(--aww-scale, 1)); }
 body.lv-anim .maplibregl-ctrl-bottom-right {
@@ -392,7 +401,7 @@ body.lv-anim .maplibregl-ctrl-bottom-right {
 body.lv-anim .maplibregl-ctrl-top-left, body.lv-anim #lv-legend-stack {
   translate: calc(var(--aww-edge-x, 0px) / var(--aww-scale, 1)) calc(var(--aww-edge-top, 0px) / var(--aww-scale, 1)); }
 body.lv-anim .maplibregl-ctrl-bottom-left { translate: calc(var(--aww-edge-x, 0px) / var(--aww-scale, 1)) calc(-1 * var(--aww-bottom, 0px) / var(--aww-scale, 1)); }
-body.lv-anim #lv-locate, body.lv-anim #lv-proj, body.lv-anim #lv-night, body.lv-anim #bgPicker,
+body.lv-anim #lv-locate, body.lv-anim #lv-proj, body.lv-anim #lv-night, body.lv-anim #lv-webcams, body.lv-anim #bgPicker,
 body.lv-anim .maplibregl-ctrl-top-right, body.lv-anim .maplibregl-ctrl-bottom-right,
 body.lv-anim .maplibregl-ctrl-top-left, body.lv-anim .maplibregl-ctrl-bottom-left, body.lv-anim #lv-legend-stack {
   zoom: var(--aww-scale, 1);
@@ -419,3 +428,78 @@ body.lv-anim #aww-blur-date {
 body.lv-anim #aww-blur-load {
   left: var(--aww-load-left, 0px); bottom: var(--aww-load-bottom, 0px); width: var(--aww-load-w, 0px); height: var(--aww-load-h, 0px);
   border-radius: var(--aww-load-r, 0px); opacity: var(--aww-load-o, 0); }
+
+/* Webcams: the cameras spread out of a group (the others are drawn by the
+   map, glue-webcams.js, in these colors), the box of a camera. */
+.lv-cam, .lv-cam-cluster {
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: var(--btn-bg);
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.lv-cam { width: 24px; height: 24px; }
+.lv-cam svg { width: 15px; height: 15px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.lv-cam-user { border-color: #f0a030; }
+/* Where a camera looks: a 60 degree beam out of its badge, turned by the
+   camera's direction (--dir, from north) less the map's (--lv-bearing). */
+.lv-cam-dir {
+  position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px;
+  border-radius: 50%; pointer-events: none; z-index: -1;
+  background: conic-gradient(from -30deg, var(--accent) 0deg 60deg, transparent 60deg 360deg);
+  -webkit-mask: radial-gradient(circle, transparent 11px, rgba(0, 0, 0, .9) 12px, rgba(0, 0, 0, .25) 23px);
+  mask: radial-gradient(circle, transparent 11px, rgba(0, 0, 0, .9) 12px, rgba(0, 0, 0, .25) 23px);
+  transform: rotate(calc((var(--dir, 0) - var(--lv-bearing, 0)) * 1deg));
+}
+.lv-cam-user svg { stroke: #f0a030; }
+.lv-cam:hover { transform: scale(1.15); }
+.lv-cam-cluster {
+  width: var(--size, 28px); height: var(--size, 28px);
+  color: var(--text); font: 600 12px/1 var(--font-ui, sans-serif);
+}
+.lv-cam-popup .maplibregl-popup-content {
+  background: var(--btn-bg); color: var(--text); font-family: var(--font-ui, sans-serif);
+  padding: 8px 10px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+.lv-cam-popup .maplibregl-popup-tip { display: none; }
+.lv-cam-popup .maplibregl-popup-close-button { color: var(--text-secondary); font-size: 16px; padding: 0 6px; }
+.lv-cam-box { display: flex; flex-direction: column; gap: 6px; min-width: 220px; font-size: 12px; }
+.lv-cam-head { display: flex; gap: 8px; align-items: baseline; padding-right: 18px; }
+.lv-cam-name { font-weight: 600; }
+.lv-cam-ele { color: var(--text-secondary); }
+.lv-cam-frame { width: 520px; max-width: 75vw; min-height: 60px; display: flex; align-items: center; justify-content: center; }
+.lv-cam-frame img { width: 100%; height: auto; max-height: 60vh; object-fit: contain; border-radius: 4px; }
+.lv-cam-note { color: var(--text-secondary); }
+.lv-cam-foot { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.lv-cam-link { color: var(--accent); text-decoration: none; }
+.lv-cam-link:hover { text-decoration: underline; }
+.lv-cam-credit { color: var(--text-secondary); font-size: 10px; }
+.lv-cam-form input {
+  background: var(--input-bg, transparent); color: var(--input-text, var(--text));
+  border: 1px solid var(--input-border, var(--btn-border)); border-radius: 4px; padding: 4px 6px; font: inherit;
+}
+.lv-cam-form input:focus { outline: none; border-color: var(--accent); }
+.lv-cam-del, .lv-cam-add {
+  background: transparent; color: var(--text); cursor: pointer;
+  border: 1px solid var(--btn-border); border-radius: 4px; padding: 3px 10px; font: inherit;
+}
+.lv-cam-add { border-color: var(--accent); color: var(--accent); }
+.lv-cam-del:hover, .lv-cam-add:hover { border-color: var(--accent); }
+
+/* A webcam group spread out at the deepest zoom, each with its leg. */
+.lv-cam-spread { z-index: 2; }
+.lv-cam-leg { position: absolute; left: 50%; top: 50%; height: 2px; margin-top: -1px; background: var(--accent); opacity: .6;
+  transform-origin: 0 50%; pointer-events: none; z-index: -1; }
+.lv-cam-frame img { cursor: zoom-in; }
+/* A webcam's picture in large, over the map. */
+.lv-cam-viewer { position: fixed; inset: 0; bottom: calc(var(--aww-bottom, 0px) / var(--aww-scale, 1)); z-index: 1000; display: flex; flex-direction: column; background: rgba(0, 0, 0, .88); font-family: var(--font-ui); }
+.lv-cam-viewer-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; box-sizing: border-box; padding: 6px 96px 6px 12px; color: #fff; }
+.lv-cam-viewer-pane { flex: 1; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
+.lv-cam-viewer-pane img { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.lv-cam-viewer-wide .lv-cam-viewer-pane { overflow-x: auto; justify-content: flex-start; cursor: grab; }
+.lv-cam-viewer-wide .lv-cam-viewer-pane img { max-width: none; height: 100%; }
+/* The large webcam picture: the past pictures under it, the time over it. */
+.lv-cam-viewer-stage { position: relative; flex: 1; min-height: 0; display: flex; }
+.lv-cam-stamp { position: absolute; left: 12px; bottom: 10px; padding: 3px 9px; border-radius: 4px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 14px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.lv-cam-stamp-missing { color: #f9a; }

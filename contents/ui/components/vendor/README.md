@@ -63,3 +63,24 @@ draws contour lines in the page from the same elevation tiles as the relief,
 for the base maps that ask for them (CyclOSM). BSD-3-Clause, Michael Barry
 and contributors, license text in `maplibre-contour.LICENSE`
 (https://github.com/onthegomap/maplibre-contour).
+
+# Webcams
+
+`webcams.json.gz`: the webcams the radar map shows with its webcam button,
+about 20 000 in Europe, made by `scripts/make_webcams.py` from these sources:
+the OpenStreetMap objects tagged `contact:webcam` whose address is a picture
+or an MJPEG stream, the public camera list of foto-webcam.eu, the public map
+of Panomax, the Skaping camera pages found from its client references
+(the map reads such a page for its latest picture when it is opened), the
+meter.ac stations that have a camera, and the cameras of airport-bg.com and
+bulgaria-hotels.com placed by hand in scripts/webcams_fixed.json, the road
+cameras of national open data (Fintraffic Digitraffic, CC BY 4.0; Vegagerdin;
+DGT; TfL JamCams, Powered by TfL Open Data; eismoinfo.lt; promet.si for
+Slovenia; utinform.hu for Hungary), the pictures Vision-Environnement hosts
+and the Roundshot cameras its list places, the WhatsUpCams camera pages,
+and the Windy.com cameras that none of these covers. Only those that answered with a recent picture when the file
+was made are kept. Only the place, name, elevation and addresses are kept;
+the pictures stay on the cameras' own servers and are fetched when a camera
+is opened on the map, where its source is credited and linked.
+OpenStreetMap data (c) OpenStreetMap contributors, under the Open Database
+License (https://www.openstreetmap.org/copyright).

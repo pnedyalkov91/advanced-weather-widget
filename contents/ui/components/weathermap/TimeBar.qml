@@ -11,17 +11,24 @@
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls as QQC2
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
 
 // The time bar under the map: first picture, a step back, play or pause,
-// a step ahead, last picture, the time line, the loop. map: the
-// WeatherMapView.
+// a step ahead, last picture, the time line, the loop. While a webcam is
+// shown in large, the same buttons go through its past pictures, with the
+// full screen and the close. map: the WeatherMapView.
 Rectangle {
     id: bar
     property var map
     readonly property alias timeLine: timeLine
+    // The webcam shown in large, and its past pictures (map.camHist).
+    readonly property bool cam: map.camViewer
+    readonly property var hist: map.camHist
+    readonly property bool camHas: !!(hist && hist.has)
+    readonly property int camN: hist ? hist.n : 0
 
     readonly property color fg: Kirigami.Theme.textColor
     readonly property color accent: Kirigami.Theme.highlightColor
@@ -93,6 +100,8 @@ Rectangle {
         id: pill
         property string tip
         property string widest        // the longest text it takes: its width does not jump while playing
+        property bool on: false       // the one chosen of several (a webcam's 24 h or 30 days)
+        checked: on
         TextMetrics { id: widestMetrics; font: pill.font; text: pill.widest }
         implicitWidth: Math.max(implicitContentWidth, widestMetrics.advanceWidth) + leftPadding + rightPadding
         readonly property bool own: bar.map.ownControls
@@ -106,7 +115,7 @@ Rectangle {
             visible: pill.own
             anchors.fill: parent
             radius: 8
-            color: bar.tint(pill.hovered ? 0.13 : 0.07)
+            color: bar.tint(pill.on ? 0.22 : pill.hovered ? 0.13 : 0.07)
             opacity: pill.enabled ? 1 : 0.4
             PlasmaComponents.Label {
                 id: pillText
@@ -123,7 +132,58 @@ Rectangle {
         }
     }
 
+    // Play or pause: the big round.
+    component PlayRound: PlasmaComponents.RoundButton {
+        id: playButton
+        property bool playing: false
+        property string tip
+        readonly property bool own: bar.map.ownControls
+        highlighted: true
+        icon.name: playing ? "media-playback-pause" : "media-playback-start"
+        Layout.preferredWidth: own ? 38 : implicitWidth
+        Layout.preferredHeight: own ? 38 : implicitHeight
+        background.opacity: own ? 0 : 1
+        contentItem.opacity: own ? 0 : 1
+        // The own look: a big round of the accent, drawn play or pause.
+        Rectangle {
+            visible: playButton.own
+            anchors.fill: parent
+            radius: width / 2
+            color: playButton.hovered ? Qt.lighter(bar.accent, 1.15) : bar.accent
+            opacity: playButton.enabled ? 1 : 0.4
+            Canvas {
+                anchors.fill: parent
+                property bool playing: playButton.playing
+                property color fill: Kirigami.Theme.highlightedTextColor
+                onPlayingChanged: requestPaint()
+                onFillChanged: requestPaint()
+                onPaint: {
+                    var c = getContext("2d");
+                    c.reset();
+                    c.fillStyle = fill;
+                    if (playing) {
+                        c.fillRect(13, 11, 4, 16);
+                        c.fillRect(21, 11, 4, 16);
+                    } else {
+                        c.beginPath();
+                        c.moveTo(15, 10);
+                        c.lineTo(28, 19);
+                        c.lineTo(15, 28);
+                        c.closePath();
+                        c.fill();
+                    }
+                }
+            }
+        }
+        PlasmaComponents.ToolTip {
+            text: playButton.tip
+            visible: playButton.hovered
+            delay: Kirigami.Units.toolTipDelay
+        }
+    }
+
     RowLayout {
+        visible: !bar.cam
         anchors.fill: parent
         anchors.leftMargin: 12
         anchors.rightMargin: 10
@@ -144,54 +204,11 @@ Rectangle {
             onClicked: bar.map.call("animStepButton", -1)
         }
         // Play or pause: the big round.
-        PlasmaComponents.RoundButton {
-            id: playButton
-            readonly property bool playing: bar.map.animState ? bar.map.animState.playing : false
-            readonly property bool own: bar.map.ownControls
-            highlighted: true
+        PlayRound {
+            playing: bar.map.animState ? bar.map.animState.playing : false
             enabled: bar.map.readyCount > 1
-            icon.name: playing ? "media-playback-pause" : "media-playback-start"
+            tip: i18n("Play or pause (Space)")
             onClicked: bar.map.toggle()
-            Layout.preferredWidth: own ? 38 : implicitWidth
-            Layout.preferredHeight: own ? 38 : implicitHeight
-            background.opacity: own ? 0 : 1
-            contentItem.opacity: own ? 0 : 1
-            // The own look: a big round of the accent, drawn play or pause.
-            Rectangle {
-                visible: playButton.own
-                anchors.fill: parent
-                radius: width / 2
-                color: playButton.hovered ? Qt.lighter(bar.accent, 1.15) : bar.accent
-                opacity: playButton.enabled ? 1 : 0.4
-                Canvas {
-                    anchors.fill: parent
-                    property bool playing: playButton.playing
-                    property color fill: Kirigami.Theme.highlightedTextColor
-                    onPlayingChanged: requestPaint()
-                    onFillChanged: requestPaint()
-                    onPaint: {
-                        var c = getContext("2d");
-                        c.reset();
-                        c.fillStyle = fill;
-                        if (playing) {
-                            c.fillRect(13, 11, 4, 16);
-                            c.fillRect(21, 11, 4, 16);
-                        } else {
-                            c.beginPath();
-                            c.moveTo(15, 10);
-                            c.lineTo(28, 19);
-                            c.lineTo(15, 28);
-                            c.closePath();
-                            c.fill();
-                        }
-                    }
-                }
-            }
-            PlasmaComponents.ToolTip {
-                text: i18n("Play or pause (Space)")
-                visible: parent.hovered
-                delay: Kirigami.Units.toolTipDelay
-            }
         }
         StepPill {
             text: "+" + bar.map.stepLabel(bar.map.stepAheadH) + "  ›"
@@ -236,6 +253,186 @@ Rectangle {
             tip: (on ? i18n("Loop: on") : i18n("Loop: off, stops at the end")) + " (L)"
             enabled: bar.map.count > 0
             onClicked: bar.map.setLoop(!on)
+        }
+    }
+
+    // A webcam shown in large: its past pictures, the full screen, the close.
+    RowLayout {
+        visible: bar.cam
+        anchors.fill: parent
+        anchors.leftMargin: 12
+        anchors.rightMargin: 10
+        spacing: 6
+
+        BarIcon {
+            visible: bar.camHas
+            iconName: "debut-glyph"
+            iconSize: 28
+            tip: i18n("First picture") + " (" + i18nc("@info keyboard key", "Home") + ")"
+            enabled: bar.camN > 0
+            onClicked: bar.map.camAct("end", -1)
+        }
+        StepPill {
+            visible: bar.camHas
+            text: "‹"
+            widest: "‹"
+            tip: i18nc("@info:tooltip large webcam picture, goes back one picture in time", "Previous picture") + " (←)"
+            enabled: bar.camN > 0
+            onClicked: bar.map.camAct("step", -1)
+        }
+        PlayRound {
+            visible: bar.camHas
+            playing: !!(bar.hist && bar.hist.playing)
+            enabled: bar.camN > 1
+            tip: (playing ? i18nc("@info:tooltip large webcam picture", "Pause") : i18nc("@info:tooltip large webcam picture, plays the past pictures one after the other", "Play")) + " (Space)"
+            onClicked: bar.map.camAct("play")
+        }
+        StepPill {
+            visible: bar.camHas
+            text: "›"
+            widest: "›"
+            tip: i18nc("@info:tooltip large webcam picture, goes on one picture in time", "Next picture") + " (→)"
+            enabled: bar.camN > 0
+            onClicked: bar.map.camAct("step", 1)
+        }
+        BarIcon {
+            visible: bar.camHas
+            iconName: "fin-glyph"
+            iconSize: 28
+            tip: i18n("Last picture") + " (" + i18nc("@info keyboard key", "End") + ")"
+            enabled: bar.camN > 0
+            onClicked: bar.map.camAct("end", 1)
+        }
+        // Through the pictures: the theme's slider, or a thin line and a round of the accent.
+        Item {
+            Layout.fillWidth: true
+            Layout.leftMargin: 18
+            Layout.rightMargin: 18
+            Layout.preferredHeight: 30
+            // The Plasma look: the theme's slider.
+            PlasmaComponents.Slider {
+                visible: bar.camHas && !bar.map.ownControls
+                anchors.fill: parent
+                from: 0
+                to: Math.max(1, bar.camN - 1)
+                stepSize: 1
+                snapMode: PlasmaComponents.Slider.SnapAlways
+                enabled: bar.camN > 1
+                value: bar.hist ? Math.max(0, bar.hist.at) : 0
+                onMoved: bar.map.camAct("seek", Math.round(value))
+            }
+            // The own look: a thin line filled with the accent, and a round of it.
+            QQC2.Slider {
+                id: camSlider
+                visible: bar.camHas && bar.map.ownControls
+                anchors.fill: parent
+                from: 0
+                to: Math.max(1, bar.camN - 1)
+                stepSize: 1
+                snapMode: QQC2.Slider.SnapAlways
+                enabled: bar.camN > 1
+                value: bar.hist ? Math.max(0, bar.hist.at) : 0
+                onMoved: bar.map.camAct("seek", Math.round(value))
+                background: Rectangle {
+                    x: camSlider.leftPadding
+                    y: camSlider.topPadding + (camSlider.availableHeight - height) / 2
+                    implicitHeight: 4
+                    width: camSlider.availableWidth
+                    height: 4
+                    radius: 2
+                    color: bar.tint(0.15)
+                    Rectangle {
+                        width: camSlider.visualPosition * parent.width
+                        height: parent.height
+                        radius: 2
+                        color: bar.accent
+                        opacity: camSlider.enabled ? 1 : 0.4
+                    }
+                }
+                handle: Rectangle {
+                    x: camSlider.leftPadding + camSlider.visualPosition * (camSlider.availableWidth - width)
+                    y: camSlider.topPadding + (camSlider.availableHeight - height) / 2
+                    implicitWidth: 16
+                    implicitHeight: 16
+                    radius: 8
+                    color: camSlider.pressed || camSlider.hovered ? Qt.lighter(bar.accent, 1.15) : bar.accent
+                    opacity: camSlider.enabled ? 1 : 0.4
+                }
+            }
+            // Its time, or the wait for the pictures.
+            PlasmaComponents.Label {
+                visible: bar.camHas && bar.camN === 0
+                anchors.centerIn: parent
+                text: i18n("Loading…")
+                color: bar.tint(0.7)
+            }
+        }
+        StepPill {
+            visible: bar.camHas
+            text: i18nc("@action:button large webcam picture, the pictures of the last 24 hours", "24 h")
+            widest: text
+            tip: i18nc("@info:tooltip", "The last 24 hours")
+            on: !!(bar.hist && bar.hist.range === "day")
+            onClicked: bar.map.camAct("range", "day")
+        }
+        StepPill {
+            visible: bar.camHas
+            text: i18nc("@action:button large webcam picture, one picture a day over 30 days", "30 days")
+            widest: text
+            tip: i18nc("@info:tooltip", "One picture a day, the last 30 days")
+            on: !!(bar.hist && bar.hist.range === "month")
+            onClicked: bar.map.camAct("range", "month")
+        }
+    }
+
+    // The full screen and the close of a webcam shown in large, at the top
+    // right of the map, in a small frame of the bar's look.
+    Item {
+        parent: bar.parent
+        visible: bar.cam
+        anchors.top: parent ? parent.top : undefined
+        anchors.right: parent ? parent.right : undefined
+        anchors.topMargin: 6
+        anchors.rightMargin: 8
+        width: camTools.width + 8
+        height: camTools.height + 8
+        z: 2
+        Rectangle {
+            visible: bar.map.ownControls
+            anchors.fill: parent
+            radius: 6
+            color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, bar.map.panelAlpha / 100)
+        }
+        KSvg.FrameSvgItem {
+            visible: !bar.map.ownControls
+            anchors.fill: parent
+            imagePath: "widgets/background"
+            opacity: bar.map.panelAlpha / 100
+        }
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onWheel: function (wheel) { wheel.accepted = true; }
+        }
+        Row {
+            id: camTools
+            anchors.centerIn: parent
+            spacing: 2
+            BarIcon {
+                width: own ? 30 : implicitWidth
+                height: own ? 28 : implicitHeight
+                iconName: bar.map.fullScreen ? "fullscreen-exit" : "fullscreen-enter"
+                on: bar.map.fullScreen
+                tip: (bar.map.fullScreen ? i18nc("@info:tooltip large webcam picture", "Leave full screen") : i18nc("@info:tooltip large webcam picture, shows the map in full screen", "Full screen")) + " (F11)"
+                onClicked: bar.map.setFullScreen(!bar.map.fullScreen)
+            }
+            BarIcon {
+                width: own ? 30 : implicitWidth
+                height: own ? 28 : implicitHeight
+                iconName: "close-glyph"
+                tip: i18nc("@info:tooltip closes the large webcam picture", "Close") + " (Esc)"
+                onClicked: bar.map.camAct("close")
+            }
         }
     }
 }

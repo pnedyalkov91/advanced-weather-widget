@@ -1,0 +1,191 @@
+// The webcams of the map: the list file, the user's cameras, the picture addresses.
+const test = require('node:test');
+const assert = require('node:assert');
+const W = require('../glue-webcams.js');
+
+test('the kind of an address', () => {
+  assert.equal(W.kindOf('https://a.org/cam/current.jpg'), W.PICTURE);
+  assert.equal(W.kindOf('https://a.org/cam/lastimage.JPEG?x=1'), W.PICTURE);
+  assert.equal(W.kindOf('http://cam.dyndns.org:81/mjpg/video.mjpg'), W.STREAM);
+  assert.equal(W.kindOf('https://www.youtube.com/watch?v=abc'), W.PAGE);
+  assert.equal(W.kindOf('https://www.mehliskopf.de'), W.PAGE);
+});
+
+test('the list file read, bad rows left out', () => {
+  const cams = W.decode({ v: 1, c: [
+    [7.33, 48.25, 'Haut-Koenigsbourg', 'https://inforoute.alsace.eu/x.jpeg', 0, 757],
+    [7.1, 48.0, '', 'http://cam.org/video.mjpg', 1, null],
+    [7, 48, 'no address', 'javascript:alert(1)', 0, null],
+    [NaN, 48, 'no place', 'https://a.org/x.jpg', 0, null]
+  ] });
+  assert.equal(cams.length, 2);
+  assert.deepEqual(cams[0], { lon: 7.33, lat: 48.25, name: 'Haut-Koenigsbourg', url: 'https://inforoute.alsace.eu/x.jpeg', kind: W.PICTURE, ele: 757, page: null, src: 0, dir: null });
+  assert.equal(cams[1].kind, W.STREAM);
+  assert.equal(cams[1].ele, null);
+  assert.deepEqual(W.decode({ v: 2, c: [] }), []);
+  const site = W.decode({ v: 1, c: [
+    [10.98, 47.42, 'Zugspitze', 'https://www.foto-webcam.eu/webcam/zugspitze/current/1200.jpg', 0, 2962, 'https://www.foto-webcam.eu/webcam/zugspitze/', 1],
+    [13.45, 47.76, 'Schafbergspitze', 'https://panodata.panomax.com/cams/180/preview_og.jpg', 0, null, 'javascript:x', 99]
+  ] });
+  assert.equal(site[0].page, 'https://www.foto-webcam.eu/webcam/zugspitze/');
+  assert.equal(W.SOURCES[site[0].src], 'foto-webcam.eu');
+  assert.equal(site[1].page, null);
+  const pages = W.decode({ v: 1, c: [
+    [6.99, 48.03, 'Hohneck', 'https://www.skaping.com/la-bresse/hohneck', W.PAGE, null, 'https://www.skaping.com/la-bresse/hohneck', 3],
+    [7, 48, 'Some page', 'https://www.mehliskopf.de', W.PAGE, null, null, 0]
+  ] });
+  assert.equal(pages.length, 1);
+  assert.equal(pages[0].kind, W.PAGE);
+  assert.equal(W.SOURCES[pages[0].src], 'Skaping');
+  assert.equal(site[1].src, 0);
+  const bg = W.decode({ v: 1, c: [
+    [23.3139, 42.6629, 'Sofia Hladilnika', 'https://meter.ac/gs/nodes/N43/snap.jpg', 0, 600, 'https://meter.ac/gs/nodes/N43/gauge.html', 4],
+    [26.7011, 43.3067, 'Targovishte airport', 'https://airport-bg.com/cams/lbtg.jpg', 0, null, null, 5],
+    [23.618, 42.256, 'Borovets, Martinovi Baraki', 'https://www.bulgaria-hotels.com/skilive/view/?embed=1&lang=en&camera=43', W.PAGE, null, null, 6]
+  ] });
+  assert.deepEqual(bg.map((c) => W.SOURCES[c.src]), ['meter.ac', 'airport-bg.com', 'bulgaria-hotels.com']);
+  const more = W.decode({ v: 1, c: [
+    [23.996, 60.0537, 'Inkoo 1', 'https://weathercam.digitraffic.fi/C0150301.jpg', 0, null, null, 7],
+    [25.1798, 54.6426, 'Vilnius A1 10,04', 'https://eismoinfo.lt/eismoinfo-backend/image-provider/camera/last?id=72', 0, null, null, 11],
+    [23.3139, 42.6633, 'Sofia', 'https://imgproxy.windy.com/_/normal/plain/current/1581579246/original.jpg', 0, null, 'https://www.windy.com/webcams/1581579246', 12]
+  ] });
+  assert.deepEqual(more.map((c) => W.SOURCES[c.src]), ['Fintraffic / Digitraffic', 'eismoinfo.lt', 'Windy.com']);
+  assert.equal(more[1].kind, W.PICTURE);
+  const last = W.decode({ v: 1, c: [
+    [16.3034, 46.6185, 'Dolinsko sever', 'https://kamere.dars.si/kamere/Maribor/IP_30_L13.1_Dolga_vas.jpg', 0, null, 'https://www.promet.si/en/cameras', 13],
+    [21.1167, 47.3178, 'Püspökladány -> Debrecen', 'https://cdnuiwebcams.utinform.hu/webcamimages/mcs217_2.jpg', 0, null, null, 14],
+    [8.7096, 41.9119, 'Ajaccio: panorama', 'https://s1.vision-environnement.com/live/modules/timelapse/capture/ajaccio2.jpg', 0, null, null, 15],
+    [7.5643, 46.4481, 'Adelboden: Engstligenalp', 'https://backend.roundshot.com/cams/1555/default', 0, null, null, 16],
+    [5.7861, 52.972, 'Joure harbour', 'https://cdn.whatsupcams.com/snapshot/nl_joure01.jpg', 0, null, null, 17]
+  ] });
+  assert.deepEqual(last.map((c) => W.SOURCES[c.src]), ['promet.si', 'Útinform', 'Vision-Environnement', 'Roundshot', 'WhatsUpCams']);
+  const dirs = W.decode({ v: 1, c: [
+    [10.98, 47.42, 'Zugspitze', 'https://a.org/1.jpg', 0, null, null, 1, 210],
+    [5.79, 52.97, 'Joure', 'https://a.org/2.jpg', 0, null, null, 12, 360],
+    [5.79, 52.97, 'No direction', 'https://a.org/3.jpg', 0, null, null, 12],
+    [5.79, 52.97, 'Bad direction', 'https://a.org/4.jpg', 0, null, null, 12, '90'],
+    [5.79, 52.97, 'Out of range', 'https://a.org/5.jpg', 0, null, null, 12, -5]
+  ] });
+  assert.deepEqual(dirs.map((c) => c.dir), [210, 0, null, null, null]);
+  assert.deepEqual(W.decode(null), []);
+});
+
+test('the user cameras as saved: JSON or array, bad ones left out', () => {
+  assert.deepEqual(W.userCams(''), []);
+  assert.deepEqual(W.userCams('not json'), []);
+  assert.deepEqual(W.userCams('{"a":1}'), []);
+  const cams = W.userCams(JSON.stringify([
+    { lon: 7.5, lat: 48.1, name: 'Mine', url: ' https://me.org/cam.jpg ' },
+    { lon: 7.5, lat: 91, name: 'Off the Earth', url: 'https://me.org/cam.jpg' },
+    { lon: 7.5, lat: 48, name: 'File', url: 'file:///etc/passwd' }
+  ]));
+  assert.deepEqual(cams, [{ lon: 7.5, lat: 48.1, name: 'Mine', url: 'https://me.org/cam.jpg' }]);
+  const many = Array.from({ length: W.MAX_USER + 5 }, (_, i) => ({ lon: i / 10, lat: 0, url: 'https://a.org/' + i + '.jpg' }));
+  assert.equal(W.userCams(many).length, W.MAX_USER);
+});
+
+test('the GeoJSON: listed ones then the user ones, each with its index', () => {
+  const g = W.toGeoJSON([{ lon: 1, lat: 2 }, { lon: 3, lat: 4 }], [{ lon: 5, lat: 6 }]);
+  assert.equal(g.features.length, 3);
+  assert.deepEqual(g.features.map((f) => f.properties), [{ i: 0, user: 0 }, { i: 1, user: 0 }, { i: 2, user: 1 }]);
+  assert.deepEqual(g.features[2].geometry.coordinates, [5, 6]);
+  const d = W.toGeoJSON([{ lon: 1, lat: 2, dir: 0 }, { lon: 3, lat: 4, dir: null }], [{ lon: 5, lat: 6 }]);
+  assert.deepEqual(d.features.map((f) => f.properties.d), [0, undefined, undefined]);
+});
+
+test('a picture address made new, its query and anchor kept', () => {
+  assert.equal(W.freshUrl('https://a.org/x.jpg', 5), 'https://a.org/x.jpg?_aww=5');
+  assert.equal(W.freshUrl('https://a.org/x.jpg?s=1', 5), 'https://a.org/x.jpg?s=1&_aww=5');
+  assert.equal(W.freshUrl('https://a.org/x.jpg#top', 5), 'https://a.org/x.jpg?_aww=5#top');
+  assert.equal(W.largeUrl('https://imgproxy.windy.com/_/normal/plain/current/1/original.jpg?_aww=5'), 'https://imgproxy.windy.com/_/full/plain/current/1/original.jpg?_aww=5');
+  assert.equal(W.largeUrl('https://www.foto-webcam.eu/webcam/bardolino/current/1200.jpg'), 'https://www.foto-webcam.eu/webcam/bardolino/current/1920.jpg');
+  assert.equal(W.largeUrl('https://a.org/x.jpg'), 'https://a.org/x.jpg');
+});
+
+test('the webcam sites whose pages are read for their picture', () => {
+  assert.ok(W.pageHasPicture('https://www.skaping.com/la-bresse/hohneck'));
+  assert.ok(W.pageHasPicture('https://schafberg.panomax.com/'));
+  assert.ok(W.pageHasPicture('https://www.foto-webcam.eu/webcam/zugspitze/'));
+  assert.ok(!W.pageHasPicture('https://notskaping.com/a/b'));
+  assert.ok(!W.pageHasPicture('https://skaping.com.evil.org/a/b'));
+  assert.ok(!W.pageHasPicture('ftp://www.skaping.com/a/b'));
+  assert.ok(W.pageHasPicture('https://www.bulgaria-hotels.com/skilive/view/?embed=1&lang=en&camera=43'));
+});
+
+test('the picture a page names in og:image', () => {
+  const base = 'https://www.skaping.com/la-bresse/hohneck';
+  assert.equal(W.ogImage('<meta property="og:image:type" content="image/jpeg" />'
+    + '<meta property="og:image"   content="https://skaping.s3.gra.io.cloud.ovh.net/la-bresse/hohneck/2026/12/04/large/16-00.jpg" />', base),
+    'https://skaping.s3.gra.io.cloud.ovh.net/la-bresse/hohneck/2026/12/04/large/16-00.jpg');
+  assert.equal(W.ogImage("<meta content='/cams/1/x.jpg?a=1&amp;b=2' property='og:image'>", 'https://a.panomax.com/'),
+    'https://a.panomax.com/cams/1/x.jpg?a=1&b=2');
+  assert.equal(W.ogImage('<meta property="og:image" content="javascript:alert(1)">', base), null);
+  assert.equal(W.ogImage('<title>no picture</title>', base), null);
+});
+
+test('a group spread out: every camera placed, none on another', () => {
+  for (const n of [2, 5, 8, 9, 30, 120]) {
+    const offs = W.spreadOffsets(n, 34);
+    assert.equal(offs.length, n);
+    for (let a = 0; a < n; a++) {
+      assert.ok(Math.hypot(offs[a][0], offs[a][1]) >= 30, 'off the group point');
+      for (let b = a + 1; b < n; b++) assert.ok(Math.hypot(offs[a][0] - offs[b][0], offs[a][1] - offs[b][1]) >= 28, n + ': ' + a + ' and ' + b);
+    }
+  }
+});
+
+test('the sites that keep past pictures', () => {
+  assert.deepEqual(W.historyOf('https://imgproxy.windy.com/_/normal/plain/current/1688134056/original.jpg?_aww=1'), { site: 'windy', id: '1688134056' });
+  assert.deepEqual(W.historyOf('https://panodata.panomax.com/cams/12656/preview_og.jpg'), { site: 'panomax', id: '12656' });
+  assert.deepEqual(W.historyOf('https://backend.roundshot.com/cams/1592/default'), { site: 'roundshot', id: '1592' });
+  assert.deepEqual(W.historyOf('https://www.foto-webcam.eu/webcam/bardolino/current/1200.jpg'), { site: 'foto', id: 'bardolino' });
+  assert.equal(W.historyOf('https://inforoute.alsace.eu/webcam67/HAUT-KOENIGSBOURG/lastimage.jpeg'), null);
+});
+
+test('the pictures of a Windy player, each once, oldest first', () => {
+  const html = "['https://imgproxy.windy.com/_/preview/plain/day/7/original/1796343335.jpg','https://imgproxy.windy.com/_/normal/plain/day/7/original/1796339580.jpg','https://imgproxy.windy.com/_/normal/plain/day/7/original/1796343335.jpg','https://imgproxy.windy.com/_/normal/plain/month/7/original/1795000000.jpg']";
+  const f = W.windyFrames(html, '7', 'day');
+  assert.equal(f.length, 2);
+  assert.equal(f[0].url, 'https://imgproxy.windy.com/_/full/plain/day/7/original/1796339580.jpg');
+  assert.ok(f[0].t < f[1].t);
+  assert.equal(W.windyFrames(html, '7', 'month').length, 1);
+});
+
+test('the pictures of a Panomax day and month', () => {
+  const day = W.panomaxDayFrames({ date: '2026-12-04', storage: 42, images: [
+    { time: '00:00:00', available: true }, { time: '00:05:00', available: true },
+    { time: '00:10:00', available: false }, { time: '21:10:00', available: true }] }, '12656');
+  assert.equal(day.length, 2);
+  assert.equal(day[1].url, 'https://panodata42.panomax.com/cams/12656/2026/12/04/21-10-00_default.jpg');
+  assert.equal(day[1].t, Date.UTC(2026, 11, 4, 21, 10));
+  const month = W.panomaxMonthFrames([{ date: '2026-11-02', time: '12:00:00', storage: 43 }, { date: '2026-11-01', time: '12:00:00', storage: 41 }], '5');
+  assert.equal(month[0].url, 'https://panodata41.panomax.com/cams/5/2026/11/01/12-00-00_default.jpg');
+  assert.equal(month.length, 2);
+});
+
+test('Roundshot and foto-webcam pictures made from a time', () => {
+  const last = W.roundshotLatest('https://storage4.roundshot.com/656f3fd6762a86.54893814/2026-12-04/21-00-00/2026-12-04-21-00-00_default.jpg');
+  assert.equal(last.base, 'https://storage4.roundshot.com/656f3fd6762a86.54893814');
+  assert.equal(last.t, Date.UTC(2026, 11, 4, 21));
+  assert.equal(W.roundshotUrl(last.base, Date.UTC(2026, 11, 4, 20, 50)), 'https://storage4.roundshot.com/656f3fd6762a86.54893814/2026-12-04/20-50-00/2026-12-04-20-50-00_default.jpg');
+  assert.equal(W.fotoUrl('bardolino', Date.UTC(2026, 11, 4, 9, 30)), 'https://www.foto-webcam.eu/webcam/bardolino/2026/12/04/0930_hd.jpg');
+  const day = W.steppedFrames(Date.UTC(2026, 11, 4, 21, 7), 'day', (t) => t);
+  assert.equal(day.length, 144);
+  assert.equal(day[143].t, Date.UTC(2026, 11, 4, 21, 0));
+  assert.equal(day[0].t, Date.UTC(2026, 11, 3, 21, 10));
+  const month = W.steppedFrames(Date.UTC(2026, 11, 4, 9, 0), 'month', (t) => t);
+  assert.equal(month.length, 30);
+  assert.equal(month[29].t, Date.UTC(2026, 11, 3, 12));
+  assert.equal(W.wallDate(Date.UTC(2026, 0, 5, 3)), '2026-01-05');
+});
+
+test('Skaping pictures, from the one its page names', () => {
+  const og = 'https://skaping.s3.gra.io.cloud.ovh.net/sommet-cap-de-pales/panoramique/2026/12/04/large/21-20.jpg?_aww=9';
+  const h = W.historyOf(og);
+  assert.equal(h.site, 'skaping');
+  assert.equal(h.id, 'sommet-cap-de-pales/panoramique');
+  assert.equal(h.t, Date.UTC(2026, 11, 4, 21, 20));
+  assert.equal(W.skapingUrl(h.id, Date.UTC(2026, 10, 5, 12, 0)), 'https://skaping.s3.gra.io.cloud.ovh.net/sommet-cap-de-pales/panoramique/2026/11/05/hd/12-00.jpg');
+  assert.equal(W.largeUrl(og), 'https://skaping.s3.gra.io.cloud.ovh.net/sommet-cap-de-pales/panoramique/2026/12/04/hd/21-20.jpg?_aww=9');
+  assert.equal(W.historyOf('https://www.skaping.com/peyragudes/belvedere'), null);
+});

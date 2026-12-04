@@ -230,6 +230,10 @@
     <entry name="librewxrProjection"    type="String"><default>flat</default></entry>
     <!-- Day and night shaded on the radar map; switched from the day and night button on the map -->
     <entry name="librewxrDayNight"      type="Bool"><default>true</default></entry>
+    <!-- Webcams shown on the radar map; switched from the webcam button on the map -->
+    <entry name="librewxrWebcams"       type="Bool"><default>false</default></entry>
+    <!-- The user's own webcams on the radar map, added with a right click: JSON [{lon, lat, name, url}] -->
+    <entry name="librewxrUserWebcams"   type="String"><default></default></entry>
     <!-- Glow of the globe's atmosphere, percent of full strength; set in the Radar settings -->
     <entry name="librewxrGlow"          type="Int"><default>30</default><min>0</min><max>100</max></entry>
     <!-- Darkness of the deep night on the radar map, percent of black; set in the Radar settings -->
