@@ -566,7 +566,8 @@ var WidgetWebcams = (function () {
 
   // ---- The picture in large, over the map ----
   var viewer = null;      // { v, img, stop() } while open
-  var ZOOM_MAX = 8;   // the most a large webcam picture is zoomed in with the wheel
+  var ZOOM_MAX = 8;          // the most a large webcam picture is zoomed in with the wheel
+  var DOUBLE_CLICK_MS = 300; // a click on it closes it after this, if no second click came
   var PLAY_MS = 600;      // a picture shown this long at least while playing
 
   /** A promise of the past pictures of the camera whose picture is at url,
@@ -758,7 +759,8 @@ var WidgetWebcams = (function () {
     }
 
     // The wheel zooms into the picture under the hand (up to ZOOM_MAX), a
-    // drag moves it then, or goes through a panorama. A click closes it,
+    // drag moves it then, or goes through a panorama (a double click zooms
+    // too, see below). A click closes it,
     // but not the end of a drag, nor while zoomed in.
     var zoom = 1, tx = 0, ty = 0, down = null;
     function setZoom(z, cx, cy) {
@@ -793,13 +795,24 @@ var WidgetWebcams = (function () {
         pane.scrollLeft = down[2] - (e.clientX - down[0]);
       }
     });
+    // The close waits for a second click, so that a double click zooms
+    // and never falls through to the map.
+    var closing = 0;
     pane.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (closing) { clearTimeout(closing); closing = 0; }
+      if (e.detail > 1) return;
       if (down && Math.abs(e.clientX - down[0]) + Math.abs(e.clientY - down[1]) > 5) return;
       if (zoom > 1) return;
-      closeViewer();
+      closing = setTimeout(function () { closing = 0; closeViewer(); }, DOUBLE_CLICK_MS);
     });
-    // A double click goes back to the whole picture.
-    pane.addEventListener('dblclick', function () { zoom = 1; place(0, 0); });
+    // As on the map: a double click zooms in twice under the hand, with
+    // Shift out twice.
+    pane.addEventListener('dblclick', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      setZoom(e.shiftKey ? zoom / 2 : zoom * 2, e.clientX, e.clientY);
+    });
     document.body.appendChild(v);
     viewer = {
       v: v, img: img, cam: camUrl, act: act,
