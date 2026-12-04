@@ -567,6 +567,7 @@ var WidgetWebcams = (function () {
   // ---- The picture in large, over the map ----
   var viewer = null;      // { v, img, stop() } while open
   var ZOOM_MAX = 8;          // the most a large webcam picture is zoomed in with the wheel
+  var ZOOM_MIN = 0.25;       // and out, smaller than the view
   var DOUBLE_CLICK_MS = 300; // a click on it closes it after this, if no second click came
   var PLAY_MS = 600;      // a picture shown this long at least while playing
 
@@ -760,24 +761,31 @@ var WidgetWebcams = (function () {
 
     // The wheel zooms into the picture under the hand (up to ZOOM_MAX), a
     // drag moves it then, or goes through a panorama (a double click zooms
-    // too, see below). A click closes it,
-    // but not the end of a drag, nor while zoomed in.
+    // too, see below). Down to ZOOM_MIN it gets smaller than the view, in
+    // its middle. A click closes it, but not the end of a drag, nor while
+    // zoomed in or out.
     var zoom = 1, tx = 0, ty = 0, down = null;
     function setZoom(z, cx, cy) {
       var r = img.getBoundingClientRect();
       var w = img.offsetWidth, h = img.offsetHeight;
       var ox = r.left - tx, oy = r.top - ty;          // the picture's place unzoomed
       var lx = (cx - ox - tx) / zoom, ly = (cy - oy - ty) / zoom;
-      zoom = Math.max(1, Math.min(ZOOM_MAX, z));
+      zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+      if (Math.abs(zoom - 1) < 0.02) zoom = 1;
       tx = cx - ox - zoom * lx;
       ty = cy - oy - zoom * ly;
       place(w, h);
     }
     function place(w, h) {
-      if (zoom <= 1) { zoom = 1; tx = 0; ty = 0; }
-      tx = Math.min(0, Math.max(w - zoom * w, tx));
-      ty = Math.min(0, Math.max(h - zoom * h, ty));
-      img.style.transform = zoom > 1 ? 'translate(' + tx + 'px, ' + ty + 'px) scale(' + zoom + ')' : '';
+      if (zoom <= 1) {
+        // Smaller than the view: in its middle.
+        tx = (w - zoom * w) / 2;
+        ty = (h - zoom * h) / 2;
+      } else {
+        tx = Math.min(0, Math.max(w - zoom * w, tx));
+        ty = Math.min(0, Math.max(h - zoom * h, ty));
+      }
+      img.style.transform = zoom !== 1 ? 'translate(' + tx + 'px, ' + ty + 'px) scale(' + zoom + ')' : '';
       v.classList.toggle('lv-cam-viewer-zoomed', zoom > 1);
     }
     pane.addEventListener('wheel', function (e) {
@@ -803,7 +811,7 @@ var WidgetWebcams = (function () {
       if (closing) { clearTimeout(closing); closing = 0; }
       if (e.detail > 1) return;
       if (down && Math.abs(e.clientX - down[0]) + Math.abs(e.clientY - down[1]) > 5) return;
-      if (zoom > 1) return;
+      if (zoom !== 1) return;
       closing = setTimeout(function () { closing = 0; closeViewer(); }, DOUBLE_CLICK_MS);
     });
     // As on the map: a double click zooms in twice under the hand, with
