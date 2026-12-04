@@ -1306,6 +1306,11 @@ ColumnLayout {
                     checked: widgetTab.configRoot.cfg_headerShowRefreshButton
                     onToggled: widgetTab.configRoot.cfg_headerShowRefreshButton = checked
                 }
+                Switch {
+                    text: i18n("Simple / advanced view")
+                    checked: widgetTab.configRoot.cfg_headerShowLayoutButton
+                    onToggled: widgetTab.configRoot.cfg_headerShowLayoutButton = checked
+                }
             }
 
             Item {

@@ -29,6 +29,7 @@
 
 .import "../js/debug.js" as Dbg
 .import "../js/sharedGet.js" as Shared
+.import "../js/airQuality.js" as AQI
 
 /**
  * Maps a Pirate Weather / Dark Sky icon string to a WMO weather code.
@@ -39,36 +40,53 @@ function _iconToWmo(icon) {
         case "clear-day":
         case "clear-night":
             return 0;
-        case "partly-cloudy-day":
-        case "partly-cloudy-night":
         case "mostly-clear-day":
         case "mostly-clear-night":
-            return 2;
-        case "cloudy":
+            return 1;
+        case "partly-cloudy-day":
+        case "partly-cloudy-night":
         case "mostly-cloudy-day":
         case "mostly-cloudy-night":
+            return 2;
+        case "cloudy":
             return 3;
-        case "rain":
-        case "light-rain":
-        case "heavy-rain":
         case "drizzle":
+            return 53;
+        case "light-rain":
+            return 61;
+        case "rain":
+            return 63;
+        case "heavy-rain":
+            return 65;
         case "possible-rain-day":
         case "possible-rain-night":
-            return 63;
-        case "snow":
-        case "light-snow":
-        case "heavy-snow":
+            return 81;
         case "flurries":
+        case "light-snow":
+            return 71;
+        case "snow":
+            return 73;
+        case "heavy-snow":
+            return 75;
         case "possible-snow-day":
         case "possible-snow-night":
-            return 73;
+            return 85;
+        case "freezing-drizzle":
+            return 57;
         case "sleet":
         case "light-sleet":
-        case "heavy-sleet":
+        case "mixed":
         case "very-light-sleet":
         case "possible-sleet-day":
         case "possible-sleet-night":
+        case "light-freezing-rain":
+        case "freezing-rain":
+        case "heavy-freezing-rain":
+        case "possible-freezing-rain-day":
+        case "possible-freezing-rain-night":
             return 66;
+        case "heavy-sleet":
+            return 67;
         case "wind":
         case "breezy":
         case "dangerous-wind":
@@ -76,13 +94,12 @@ function _iconToWmo(icon) {
         case "fog":
         case "mist":
         case "haze":
+        case "smoke":
             return 45;
         case "thunderstorm":
         case "possible-thunderstorm-day":
         case "possible-thunderstorm-night":
             return 95;
-        case "hail":
-            return 99;
         default:
             return 2;
     }
@@ -108,26 +125,51 @@ function _nextDateStr(dateStr) {
     return Qt.formatDate(d, "yyyy-MM-dd");
 }
 
+function _aqiRequestStandards(service) {
+    var root = service.weatherRoot;
+    if (root && typeof root.airQualityMultiMode === "function" && root.airQualityMultiMode()
+            && typeof root.airQualityActiveStandards === "function") {
+        var activeStandards = root.airQualityActiveStandards();
+        if (activeStandards && activeStandards.length > 0) {
+            return activeStandards.filter(function (standard) {
+                return standard === "us" || standard === "eu" || standard === "ca";
+            });
+        }
+    }
+    return [AQI.pirateWeatherAqiUnits(service.countryCode, service.aqiStandardOverride)];
+}
+
+function _aqiRequestStandard(service) {
+    return _aqiRequestStandards(service)[0];
+}
+
 /**
- * The ONE forecast URL used by fetchCurrent (current + daily + alerts) and by fetchHourly /
- * fetchHourlyAll (the hours of every day): a single answer carries all of it, so a refresh asks
- * Pirate Weather once instead of once per caller - which matters because every request counts
- * against the monthly quota (x-forecast-api-calls goes up by one each time).
+ * The combined forecast URL shared by fetchCurrent (current + daily + alerts) and fetchHourly /
+ * fetchHourlyAll (the hours of every day). In multi-standard mode, additional AQ-only requests
+ * fetch the remaining native scales because Pirate Weather returns only one index per response.
+ * Every request counts against the monthly quota (x-forecast-api-calls goes up by one each time).
  *  - units=ca: Celsius, km/h, hPa, km (as before)
  *  - extend=hourly: 168 hours instead of 48; the docs say it only affects the hourly block
  *  - version=2: only adds fields (the ones read here are unchanged)
- * Air quality stays a separate request on purpose: Pirate Weather ties the AQI scale to `units`
- * (see fetchAirQuality), so it needs units=si.
+ *  - aqiunits follows the selected or location-detected Pirate Weather scale;
+ *    include=airqualitydetails
+ *    returns pollutant details while units=ca keeps weather measurements
+ *    in metric units.
+ * Each requested scale falls back to the dev endpoint only when its production
+ * response has no usable AQI value.
  */
-function _forecastUrl(service, key) {
+function _forecastUrl(service, key, standard) {
+    standard = standard || _aqiRequestStandard(service);
     return "https://api.pirateweather.net/forecast/"
         + encodeURIComponent(key) + "/"
         + service.latitude + "," + service.longitude
-        + "?units=ca&exclude=minutely&version=2&extend=hourly";
+        + "?units=ca&aqiunits=" + standard + "&exclude=minutely&version=2&extend=hourly&icon=pirate"
+        + "&include=airqualitydetails";
 }
 
 function fetchCurrent(service, W, chain, idx) {
     var gen = service._refreshGen;
+    var aqiGen = service._aqiSettingsGen;
     var r = service.weatherRoot;
     var key = service._pwKey();
     if (!key) {
@@ -136,7 +178,8 @@ function fetchCurrent(service, W, chain, idx) {
         return;
     }
 
-    var url = _forecastUrl(service, key);
+    var standard = _aqiRequestStandard(service);
+    var url = _forecastUrl(service, key, standard);
 
     var req = Shared.xhr("Pirate Weather", "fetchCurrent");
     req.open("GET", url);
@@ -160,6 +203,12 @@ function fetchCurrent(service, W, chain, idx) {
         }
 
         var c = d.currently;
+        if (service._aqiSettingsGen === aqiGen) {
+            if (!_applyAirQuality(service, c, standard))
+                _fetchDevAirQualityFallback(service, key, standard, aqiGen);
+            _fetchAdditionalAirQualityIndexes(service, key, standard, aqiGen);
+        }
+
         var day0 = (d.daily && d.daily.data && d.daily.data.length > 0) ? d.daily.data[0] : null;
         var nd = [];
         if (d.daily && d.daily.data) {
@@ -199,9 +248,7 @@ function fetchCurrent(service, W, chain, idx) {
             sunsetTimeText:  day0 && day0.sunsetTime  ? Qt.formatTime(new Date(day0.sunsetTime  * 1000), "HH:mm") : "--",
             dailyData:       nd
         };
-        // No native air quality or pollen - both are supplied by the shared
-        // Open-Meteo fetch started in WeatherService.refreshNow(). Clearing
-        // them here would race that fetch and discard its result.
+        // AQ was merged from this response above; Open-Meteo supplies pollen only.
         r.loading = false;
         r.updateText = service._formatUpdateText("pirateWeather");
 
@@ -214,7 +261,7 @@ function fetchCurrent(service, W, chain, idx) {
         // Fall back to MeteoAlarm / NWS if no native alerts
         service._fetchAlertsIfNeeded();
 
-        // Air quality fetched in parallel from WeatherService.refreshNow()
+        // Open-Meteo's pollen-only fetch runs in parallel.
     };
     req.send();
 }
@@ -406,90 +453,140 @@ function _ppbToUgm3(ppb, molarMass) {
 
 var _MOLAR_MASS = { o3: 48.00, no2: 46.01, so2: 64.07, co: 28.01 };
 
-/**
- * fetchAirQuality - native Pirate Weather air quality.
- *
- * IMPORTANT UNITS CAVEAT:
- * The main fetchCurrent() request uses units=ca, but PW ties the AQI
- * *scale* to the units param: ca -> ECCC AQHI (1-10ish), us/default ->
- * US EPA AQI (0-500), si/uk -> EU CAQI (0-100+). This function only ever
- * contributes the CAQI figure (see below), so reusing fetchCurrent's
- * ca-units response would hand the widget a badly-mismatched number.
- *
- * Rather than reimplement PW's CAQI breakpoint math locally (risking a
- * different number than PW's own service would report), this issues one
- * extra, deliberately small request with units=si to get PW's own
- * authoritative EU CAQI value straight from the source. Pollutant
- * concentrations (pm25/pm10 in µg/m³, the rest in ppb) don't change with
- * units, so this request is intentionally scoped to `currently` only.
- *
- * Gas concentrations are converted ppb -> µg/m³ to match pm10/pm2_5, which
- * is what airQuality.js's per-pollutant bands expect for o3/no2/so2. CO is
- * the exception: its band table is in mg/m³, so it takes a further /1000.
- *
- * This function only ever contributes europeanAqi (via _mergeAqiData and
- * _nativeAqiSetThisGen) - PW has no US AQI or AQHI calculation of its own.
- * That means its result is only actually *displayed* when the resolved
- * standard for the user's location is CAQI; everywhere else it's still
- * merged in (harmless - that field just isn't read at render time). US AQI,
- * Canadian AQHI, and pollen always come from the shared Open-Meteo fetch, so
- * every code path below - including the early-return failure cases - calls
- * service._fetchAqi() before returning, the same way fetchCurrent() always
- * calls _fetchAlertsIfNeeded(). That fetch is unconditional now (it no
- * longer skips itself when _nativeAqiSetThisGen is set), so pollen and the
- * non-CAQI standards resolve correctly even when this native request
- * succeeds.
- */
-function fetchAirQuality(service, W) {
-    var gen = service._refreshGen;
-    var key = service._pwKey();
-    if (!key) {
-        service._fetchAqi();
-        return;
-    }
+function _aqNumber(value) {
+    if (value === undefined || value === null || value === -999 || isNaN(value))
+        return NaN;
+    var number = Number(value);
+    return isFinite(number) ? number : NaN;
+}
 
-    var url = "https://api.pirateweather.net/forecast/"
+function _applyAirQuality(service, c, standard) {
+    if (!c)
+        return false;
+
+    standard = standard || _aqiRequestStandard(service);
+    var nativeIndex = _aqNumber(c.airQualityIndex);
+    var pm10 = _aqNumber(c.pm10);
+    var pm25 = _aqNumber(c.pm25);
+    var ozonePpb = _aqNumber(c.ozoneConcentration);
+    var no2Ppb = _aqNumber(c.no2Concentration);
+    var so2Ppb = _aqNumber(c.so2Concentration);
+    var coPpb = _aqNumber(c.coConcentration);
+    var coUgm3 = _ppbToUgm3(coPpb, _MOLAR_MASS.co);
+    var ozoneUgm3 = _ppbToUgm3(ozonePpb, _MOLAR_MASS.o3);
+    var no2Ugm3 = _ppbToUgm3(no2Ppb, _MOLAR_MASS.no2);
+    var so2Ugm3 = _ppbToUgm3(so2Ppb, _MOLAR_MASS.so2);
+    var hasPollutants = !isNaN(pm10) || !isNaN(pm25) || !isNaN(ozonePpb)
+        || !isNaN(no2Ppb) || !isNaN(so2Ppb) || !isNaN(coPpb);
+    if (isNaN(nativeIndex) && !hasPollutants)
+        return false;
+
+    var indexes = {};
+    indexes[standard] = nativeIndex;
+    var patch = {
+        pirateWeatherAqi: nativeIndex,
+        pirateWeatherAqiUnits: standard,
+        pirateWeatherAqiByStandard: indexes,
+        europeanAqi: NaN,
+        usAqi: NaN,
+        aqhi: NaN,
+        pm10: pm10,
+        pm2_5: pm25,
+        o3: ozoneUgm3,
+        no2: no2Ugm3,
+        so2: so2Ugm3,
+        co: isNaN(coUgm3) ? NaN : coUgm3 / 1000.0
+    };
+
+    service._mergeAqiData(patch);
+    service._nativeAqiSetThisGen = !isNaN(nativeIndex);
+    return !isNaN(nativeIndex);
+}
+
+function _airQualityOnlyUrl(host, service, key, standard) {
+    return "https://" + host + "/forecast/"
         + encodeURIComponent(key) + "/"
         + service.latitude + "," + service.longitude
-        + "?units=si&exclude=minutely,hourly,daily,alerts,summary"
+        + "?units=ca&aqiunits=" + standard
+        + "&exclude=minutely,hourly,daily,alerts,summary"
         + "&include=airqualitydetails&version=2";
+}
 
-    var req = Dbg.xhr("Pirate Weather", "fetchAirQuality");
+function _fetchDevAirQualityFallback(service, key, standard, aqiGen) {
+    Dbg.log("Pirate Weather", "production response has no usable " + standard + " AQI; retrying AQ details on dev endpoint");
+    var url = _airQualityOnlyUrl("dev.pirateweather.net", service, key, standard);
+
+    var req = Dbg.xhr("Pirate Weather", "fetchAirQualityDevFallback " + standard);
     req.open("GET", url);
     req.onreadystatechange = function () {
-        if (req.readyState !== XMLHttpRequest.DONE)
+        if (req.readyState !== XMLHttpRequest.DONE || service._aqiSettingsGen !== aqiGen)
             return;
-        if (service._refreshGen !== gen) return;
         if (req.status !== 200) {
-            service._fetchAqi();
+            Dbg.log("Pirate Weather", "dev air-quality fallback failed with HTTP " + req.status);
             return;
         }
+
+        var d;
         try {
-            var d = JSON.parse(req.responseText);
+            d = JSON.parse(req.responseText);
         } catch (e) {
-            service._fetchAqi();
+            Dbg.log("Pirate Weather", "dev air-quality fallback returned invalid JSON");
             return;
         }
-
-        var c = d.currently;
-        // -999 is PW's sentinel for "not available at this location/time"
-        if (!c || c.airQualityIndex === undefined || c.airQualityIndex === -999) {
-            service._fetchAqi();
-            return;
-        }
-
-        var co = _ppbToUgm3(c.coConcentration, _MOLAR_MASS.co);
-        service._mergeAqiData({
-            europeanAqi: c.airQualityIndex,
-            pm10:  (c.pm10 !== undefined) ? c.pm10 : NaN,
-            pm2_5: (c.pm25 !== undefined) ? c.pm25 : NaN,
-            o3:    _ppbToUgm3(c.ozoneConcentration, _MOLAR_MASS.o3),
-            no2:   _ppbToUgm3(c.no2Concentration, _MOLAR_MASS.no2),
-            so2:   _ppbToUgm3(c.so2Concentration, _MOLAR_MASS.so2),
-            co:    isNaN(co) ? NaN : co / 1000.0   // airQuality.js bands CO in mg/m³
-        });
-        service._nativeAqiSetThisGen = true;
-        service._fetchAqi();
+        if (!_applyAirQuality(service, d.currently, standard))
+            Dbg.log("Pirate Weather", "dev air-quality fallback had no native " + standard + " AQI index");
     };
     req.send();
+}
+
+function _fetchAirQualityOnlyStandard(service, key, standard, aqiGen) {
+    var url = _airQualityOnlyUrl("api.pirateweather.net", service, key, standard);
+    var req = Dbg.xhr("Pirate Weather", "fetchAirQualityOnly " + standard);
+    req.open("GET", url);
+    req.onreadystatechange = function () {
+        if (req.readyState !== XMLHttpRequest.DONE || service._aqiSettingsGen !== aqiGen)
+            return;
+        if (req.status !== 200) {
+            Dbg.log("Pirate Weather", "AQ-only request for " + standard + " failed with HTTP " + req.status);
+            return;
+        }
+
+        var d;
+        try {
+            d = JSON.parse(req.responseText);
+        } catch (e) {
+            Dbg.log("Pirate Weather", "AQ-only request for " + standard + " returned invalid JSON");
+            return;
+        }
+        if (!_applyAirQuality(service, d.currently, standard))
+            _fetchDevAirQualityFallback(service, key, standard, aqiGen);
+    };
+    req.send();
+}
+
+function _fetchAdditionalAirQualityIndexes(service, key, usedStandard, aqiGen) {
+    var standards = _aqiRequestStandards(service);
+    for (var i = 0; i < standards.length; i++) {
+        if (standards[i] !== usedStandard)
+            _fetchAirQualityOnlyStandard(service, key, standards[i], aqiGen);
+    }
+}
+
+function fetchAirQualityOnly(service, standards, aqiGen) {
+    var key = service._pwKey();
+    if (!key) {
+        Dbg.warn("Pirate Weather", "no API key set in Settings → AQ-only refresh skipped");
+        return false;
+    }
+    for (var i = 0; i < standards.length; i++)
+        _fetchAirQualityOnlyStandard(service, key, standards[i], aqiGen);
+    return true;
+}
+
+/**
+ * The main forecast carries the first selected native AQI and pollutant details;
+ * this starts the separate Open-Meteo pollen-only request.
+ */
+function fetchAirQuality(service) {
+    service._fetchPollen();
 }

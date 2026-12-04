@@ -129,3 +129,47 @@ test('labels: the global model then the finer ones by their short names', () => 
   assert.deepEqual(M.labels('ecmwf_ifs025', []), ['ECMWF']);
   assert.deepEqual(M.labels('some_model', ['unknown', 'ukmo_uk_deterministic_2km']), ['some_model', 'UKV']);
 });
+
+test('fresh: a newest run older than its interval plus 9 h is too old', () => {
+  const now = at('2026-12-02T17:00:00Z');
+  // ICON-D2, every 3 h: 12 h at most. Its regular-grid folder froze on 2026-11-30 15Z.
+  assert.equal(M.fresh('dwd_icon_d2', at('2026-12-02T05:00:00Z'), now), true);
+  assert.equal(M.fresh('dwd_icon_d2', at('2026-12-02T04:59:00Z'), now), false);
+  assert.equal(M.fresh('dwd_icon_d2', at('2026-11-30T15:00:00Z'), now), false);
+  // ICON-2I, every 12 h: 21 h. MEPS, every hour: 10 h.
+  assert.equal(M.fresh('italia_meteo_arpae_icon_2i', at('2026-12-01T20:00:00Z'), now), true);
+  assert.equal(M.fresh('metno_nordic_pp', at('2026-12-02T06:00:00Z'), now), false);
+  // MSM's newest run on the bucket on 2026-12-02 (stuck since the day before).
+  assert.equal(M.fresh('jma_msm', at('2026-12-01T15:00:00Z'), now), false);
+  // An unreadable time is not fresh; a model not listed always is.
+  assert.equal(M.fresh('dwd_icon_d2', NaN, now), false);
+  assert.equal(M.fresh('ecmwf_ifs025', 0, now), true);
+});
+
+test('drop: the view skips a dropped model, the next ones take its place, back after DROP_MS', () => {
+  M.resetDrops();
+  // Over Germany and Alsace: ICON-D2 among them.
+  const view = { south: 47, west: 6, north: 52, east: 12 };
+  const now = at('2026-12-02T17:00:00Z');
+  const before = M.pickForView(view, { now });
+  assert.ok(before.includes('dwd_icon_d2'), before.join());
+  const told = [];
+  M.onDrop((id, why) => told.push(id + ': ' + why));
+  const warn = console.warn; console.warn = () => {};
+  try {
+    M.drop('dwd_icon_d2', 'newest run too old', now);
+    M.drop('dwd_icon_d2', 'again', now + 1000);          // already out: listeners not told twice
+  } finally { console.warn = warn; }
+  assert.deepEqual(told, ['dwd_icon_d2: newest run too old']);
+  assert.equal(M.usable('dwd_icon_d2', now + M.DROP_MS - 1), false);
+  const after = M.pickForView(view, { now: now + 1000 });
+  assert.ok(!after.includes('dwd_icon_d2'));
+  assert.ok(after.includes('meteofrance_arome_france0025'), after.join());
+  assert.deepEqual(after.filter((id) => before.includes(id)), before.filter((id) => id !== 'dwd_icon_d2'));
+  // Dropped again meanwhile: out until DROP_MS after that.
+  assert.equal(M.usable('dwd_icon_d2', now + M.DROP_MS), false);
+  assert.deepEqual(M.pickForView(view, { now: now + 1000 + M.DROP_MS }), before);
+  M.drop('ecmwf_ifs025', 'not regional', now);           // only regional models are dropped
+  assert.equal(M.usable('ecmwf_ifs025', now), true);
+  M.resetDrops();
+});

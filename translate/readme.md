@@ -5,25 +5,25 @@
 
 |  Locale  |  Lines  | % Done|
 |----------|---------|-------|
-| Template |    1550 |       |
-| bg       | 1550/1550 |  100% |
-| cs_CZ    | 798/1550 |   51% |
-| de       | 1550/1550 |  100% |
-| es       | 1550/1550 |  100% |
-| fr       | 1550/1550 |  100% |
-| hu_HU    | 1550/1550 |  100% |
-| it_IT    | 1550/1550 |  100% |
-| ja_JP    | 1550/1550 |  100% |
-| ko_KR    | 871/1550 |   56% |
-| nl       | 1550/1550 |  100% |
-| pl_PL    | 1550/1550 |  100% |
-| pt_BR    | 284/1550 |   18% |
-| ru       | 1550/1550 |  100% |
-| sv_SE    | 1550/1550 |  100% |
-| tr_TR    | 1005/1550 |   64% |
-| uk       | 1550/1550 |  100% |
-| zh_CN    | 1550/1550 |  100% |
-| zh_TW    | 1550/1550 |  100% |
+| Template |    1577 |       |
+| bg       | 1547/1577 |   98% |
+| cs_CZ    | 798/1577 |   50% |
+| de       | 1547/1577 |   98% |
+| es       | 1547/1577 |   98% |
+| fr       | 1559/1577 |   98% |
+| hu_HU    | 1547/1577 |   98% |
+| it_IT    | 1547/1577 |   98% |
+| ja_JP    | 1547/1577 |   98% |
+| ko_KR    | 1553/1577 |   98% |
+| nl       | 1547/1577 |   98% |
+| pl_PL    | 1547/1577 |   98% |
+| pt_BR    | 284/1577 |   18% |
+| ru       | 1547/1577 |   98% |
+| sv_SE    | 1547/1577 |   98% |
+| tr_TR    | 1547/1577 |   98% |
+| uk       | 1547/1577 |   98% |
+| zh_CN    | 1547/1577 |   98% |
+| zh_TW    | 1547/1577 |   98% |
 
 
 Translations are welcome! If you would like to help translate the widget into your language, please follow the instructions below.
@@ -84,5 +84,5 @@ Thank you to everyone who contributed translations to this project ❤️
 - **Polish** - [l3monik](https://github.com/l3monik)
 - **Ukrainian** - [NaviMen (Oleksandr)](https://github.com/NaviMen)
 - **Japanese** - [presire](https://github.com/presire)
-- **Korean** - [vitneum](https://github.com/vitneum)
+- **Korean** - [vitneum](https://github.com/vitneum) and [morzi2021-droid](https://github.com/morzi2021-droid) 
 - **Swedish** - [tonikarppi](https://github.com/tonikarppi)

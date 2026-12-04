@@ -579,7 +579,189 @@ var WidgetEarth = (function () {
     return out;
   }
 
+  // ---- City names over the color layers (vendor/places.json.gz) ----
+
+  /** Which of the place file's languages (`langs`: its codes, "de", "zh-TW"...)
+      the system locale ("bg-BG", "pt_BR", "zh-Hant-TW") names its cities in:
+      the index, or -1 where it has none (the file's default names then). */
+  function cityLanguage(locale, langs) {
+    var parts = String(locale || '').toLowerCase().replace(/_/g, '-').split('-');
+    var want = parts[0];
+    if (!want) return -1;
+    if (want === 'zh') {
+      for (var i = 1; i < parts.length; i++) {
+        if (parts[i] === 'hant' || parts[i] === 'tw' || parts[i] === 'hk' || parts[i] === 'mo') want = 'zh-tw';
+      }
+    }
+    for (var j = 0; j < langs.length; j++) if (String(langs[j]).toLowerCase() === want) return j;
+    return -1;
+  }
+
+  /** Where the names of places go on a w x h px screen, most important first.
+      items[i] = { x, y, tw, th }: a place's dot, and the size of its name.
+      The name goes right of the dot, else left of it, above or below, where
+      it keeps `gap` px of air from the screen's edges, from the names placed
+      before it and from their dots. A place with no room is left out, its dot
+      too. Returns [{ i, x, y }]: the item, and the top left of its name. */
+  /** Latitude and longitude (degrees) of a unit vector of placeVector's frame. */
+  function vectorLatLon(v) {
+    return { lat: Math.asin(Math.max(-1, Math.min(1, v[1]))) * DEG, lon: Math.atan2(v[0], v[2]) * DEG };
+  }
+
+  /** How far (m, on the ground) from the camera's point the names of the
+      globe are kept: as far as `share` of the globe's radius on screen.
+      Seen from D Earth radii (limb = 1 / D), a place an angle a from the
+      camera's point is sin(a) / (D - cos(a)) from the middle, and the edge
+      1 / sqrt(D^2 - 1): the last tens of degrees are crushed into the last
+      few percent of the radius, where the names would be piled up. */
+  function nameEdgeRadius(limb, share) {
+    var D = 1 / Math.max(1e-6, Math.min(0.999999, limb));
+    var horizon = Math.acos(1 / D), want = share / Math.sqrt(D * D - 1);
+    var lo = 0, hi = horizon;
+    for (var i = 0; i < 50; i++) {
+      var a = (lo + hi) / 2;
+      if (Math.sin(a) / (D - Math.cos(a)) < want) lo = a; else hi = a;
+    }
+    return (lo + hi) / 2 * 6371008.8;
+  }
+
+  /** A layer's filter with the names farther than `radius` m from `lonLat`
+      left out (MapLibre's `distance`), and the layer's own filter back
+      from it. */
+  function isEdgeClause(f) {
+    return Array.isArray(f) && f[0] === '<' && Array.isArray(f[1]) && f[1][0] === 'distance';
+  }
+  function unwrapEdgeFilter(f) {
+    while (true) {
+      if (isEdgeClause(f)) return undefined;
+      if (Array.isArray(f) && f[0] === 'all' && f.length === 3 && isEdgeClause(f[2])) { f = f[1]; continue; }
+      return f;
+    }
+  }
+  function edgeFilter(own, lonLat, radius) {
+    own = unwrapEdgeFilter(own);
+    var clause = ['<', ['distance', { type: 'Point', coordinates: [lonLat[0], lonLat[1]] }], radius];
+    return own === undefined || own === null ? clause : ['all', own, clause];
+  }
+
+  /** The opacity of names fading toward the edge of the globe: whole
+      within `inner` m of `lonLat`, none at `outer` m (MapLibre's
+      `distance`). */
+  function edgeFade(lonLat, inner, outer) {
+    return ['interpolate', ['linear'], ['distance', { type: 'Point', coordinates: [lonLat[0], lonLat[1]] }], inner, 1, outer, 0];
+  }
+
+  /** A layer's own text opacity times a fade: a number times it, a zoom
+      curve with each stop times it (the zoom must stay on top), the fade
+      alone without one; one driven by the data already as it is. */
+  function fadeOpacity(own, fade) {
+    if (!fade) return own;
+    if (own === undefined || own === null || own === 1) return fade;
+    if (typeof own === 'number') return ['*', own, fade];
+    var times = function (v) { return typeof v === 'number' ? ['*', v, fade] : null; };
+    var out, i;
+    if (Array.isArray(own) && /^interpolate/.test(own[0]) && Array.isArray(own[2]) && own[2][0] === 'zoom') {
+      out = own.slice(0, 3);
+      for (i = 3; i + 1 < own.length; i += 2) { var v = times(own[i + 1]); if (!v) return own; out.push(own[i], v); }
+      return out;
+    }
+    if (Array.isArray(own) && own[0] === 'step' && Array.isArray(own[1]) && own[1][0] === 'zoom') {
+      var first = times(own[2]);
+      if (!first) return own;
+      out = [own[0], own[1], first];
+      for (i = 3; i + 1 < own.length; i += 2) { var w = times(own[i + 1]); if (!w) return own; out.push(own[i], w); }
+      return out;
+    }
+    return own;
+  }
+
+  /** A layout value of a style at a zoom: a number, zoom stops, or an
+      `interpolate` (taken as linear) or `step` on the zoom; `fallback` for
+      anything else (data driven). */
+  function zoomValue(v, zoom, fallback) {
+    if (typeof v === 'number') return v;
+    var pairs = null, step = false, i;
+    if (v && Array.isArray(v.stops)) {
+      pairs = v.stops;
+    } else if (Array.isArray(v) && (v[0] === 'interpolate' || v[0] === 'interpolate-hcl' || v[0] === 'interpolate-lab') &&
+               Array.isArray(v[2]) && v[2][0] === 'zoom') {
+      pairs = [];
+      for (i = 3; i + 1 < v.length; i += 2) pairs.push([v[i], v[i + 1]]);
+    } else if (Array.isArray(v) && v[0] === 'step' && Array.isArray(v[1]) && v[1][0] === 'zoom') {
+      step = true;
+      pairs = [[-Infinity, v[2]]];
+      for (i = 3; i + 1 < v.length; i += 2) pairs.push([v[i], v[i + 1]]);
+    }
+    if (!pairs || !pairs.length) return fallback;
+    for (i = 0; i < pairs.length; i++) if (typeof pairs[i][1] !== 'number') return fallback;
+    if (zoom <= pairs[0][0]) return pairs[0][1];
+    for (i = 1; i < pairs.length; i++) {
+      if (zoom < pairs[i][0]) {
+        if (step) return pairs[i - 1][1];
+        var a = pairs[i - 1], b = pairs[i], t = (zoom - a[0]) / (b[0] - a[0]);
+        return a[1] + t * (b[1] - a[1]);
+      }
+    }
+    return pairs[pairs.length - 1][1];
+  }
+
+  /** The box a name takes on screen, { x0, y0, x1, y1 } px: its point
+      (x, y), its text `textWidth` px wide on one line, and its layout
+      (size px, anchor, offset in ems, maxWidth in ems, variable anchors
+      with their radial offset in ems, the first one taken). Broken on as
+      many lines as its max width asks, 1.2 em each, as MapLibre does. */
+  function labelBox(lay, x, y, textWidth) {
+    var s = lay.size || 14, maxW = (lay.maxWidth || 10) * s;
+    var lines = Math.max(1, Math.ceil(textWidth / maxW));
+    var w = Math.min(textWidth, maxW), h = lines * s * 1.2;
+    var anchor = lay.anchor || 'center', dx = 0, dy = 0;
+    if (Array.isArray(lay.variable) && lay.variable.length) {
+      anchor = lay.variable[0];
+      var r = (lay.radial || 0) * s;
+      if (/top/.test(anchor)) dy = r; else if (/bottom/.test(anchor)) dy = -r;
+      if (/left/.test(anchor)) dx = r; else if (/right/.test(anchor)) dx = -r;
+    } else if (Array.isArray(lay.offset)) {
+      dx = (lay.offset[0] || 0) * s; dy = (lay.offset[1] || 0) * s;
+    }
+    var cx = x + dx, cy = y + dy;
+    if (/left/.test(anchor)) cx += w / 2; else if (/right/.test(anchor)) cx -= w / 2;
+    if (/top/.test(anchor)) cy += h / 2; else if (/bottom/.test(anchor)) cy -= h / 2;
+    return { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
+  }
+
+  function layoutLabels(items, w, h, gap) {
+    var boxes = [], out = [], DOT = 3;
+    function free(x0, y0, x1, y1) {
+      if (x0 < 0 || y0 < 0 || x1 > w || y1 > h) return false;
+      for (var k = 0; k < boxes.length; k++) {
+        var b = boxes[k];
+        if (x0 < b[2] + gap && x1 > b[0] - gap && y0 < b[3] + gap && y1 > b[1] - gap) return false;
+      }
+      return true;
+    }
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i], dot = [it.x - DOT, it.y - DOT, it.x + DOT, it.y + DOT];
+      if (!free(dot[0], dot[1], dot[2], dot[3])) continue;
+      var d = DOT + 2, cands = [
+        [it.x + d, it.y - it.th / 2], [it.x - d - it.tw, it.y - it.th / 2],
+        [it.x - it.tw / 2, it.y - d - it.th], [it.x - it.tw / 2, it.y + d]
+      ];
+      for (var j = 0; j < cands.length; j++) {
+        var c = cands[j];
+        if (free(c[0], c[1], c[0] + it.tw, c[1] + it.th)) {
+          boxes.push(dot, [c[0], c[1], c[0] + it.tw, c[1] + it.th]);
+          out.push({ i: i, x: c[0], y: c[1] });
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
   return {
+    cityLanguage: cityLanguage, layoutLabels: layoutLabels, zoomValue: zoomValue, labelBox: labelBox,
+    vectorLatLon: vectorLatLon, nameEdgeRadius: nameEdgeRadius, edgeFilter: edgeFilter, unwrapEdgeFilter: unwrapEdgeFilter,
+    edgeFade: edgeFade, fadeOpacity: fadeOpacity,
     gmst: gmst, sublunarPoint: sublunarPoint, placeVector: placeVector, moonPhase: moonPhase,
     camera: camera, projectDir: projectDir, earthRadiusPx: earthRadiusPx,
     cameraPosition: cameraPosition, projectPoint: projectPoint, moonView: moonView, renderMoon: renderMoon,

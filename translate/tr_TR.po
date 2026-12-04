@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Weather Widget\n"
 "Report-Msgid-Bugs-To: https://github.com/pnedyalkov91/advanced-weather-widget/issues\n"
-"POT-Creation-Date: 2026-11-22 08:45+0200\n"
+"POT-Creation-Date: 2026-12-02 17:17+0200\n"
 "PO-Revision-Date: 2026-11-08 16:53+0300\n"
 "Last-Translator: herzane <info@herzane.tr>\n"
 "Language-Team: Turkish\n"
@@ -19,24 +19,24 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: contents/ui/DetailsView.qml:3560 contents/ui/DetailsView.qml:3562
+#: contents/ui/DetailsView.qml:3682 contents/ui/DetailsView.qml:3684
 msgid " until dawn"
 msgstr " şafağa kadar"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:615
-#: contents/ui/components/weathermap/LayerPanel.qml:625
-#: contents/ui/components/weathermap/LayerPanel.qml:671
+#: contents/ui/components/weathermap/LayerPanel.qml:650
+#: contents/ui/components/weathermap/LayerPanel.qml:698
+#: contents/ui/components/weathermap/LayerPanel.qml:744
 #: contents/ui/config/tabs/ConfigRadarTab.qml:405
 #: contents/ui/config/tabs/ConfigRadarTab.qml:445
 #: contents/ui/config/tabs/ConfigRadarTab.qml:650
 msgid "%1 %"
 msgstr "%1 %"
 
-#: contents/ui/main.qml:2945
+#: contents/ui/main.qml:2987
 msgid "%1 %2"
 msgstr "%1 %2"
 
-#: contents/ui/DetailsView.qml:567
+#: contents/ui/DetailsView.qml:689
 msgid "%1 %2 / 3 h"
 msgstr "%1 %2 / 3 sa"
 
@@ -45,11 +45,11 @@ msgctxt "@item:inlistbox %1 is a language name written in that language"
 msgid "%1 (Default)"
 msgstr "%1 (Varsayılan)"
 
-#: contents/ui/main.qml:2848
+#: contents/ui/main.qml:2890
 msgid "%1 - Today"
 msgstr "%1 - Bugün"
 
-#: contents/ui/main.qml:2962
+#: contents/ui/main.qml:3004
 msgid "%1 - Tomorrow"
 msgstr "%1 - Yarın"
 
@@ -78,33 +78,38 @@ msgstr[0] "%1 gün için henüz veri yok"
 msgstr[1] "%1 gün için henüz veri yok"
 
 #: contents/ui/components/weathermap/DateBox.qml:46
-#: contents/ui/components/WeatherMapView.qml:821
-#: contents/ui/components/WeatherMapView.qml:832
+#: contents/ui/components/WeatherMapView.qml:889
+#: contents/ui/components/WeatherMapView.qml:900
 msgid "%1 h"
 msgstr "%1 sa"
 
-#: contents/ui/components/WeatherMapView.qml:821
+#: contents/ui/components/WeatherMapView.qml:889
 msgid "%1 h %2"
 msgstr "%1 sa %2"
 
-#: contents/ui/main.qml:3115
+#: contents/ui/main.qml:3157
 msgid "%1 is ending"
 msgstr "%1 sona eriyor"
 
-#: contents/ui/main.qml:3109
+#: contents/ui/main.qml:3151
 msgid "%1 is expected"
 msgstr "%1 bekleniyor"
 
-#: contents/ui/main.qml:3116
+#: contents/ui/main.qml:3158
 msgid "%1 is expected to end %2."
 msgstr "%1'in %2 sona ermesi bekleniyor."
 
-#: contents/ui/main.qml:3110
+#: contents/ui/main.qml:3152
 msgid "%1 is possible %2."
 msgstr "%1 %2 olası."
 
-#: contents/ui/components/WeatherMapView.qml:821
-#: contents/ui/components/WeatherMapView.qml:832
+#: contents/ui/components/weathermap/LayerPanel.qml:674
+msgctxt "distance of the Moon from the Earth's centre"
+msgid "%1 km"
+msgstr ""
+
+#: contents/ui/components/WeatherMapView.qml:889
+#: contents/ui/components/WeatherMapView.qml:900
 msgid "%1 min"
 msgstr "%1 dk"
 
@@ -117,8 +122,8 @@ msgstr "%1 / %2"
 msgid "%1 per day"
 msgstr "günde %1"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:677
-#: contents/ui/components/weathermap/LayerPanel.qml:841
+#: contents/ui/components/weathermap/LayerPanel.qml:750
+#: contents/ui/components/weathermap/LayerPanel.qml:914
 msgid "%1 px"
 msgstr "%1 px"
 
@@ -128,7 +133,7 @@ msgid_plural "%1 snowy days"
 msgstr[0] "%1 karlı gün"
 msgstr[1] "%1 karlı gün"
 
-#: contents/ui/main.qml:2834
+#: contents/ui/main.qml:2876
 msgid "%1 there will be %2 with a low of %3 and a high of %4."
 msgstr "%1 %2 olacak; en düşük %3, en yüksek %4."
 
@@ -146,7 +151,7 @@ msgstr "%1. Kopyalamak veya yapıştırmak için sağ tıklayın, başka bir dü
 msgid "%1. Right-click to copy or paste it."
 msgstr "%1. Kopyalamak veya yapıştırmak için sağ tıklayın."
 
-#: contents/ui/components/WeatherMapView.qml:1848
+#: contents/ui/components/WeatherMapView.qml:1916
 msgid "%1/%2 · %3 fps"
 msgstr "%1/%2 · %3 fps"
 
@@ -158,23 +163,23 @@ msgstr "%1: %2/%3"
 msgid "%1: options"
 msgstr "%1: seçenekler"
 
-#: contents/ui/WeatherService.qml:1248
+#: contents/ui/WeatherService.qml:1281
 msgid "%1: request limit reached (HTTP %2) — trying again later"
 msgstr "%1: istek sınırına ulaşıldı (HTTP %2) — daha sonra tekrar denenecek"
 
-#: contents/ui/WeatherService.qml:1248
+#: contents/ui/WeatherService.qml:1281
 msgid "%1: the API key was rejected (HTTP %2)"
 msgstr "%1: API anahtarı reddedildi (HTTP %2)"
 
-#: contents/ui/DetailsView.qml:4213
+#: contents/ui/DetailsView.qml:4335
 msgid "%1h"
 msgstr "%1 sa"
 
-#: contents/ui/DetailsView.qml:4214
+#: contents/ui/DetailsView.qml:4336
 msgid "%1h %2m"
 msgstr "%1 sa %2 dk"
 
-#: contents/ui/DetailsView.qml:4207 contents/ui/DetailsView.qml:4211
+#: contents/ui/DetailsView.qml:4329 contents/ui/DetailsView.qml:4333
 msgid "%1m"
 msgstr "%1 dk"
 
@@ -204,26 +209,26 @@ msgstr "0 = otomatik (kart başına 120 piksel). Değerler kırpılmışsa artı
 msgid "0 = auto. Increase if items are cut off."
 msgstr "0 = otomatik. Öğeler kesilirse artırın."
 
-#: contents/ui/components/WeatherMapView.qml:966
+#: contents/ui/components/WeatherMapView.qml:1034
 msgid "0 h"
 msgstr "0 sa"
 
-#: contents/ui/main.qml:2025
+#: contents/ui/main.qml:2067
 msgid "1 Alert"
 msgstr "1 Uyarı"
 
-#: contents/ui/components/WeatherMapView.qml:966
-#: contents/ui/components/WeatherMapView.qml:967
+#: contents/ui/components/WeatherMapView.qml:1034
+#: contents/ui/components/WeatherMapView.qml:1035
 msgid "1 d"
 msgstr "1 g"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:82
-#: contents/ui/components/WeatherMapView.qml:612
+#: contents/ui/components/WeatherMapView.qml:680
 msgid "10 m"
 msgstr "10 dk"
 
-#: contents/ui/components/WeatherMapView.qml:966
-#: contents/ui/components/WeatherMapView.qml:967
+#: contents/ui/components/WeatherMapView.qml:1034
+#: contents/ui/components/WeatherMapView.qml:1035
 msgid "12 h"
 msgstr "12 sa"
 
@@ -231,8 +236,8 @@ msgstr "12 sa"
 msgid "12 hours back to now, every hour."
 msgstr "Şimdiden 12 saat geriye, her saat."
 
-#: contents/ui/components/WeatherMapView.qml:966
-#: contents/ui/components/WeatherMapView.qml:967
+#: contents/ui/components/WeatherMapView.qml:1034
+#: contents/ui/components/WeatherMapView.qml:1035
 msgid "2 d"
 msgstr "2 g"
 
@@ -244,8 +249,8 @@ msgstr "2 saat geriye, 1 saat ileriye, her 10 dakikada bir. Daha uzun bir aralı
 msgid "2 to 6 km: they often come before rain."
 msgstr "2-6 km: genellikle yağmurdan önce gelirler."
 
-#: contents/ui/components/WeatherMapView.qml:966
-#: contents/ui/components/WeatherMapView.qml:967
+#: contents/ui/components/WeatherMapView.qml:1034
+#: contents/ui/components/WeatherMapView.qml:1035
 msgid "3 d"
 msgstr "3 g"
 
@@ -263,15 +268,15 @@ msgstr "3 saat. Uydu aralığında bir saat, radar aralığında 10 dakika, aç�
 msgid "3D Oxygen (Bundled)"
 msgstr "3D Oxygen (Paketli)"
 
-#: contents/ui/components/WeatherMapView.qml:967
+#: contents/ui/components/WeatherMapView.qml:1035
 msgid "4 d"
 msgstr "4 g"
 
-#: contents/ui/components/WeatherMapView.qml:966
+#: contents/ui/components/WeatherMapView.qml:1034
 msgid "5 d"
 msgstr "5 g"
 
-#: contents/ui/components/WeatherMapView.qml:967
+#: contents/ui/components/WeatherMapView.qml:1035
 msgid "6 d"
 msgstr "6 g"
 
@@ -280,11 +285,11 @@ msgid "68°F"
 msgstr "68°F"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:83
-#: contents/ui/components/WeatherMapView.qml:612
+#: contents/ui/components/WeatherMapView.qml:680
 msgid "700 hPa"
 msgstr "700 hPa"
 
-#: contents/ui/components/WeatherMapView.qml:966
+#: contents/ui/components/WeatherMapView.qml:1034
 msgid "8 d"
 msgstr "8 g"
 
@@ -293,11 +298,11 @@ msgctxt "@info label: text"
 msgid ": "
 msgstr ": "
 
-#: contents/ui/main.qml:2514
+#: contents/ui/main.qml:2556
 msgid "<b>Effective:</b> %1"
 msgstr "<b>Başlangıç:</b> %1"
 
-#: contents/ui/main.qml:2511 contents/ui/main.qml:2602
+#: contents/ui/main.qml:2553 contents/ui/main.qml:2644
 msgid "<b>Headline:</b> %1"
 msgstr "<b>Başlık:</b> %1"
 
@@ -309,20 +314,20 @@ msgstr ""
 "<b>Hibrit GPU / NVIDIA PRIME + Wayland çökme geçici çözümü</b><br/><br/>Wayland çalıştıran bazı hibrit GPU'lu dizüstü bilgisayarlarda, Radar sekmesinin gömülü tarayıcı görünümü, iki GPU arasındaki sürücü düzeyinde bir çakışma nedeniyle ilk çizim anında tüm Plasma kabuğunu çökertebilir. Bu seçenek, bunu önlemek için söz konusu tarayıcı görünümü içindeki GPU hızlandırmalı birleştirmeyi devre dışı bırakır.<br/><br/>Bunu yalnızca bu çökmeyi gerçekten yaşıyorsanız etkinleştirin - radar haritasında bir miktar işleme performansı kaybına neden olur.<br/><br/><b>Etkili olması için oturumu kapatıp yeniden açmanız gerekir</b>, çünkü Plasma başlamadan önce ayarlanması gerekir. Ayrıca tüm oturum için geçerlidir, bu nedenle Chromium tabanlı bir tarayıcı görünümü gömülü olan diğer uygulamalar da aynı ayarı alır. Daha sonra tekrar kapatmak da tamamen temizlenmesi için aynı oturum kapatma/açma işlemini gerektirir.\n"
 "        <br/><br/>Bu seçeneği etkinleştirirseniz şu dosya oluşturulur: ~/.config/plasma-workspace/env/advanced-weather-widget-radar-gpu-workaround.sh"
 
-#: contents/ui/main.qml:2517
+#: contents/ui/main.qml:2559
 msgid "<b>Instruction:</b> %1"
 msgstr "<b>Talimat:</b> %1"
 
-#: contents/ui/main.qml:2520 contents/ui/main.qml:2608
+#: contents/ui/main.qml:2562 contents/ui/main.qml:2650
 msgid "<b>Provider:</b> %1"
 msgstr "<b>Sağlayıcı:</b> %1"
 
-#: contents/ui/main.qml:2509 contents/ui/main.qml:2600
+#: contents/ui/main.qml:2551 contents/ui/main.qml:2642
 #, javascript-format
 msgid "<b>Severity:</b> %1%2"
 msgstr "<b>Şiddet:</b> %1%2"
 
-#: contents/ui/main.qml:2605
+#: contents/ui/main.qml:2647
 msgid "<b>Starts:</b> %1"
 msgstr "<b>Başlangıç:</b> %1"
 
@@ -346,7 +351,7 @@ msgstr "Bir katman, verisinin bittiği yerde durur."
 msgid "A palette has 2 to 12 colors."
 msgstr "Bir palet 2 ila 12 renk içerir."
 
-#: contents/ui/DetailsView.qml:2168
+#: contents/ui/DetailsView.qml:2290
 msgid "A southward field (negative Bz) lets the solar wind couple with Earth's magnetic field."
 msgstr "Güneye yönelen bir alan (negatif Bz), güneş rüzgarının Dünya'nın manyetik alanıyla etkileşmesini sağlar."
 
@@ -367,7 +372,7 @@ msgstr "AEMET hatası (kod %1). API anahtarınızı kontrol edin."
 msgid "AEMET only covers Spain - this location has no coverage."
 msgstr "AEMET yalnızca İspanya'yı kapsar - bu konumun kapsama alanı yok."
 
-#: contents/ui/WeatherService.qml:1203
+#: contents/ui/WeatherService.qml:1236
 msgid "AEMET only covers Spain — choose another weather provider or a location in Spain."
 msgstr "AEMET yalnızca İspanya'yı kapsar — başka bir hava durumu sağlayıcısı veya İspanya'da bir konum seçin."
 
@@ -379,11 +384,11 @@ msgstr "AEMET yalnızca İspanya'daki konumları kapsar - diğer konumlar sağla
 msgid "AEMET provides hourly forecasts for up to 48 hours. Daily forecast is still available for this date."
 msgstr "AEMET 48 saate kadar saatlik tahmin sağlar. Bu tarih için günlük tahmin hâlâ mevcuttur."
 
-#: contents/ui/WeatherService.qml:1230
+#: contents/ui/WeatherService.qml:1263
 msgid "AEMET: request failed - retrying automatically."
 msgstr "AEMET: istek başarısız oldu - otomatik olarak yeniden deneniyor."
 
-#: contents/ui/WeatherService.qml:1227
+#: contents/ui/WeatherService.qml:1260
 msgid "AEMET: request limit reached - retrying automatically in a minute."
 msgstr "AEMET: istek sınırına ulaşıldı - bir dakika içinde otomatik olarak yeniden denenecek."
 
@@ -396,11 +401,11 @@ msgid "AI-powered weather intelligence. API key required below."
 msgstr "Yapay zeka destekli hava tahmini. Aşağıda API anahtarı gereklidir."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:117
-#: contents/ui/components/WeatherMapView.qml:838
+#: contents/ui/components/WeatherMapView.qml:906
 msgid "AOD"
 msgstr "AOD"
 
-#: contents/ui/components/WeatherMapView.qml:1205
+#: contents/ui/components/WeatherMapView.qml:1273
 msgid "API error"
 msgstr "API hatası"
 
@@ -408,15 +413,15 @@ msgstr "API hatası"
 msgid "API key is empty."
 msgstr "API anahtarı boş."
 
-#: contents/ui/js/airQuality.js:172
+#: contents/ui/js/airQuality.js:237
 msgid "AQHI"
 msgstr "AQHI"
 
-#: contents/ui/js/airQuality.js:170
+#: contents/ui/js/airQuality.js:235
 msgid "AQI"
 msgstr "AQI"
 
-#: contents/ui/DetailsView.qml:2163 contents/ui/js/spaceWeather.js:176
+#: contents/ui/DetailsView.qml:2285 contents/ui/js/spaceWeather.js:176
 msgid "Active"
 msgstr "Aktif"
 
@@ -448,21 +453,25 @@ msgstr "Konum ekle"
 msgid "Advanced (all tabs)"
 msgstr "Gelişmiş (tüm sekmeler)"
 
-#: contents/ui/main.qml:2909
+#: contents/ui/main.qml:2951
 msgid "Afternoon"
 msgstr "Öğleden Sonra"
 
-#: contents/ui/DetailsView.qml:611
+#: contents/ui/DetailsView.qml:733
 msgid "Air %1"
 msgstr "Hava %1"
 
-#: contents/ui/config/configAppearance.qml:1921
-#: contents/ui/config/configAppearance.qml:2044
-#: contents/ui/config/configAppearance.qml:2167
+#: contents/ui/config/configAppearance.qml:1922
+#: contents/ui/config/configAppearance.qml:2045
+#: contents/ui/config/configAppearance.qml:2168
 #: contents/ui/config/tabs/ConfigMiscTab.qml:688
-#: contents/ui/DetailsView.qml:711 contents/ui/SimpleView.qml:443
+#: contents/ui/DetailsView.qml:833 contents/ui/SimpleView.qml:491
 msgid "Air Quality"
 msgstr "Hava Kalitesi"
+
+#: contents/ui/js/airQuality.js:173
+msgid "Air Quality Index"
+msgstr ""
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:745
 msgid "Air Quality index standard:"
@@ -477,50 +486,50 @@ msgid "Air pressure brought to sea level, in hPa. Blue and purple: lows (clouds,
 msgstr "Deniz seviyesine indirgenmiş hava basıncı, hPa cinsinden. Mavi ve mor: alçak basınç (bulutlar, yağmur, rüzgar). Turuncu ve kırmızı: yüksek basınç (durgun hava, kışın sis)."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:113
-#: contents/ui/components/weathermap/LayerPanel.qml:513
+#: contents/ui/components/weathermap/LayerPanel.qml:536
 #: contents/ui/components/weathermap/LoadBox.qml:37
 msgid "Air quality"
 msgstr "Hava kalitesi"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:981
+#: contents/ui/components/weathermap/LayerPanel.qml:1054
 msgid "Air quality (CAMS)"
 msgstr "Hava kalitesi (CAMS)"
 
-#: contents/ui/config/configAppearance.qml:1922
-#: contents/ui/config/configAppearance.qml:2045
-#: contents/ui/config/configAppearance.qml:2168
+#: contents/ui/config/configAppearance.qml:1923
+#: contents/ui/config/configAppearance.qml:2046
+#: contents/ui/config/configAppearance.qml:2169
 msgid "Air quality index"
 msgstr "Hava kalite indeksi"
 
-#: contents/ui/js/airQuality.js:92
+#: contents/ui/js/airQuality.js:118
 msgid "Air quality is acceptable."
 msgstr "Hava kalitesi kabul edilebilir."
 
-#: contents/ui/js/airQuality.js:104
+#: contents/ui/js/airQuality.js:130
 msgid "Air quality is acceptable; there may be a risk for people unusually sensitive to air pollution."
 msgstr "Hava kalitesi kabul edilebilir; hava kirliliğine karşı olağandışı hassasiyeti olan kişiler için risk olabilir."
 
-#: contents/ui/js/airQuality.js:96
+#: contents/ui/js/airQuality.js:122
 msgid "Air quality is extremely poor."
 msgstr "Hava kalitesi son derece kötü."
 
-#: contents/ui/js/airQuality.js:93
+#: contents/ui/js/airQuality.js:119
 msgid "Air quality is fair."
 msgstr "Hava kalitesi iyi."
 
-#: contents/ui/js/airQuality.js:94
+#: contents/ui/js/airQuality.js:120
 msgid "Air quality is poor."
 msgstr "Hava kalitesi kötü."
 
-#: contents/ui/js/airQuality.js:103
+#: contents/ui/js/airQuality.js:129
 msgid "Air quality is satisfactory, and air pollution poses little or no risk."
 msgstr "Hava kalitesi tatmin edici ve hava kirliliği çok az risk taşıyor ya da hiç risk taşımıyor."
 
-#: contents/ui/js/airQuality.js:91
+#: contents/ui/js/airQuality.js:117
 msgid "Air quality is satisfactory."
 msgstr "Hava kalitesi tatmin edici."
 
-#: contents/ui/js/airQuality.js:95
+#: contents/ui/js/airQuality.js:121
 msgid "Air quality is very poor."
 msgstr "Hava kalitesi çok kötü."
 
@@ -537,7 +546,7 @@ msgid "Albanian"
 msgstr "Arnavutça"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:696
-#: contents/ui/DetailsView.qml:1787 contents/ui/main.qml:1943
+#: contents/ui/DetailsView.qml:1909 contents/ui/main.qml:1985
 msgid "Alder"
 msgstr "Kızılağaç"
 
@@ -551,10 +560,10 @@ msgstr "Uyarı sesi:"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:72
 #: contents/ui/components/weathermap/RadarMenu.qml:198
-#: contents/ui/config/configAppearance.qml:1942
-#: contents/ui/config/configAppearance.qml:2065
-#: contents/ui/config/configAppearance.qml:2188 contents/ui/DetailsView.qml:714
-#: contents/ui/SimpleView.qml:446
+#: contents/ui/config/configAppearance.qml:1943
+#: contents/ui/config/configAppearance.qml:2066
+#: contents/ui/config/configAppearance.qml:2189 contents/ui/DetailsView.qml:836
+#: contents/ui/SimpleView.qml:494
 msgid "Alerts"
 msgstr "Uyarılar"
 
@@ -582,19 +591,19 @@ msgstr "Uyarı sağlayıcısı: <a href='https://www.meteoalarm.org/'>EUMETNET M
 msgid "Alerts:"
 msgstr "Uyarılar:"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:327
+#: contents/ui/components/weathermap/LayerPanel.qml:350
 msgid "All"
 msgstr "Tümü"
 
-#: contents/ui/DetailsView.qml:2855
+#: contents/ui/DetailsView.qml:2977
 msgid "All clear"
 msgstr "Her şey yolunda"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2082
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2087
 msgid "All days show hourly forecast when opening the tab"
 msgstr "Sekmeyi açtığınızda tüm günler saatlik tahmini gösterir"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2060
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2065
 msgid "All days start collapsed"
 msgstr "Tüm günler daraltılmış başlar"
 
@@ -602,11 +611,11 @@ msgstr "Tüm günler daraltılmış başlar"
 msgid "All files (*)"
 msgstr "Tüm dosyalar (*)"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2104
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2109
 msgid "Already-passed hours are removed from today's hourly forecast"
 msgstr "Geçmiş saatler bugünün saatlik tahmininden kaldırılır"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2104
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2109
 msgid "Already-passed hours for today stay in place, greyed out, instead of being removed"
 msgstr "Bugün için geçmiş saatler kaldırılmak yerine yerinde kalır ve soluk gösterilir"
 
@@ -646,11 +655,11 @@ msgstr "%1 için bir API anahtarı gereklidir. API anahtarı olmadan hava durumu
 msgid "Animate row scrolling"
 msgstr "Satır kaydırmayı hareketlendir (animasyon)"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1645
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1650
 msgid "Animate the scenes of the expanded cards"
 msgstr "Genişletilmiş kartların sahnelerini canlandır"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1628
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1633
 msgid "Animations:"
 msgstr "Animasyonlar:"
 
@@ -659,12 +668,12 @@ msgstr "Animasyonlar:"
 msgid "Another palette has this name."
 msgstr "Başka bir palet bu ada sahip."
 
-#: contents/ui/config/configAppearance.qml:1866
+#: contents/ui/config/configAppearance.qml:1867
 msgid "Apparent (feels-like) temperature"
 msgstr "Hissedilen sıcaklık"
 
-#: contents/ui/config/configAppearance.qml:1968
-#: contents/ui/config/configAppearance.qml:2105
+#: contents/ui/config/configAppearance.qml:1969
+#: contents/ui/config/configAppearance.qml:2106
 msgid "Apparent temperature"
 msgstr "Hissedilen sıcaklık"
 
@@ -707,7 +716,7 @@ msgstr "Arapça"
 msgid "Are you sure? This is your last saved location. If you remove it, the widget will no longer show weather information."
 msgstr "Emin misiniz? Bu kaydettiğiniz son konum. Eğer kaldırırsanız, araç takımı artık hava durumu bilgilerini göstermeyecek."
 
-#: contents/ui/DetailsView.qml:3562
+#: contents/ui/DetailsView.qml:3684
 msgid "Around midnight - "
 msgstr "Gece yarısına doğru - "
 
@@ -715,13 +724,13 @@ msgstr "Gece yarısına doğru - "
 msgid "At the bottom left of the map, small: the pictures loaded out of those of the range, and the pictures per second at most. Under them, the models: the global one, then the finer regional ones drawn over it in this view."
 msgstr "Haritanın sol alt köşesinde, küçük: aralıktaki görüntülerden yüklenenler ve en fazla saniyedeki görüntü sayısı. Altlarında modeller: küresel olan, ardından bu görünümde onun üzerine çizilen daha ince bölgesel olanlar."
 
-#: contents/ui/components/weathermap/LayerPanel.qml:614
+#: contents/ui/components/weathermap/LayerPanel.qml:649
 msgid "Atmosphere rim"
 msgstr "Atmosfer halkası"
 
-#: contents/ui/config/configAppearance.qml:1880
-#: contents/ui/config/configAppearance.qml:1982
-#: contents/ui/config/configAppearance.qml:2126
+#: contents/ui/config/configAppearance.qml:1881
+#: contents/ui/config/configAppearance.qml:1983
+#: contents/ui/config/configAppearance.qml:2127
 msgid "Atmospheric pressure"
 msgstr "Atmosfer basıncı"
 
@@ -730,7 +739,7 @@ msgid "Audio files (*.wav *.ogg *.oga *.mp3 *.flac)"
 msgstr "Ses dosyaları (*.wav *.ogg *.oga *.mp3 *.flac)"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:805
-#: contents/ui/DetailsView.qml:2152
+#: contents/ui/DetailsView.qml:2274
 msgid "Aurora Visibility"
 msgstr "Kuzey Işıkları Görünürlüğü"
 
@@ -740,10 +749,10 @@ msgstr "Kuzey Işıkları Görünürlüğü"
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1075
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:159
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:209
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1361
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1403
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1673
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1720
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1366
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1408
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1678
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1725
 msgid "Auto"
 msgstr "Otomatik"
 
@@ -763,7 +772,7 @@ msgstr "QtLocation ve QtPositioning olmadan otomatik algılama sınırlıdır. D
 msgid "Auto-detection updated coordinates."
 msgstr "Otomatik algılama güncellenmiş koordinatlar."
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2045
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2050
 msgid "Auto-open hourly forecast:"
 msgstr "Saatlik tahmini otomatik aç:"
 
@@ -777,8 +786,8 @@ msgid "Automatic (based on location)"
 msgstr "Otomatik (konuma göre)"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:784
-msgid "Automatic uses US AQI worldwide, switching to European CAQI or Canadian AQHI based on your location's country."
-msgstr "Otomatik mod dünya çapında ABD AQI kullanır; konumunuzun ülkesine göre Avrupa CAQI veya Kanada AQHI'ye geçiş yapar."
+msgid "Automatic uses Pirate Weather's location-specific scale where available; other providers use US AQI globally, European CAQI in Europe, or Canadian AQHI in Canada."
+msgstr ""
 
 #: contents/ui/config/configLocation.qml:1600
 msgid "Automatically detect location"
@@ -790,7 +799,7 @@ msgstr "Konumu otomatik algıla"
 msgid "Available"
 msgstr "Kullanılabilir"
 
-#: contents/ui/config/configNotifications.qml:108 contents/ui/main.qml:2097
+#: contents/ui/config/configNotifications.qml:108 contents/ui/main.qml:2139
 msgid "Avalanche"
 msgstr "Çığ"
 
@@ -798,7 +807,7 @@ msgstr "Çığ"
 msgid "Average"
 msgstr "Ortalama"
 
-#: contents/ui/js/airQuality.js:124
+#: contents/ui/js/airQuality.js:150
 msgid "Avoid strenuous outdoor activities."
 msgstr "Ağır açık hava etkinliklerinden kaçının."
 
@@ -815,7 +824,7 @@ msgstr "BBC Weather (ücretsiz)"
 msgid "Back"
 msgstr "Geri"
 
-#: contents/ui/components/weathermap/DateBox.qml:150
+#: contents/ui/components/weathermap/DateBox.qml:152
 #: contents/ui/components/weathermap/HelpPanel.qml:168
 msgid "Back to now"
 msgstr "Şimdiye dön"
@@ -849,26 +858,26 @@ msgid "Basque"
 msgstr "Baskça"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:701
-#: contents/ui/DetailsView.qml:1789 contents/ui/main.qml:1946
+#: contents/ui/DetailsView.qml:1911 contents/ui/main.qml:1988
 msgid "Birch"
 msgstr "Huş ağacı"
 
-#: contents/ui/components/WeatherMapView.qml:860
+#: contents/ui/components/WeatherMapView.qml:928
 msgctxt "color"
 msgid "Black"
 msgstr "Siyah"
 
-#: contents/ui/components/WeatherMapView.qml:860
+#: contents/ui/components/WeatherMapView.qml:928
 msgctxt "color"
 msgid "Blue"
 msgstr "Mavi"
 
-#: contents/ui/components/WeatherMapView.qml:589
+#: contents/ui/components/WeatherMapView.qml:657
 #: contents/ui/config/tabs/ConfigRadarTab.qml:86
 msgid "Blue-red"
 msgstr "Mavi-kırmızı"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:676
+#: contents/ui/components/weathermap/LayerPanel.qml:749
 msgid "Blur under the panels"
 msgstr "Panellerin altında bulanıklık"
 
@@ -877,8 +886,8 @@ msgid "Bosnian"
 msgstr "Boşnakça"
 
 #: contents/ui/config/configAppearance.qml:1196
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:537
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:527
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:532
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:522
 msgid "Both  07:17 / 18:03"
 msgstr "İkisi  07:17 / 18:03"
 
@@ -917,16 +926,16 @@ msgid "Bullet  •"
 msgstr "Madde İmi  •"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:919
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:636
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:627
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:631
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:622
 msgid "Button guide"
 msgstr "Düğme rehberi"
 
-#: contents/ui/DetailsView.qml:2164
+#: contents/ui/DetailsView.qml:2286
 msgid "Bz (Magnetic Field)"
 msgstr "Bz (Manyetik Alan)"
 
-#: contents/ui/js/airQuality.js:173
+#: contents/ui/js/airQuality.js:238
 msgid "CAQI"
 msgstr "CAQI"
 
@@ -938,9 +947,13 @@ msgstr "CO"
 msgid "Cache cleared."
 msgstr "Önbellek temizlendi."
 
-#: contents/ui/DetailsView.qml:500
+#: contents/ui/DetailsView.qml:622
 msgid "Calm"
 msgstr "Sakin"
+
+#: contents/ui/js/airQuality.js:164
+msgid "Canadian AQHI"
+msgstr ""
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:725
 #: contents/ui/config/tabs/ConfigMiscTab.qml:769
@@ -960,19 +973,19 @@ msgstr "İptal"
 msgid "Cancel rename"
 msgstr "Yeniden adlandırmayı iptal et"
 
-#: contents/ui/DetailsView.qml:1723
+#: contents/ui/DetailsView.qml:1845
 msgid "Carbon Monoxide (CO)"
 msgstr "Karbon Monoksit (CO)"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2309
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2314
 msgid "Cards"
 msgstr "Kartlar"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1613
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1618
 msgid "Cards (2 columns)"
 msgstr "Kartlar (2 sütun)"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1657
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1662
 msgid "Cards height:"
 msgstr "Kartların yüksekliği:"
 
@@ -980,7 +993,7 @@ msgstr "Kartların yüksekliği:"
 msgid "Catalan"
 msgstr "Katalanca"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:604
+#: contents/ui/components/weathermap/LayerPanel.qml:639
 msgid "Celestial bodies"
 msgstr "Gök cisimleri"
 
@@ -988,8 +1001,8 @@ msgstr "Gök cisimleri"
 msgid "Celsius (°C)"
 msgstr "Santigrat (°C)"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2420
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2429
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2425
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2434
 msgid "Chance of precip."
 msgstr "Yağış olasılığı"
 
@@ -997,7 +1010,7 @@ msgstr "Yağış olasılığı"
 msgid "Chance of precipitation"
 msgstr "Yağış olasılığı"
 
-#: contents/ui/DetailsView.qml:1458
+#: contents/ui/DetailsView.qml:1580
 msgid "Change over the last 3 hours, worked out from the readings the widget has collected. The open ring on the dial marks the pressure 3 hours ago."
 msgstr "Son 3 saatteki değişim, widget'ın topladığı ölçümlerden hesaplanır. Kadrandaki açık halka 3 saat önceki basıncı gösterir."
 
@@ -1036,6 +1049,10 @@ msgstr "Konum uygunluğu kontrol ediliyor…"
 msgid "Checking…"
 msgstr "Kontrol ediliyor…"
 
+#: contents/ui/js/airQuality.js:170
+msgid "China AQI"
+msgstr ""
+
 #: contents/ui/config/tabs/ConfigProviderTab.qml:201
 msgid "Chinese weather provider with global coverage. API key required below."
 msgstr "Küresel kapsama alanına sahip Çinli hava durumu sağlayıcısı. Aşağıda API anahtarı gereklidir."
@@ -1058,8 +1075,8 @@ msgid "Choose a Panel Font"
 msgstr "Panel Yazı Tipi Seçin"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:961
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:670
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:656
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:665
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:651
 msgid "Choose a custom icon for this item"
 msgstr "Bu öge için özel bir simge seçin"
 
@@ -1084,16 +1101,20 @@ msgstr "Grafiğin rengini seçin"
 msgid "Choose the day"
 msgstr "Günü seçin"
 
-#: contents/ui/config/configAppearance.qml:1887
+#: contents/ui/config/configAppearance.qml:1888
 msgid "City / location name"
 msgstr "Şehir / konum adı"
+
+#: contents/ui/components/weathermap/LayerPanel.qml:627
+msgid "City names"
+msgstr ""
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:686
 msgid "Clean style"
 msgstr "Temiz stil"
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:365
-#: contents/ui/DetailsView.qml:2875
+#: contents/ui/DetailsView.qml:2997
 msgid "Clear"
 msgstr "Temizle"
 
@@ -1109,13 +1130,13 @@ msgstr "Açık (gece)"
 msgid "Clear Cache"
 msgstr "Önbelleği Temizle"
 
-#: contents/ui/main.qml:3363
+#: contents/ui/main.qml:3405
 msgid "Clear night"
 msgstr "Açık gece"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:50
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:616
-#: contents/ui/main.qml:3363
+#: contents/ui/main.qml:3405
 msgid "Clear sky"
 msgstr "Açık gökyüzü"
 
@@ -1157,8 +1178,8 @@ msgstr "Saatlik tahmini gizlemek için tıklayın"
 msgid "Click to show the hourly forecast"
 msgstr "Saatlik tahmini göstermek için tıklayın"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:512
-#: contents/ui/components/weathermap/LayerPanel.qml:902
+#: contents/ui/components/weathermap/LayerPanel.qml:535
+#: contents/ui/components/weathermap/LayerPanel.qml:975
 #: contents/ui/components/weathermap/LoadBox.qml:36
 #: contents/ui/HistoryView.qml:317 contents/ui/HistoryView.qml:343
 msgid "Cloud cover"
@@ -1169,24 +1190,24 @@ msgstr "Bulut örtüsü"
 msgid "Clouds"
 msgstr "Bulutlar"
 
-#: contents/ui/components/WeatherMapView.qml:1229
+#: contents/ui/components/WeatherMapView.qml:1297
 msgctxt "@label cloud cover at the map pointer"
 msgid "Clouds: %1"
 msgstr "Bulutlar: %1"
 
-#: contents/ui/config/configNotifications.qml:100 contents/ui/main.qml:2089
+#: contents/ui/config/configNotifications.qml:100 contents/ui/main.qml:2131
 msgid "Coastal event"
 msgstr "Kıyı olayı"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:582
+#: contents/ui/components/weathermap/LayerPanel.qml:605
 msgid "Coasts and borders"
 msgstr "Kıyılar ve sınırlar"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:591
+#: contents/ui/components/weathermap/LayerPanel.qml:614
 msgid "Coasts and borders width"
 msgstr "Kıyılar ve sınırlar genişliği"
 
-#: contents/ui/DetailsView.qml:484
+#: contents/ui/DetailsView.qml:606
 msgid "Cold"
 msgstr "Soğuk"
 
@@ -1194,8 +1215,12 @@ msgstr "Soğuk"
 msgid "Coldest night"
 msgstr "En soğuk gece"
 
+#: contents/ui/FullView.qml:513
+msgid "Collapse all cards"
+msgstr ""
+
 #: contents/ui/components/weathermap/HelpPanel.qml:105
-#: contents/ui/components/weathermap/LayerPanel.qml:938
+#: contents/ui/components/weathermap/LayerPanel.qml:1011
 msgid "Color"
 msgstr "Renk"
 
@@ -1218,8 +1243,8 @@ msgstr "Renkli (KDE renkli simgeler)"
 #: contents/ui/components/weathermap/HelpPanel.qml:66
 #: contents/ui/components/weathermap/HelpPanel.qml:84
 #: contents/ui/components/weathermap/HelpPanel.qml:89
-#: contents/ui/components/weathermap/LayerPanel.qml:816
-#: contents/ui/components/weathermap/LayerPanel.qml:872
+#: contents/ui/components/weathermap/LayerPanel.qml:889
+#: contents/ui/components/weathermap/LayerPanel.qml:945
 #: contents/ui/components/weathermap/RadarMenu.qml:179
 msgid "Colors"
 msgstr "Renkler"
@@ -1228,7 +1253,7 @@ msgstr "Renkler"
 msgid "Colors - %1"
 msgstr "Renkler - %1"
 
-#: contents/ui/DetailsView.qml:446
+#: contents/ui/DetailsView.qml:568
 msgid "Comfortable"
 msgstr "Rahat"
 
@@ -1236,7 +1261,7 @@ msgstr "Rahat"
 msgid "Compact"
 msgstr "Kompakt"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2535
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2540
 msgid "Compass in forecast:"
 msgstr "Tahminde pusula:"
 
@@ -1245,8 +1270,9 @@ msgstr "Tahminde pusula:"
 msgid "Compressed"
 msgstr "Sıkıştırılmış"
 
-#: contents/ui/config/configAppearance.qml:1836
-#: contents/ui/config/configAppearance.qml:2097 contents/ui/DetailsView.qml:707
+#: contents/ui/config/configAppearance.qml:1837
+#: contents/ui/config/configAppearance.qml:2098 contents/ui/DetailsView.qml:829
+#: contents/ui/SimpleView.qml:496
 msgid "Condition"
 msgstr "Durum"
 
@@ -1268,10 +1294,10 @@ msgstr "Simgeyi yapılandır - %1"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:378
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:398
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:434
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:454
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:429
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:449
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:429
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:449
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:424
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:444
 msgid "Configure icon…"
 msgstr "Simgeyi yapılandır…"
 
@@ -1283,8 +1309,8 @@ msgstr "Hava durumu simgelerini yapılandır…"
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1059
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1580
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:445
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1823
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1875
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1828
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1880
 msgid "Configure…"
 msgstr "Yapılandır…"
 
@@ -1296,7 +1322,7 @@ msgstr "Yeniden adlandırmayı onayla"
 msgid "Confirm your location"
 msgstr "Konumunuzu onaylayın"
 
-#: contents/ui/components/WeatherMapView.qml:1206
+#: contents/ui/components/WeatherMapView.qml:1274
 msgid "Connection failed"
 msgstr "Bağlantı başarısız oldu"
 
@@ -1308,11 +1334,11 @@ msgstr "Bağlantı başarısız oldu (HTTP %1)."
 msgid "Connection successful! %1 key is valid."
 msgstr "Bağlantı başarılı! %1 anahtarı geçerli."
 
-#: contents/ui/js/airQuality.js:122
+#: contents/ui/js/airQuality.js:148
 msgid "Consider reducing or rescheduling strenuous outdoor activities if you experience symptoms such as coughing or throat irritation."
 msgstr "Öksürük veya boğaz tahrişi gibi belirtiler yaşıyorsanız ağır açık hava etkinliklerini azaltmayı veya yeniden planlamayı düşünün."
 
-#: contents/ui/DetailsView.qml:486
+#: contents/ui/DetailsView.qml:608
 msgid "Cool"
 msgstr "Serin"
 
@@ -1353,18 +1379,18 @@ msgstr "Ctrl + çift tıklama"
 msgid "Ctrl held over the map"
 msgstr "Harita üzerinde Ctrl basılı"
 
-#: contents/ui/config/configAppearance.qml:1957
-#: contents/ui/config/configAppearance.qml:2080
-#: contents/ui/config/configAppearance.qml:2203
+#: contents/ui/config/configAppearance.qml:1958
+#: contents/ui/config/configAppearance.qml:2081
+#: contents/ui/config/configAppearance.qml:2204
 msgid "Current date and/or time"
 msgstr "Geçerli tarih ve/veya saat"
 
-#: contents/ui/config/configAppearance.qml:1894
+#: contents/ui/config/configAppearance.qml:1895
 msgid "Current moon phase"
 msgstr "Mevcut ay evresi"
 
-#: contents/ui/config/configAppearance.qml:1844
-#: contents/ui/config/configAppearance.qml:2091
+#: contents/ui/config/configAppearance.qml:1845
+#: contents/ui/config/configAppearance.qml:2092
 msgid "Current temperature"
 msgstr "Mevcut sıcaklık"
 
@@ -1375,6 +1401,10 @@ msgstr "Özel"
 #: contents/ui/config/tabs/ConfigMiscTab.qml:505
 msgid "Custom (set each unit manually)"
 msgstr "Özel (her birimi manuel ayarlayın)"
+
+#: contents/ui/components/weathermap/LayerPanel.qml:660
+msgid "Custom Moon"
+msgstr ""
 
 #: contents/ui/config/configAppearance.qml:915
 msgid "Custom per-condition icons"
@@ -1393,11 +1423,11 @@ msgstr "Özel aralık…"
 msgid "Custom…"
 msgstr "Özel…"
 
-#: contents/ui/components/MapBackgroundChoices.qml:46
+#: contents/ui/components/MapBackgroundChoices.qml:48
 msgid "CyclOSM (cycling)"
 msgstr "CyclOSM (bisiklet)"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2117
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2122
 msgid "Daily Forecast Settings"
 msgstr "Günlük Tahmin Ayarları"
 
@@ -1405,11 +1435,11 @@ msgstr "Günlük Tahmin Ayarları"
 msgid "Daily details"
 msgstr "Günlük detaylar"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2262
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2267
 msgid "Daily graph order:"
 msgstr "Günlük grafik sırası:"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2135
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2140
 msgid "Daily layout:"
 msgstr "Günlük düzen:"
 
@@ -1417,7 +1447,7 @@ msgstr "Günlük düzen:"
 msgid "Dark Sky-compatible API with US alerts. API key required below."
 msgstr "ABD uyarıları içeren Dark Sky uyumlu API. Aşağıda API anahtarı gereklidir."
 
-#: contents/ui/components/weathermap/LayerPanel.qml:646
+#: contents/ui/components/weathermap/LayerPanel.qml:719
 msgid "Dark map"
 msgstr "Koyu harita"
 
@@ -1437,9 +1467,10 @@ msgstr "Veriler %1 ile dün arasında mevcuttur."
 msgid "Date"
 msgstr "Tarih"
 
-#: contents/ui/config/configAppearance.qml:1956
-#: contents/ui/config/configAppearance.qml:2079
-#: contents/ui/config/configAppearance.qml:2202 contents/ui/DetailsView.qml:716
+#: contents/ui/config/configAppearance.qml:1957
+#: contents/ui/config/configAppearance.qml:2080
+#: contents/ui/config/configAppearance.qml:2203 contents/ui/DetailsView.qml:838
+#: contents/ui/SimpleView.qml:497
 msgid "Date / Time"
 msgstr "Tarih / Saat"
 
@@ -1456,7 +1487,7 @@ msgid "Date and time"
 msgstr "Tarih ve saat"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:852
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1324
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1329
 msgid "Date and time formats are set in Misc → Date and Time."
 msgstr "Tarih ve saat biçimleri Çeşitli → Tarih ve Saat bölümünde ayarlanır."
 
@@ -1468,19 +1499,19 @@ msgstr "Tarih formatı:"
 msgid "Date/Time:"
 msgstr "Tarih/Saat:"
 
-#: contents/ui/DetailsView.qml:3558
+#: contents/ui/DetailsView.qml:3680
 msgid "Dawn approaching - "
 msgstr "Şafak yaklaşıyor - "
 
-#: contents/ui/DetailsView.qml:3538
+#: contents/ui/DetailsView.qml:3660
 msgid "Day"
 msgstr "Gündüz"
 
-#: contents/ui/components/WeatherMapView.qml:1208
+#: contents/ui/components/WeatherMapView.qml:1276
 msgid "Day and night"
 msgstr "Gündüz ve gece"
 
-#: contents/ui/DetailsView.qml:3566
+#: contents/ui/DetailsView.qml:3688
 msgid "Daylight over"
 msgstr "Gün ışığı bitti"
 
@@ -1496,11 +1527,11 @@ msgstr "Hata Ayıklama"
 msgid "Debug mode:"
 msgstr "Hata ayıklama modu:"
 
-#: contents/ui/DetailsView.qml:478
+#: contents/ui/DetailsView.qml:600
 msgid "Deep"
 msgstr "Derin"
 
-#: contents/ui/components/WeatherMapView.qml:586
+#: contents/ui/components/WeatherMapView.qml:654
 #: contents/ui/config/tabs/ConfigPanelTab.qml:650
 #: contents/ui/config/tabs/ConfigPanelTab.qml:773
 #: contents/ui/config/tabs/ConfigRadarTab.qml:521
@@ -1519,7 +1550,7 @@ msgstr "Varsayılan renkler ve sınırlar"
 msgid "Default location (click to unset)"
 msgstr "Varsayılan konum (kaldırmak için tıklayın)"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:519
+#: contents/ui/components/weathermap/LayerPanel.qml:542
 msgid "Default order"
 msgstr "Varsayılan sıra"
 
@@ -1536,12 +1567,12 @@ msgstr "Sil"
 msgid "Dense drizzle"
 msgstr "Yoğun çisenti"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:825
+#: contents/ui/components/weathermap/LayerPanel.qml:898
 msgid "Density"
 msgstr "Yoğunluk"
 
-#: contents/ui/DetailsView.qml:2497 contents/ui/DetailsView.qml:2499
-#: contents/ui/SimpleView.qml:167 contents/ui/SimpleView.qml:169
+#: contents/ui/DetailsView.qml:2619 contents/ui/DetailsView.qml:2621
+#: contents/ui/SimpleView.qml:215 contents/ui/SimpleView.qml:217
 msgid "Description"
 msgstr "Açıklama"
 
@@ -1558,23 +1589,23 @@ msgid "Details"
 msgstr "Detaylar"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:118
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1764
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1769
 msgid "Details Items"
 msgstr "Detay Öğeleri"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1780
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1785
 msgid "Details items:"
 msgstr "Öğeler:"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1598
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1603
 msgid "Details layout:"
 msgstr "Detay düzeni:"
 
-#: contents/ui/main.qml:990
+#: contents/ui/main.qml:1015
 msgid "Detect / change location"
 msgstr "Konumu algıla / değiştir"
 
-#: contents/ui/FullView.qml:501
+#: contents/ui/FullView.qml:591
 msgid "Detect / change location…"
 msgstr "Konumu algıla / değiştir…"
 
@@ -1586,20 +1617,20 @@ msgstr "Konumu algıla"
 msgid "Detecting…"
 msgstr "Algılanıyor…"
 
-#: contents/ui/config/configAppearance.qml:2002 contents/ui/DetailsView.qml:704
-#: contents/ui/SimpleView.qml:438
+#: contents/ui/config/configAppearance.qml:2003 contents/ui/DetailsView.qml:826
+#: contents/ui/SimpleView.qml:486
 msgid "Dew Point"
 msgstr "Çiy Noktası"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:111
-#: contents/ui/components/weathermap/LayerPanel.qml:513
-#: contents/ui/components/weathermap/LayerPanel.qml:974
+#: contents/ui/components/weathermap/LayerPanel.qml:536
+#: contents/ui/components/weathermap/LayerPanel.qml:1047
 #: contents/ui/components/weathermap/LoadBox.qml:37
-#: contents/ui/components/WeatherMapView.qml:1235
+#: contents/ui/components/WeatherMapView.qml:1303
 msgid "Dew point"
 msgstr "Çiy noktası"
 
-#: contents/ui/config/configAppearance.qml:2003
+#: contents/ui/config/configAppearance.qml:2004
 msgid "Dew point temperature"
 msgstr "Çiy noktası sıcaklığı"
 
@@ -1611,8 +1642,8 @@ msgstr "Çiy noktası:"
 msgid "Disable a type to silence it, or give it its own repeat interval. The interval is used only when 'Repeat reminder until dismissed' is on."
 msgstr "Bir türü susturmak için devre dışı bırakın veya ona kendi tekrar aralığını verin. Aralık yalnızca 'Kapatılana kadar hatırlatıcıyı tekrarla' açık olduğunda kullanılır."
 
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:489
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:484
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:484
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:479
 msgid "Disable item"
 msgstr "Öğeyi devre dışı bırak"
 
@@ -1630,7 +1661,7 @@ msgstr "Devre Dışı"
 msgid "Discard"
 msgstr "Vazgeç"
 
-#: contents/ui/main.qml:1138
+#: contents/ui/main.qml:1176
 msgid "Dismiss"
 msgstr "Kapat"
 
@@ -1649,9 +1680,9 @@ msgstr "Görünüm modu:"
 msgid "Displaying °C and °F together"
 msgstr "°C ve °F birlikte gösteriliyor"
 
-#: contents/ui/config/configAppearance.qml:1929
-#: contents/ui/config/configAppearance.qml:2052
-#: contents/ui/config/configAppearance.qml:2175
+#: contents/ui/config/configAppearance.qml:1930
+#: contents/ui/config/configAppearance.qml:2053
+#: contents/ui/config/configAppearance.qml:2176
 msgid "Dominant pollen type and index"
 msgstr "Baskın polen türü ve indeksi"
 
@@ -1660,11 +1691,11 @@ msgstr "Baskın polen türü ve indeksi"
 msgid "Double click on the icon"
 msgstr "Simgeye çift tıklayın"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:769
+#: contents/ui/components/weathermap/LayerPanel.qml:842
 msgid "Double-click: radar range"
 msgstr "Çift tıklama: radar aralığı"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:800
+#: contents/ui/components/weathermap/LayerPanel.qml:873
 msgid "Double-click: satellite range"
 msgstr "Çift tıklama: uydu aralığı"
 
@@ -1676,8 +1707,8 @@ msgstr "Tahmin katmanlarını arka planda indir"
 msgid "Drag to change the order of the tabs"
 msgstr "Sekmelerin sırasını değiştirmek için sürükleyin"
 
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:654
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:642
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:649
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:637
 msgid "Drag to reorder enabled items"
 msgstr "Etkin öğeleri yeniden sıralamak için sürükleyin"
 
@@ -1690,15 +1721,15 @@ msgid "Drag to reorder the graphs, or use the edit button to change a color"
 msgstr "Grafiklerin sırasını değiştirmek için sürükleyin veya rengi değiştirmek için düzenle düğmesini kullanın"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:60
-#: contents/ui/main.qml:3377
+#: contents/ui/main.qml:3419
 msgid "Drizzle"
 msgstr "Çisenti (Çiseleme)"
 
-#: contents/ui/DetailsView.qml:444
+#: contents/ui/DetailsView.qml:566
 msgid "Dry"
 msgstr "Kuru"
 
-#: contents/ui/components/WeatherMapView.qml:1228
+#: contents/ui/components/WeatherMapView.qml:1296
 msgctxt "@label no precipitation at that place"
 msgid "Dry"
 msgstr "Kuru"
@@ -1708,8 +1739,8 @@ msgid "Dual temperature"
 msgstr "Çift sıcaklık"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:116
-#: contents/ui/components/WeatherMapView.qml:838
-#: contents/ui/components/WeatherMapView.qml:1236
+#: contents/ui/components/WeatherMapView.qml:906
+#: contents/ui/components/WeatherMapView.qml:1304
 msgid "Dust"
 msgstr "Toz"
 
@@ -1717,12 +1748,12 @@ msgstr "Toz"
 msgid "Dutch"
 msgstr "Felemenkçe"
 
-#: contents/ui/components/WeatherMapView.qml:1215
+#: contents/ui/components/WeatherMapView.qml:1283
 #: contents/ui/HistoryView.qml:191
 msgid "E"
 msgstr "D"
 
-#: contents/ui/main.qml:2484
+#: contents/ui/main.qml:2526
 msgctxt "Alert severity"
 msgid "EXTREME"
 msgstr "AŞIRI"
@@ -1776,7 +1807,7 @@ msgstr "Rüzgar paletini düzenle"
 msgid "Edit…"
 msgstr "Düzenle…"
 
-#: contents/ui/DetailsView.qml:2502 contents/ui/SimpleView.qml:172
+#: contents/ui/DetailsView.qml:2624 contents/ui/SimpleView.qml:220
 msgid "Effective"
 msgstr "Yürürlükte"
 
@@ -1794,16 +1825,16 @@ msgstr "Uyarı bildirimlerini etkinleştir"
 msgid "Enable all"
 msgstr "Tümünü etkinleştir"
 
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:489
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:484
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:484
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:479
 msgid "Enable item"
 msgstr "Öğeyi etkinleştir"
 
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:682
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:677
 msgid "Enable or disable this item"
 msgstr "Bu öğeyi etkinleştir veya devre dışı bırak"
 
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:700
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:695
 msgid "Enable or disable this item on the panel"
 msgstr "Panelde bu öğeyi etkinleştir veya devre dışı bırak"
 
@@ -1891,29 +1922,37 @@ msgstr "Hata (kod %1)"
 msgid "Esc"
 msgstr "Esc"
 
+#: contents/ui/js/airQuality.js:163
+msgid "European CAQI"
+msgstr ""
+
 #: contents/ui/config/tabs/ConfigMiscTab.qml:713
 #: contents/ui/config/tabs/ConfigMiscTab.qml:765
 msgid "European CAQI (0-100+)"
 msgstr "Avrupa CAQI (0-100+)"
 
-#: contents/ui/DetailsView.qml:3560
+#: contents/ui/DetailsView.qml:3682
 msgid "Evening - "
 msgstr "Akşam - "
 
 #: contents/ui/components/weathermap/HelpPanel.qml:104
-#: contents/ui/components/weathermap/LayerPanel.qml:932
+#: contents/ui/components/weathermap/LayerPanel.qml:1005
 msgid "Every (hPa)"
 msgstr "Aralık (hPa)"
 
-#: contents/ui/js/airQuality.js:106
+#: contents/ui/js/airQuality.js:132
 msgid "Everyone may begin to experience health effects; sensitive groups may experience more serious effects."
 msgstr "Herkes sağlık etkileri yaşamaya başlayabilir; hassas gruplar daha ciddi etkiler yaşayabilir."
 
-#: contents/ui/DetailsView.qml:462 contents/ui/js/spaceWeather.js:199
+#: contents/ui/DetailsView.qml:584 contents/ui/js/spaceWeather.js:199
 msgid "Excellent"
 msgstr "Mükemmel"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2067
+#: contents/ui/FullView.qml:513
+msgid "Expand all cards"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2072
 msgid "Expand all days:"
 msgstr "Tüm günleri genişlet:"
 
@@ -1921,17 +1960,17 @@ msgstr "Tüm günleri genişlet:"
 msgid "Expand widget to fill available panel space"
 msgstr "Widget'ı kullanılabilir panel alanını dolduracak şekilde genişlet"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1704
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1709
 msgid "Expanded cards height:"
 msgstr "Genişletilmiş kartların yüksekliği:"
 
-#: contents/ui/DetailsView.qml:2504 contents/ui/SimpleView.qml:174
+#: contents/ui/DetailsView.qml:2626 contents/ui/SimpleView.qml:222
 msgid "Expires"
 msgstr "Bitiş süresi"
 
-#: contents/ui/DetailsView.qml:470 contents/ui/js/airQuality.js:96
+#: contents/ui/DetailsView.qml:592 contents/ui/js/airQuality.js:122
 #: contents/ui/js/spaceWeather.js:173 contents/ui/js/spaceWeather.js:187
-#: contents/ui/main.qml:1899
+#: contents/ui/main.qml:1940
 msgid "Extreme"
 msgstr "Aşırı"
 
@@ -1939,11 +1978,11 @@ msgstr "Aşırı"
 msgid "Extreme geomagnetic storm."
 msgstr "Aşırı jeomanyetik fırtına."
 
-#: contents/ui/DetailsView.qml:492
+#: contents/ui/DetailsView.qml:614
 msgid "Extreme heat"
 msgstr "Aşırı sıcak"
 
-#: contents/ui/js/airQuality.js:96
+#: contents/ui/js/airQuality.js:122
 msgid "Extremely Poor"
 msgstr "Son Derece Kötü"
 
@@ -1955,42 +1994,42 @@ msgstr "FOSS Public Alert Server"
 msgid "Fahrenheit (°F)"
 msgstr "Fahrenhayt (°F)"
 
-#: contents/ui/WeatherService.qml:1272
+#: contents/ui/WeatherService.qml:1305
 msgid "Failed to load weather providers"
 msgstr "Hava durumu sağlayıcıları yüklenemedi"
 
-#: contents/ui/WeatherService.qml:1257
+#: contents/ui/WeatherService.qml:1290
 msgid "Failed: %1"
 msgstr "Başarısız: %1"
 
-#: contents/ui/WeatherService.qml:1254
+#: contents/ui/WeatherService.qml:1287
 msgid "Failed: %1 — retrying…"
 msgstr "Başarısız: %1 — yeniden deneniyor…"
 
-#: contents/ui/js/airQuality.js:92
+#: contents/ui/js/airQuality.js:118
 msgid "Fair"
 msgstr "İyi"
 
-#: contents/ui/DetailsView.qml:585
+#: contents/ui/DetailsView.qml:707
 msgid "Falling"
 msgstr "Düşüyor"
 
-#: contents/ui/DetailsView.qml:587
+#: contents/ui/DetailsView.qml:709
 msgid "Falling quickly"
 msgstr "Hızlı düşüyor"
 
-#: contents/ui/DetailsView.qml:583
+#: contents/ui/DetailsView.qml:705
 msgid "Falling slowly"
 msgstr "Yavaş düşüyor"
 
-#: contents/ui/DetailsView.qml:589
+#: contents/ui/DetailsView.qml:711
 msgid "Falling very rapidly"
 msgstr "Çok hızlı düşüyor"
 
-#: contents/ui/config/configAppearance.qml:1865
-#: contents/ui/config/configAppearance.qml:1967
-#: contents/ui/config/configAppearance.qml:2104 contents/ui/DetailsView.qml:699
-#: contents/ui/SimpleView.qml:435
+#: contents/ui/config/configAppearance.qml:1866
+#: contents/ui/config/configAppearance.qml:1968
+#: contents/ui/config/configAppearance.qml:2105 contents/ui/DetailsView.qml:821
+#: contents/ui/SimpleView.qml:483
 msgid "Feels Like"
 msgstr "Hissedilen"
 
@@ -2002,7 +2041,7 @@ msgstr "Hissedilen"
 msgid "Feels like:"
 msgstr "Hissedilen:"
 
-#: contents/ui/FullView.qml:90 contents/ui/SimpleView.qml:61
+#: contents/ui/FullView.qml:90 contents/ui/SimpleView.qml:109
 msgid "Feels like: %1"
 msgstr "Hissedilen: %1"
 
@@ -2022,7 +2061,7 @@ msgstr "Bul"
 msgid "Finnish"
 msgstr "Fince"
 
-#: contents/ui/main.qml:3630
+#: contents/ui/main.qml:3671
 msgid "First Quarter"
 msgstr "İlk Dördün"
 
@@ -2035,7 +2074,7 @@ msgstr "Haftanın ilk günü:"
 msgid "First picture"
 msgstr "İlk görüntü"
 
-#: contents/ui/DetailsView.qml:2186
+#: contents/ui/DetailsView.qml:2308
 msgid "Flare Warning"
 msgstr "Parlama Uyarısı"
 
@@ -2049,7 +2088,7 @@ msgstr "Parlama Uyarısı"
 msgid "Flat Color (Bundled)"
 msgstr "Düz Renk (Paketli)"
 
-#: contents/ui/config/configNotifications.qml:116 contents/ui/main.qml:2105
+#: contents/ui/config/configNotifications.qml:116 contents/ui/main.qml:2147
 msgid "Flood"
 msgstr "Sel"
 
@@ -2057,12 +2096,12 @@ msgstr "Sel"
 #: contents/ui/config/configNotifications.qml:88
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:58
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:624
-#: contents/ui/DetailsView.qml:454 contents/ui/main.qml:2077
-#: contents/ui/main.qml:3371
+#: contents/ui/DetailsView.qml:576 contents/ui/main.qml:2119
+#: contents/ui/main.qml:3413
 msgid "Fog"
 msgstr "Sisli"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:1153
+#: contents/ui/components/weathermap/LayerPanel.qml:1226
 msgid "Fold the layer column"
 msgstr "Katman sütununu daralt"
 
@@ -2087,7 +2126,7 @@ msgstr "Yazı boyutu:"
 msgid "Footer:"
 msgstr "Altbilgi:"
 
-#: contents/ui/components/WeatherMapView.qml:1198
+#: contents/ui/components/WeatherMapView.qml:1266
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:732
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:766
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1037
@@ -2096,19 +2135,19 @@ msgstr "Altbilgi:"
 msgid "Forecast"
 msgstr "Günlük tahmin"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1947
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1952
 msgid "Forecast days:"
 msgstr "Tahmin günleri:"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1976
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1981
 msgid "Forecast layout:"
 msgstr "Tahmin düzeni:"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2519
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2524
 msgid "Forecast:"
 msgstr "Tahmin:"
 
-#: contents/ui/config/configNotifications.qml:104 contents/ui/main.qml:2093
+#: contents/ui/config/configNotifications.qml:104 contents/ui/main.qml:2135
 msgid "Forest fire"
 msgstr "Orman yangını"
 
@@ -2132,15 +2171,15 @@ msgstr "Ücretsiz Norveç Meteoroloji Enstitüsü servisi. API anahtarı gerekme
 msgid "Free and open-source. No API key needed. Recommended."
 msgstr "Ücretsiz ve açık kaynaklı. API anahtarı gerekmez. Önerilir."
 
-#: contents/ui/DetailsView.qml:482
+#: contents/ui/DetailsView.qml:604
 msgid "Freezing"
 msgstr "Dondurucu"
 
-#: contents/ui/components/WeatherMapView.qml:836
-#: contents/ui/components/WeatherMapView.qml:1226
+#: contents/ui/components/WeatherMapView.qml:904
+#: contents/ui/components/WeatherMapView.qml:1294
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:62
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:632
-#: contents/ui/main.qml:3383
+#: contents/ui/main.qml:3425
 msgid "Freezing drizzle"
 msgstr "Dondurucu çisenti (Çiseleme)"
 
@@ -2152,11 +2191,11 @@ msgstr "Dondurucu çisenti (gündüz)"
 msgid "Freezing drizzle (night)"
 msgstr "Dondurucu çisenti (gece)"
 
-#: contents/ui/components/WeatherMapView.qml:836
-#: contents/ui/components/WeatherMapView.qml:1225
+#: contents/ui/components/WeatherMapView.qml:904
+#: contents/ui/components/WeatherMapView.qml:1293
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:66
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:640
-#: contents/ui/main.qml:3393
+#: contents/ui/main.qml:3435
 msgid "Freezing rain"
 msgstr "Dondurucu yağmur"
 
@@ -2172,7 +2211,7 @@ msgstr "Dondurucu yağmur (gece)"
 msgid "French"
 msgstr "Fransızca"
 
-#: contents/ui/DetailsView.qml:510
+#: contents/ui/DetailsView.qml:632
 msgid "Fresh breeze"
 msgstr "Sert esinti"
 
@@ -2180,15 +2219,15 @@ msgstr "Sert esinti"
 msgid "Friday"
 msgstr "Cuma"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:566
+#: contents/ui/components/weathermap/LayerPanel.qml:589
 msgid "Full"
 msgstr "Tam"
 
-#: contents/ui/main.qml:3634
+#: contents/ui/main.qml:3675
 msgid "Full Moon"
 msgstr "Dolunay"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:476
+#: contents/ui/components/weathermap/LayerPanel.qml:499
 msgid "Full screen (F11)"
 msgstr "Tam ekran (F11)"
 
@@ -2196,7 +2235,7 @@ msgstr "Tam ekran (F11)"
 msgid "GPS / GeoClue2 unavailable (install qt6-qtlocation for best accuracy). Using IP-based detection."
 msgstr "GPS / GeoClue2 kullanılamıyor (en iyi doğruluk için qt6-qtlocation kurun). IP tabanlı algılama kullanılıyor."
 
-#: contents/ui/DetailsView.qml:516
+#: contents/ui/DetailsView.qml:638
 msgid "Gale"
 msgstr "Fırtına"
 
@@ -2206,11 +2245,11 @@ msgstr "Galiçyaca"
 
 #: contents/config/config.qml:52
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:758
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1932
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1937
 msgid "General"
 msgstr "Genel"
 
-#: contents/ui/DetailsView.qml:506
+#: contents/ui/DetailsView.qml:628
 msgid "Gentle breeze"
 msgstr "İnce esinti"
 
@@ -2219,15 +2258,15 @@ msgid "GeoClue2 unavailable, trying system location…"
 msgstr "GeoClue2 kullanılamıyor, sistem konumu deneniyor…"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:790
-#: contents/ui/DetailsView.qml:2122
+#: contents/ui/DetailsView.qml:2244
 msgid "Geomagnetic Storm"
 msgstr "Jeomanyetik Fırtına"
 
-#: contents/ui/config/configNotifications.qml:771 contents/ui/main.qml:3252
+#: contents/ui/config/configNotifications.qml:771 contents/ui/main.qml:3294
 msgid "Geomagnetic activity"
 msgstr "Jeomanyetik aktivite"
 
-#: contents/ui/main.qml:3248
+#: contents/ui/main.qml:3290
 msgid "Geomagnetic activity is expected to be %1 (Kp %2)"
 msgstr "Jeomanyetik aktivitenin %1 (Kp %2) olması bekleniyor"
 
@@ -2240,7 +2279,7 @@ msgstr "Almanca"
 msgid "Give the palette a name."
 msgstr "Palete bir ad verin."
 
-#: contents/ui/components/WeatherMapView.qml:1207
+#: contents/ui/components/WeatherMapView.qml:1275
 msgid "Globe"
 msgstr "Küre"
 
@@ -2256,24 +2295,24 @@ msgstr "Parlaklık yoğunluğu:"
 msgid "Glow of the atmosphere around the globe (globe button on the map). Lower it if the day side looks washed out."
 msgstr "Kürenin çevresindeki atmosferin parlaklığı (haritadaki küre düğmesi). Gündüz tarafı soluk görünüyorsa azaltın."
 
-#: contents/ui/DetailsView.qml:460 contents/ui/js/airQuality.js:91
-#: contents/ui/js/airQuality.js:103
+#: contents/ui/DetailsView.qml:582 contents/ui/js/airQuality.js:117
+#: contents/ui/js/airQuality.js:129
 msgid "Good"
 msgstr "İyi"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1992
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2150
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2317
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1997
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2155
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2322
 msgid "Graphs"
 msgstr "Grafikler"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2167
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2333
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2172
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2338
 msgid "Graphs style:"
 msgstr "Grafik stili:"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:706
-#: contents/ui/DetailsView.qml:1791 contents/ui/main.qml:1949
+#: contents/ui/DetailsView.qml:1913 contents/ui/main.qml:1991
 msgid "Grass"
 msgstr "Çimen"
 
@@ -2281,7 +2320,7 @@ msgstr "Çimen"
 msgid "Greek"
 msgstr "Yunanca"
 
-#: contents/ui/components/WeatherMapView.qml:860
+#: contents/ui/components/WeatherMapView.qml:928
 msgctxt "color"
 msgid "Green"
 msgstr "Yeşil"
@@ -2302,11 +2341,11 @@ msgstr "Rüzgar hamleleri"
 msgid "H and L at the centers, followed from one picture to the next."
 msgstr "Merkezlerde H ve L, bir görüntüden diğerine takip edilir."
 
-#: contents/ui/components/weathermap/LayerPanel.qml:566
+#: contents/ui/components/weathermap/LayerPanel.qml:589
 msgid "Half"
 msgstr "Yarım"
 
-#: contents/ui/js/airQuality.js:108
+#: contents/ui/js/airQuality.js:134
 msgid "Hazardous"
 msgstr "Tehlikeli"
 
@@ -2314,38 +2353,38 @@ msgstr "Tehlikeli"
 msgid "Header:"
 msgstr "Başlık:"
 
-#: contents/ui/DetailsView.qml:2494 contents/ui/SimpleView.qml:164
+#: contents/ui/DetailsView.qml:2616 contents/ui/SimpleView.qml:212
 msgid "Headline"
 msgstr "Başlık"
 
-#: contents/ui/js/airQuality.js:107
+#: contents/ui/js/airQuality.js:133
 msgid "Health alert: everyone may experience more serious health effects."
 msgstr "Sağlık uyarısı: herkes daha ciddi sağlık etkileri yaşayabilir."
 
-#: contents/ui/js/airQuality.js:108
+#: contents/ui/js/airQuality.js:134
 msgid "Health warning of emergency conditions: everyone is more likely to be affected."
 msgstr "Acil durum koşullarına dair sağlık uyarısı: herkesin etkilenme olasılığı daha yüksektir."
 
 #: contents/ui/components/RadarWebEngineView.qml:190
 #: contents/ui/components/RadarWebEngineView.qml:889
-#: contents/ui/DetailsView.qml:468
+#: contents/ui/DetailsView.qml:590
 msgid "Heavy"
 msgstr "Yoğun"
 
-#: contents/ui/main.qml:3379
+#: contents/ui/main.qml:3421
 msgid "Heavy drizzle"
 msgstr "Yoğun çisenti (Çiseleme)"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:638
-#: contents/ui/main.qml:3389
+#: contents/ui/main.qml:3431
 msgid "Heavy rain"
 msgstr "Sağanak yağmur"
 
-#: contents/ui/main.qml:3407
+#: contents/ui/main.qml:3449
 msgid "Heavy showers"
 msgstr "Şiddetli sağanak yağmur"
 
-#: contents/ui/main.qml:3399
+#: contents/ui/main.qml:3441
 msgid "Heavy snow"
 msgstr "Yoğun kar yağışı"
 
@@ -2357,7 +2396,7 @@ msgstr "Yoğun kar sağanakları"
 msgid "Heavy snowfall"
 msgstr "Yoğun kar yağışı"
 
-#: contents/ui/main.qml:3417
+#: contents/ui/main.qml:3459
 msgid "Heavy thunderstorm with hail"
 msgstr "Dolu ile şiddetli fırtına"
 
@@ -2365,7 +2404,7 @@ msgstr "Dolu ile şiddetli fırtına"
 msgid "Hebrew"
 msgstr "İbranice"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:810
+#: contents/ui/components/weathermap/LayerPanel.qml:883
 msgid "Height"
 msgstr "Yükseklik"
 
@@ -2379,33 +2418,33 @@ msgid "Hide from details"
 msgstr "Detaylarda gizle"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:417
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:477
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:472
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:472
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:467
 msgid "Hide prefix icon"
 msgstr "Önek simgesini gizle"
 
-#: contents/ui/DetailsView.qml:474 contents/ui/DetailsView.qml:599
-#: contents/ui/js/airQuality.js:123 contents/ui/js/pollen.js:45
+#: contents/ui/DetailsView.qml:596 contents/ui/DetailsView.qml:721
+#: contents/ui/js/airQuality.js:149 contents/ui/js/pollen.js:45
 #: contents/ui/js/spaceWeather.js:188 contents/ui/js/spaceWeather.js:200
-#: contents/ui/main.qml:1896 contents/ui/main.qml:1937
+#: contents/ui/main.qml:1937 contents/ui/main.qml:1979
 msgid "High"
 msgstr "En yüksek"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:98
-#: contents/ui/components/WeatherMapView.qml:837
-#: contents/ui/components/WeatherMapView.qml:1231
+#: contents/ui/components/WeatherMapView.qml:905
+#: contents/ui/components/WeatherMapView.qml:1299
 msgctxt "@item cloud level"
 msgid "High"
 msgstr "Yüksek"
 
 #: contents/ui/components/HistoryChartGraphs.qml:104
 #: contents/ui/components/HistoryChartKQC.qml:77
-#: contents/ui/ForecastView.qml:1097 contents/ui/SimpleView.qml:787
+#: contents/ui/ForecastView.qml:1097 contents/ui/SimpleView.qml:901
 msgctxt "@label chart legend"
 msgid "High"
 msgstr "Yüksek"
 
-#: contents/ui/FullView.qml:618
+#: contents/ui/FullView.qml:738
 msgctxt "@label daily maximum temperature"
 msgid "High"
 msgstr "Yüksek"
@@ -2414,7 +2453,7 @@ msgstr "Yüksek"
 msgid "High %1 · Low %2"
 msgstr "Yüksek %1 · Düşük %2"
 
-#: contents/ui/js/airQuality.js:123
+#: contents/ui/js/airQuality.js:149
 msgid "High Risk"
 msgstr "Yüksek Risk"
 
@@ -2422,12 +2461,12 @@ msgstr "Yüksek Risk"
 msgid "High precision forecast provider. API key required below."
 msgstr "Yüksek hassasiyetli tahmin sağlayıcısı. Aşağıda API anahtarı gereklidir."
 
-#: contents/ui/config/configNotifications.qml:92 contents/ui/main.qml:2081
+#: contents/ui/config/configNotifications.qml:92 contents/ui/main.qml:2123
 msgid "High temperature"
 msgstr "Yüksek sıcaklık"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:107
-#: contents/ui/components/weathermap/LayerPanel.qml:959
+#: contents/ui/components/weathermap/LayerPanel.qml:1032
 msgid "Highs and lows"
 msgstr "Yüksek ve alçak basınçlar"
 
@@ -2446,7 +2485,7 @@ msgstr "Geçmiş değerler yaklaşık 10 km'lik bir ızgarada yeniden analiz ver
 msgid "History"
 msgstr "Geçmiş"
 
-#: contents/ui/FullView.qml:888
+#: contents/ui/FullView.qml:1008
 msgid "History:"
 msgstr "Geçmiş:"
 
@@ -2460,15 +2499,19 @@ msgstr "Home"
 msgid "Home / End"
 msgstr "Home / End"
 
+#: contents/ui/js/airQuality.js:166
+msgid "Hong Kong AQHI"
+msgstr ""
+
 #: contents/ui/config/tabs/ConfigPanelTab.qml:210
 msgid "Horizontal"
 msgstr "Yatay"
 
-#: contents/ui/DetailsView.qml:490
+#: contents/ui/DetailsView.qml:612
 msgid "Hot"
 msgstr "Sıcak"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2279
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2284
 msgid "Hourly Forecast Settings"
 msgstr "Saatlik Tahmin Ayarları"
 
@@ -2476,11 +2519,11 @@ msgstr "Saatlik Tahmin Ayarları"
 msgid "Hourly forecast for %1"
 msgstr "%1 için saatlik tahmin"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2473
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2478
 msgid "Hourly graph order:"
 msgstr "Saatlik grafik sırası:"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2297
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2302
 msgid "Hourly layout:"
 msgstr "Saatlik düzen:"
 
@@ -2488,11 +2531,11 @@ msgstr "Saatlik düzen:"
 msgid "How dark the deep night is on the radar map when day and night are shown (button on the map)."
 msgstr "Gündüz ve gece gösterildiğinde radar haritasında gecenin ne kadar karanlık olacağı (haritadaki düğme)."
 
-#: contents/ui/components/weathermap/LayerPanel.qml:1056
+#: contents/ui/components/weathermap/LayerPanel.qml:1129
 msgid "How far ahead"
 msgstr "Ne kadar ileri"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:1041
+#: contents/ui/components/weathermap/LayerPanel.qml:1114
 msgid "How far back"
 msgstr "Ne kadar geri"
 
@@ -2500,25 +2543,25 @@ msgstr "Ne kadar geri"
 msgid "How often the rows scroll to reveal the next item"
 msgstr "Sıradaki öğeyi göstermek için satırların ne sıklıkla kayacağı"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:482
+#: contents/ui/components/weathermap/LayerPanel.qml:505
 msgid "How to read the weather maps"
 msgstr "Hava durumu haritaları nasıl okunur"
 
-#: contents/ui/components/MapBackgroundChoices.qml:45
+#: contents/ui/components/MapBackgroundChoices.qml:46
 msgid "Humanitarian (HOT)"
 msgstr "İnsani (HOT)"
 
-#: contents/ui/DetailsView.qml:448
+#: contents/ui/DetailsView.qml:570
 msgid "Humid"
 msgstr "Nemli"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:109
-#: contents/ui/components/WeatherMapView.qml:1234
-#: contents/ui/config/configAppearance.qml:1872
-#: contents/ui/config/configAppearance.qml:1974
-#: contents/ui/config/configAppearance.qml:2118 contents/ui/DetailsView.qml:700
+#: contents/ui/components/WeatherMapView.qml:1302
+#: contents/ui/config/configAppearance.qml:1873
+#: contents/ui/config/configAppearance.qml:1975
+#: contents/ui/config/configAppearance.qml:2119 contents/ui/DetailsView.qml:822
 #: contents/ui/HistoryView.qml:303 contents/ui/HistoryView.qml:345
-#: contents/ui/SimpleView.qml:436
+#: contents/ui/SimpleView.qml:484
 msgid "Humidity"
 msgstr "Nem"
 
@@ -2530,7 +2573,7 @@ msgstr "Nem:"
 msgid "Hungarian"
 msgstr "Macarca"
 
-#: contents/ui/DetailsView.qml:524
+#: contents/ui/DetailsView.qml:646
 msgid "Hurricane"
 msgstr "Kasırga"
 
@@ -2538,8 +2581,8 @@ msgstr "Kasırga"
 msgid "IP geolocation"
 msgstr "IP tabanlı konum"
 
-#: contents/ui/components/WeatherMapView.qml:836
-#: contents/ui/components/WeatherMapView.qml:1227
+#: contents/ui/components/WeatherMapView.qml:904
+#: contents/ui/components/WeatherMapView.qml:1295
 msgid "Ice pellets"
 msgstr "Buz taneleri"
 
@@ -2569,7 +2612,7 @@ msgstr "Simge kaynağı:"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1405
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:264
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1479
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1484
 msgid "Icon theme:"
 msgstr "Simge teması:"
 
@@ -2578,11 +2621,11 @@ msgid "Icon:"
 msgstr "Simge:"
 
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:257
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1465
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1470
 msgid "Icons"
 msgstr "Simgeler"
 
-#: contents/ui/js/airQuality.js:121
+#: contents/ui/js/airQuality.js:147
 msgid "Ideal air quality for outdoor activities."
 msgstr "Açık hava etkinlikleri için ideal hava kalitesi."
 
@@ -2619,6 +2662,10 @@ msgstr ""
 msgid "Individual units"
 msgstr "Bireysel birimler"
 
+#: contents/ui/js/airQuality.js:169
+msgid "Indonesia SPU"
+msgstr ""
+
 #: contents/ui/config/configLocation.qml:1199
 msgid ""
 "Install it for your distribution:\n"
@@ -2647,11 +2694,11 @@ msgstr ""
 "- openSUSE / Arch: qt6-webengine\n"
 "- Debian / Kubuntu / KDE Neon: qml6-module-qtwebengine"
 
-#: contents/ui/DetailsView.qml:2506 contents/ui/SimpleView.qml:176
+#: contents/ui/DetailsView.qml:2628 contents/ui/SimpleView.qml:224
 msgid "Instruction"
 msgstr "Talimat"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:573
+#: contents/ui/components/weathermap/LayerPanel.qml:596
 msgid "Interpolated pictures"
 msgstr "Ara değerli görüntüler"
 
@@ -2680,17 +2727,25 @@ msgstr "AEMET'ten geçersiz yanıt."
 msgid "Invalid response from QWeather."
 msgstr "QWeather'dan geçersiz yanıt."
 
+#: contents/ui/js/airQuality.js:167
+msgid "Ireland AQIH"
+msgstr ""
+
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:78
 msgid "Irish"
 msgstr "İrlandaca"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:102
-#: contents/ui/components/weathermap/LayerPanel.qml:513
-#: contents/ui/components/weathermap/LayerPanel.qml:923
+#: contents/ui/components/weathermap/LayerPanel.qml:536
+#: contents/ui/components/weathermap/LayerPanel.qml:996
 #: contents/ui/components/weathermap/LoadBox.qml:37
-#: contents/ui/components/WeatherMapView.qml:1209
+#: contents/ui/components/WeatherMapView.qml:1277
 msgid "Isobars"
 msgstr "İzobarlar"
+
+#: contents/ui/js/airQuality.js:168
+msgid "Israel AQHI"
+msgstr ""
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:68
 msgid "Italian"
@@ -2737,7 +2792,7 @@ msgstr "KDE Plasma, içine MangoHud enjekte edilerek başlatıldı. Katman, web 
 msgid "KDE System Icons (automatic, follows weather code)"
 msgstr "KDE Sistem Simgeleri (otomatik, hava durumu koduna uyar)"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1552
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1557
 msgid "KDE icon themes don't fully support many item icons. You can set your own icons by clicking \"Set your own icons\"."
 msgstr "KDE simge temaları birçok öğe simgesini tam olarak desteklemez. \"Kendi simgelerinizi ayarlayın\" seçeneğine tıklayarak kendi simgelerinizi belirleyebilirsiniz."
 
@@ -2760,7 +2815,7 @@ msgid "Keep the changes you made to Tooltip Items?"
 msgstr "Önizleme Öğelerindeki değişiklikleri koruyacak mısınız?"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1295
-#: contents/ui/FullView.qml:487
+#: contents/ui/FullView.qml:577
 msgid "Keep widget open"
 msgstr "Araç takımını açık tut"
 
@@ -2769,7 +2824,7 @@ msgid "Keys"
 msgstr "Tuşlar"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:93
-#: contents/ui/components/weathermap/LayerPanel.qml:893
+#: contents/ui/components/weathermap/LayerPanel.qml:966
 msgid "Kinds shown"
 msgstr "Gösterilen türler"
 
@@ -2778,17 +2833,17 @@ msgid "Knots (kn)"
 msgstr "Knots (kn)"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:795
-#: contents/ui/DetailsView.qml:2131
+#: contents/ui/DetailsView.qml:2253
 msgid "Kp Index"
 msgstr "Kp İndeksi"
 
-#: contents/ui/ForecastView.qml:694 contents/ui/SimpleView.qml:670
+#: contents/ui/ForecastView.qml:694 contents/ui/SimpleView.qml:784
 msgid "Kp index (G scale)"
 msgstr "Kp indeksi (G ölçeği)"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2029
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2236
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2447
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2034
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2241
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2452
 msgid "Kp index/G"
 msgstr "Kp indeksi/G"
 
@@ -2797,7 +2852,7 @@ msgstr "Kp indeksi/G"
 msgid "Large"
 msgstr "Büyük"
 
-#: contents/ui/components/WeatherMapView.qml:858
+#: contents/ui/components/WeatherMapView.qml:926
 msgctxt "text size"
 msgid "Large"
 msgstr "Büyük"
@@ -2814,7 +2869,7 @@ msgstr "Son 7 gün"
 msgid "Last 90 days"
 msgstr "Son 90 gün"
 
-#: contents/ui/main.qml:3638
+#: contents/ui/main.qml:3679
 msgid "Last Quarter"
 msgstr "Son Dördün"
 
@@ -2843,12 +2898,12 @@ msgstr "Enlem"
 msgid "Latitude:"
 msgstr "Enlem:"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:758
+#: contents/ui/components/weathermap/LayerPanel.qml:831
 msgid "Layers"
 msgstr "Katmanlar"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:800
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1581
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1586
 msgid "Layout"
 msgstr "Düzen"
 
@@ -2857,7 +2912,7 @@ msgstr "Düzen"
 msgid "Layout type:"
 msgstr "Düzen türü:"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:476
+#: contents/ui/components/weathermap/LayerPanel.qml:499
 msgid "Leave full screen (F11 or Esc)"
 msgstr "Tam ekrandan çık (F11 veya Esc)"
 
@@ -2865,7 +2920,7 @@ msgstr "Tam ekrandan çık (F11 veya Esc)"
 msgid "Leave this empty to use the public server. Set it to your own address if you run a self-hosted LibreWXR instance."
 msgstr "Genel sunucuyu kullanmak için bunu boş bırakın. Kendi barındırdığınız bir LibreWXR örneği çalıştırıyorsanız kendi adresinizi girin."
 
-#: contents/ui/components/weathermap/LayerPanel.qml:906
+#: contents/ui/components/weathermap/LayerPanel.qml:979
 msgid "Levels shown"
 msgstr "Gösterilen düzeyler"
 
@@ -2880,32 +2935,32 @@ msgstr "LibreWXR sunucusu:"
 
 #: contents/ui/components/RadarWebEngineView.qml:188
 #: contents/ui/components/RadarWebEngineView.qml:889
-#: contents/ui/DetailsView.qml:466
+#: contents/ui/DetailsView.qml:588
 msgid "Light"
 msgstr "Hafif"
 
-#: contents/ui/DetailsView.qml:502
+#: contents/ui/DetailsView.qml:624
 msgid "Light air"
 msgstr "Hafif hava"
 
-#: contents/ui/DetailsView.qml:504
+#: contents/ui/DetailsView.qml:626
 msgid "Light breeze"
 msgstr "Hafif esinti"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:626
-#: contents/ui/main.qml:3375
+#: contents/ui/main.qml:3417
 msgid "Light drizzle"
 msgstr "Hafif çisenti (Çiseleme)"
 
-#: contents/ui/main.qml:3381
+#: contents/ui/main.qml:3423
 msgid "Light freezing drizzle"
 msgstr "Hafif dondurucu çisenti (Çiseleme)"
 
-#: contents/ui/main.qml:3391
+#: contents/ui/main.qml:3433
 msgid "Light freezing rain"
 msgstr "Hafif dondurucu yağmur"
 
-#: contents/ui/main.qml:3385
+#: contents/ui/main.qml:3427
 msgid "Light rain"
 msgstr "Hafif yağmur"
 
@@ -2917,11 +2972,11 @@ msgstr "Hafif yağmur / Çisenti (gündüz)"
 msgid "Light rain / Drizzle (night)"
 msgstr "Hafif yağmur / Çisenti (gece)"
 
-#: contents/ui/main.qml:3403
+#: contents/ui/main.qml:3445
 msgid "Light showers"
 msgstr "Hafif sağanak yağış"
 
-#: contents/ui/main.qml:3395
+#: contents/ui/main.qml:3437
 msgid "Light snow"
 msgstr "Hafif kar yağışı"
 
@@ -2933,7 +2988,7 @@ msgstr "Hafif kar (gündüz)"
 msgid "Light snow (night)"
 msgstr "Hafif kar (gece)"
 
-#: contents/ui/main.qml:3409
+#: contents/ui/main.qml:3451
 msgid "Light snow showers"
 msgstr "Hafif sağanak kar yağışı"
 
@@ -2943,7 +2998,7 @@ msgid "Lightning"
 msgstr "Yıldırım"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:103
-#: contents/ui/components/weathermap/LayerPanel.qml:926
+#: contents/ui/components/weathermap/LayerPanel.qml:999
 msgid "Lines"
 msgstr "Çizgiler"
 
@@ -2951,7 +3006,7 @@ msgstr "Çizgiler"
 msgid "Lines:"
 msgstr "Satırlar:"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1617
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1622
 msgid "List"
 msgstr "Liste"
 
@@ -2959,7 +3014,7 @@ msgstr "Liste"
 msgid "Load embedded radar anyway"
 msgstr "Gömülü radarı yine de yükle"
 
-#: contents/ui/DetailsView.qml:966
+#: contents/ui/DetailsView.qml:1088
 msgid "Loading details…"
 msgstr "Detaylar yükleniyor…"
 
@@ -2967,11 +3022,11 @@ msgstr "Detaylar yükleniyor…"
 msgid "Loading forecast…"
 msgstr "Tahmin yükleniyor…"
 
-#: contents/ui/components/WeatherMapView.qml:1201
+#: contents/ui/components/WeatherMapView.qml:1269
 msgid "Loading frames"
 msgstr "Kareler yükleniyor"
 
-#: contents/ui/components/WeatherMapView.qml:1200
+#: contents/ui/components/WeatherMapView.qml:1268
 msgid "Loading frame…"
 msgstr "Kare yükleniyor…"
 
@@ -2983,7 +3038,7 @@ msgstr "Saatlik veri yükleniyor…"
 msgid "Loading locations…"
 msgstr "Konumlar yükleniyor…"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:662
+#: contents/ui/components/weathermap/LayerPanel.qml:735
 msgid "Loading of the layers"
 msgstr "Katmanların yüklenmesi"
 
@@ -2991,7 +3046,7 @@ msgstr "Katmanların yüklenmesi"
 msgid "Loading radar…"
 msgstr "Radar yükleniyor…"
 
-#: contents/ui/components/WeatherMapView.qml:1199
+#: contents/ui/components/WeatherMapView.qml:1267
 msgid "Loading…"
 msgstr "Yükleniyor…"
 
@@ -3004,7 +3059,7 @@ msgstr "Konum"
 msgid "Location '%1' is already in your saved list. You can apply the selected location, but it will not be saved again."
 msgstr "'%1' konumu zaten kayıtlı listenizde. Seçilen konumu uygulayabilirsiniz ancak tekrar kaydedilmeyecektir."
 
-#: contents/ui/config/configAppearance.qml:1886
+#: contents/ui/config/configAppearance.qml:1887
 msgid "Location Name"
 msgstr "Konum Adı"
 
@@ -3065,7 +3120,10 @@ msgid ""
 "Logs every API request (address without keys, HTTP status, time taken, size, what came back), the provider fallback chain, caches, timers and how long the widget needs to load everything. Every line starts with [Advanced Weather Widget - <component>].\n"
 "View it with: journalctl --user -f | grep \"Advanced Weather Widget\". \n"
 "Please enable only when you experience issues with the widget."
-msgstr "Her API isteğini (anahtarlar olmadan adres, HTTP durumu, geçen süre, boyut, dönen yanıt), sağlayıcı yedekleme zincirini, önbellekleri, zamanlayıcıları ve widget'ın her şeyi yüklemesinin ne kadar sürdüğünü günlüğe kaydeder. Her satır [Advanced Weather Widget - <component>] ile başlar.\nŞununla görüntüleyin: journalctl --user -f | grep \"Advanced Weather Widget\". \nLütfen yalnızca widget'ta sorun yaşadığınızda etkinleştirin."
+msgstr ""
+"Her API isteğini (anahtarlar olmadan adres, HTTP durumu, geçen süre, boyut, dönen yanıt), sağlayıcı yedekleme zincirini, önbellekleri, zamanlayıcıları ve widget'ın her şeyi yüklemesinin ne kadar sürdüğünü günlüğe kaydeder. Her satır [Advanced Weather Widget - <component>] ile başlar.\n"
+"Şununla görüntüleyin: journalctl --user -f | grep \"Advanced Weather Widget\". \n"
+"Lütfen yalnızca widget'ta sorun yaşadığınızda etkinleştirin."
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:548
 msgid "Lon:"
@@ -3099,37 +3157,37 @@ msgstr "Döngü: kapalı, sonunda durur"
 msgid "Loop: on"
 msgstr "Döngü: açık"
 
-#: contents/ui/DetailsView.qml:472 contents/ui/DetailsView.qml:597
-#: contents/ui/js/airQuality.js:121 contents/ui/js/pollen.js:43
+#: contents/ui/DetailsView.qml:594 contents/ui/DetailsView.qml:719
+#: contents/ui/js/airQuality.js:147 contents/ui/js/pollen.js:43
 #: contents/ui/js/spaceWeather.js:190 contents/ui/js/spaceWeather.js:202
-#: contents/ui/main.qml:1892 contents/ui/main.qml:1933
+#: contents/ui/main.qml:1933 contents/ui/main.qml:1975
 msgid "Low"
 msgstr "En düşük"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:96
-#: contents/ui/components/WeatherMapView.qml:837
-#: contents/ui/components/WeatherMapView.qml:1233
+#: contents/ui/components/WeatherMapView.qml:905
+#: contents/ui/components/WeatherMapView.qml:1301
 msgctxt "@item cloud level"
 msgid "Low"
 msgstr "Alçak"
 
 #: contents/ui/components/HistoryChartGraphs.qml:114
 #: contents/ui/components/HistoryChartKQC.qml:87
-#: contents/ui/ForecastView.qml:1102 contents/ui/SimpleView.qml:792
+#: contents/ui/ForecastView.qml:1102 contents/ui/SimpleView.qml:906
 msgctxt "@label chart legend"
 msgid "Low"
 msgstr "Düşük"
 
-#: contents/ui/FullView.qml:638
+#: contents/ui/FullView.qml:758
 msgctxt "@label daily minimum temperature"
 msgid "Low"
 msgstr "Düşük"
 
-#: contents/ui/js/airQuality.js:121
+#: contents/ui/js/airQuality.js:147
 msgid "Low Risk"
 msgstr "Düşük Risk"
 
-#: contents/ui/config/configNotifications.qml:96 contents/ui/main.qml:2085
+#: contents/ui/config/configNotifications.qml:96 contents/ui/main.qml:2127
 msgid "Low temperature"
 msgstr "Düşük sıcaklık"
 
@@ -3137,17 +3195,17 @@ msgstr "Düşük sıcaklık"
 msgid "Luxembourgish"
 msgstr "Lüksemburgca"
 
-#: contents/ui/main.qml:2497
+#: contents/ui/main.qml:2539
 msgctxt "Alert severity"
 msgid "MINIMAL"
 msgstr "MİNİMAL"
 
-#: contents/ui/main.qml:2493
+#: contents/ui/main.qml:2535
 msgctxt "Alert severity"
 msgid "MINOR"
 msgstr "HAFİF"
 
-#: contents/ui/main.qml:2490
+#: contents/ui/main.qml:2532
 msgctxt "Alert severity"
 msgid "MODERATE"
 msgstr "ORTA"
@@ -3170,7 +3228,7 @@ msgstr "Ana simge stili:"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:52
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:618
-#: contents/ui/main.qml:3365
+#: contents/ui/main.qml:3407
 msgid "Mainly clear"
 msgstr "Genellikle açık"
 
@@ -3182,6 +3240,10 @@ msgstr "Çoğunlukla açık (gündüz)"
 msgid "Mainly clear (night)"
 msgstr "Çoğunlukla açık (gece)"
 
+#: contents/ui/js/airQuality.js:171
+msgid "Malaysia API"
+msgstr ""
+
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:81
 msgid "Maltese"
 msgstr "Maltaca"
@@ -3192,10 +3254,10 @@ msgstr "Maltaca"
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1342
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:163
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:213
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1365
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1407
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1677
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1724
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1370
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1412
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1682
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1729
 msgid "Manual"
 msgstr "Manuel"
 
@@ -3241,12 +3303,12 @@ msgstr "Ortalama"
 msgid "Mean temperature"
 msgstr "Ortalama sıcaklık"
 
-#: contents/ui/components/WeatherMapView.qml:858
+#: contents/ui/components/WeatherMapView.qml:926
 msgctxt "text size"
 msgid "Medium"
 msgstr "Orta"
 
-#: contents/ui/js/airQuality.js:105
+#: contents/ui/js/airQuality.js:131
 msgid "Members of sensitive groups may experience health effects; the general public is less likely to be affected."
 msgstr "Hassas grup üyeleri sağlık etkileri yaşayabilir; genel halkın etkilenme olasılığı daha düşüktür."
 
@@ -3269,8 +3331,8 @@ msgid "Metric (°C, km/h, hPa, mm)"
 msgstr "Metrik (°C, km/h, hPa, mm)"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:97
-#: contents/ui/components/WeatherMapView.qml:837
-#: contents/ui/components/WeatherMapView.qml:1232
+#: contents/ui/components/WeatherMapView.qml:905
+#: contents/ui/components/WeatherMapView.qml:1300
 msgctxt "@item cloud level"
 msgid "Mid"
 msgstr "Orta"
@@ -3283,15 +3345,15 @@ msgstr "Son derece duyarlı bireylerde hafif semptomlar."
 msgid "Minimal to no risk."
 msgstr "Minimum veya sıfır risk."
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1389
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1394
 msgid "Minimum height:"
 msgstr "Minimum yükseklik:"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1347
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1352
 msgid "Minimum width:"
 msgstr "Minimum genişlik:"
 
-#: contents/ui/DetailsView.qml:2186
+#: contents/ui/DetailsView.qml:2308
 msgid "Minor"
 msgstr "Küçük"
 
@@ -3299,7 +3361,7 @@ msgstr "Küçük"
 msgid "Minor geomagnetic storm."
 msgstr "Hafif jeomanyetik fırtına."
 
-#: contents/ui/config/configAppearance.qml:2516
+#: contents/ui/config/configAppearance.qml:2517
 msgid "Misc"
 msgstr "Çeşitli"
 
@@ -3312,19 +3374,19 @@ msgid "Mode:"
 msgstr "Mod:"
 
 #: contents/ui/components/RadarWebEngineView.qml:189
-#: contents/ui/DetailsView.qml:458 contents/ui/js/airQuality.js:93
-#: contents/ui/js/airQuality.js:104 contents/ui/js/airQuality.js:122
+#: contents/ui/DetailsView.qml:580 contents/ui/js/airQuality.js:119
+#: contents/ui/js/airQuality.js:130 contents/ui/js/airQuality.js:148
 #: contents/ui/js/pollen.js:44 contents/ui/js/spaceWeather.js:189
-#: contents/ui/js/spaceWeather.js:201 contents/ui/main.qml:1894
-#: contents/ui/main.qml:1935
+#: contents/ui/js/spaceWeather.js:201 contents/ui/main.qml:1935
+#: contents/ui/main.qml:1977
 msgid "Moderate"
 msgstr "Orta"
 
-#: contents/ui/js/airQuality.js:122
+#: contents/ui/js/airQuality.js:148
 msgid "Moderate Risk"
 msgstr "Orta Risk"
 
-#: contents/ui/DetailsView.qml:508
+#: contents/ui/DetailsView.qml:630
 msgid "Moderate breeze"
 msgstr "Orta esinti"
 
@@ -3352,60 +3414,68 @@ msgstr "Orta şiddetli kar yağışı"
 msgid "Monday"
 msgstr "Pazartesi"
 
-#: contents/ui/DetailsView.qml:706
+#: contents/ui/DetailsView.qml:828
 msgid "Moon"
 msgstr "Ay"
 
-#: contents/ui/config/configAppearance.qml:1893
+#: contents/ui/config/configAppearance.qml:1894
 msgid "Moon Phase"
 msgstr "Ay Evresi"
+
+#: contents/ui/components/weathermap/LayerPanel.qml:673
+msgid "Moon distance"
+msgstr ""
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:510
 msgid "Moon mode:"
 msgstr "Ay modu:"
 
-#: contents/ui/config/configAppearance.qml:2016
-#: contents/ui/config/configAppearance.qml:2139
+#: contents/ui/config/configAppearance.qml:2017
+#: contents/ui/config/configAppearance.qml:2140
 msgid "Moon phase and moonrise/moonset"
 msgstr "Ay evresi ve ayın doğuşu/batışı"
 
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:569
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:563
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:564
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:558
 msgid "Moon phase mode:"
 msgstr "Ay evresi modu:"
 
 #: contents/ui/config/configAppearance.qml:1360
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:531
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:585
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:579
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:580
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:574
 msgid "Moon phase only"
 msgstr "Sadece ay evresi"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:356
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:420
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:415
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:415
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:410
 msgid "Moon phase options"
 msgstr "Ay evresi seçenekleri"
 
-#: contents/ui/config/configAppearance.qml:2017
-#: contents/ui/config/configAppearance.qml:2140
+#: contents/ui/config/configAppearance.qml:2018
+#: contents/ui/config/configAppearance.qml:2141
 msgid "Moon phase, moonrise & moonset"
 msgstr "Ay evresi, doğuşu ve batışı"
+
+#: contents/ui/components/weathermap/LayerPanel.qml:685
+msgid "Moon size"
+msgstr ""
 
 #: contents/ui/TooltipContent.qml:521 contents/ui/TooltipContent.qml:568
 #: contents/ui/TooltipContent.qml:596
 msgid "Moon:"
 msgstr "Ay:"
 
-#: contents/ui/DetailsView.qml:3775 contents/ui/DetailsView.qml:3780
-#: contents/ui/DetailsView.qml:4098 contents/ui/DetailsView.qml:4103
+#: contents/ui/DetailsView.qml:3897 contents/ui/DetailsView.qml:3902
+#: contents/ui/DetailsView.qml:4220 contents/ui/DetailsView.qml:4225
 msgid "Moonrise"
 msgstr "Ayın doğuşu"
 
 #: contents/ui/config/configAppearance.qml:1364
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:535
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:589
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:583
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:584
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:578
 msgid "Moonrise & moonset only"
 msgstr "Sadece ayın doğuşu ve batışı"
 
@@ -3415,12 +3485,12 @@ msgstr "Ayın doğuş simgesi:"
 
 #: contents/ui/config/configAppearance.qml:1368
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:539
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:597
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:591
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:592
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:586
 msgid "Moonrise only"
 msgstr "Sadece ayın doğuşu"
 
-#: contents/ui/DetailsView.qml:3773 contents/ui/DetailsView.qml:4096
+#: contents/ui/DetailsView.qml:3895 contents/ui/DetailsView.qml:4218
 msgid "Moonrise/Moonset"
 msgstr "Ayın Doğuşu/Batışı"
 
@@ -3430,8 +3500,8 @@ msgstr "Ayın Doğuşu/Batışı"
 msgid "Moonrise:"
 msgstr "Ayın doğuşu:"
 
-#: contents/ui/DetailsView.qml:3777 contents/ui/DetailsView.qml:3780
-#: contents/ui/DetailsView.qml:4100 contents/ui/DetailsView.qml:4103
+#: contents/ui/DetailsView.qml:3899 contents/ui/DetailsView.qml:3902
+#: contents/ui/DetailsView.qml:4222 contents/ui/DetailsView.qml:4225
 msgid "Moonset"
 msgstr "Ayın batışı"
 
@@ -3441,8 +3511,8 @@ msgstr "Ayın batış simgesi:"
 
 #: contents/ui/config/configAppearance.qml:1372
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:543
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:601
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:595
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:596
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:590
 msgid "Moonset only"
 msgstr "Sadece ayın batışı"
 
@@ -3452,7 +3522,7 @@ msgstr "Sadece ayın batışı"
 msgid "Moonset:"
 msgstr "Ayın batışı:"
 
-#: contents/ui/main.qml:2902
+#: contents/ui/main.qml:2944
 msgid "Morning"
 msgstr "Sabah"
 
@@ -3466,7 +3536,7 @@ msgid "Mouse wheel"
 msgstr "Fare tekerleği"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:711
-#: contents/ui/DetailsView.qml:1793 contents/ui/main.qml:1952
+#: contents/ui/DetailsView.qml:1915 contents/ui/main.qml:1994
 msgid "Mugwort"
 msgstr "Pelin Otu"
 
@@ -3474,32 +3544,32 @@ msgstr "Pelin Otu"
 msgid "Multiple lines (tall panel)"
 msgstr "Çoklu satır (uzun panel)"
 
-#: contents/ui/components/WeatherMapView.qml:589
+#: contents/ui/components/WeatherMapView.qml:657
 #: contents/ui/config/tabs/ConfigRadarTab.qml:86
 msgid "Muted"
 msgstr "Soluk"
 
-#: contents/ui/components/WeatherMapView.qml:1213
+#: contents/ui/components/WeatherMapView.qml:1281
 #: contents/ui/HistoryView.qml:191
 msgid "N"
 msgstr "K"
 
 #: contents/ui/ForecastView.qml:2606 contents/ui/ForecastView.qml:3294
-#: contents/ui/main.qml:1788 contents/ui/main.qml:1821
-#: contents/ui/main.qml:1836 contents/ui/main.qml:1846
-#: contents/ui/main.qml:1856 contents/ui/main.qml:1887
-#: contents/ui/main.qml:1979
+#: contents/ui/main.qml:1829 contents/ui/main.qml:1862
+#: contents/ui/main.qml:1877 contents/ui/main.qml:1887
+#: contents/ui/main.qml:1897 contents/ui/main.qml:1928
+#: contents/ui/main.qml:2021
 msgid "N/A"
 msgstr "N/A"
 
-#: contents/ui/components/WeatherMapView.qml:1214
+#: contents/ui/components/WeatherMapView.qml:1282
 #: contents/ui/HistoryView.qml:191
 msgid "NE"
 msgstr "KD"
 
-#: contents/ui/config/configAppearance.qml:1936
-#: contents/ui/config/configAppearance.qml:2059
-#: contents/ui/config/configAppearance.qml:2182
+#: contents/ui/config/configAppearance.qml:1937
+#: contents/ui/config/configAppearance.qml:2060
+#: contents/ui/config/configAppearance.qml:2183
 msgid "NOAA Kp index and geomagnetic activity"
 msgstr "NOAA Kp indeksi ve jeomanyetik aktivite"
 
@@ -3507,7 +3577,7 @@ msgstr "NOAA Kp indeksi ve jeomanyetik aktivite"
 msgid "NO₂"
 msgstr "NO₂"
 
-#: contents/ui/components/WeatherMapView.qml:1220
+#: contents/ui/components/WeatherMapView.qml:1288
 #: contents/ui/HistoryView.qml:191
 msgid "NW"
 msgstr "KB"
@@ -3520,7 +3590,7 @@ msgstr "Uyarının özgün dili (Varsayılan)"
 msgid "Native language:"
 msgstr "Özgün dil:"
 
-#: contents/ui/DetailsView.qml:514
+#: contents/ui/DetailsView.qml:636
 msgid "Near gale"
 msgstr "Fırtınaya yakın"
 
@@ -3536,7 +3606,7 @@ msgstr "Negatif aralık, panel öğelerini doğal boşluklarından daha yakına 
 msgid "Network error"
 msgstr "Ağ hatası"
 
-#: contents/ui/main.qml:3626
+#: contents/ui/main.qml:3667
 msgid "New Moon"
 msgstr "Yeni Ay"
 
@@ -3561,7 +3631,7 @@ msgstr "Sonraki gün"
 msgid "Next period"
 msgstr "Sonraki dönem"
 
-#: contents/ui/DetailsView.qml:3535
+#: contents/ui/DetailsView.qml:3657
 msgid "Night"
 msgstr "Gece"
 
@@ -3569,15 +3639,15 @@ msgstr "Gece"
 msgid "Night darkness:"
 msgstr "Gece karanlığı:"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:624
+#: contents/ui/components/weathermap/LayerPanel.qml:697
 msgid "Night lights"
 msgstr "Gece ışıkları"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:634
+#: contents/ui/components/weathermap/LayerPanel.qml:707
 msgid "Night lights density"
 msgstr "Gece ışıkları yoğunluğu"
 
-#: contents/ui/DetailsView.qml:1717
+#: contents/ui/DetailsView.qml:1839
 msgid "Nitrogen Dioxide (NO₂)"
 msgstr "Azot Dioksit (NO₂)"
 
@@ -3585,11 +3655,11 @@ msgstr "Azot Dioksit (NO₂)"
 msgid "No"
 msgstr "Hayır"
 
-#: contents/ui/DetailsView.qml:2853
+#: contents/ui/DetailsView.qml:2975
 msgid "No active alerts"
 msgstr "Etkin uyarı yok"
 
-#: contents/ui/components/WeatherMapView.qml:1202
+#: contents/ui/components/WeatherMapView.qml:1270
 msgid "No data"
 msgstr "Veri yok"
 
@@ -3601,7 +3671,7 @@ msgstr "Bu dönem için henüz veri yok. En son günlerin görünmesi yaklaşık
 msgid "No data yet"
 msgstr "Henüz veri yok"
 
-#: contents/ui/DetailsView.qml:966
+#: contents/ui/DetailsView.qml:1088
 msgid "No details data"
 msgstr "Veri yok"
 
@@ -3622,15 +3692,15 @@ msgstr "Bilgi yok"
 msgid "No information"
 msgstr "Bilgi yok"
 
-#: contents/ui/FullView.qml:341
+#: contents/ui/FullView.qml:414
 msgid "No location set"
 msgstr "Konum ayarlanmadı"
 
-#: contents/ui/components/WeatherMapView.qml:1203
+#: contents/ui/components/WeatherMapView.qml:1271
 msgid "No radar data"
 msgstr "Radar verisi yok"
 
-#: contents/ui/components/WeatherMapView.qml:1204
+#: contents/ui/components/WeatherMapView.qml:1272
 msgid "No satellite data"
 msgstr "Uydu verisi yok"
 
@@ -3638,11 +3708,11 @@ msgstr "Uydu verisi yok"
 msgid "No saved locations. Save the current location to quickly switch between places."
 msgstr "Kayıtlı konum yok. Yerler arasında hızlıca geçiş yapmak için mevcut konumu kaydedin."
 
-#: contents/ui/DetailsView.qml:464
+#: contents/ui/DetailsView.qml:586
 msgid "No snow"
 msgstr "Kar yok"
 
-#: contents/ui/DetailsView.qml:2857
+#: contents/ui/DetailsView.qml:2979
 msgid "No warnings in effect"
 msgstr "Yürürlükte uyarı yok"
 
@@ -3652,11 +3722,11 @@ msgstr "'%1' için hava istasyonu bulunamadı"
 
 #: contents/ui/components/RadarWebEngineView.qml:187
 #: contents/ui/components/RadarWebEngineView.qml:889
-#: contents/ui/components/weathermap/LayerPanel.qml:677
+#: contents/ui/components/weathermap/LayerPanel.qml:750
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:342
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1170
-#: contents/ui/DetailsView.qml:464 contents/ui/js/spaceWeather.js:203
-#: contents/ui/main.qml:2023 contents/ui/main.qml:2025
+#: contents/ui/DetailsView.qml:586 contents/ui/js/spaceWeather.js:203
+#: contents/ui/main.qml:2065 contents/ui/main.qml:2067
 msgid "None"
 msgstr "Yok"
 
@@ -3664,11 +3734,11 @@ msgstr "Yok"
 msgid "None Selected"
 msgstr "Hiçbiri Seçilmedi"
 
-#: contents/ui/DetailsView.qml:601
+#: contents/ui/DetailsView.qml:723
 msgid "Normal"
 msgstr "Normal"
 
-#: contents/ui/components/WeatherMapView.qml:856
+#: contents/ui/components/WeatherMapView.qml:924
 msgctxt "isobar lines"
 msgid "Normal"
 msgstr "Normal"
@@ -3677,7 +3747,7 @@ msgstr "Normal"
 msgid "Not available (HTTP %1)"
 msgstr "Mevcut değil (HTTP %1)"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:654
+#: contents/ui/components/weathermap/LayerPanel.qml:727
 msgid "Not available: the selected base map already has a fixed light or dark style."
 msgstr "Kullanılamaz: seçilen temel harita zaten sabit bir açık veya koyu stile sahip."
 
@@ -3734,12 +3804,12 @@ msgstr "Aynı anda görünür olacak öğe satır sayısı. KDE ayarlarından pa
 msgid "OK"
 msgstr "TAMAM"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:615
+#: contents/ui/components/weathermap/LayerPanel.qml:650
 msgctxt "atmosphere rim at 0"
 msgid "Off"
 msgstr "Kapalı"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:625
+#: contents/ui/components/weathermap/LayerPanel.qml:698
 msgctxt "night lights at 0"
 msgid "Off"
 msgstr "Kapalı"
@@ -3769,7 +3839,7 @@ msgid "Official Spanish meteorological agency - Spain locations only! API key re
 msgstr "Resmî İspanya meteoroloji kurumu - yalnızca İspanya konumları! Aşağıda API anahtarı gereklidir."
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:716
-#: contents/ui/DetailsView.qml:1795 contents/ui/main.qml:1955
+#: contents/ui/DetailsView.qml:1917 contents/ui/main.qml:1997
 msgid "Olive"
 msgstr "Zeytin ağacı"
 
@@ -3789,7 +3859,7 @@ msgstr "Bir adım ileri (→)"
 msgid "One step back (←)"
 msgstr "Bir adım geri (←)"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2082
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2087
 msgid "Only the clicked day expands"
 msgstr "Sadece tıklanan gün genişler"
 
@@ -3815,7 +3885,7 @@ msgstr "Kurulum kılavuzunu aç"
 msgid "Open radar in browser"
 msgstr "Radarı tarayıcıda aç"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:1153
+#: contents/ui/components/weathermap/LayerPanel.qml:1226
 msgid "Open the layer column"
 msgstr "Katman sütununu aç"
 
@@ -3827,19 +3897,23 @@ msgstr "Open-Meteo (önerilen, ücretsiz)"
 msgid "Open-Meteo is rate limiting requests. Please try again in a little while."
 msgstr "Open-Meteo istekleri sınırlıyor. Lütfen birazdan tekrar deneyin."
 
-#: contents/ui/components/MapBackgroundChoices.qml:51
+#: contents/ui/components/MapBackgroundChoices.qml:55
 msgid "OpenFreeMap Dark"
 msgstr "OpenFreeMap Dark"
 
-#: contents/ui/components/MapBackgroundChoices.qml:50
+#: contents/ui/components/MapBackgroundChoices.qml:54
 msgid "OpenFreeMap Fiord (dark)"
 msgstr "OpenFreeMap Fiord (koyu)"
 
-#: contents/ui/components/MapBackgroundChoices.qml:49
+#: contents/ui/components/MapBackgroundChoices.qml:52
 msgid "OpenFreeMap Liberty (light)"
 msgstr "OpenFreeMap Liberty (açık)"
 
-#: contents/ui/components/MapBackgroundChoices.qml:48
+#: contents/ui/components/MapBackgroundChoices.qml:53
+msgid "OpenFreeMap Liberty with relief"
+msgstr ""
+
+#: contents/ui/components/MapBackgroundChoices.qml:51
 msgid "OpenFreeMap Positron (light)"
 msgstr "OpenFreeMap Positron (açık)"
 
@@ -3851,7 +3925,11 @@ msgstr "OpenStreetMap (koyu)"
 msgid "OpenStreetMap (standard)"
 msgstr "OpenStreetMap (standart)"
 
-#: contents/ui/components/MapBackgroundChoices.qml:47
+#: contents/ui/components/MapBackgroundChoices.qml:45
+msgid "OpenStreetMap Eclipse (dark)"
+msgstr ""
+
+#: contents/ui/components/MapBackgroundChoices.qml:49
 msgid "OpenTopoMap (topographic)"
 msgstr "OpenTopoMap (topografik)"
 
@@ -3863,18 +3941,18 @@ msgstr "OpenWeatherMap (Anahtar Gerekli)"
 msgid "OpenWeatherMap API Key:"
 msgstr "OpenWeatherMap API Anahtarı:"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2060
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2065
 msgid "Opens today's hourly forecast automatically (or the next available day)"
 msgstr "Bugünün saatlik tahminini otomatik olarak açar (veya bir sonraki mevcut günü)"
 
-#: contents/ui/DetailsView.qml:452
+#: contents/ui/DetailsView.qml:574
 msgid "Oppressive"
 msgstr "Bunaltıcı"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:49
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:365
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:421
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:416
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:416
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:411
 msgid "Options"
 msgstr "Seçenekler"
 
@@ -3885,7 +3963,7 @@ msgstr "Seçenekler: sağ tıklama"
 
 #: contents/ui/config/configNotifications.qml:371
 #: contents/ui/config/configNotifications.qml:422
-#: contents/ui/DetailsView.qml:2830
+#: contents/ui/DetailsView.qml:2952
 msgid "Orange"
 msgstr "Turuncu"
 
@@ -3893,24 +3971,24 @@ msgstr "Turuncu"
 msgid "Orange dot"
 msgstr "Turuncu nokta"
 
-#: contents/ui/DetailsView.qml:2838
+#: contents/ui/DetailsView.qml:2960
 msgid "Orange warning"
 msgstr "Turuncu uyarı"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:134
-#: contents/ui/components/weathermap/LayerPanel.qml:490
-#: contents/ui/components/weathermap/LayerPanel.qml:504
+#: contents/ui/components/weathermap/LayerPanel.qml:513
+#: contents/ui/components/weathermap/LayerPanel.qml:527
 msgid "Order of the layers"
 msgstr "Katmanların sırası"
 
 #: contents/ui/config/configAppearance.qml:706
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:56
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:622
-#: contents/ui/main.qml:3369
+#: contents/ui/main.qml:3411
 msgid "Overcast"
 msgstr "Kapalı"
 
-#: contents/ui/DetailsView.qml:1719
+#: contents/ui/DetailsView.qml:1841
 msgid "Ozone (O₃)"
 msgstr "Ozon (O₃)"
 
@@ -3935,7 +4013,7 @@ msgstr "Page Up / Page Down (veya Ctrl + ok)"
 msgid "Palette name"
 msgstr "Palet adı"
 
-#: contents/ui/config/configAppearance.qml:2504
+#: contents/ui/config/configAppearance.qml:2505
 #: contents/ui/config/tabs/ConfigMiscTab.qml:218
 msgid "Panel"
 msgstr "Panel"
@@ -3960,7 +4038,7 @@ msgstr "Panel öğeleri ayarları"
 msgid "Panel items:"
 msgstr "Panel öğeleri:"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:670
+#: contents/ui/components/weathermap/LayerPanel.qml:743
 msgid "Panel opacity"
 msgstr "Panel opaklığı"
 
@@ -3976,17 +4054,17 @@ msgstr "Panel › Çok satırlı düzen › Ana simge stili"
 msgid "Panel › Simple layout › Weather icon style"
 msgstr "Panel › Basit düzen › Hava durumu simgesi stili"
 
-#: contents/ui/DetailsView.qml:1715
+#: contents/ui/DetailsView.qml:1837
 msgid "Particulate Matter (PM10)"
 msgstr "Partikül Madde (PM10)"
 
-#: contents/ui/DetailsView.qml:1713
+#: contents/ui/DetailsView.qml:1835
 msgid "Particulate Matter (PM2.5)"
 msgstr "Partikül Madde (PM2.5)"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:54
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:620
-#: contents/ui/main.qml:3367 contents/ui/main.qml:3419
+#: contents/ui/main.qml:3409 contents/ui/main.qml:3461
 msgid "Partly cloudy"
 msgstr "Parçalı bulutlu"
 
@@ -4007,7 +4085,7 @@ msgstr "Rengi yapıştır"
 msgid "Pause"
 msgstr "Duraklat"
 
-#: contents/ui/DetailsView.qml:614
+#: contents/ui/DetailsView.qml:736
 msgid "Peak %1"
 msgstr "Zirve %1"
 
@@ -4017,15 +4095,15 @@ msgstr "Uyarı tipine göre:"
 
 #: contents/ui/config/configAppearance.qml:1348
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:519
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:577
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:571
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:572
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:566
 msgid "Phase + moonrise & moonset"
 msgstr "Evre + doğuş ve batış"
 
 #: contents/ui/config/configAppearance.qml:1352
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:523
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:581
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:575
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:576
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:570
 msgid "Phase + upcoming rise/set"
 msgstr "Evre + yaklaşan doğuş/batış"
 
@@ -4033,11 +4111,11 @@ msgstr "Evre + yaklaşan doğuş/batış"
 msgid "Pick an exact spot on the map for a more local forecast, such as your neighborhood block or a specific landmark."
 msgstr "Mahalleniz veya belirli bir dönüm noktası gibi daha yerel bir tahmin için haritadan kesin bir nokta seçin."
 
-#: contents/ui/components/WeatherMapView.qml:1852
+#: contents/ui/components/WeatherMapView.qml:1920
 msgid "Pictures loaded / pictures in the range<br>Pictures per second at most, set in the settings of the column"
 msgstr "Yüklenen görüntüler / aralıktaki görüntüler<br>En fazla saniyedeki görüntü sayısı, sütunun ayarlarında belirlenir"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:557
+#: contents/ui/components/weathermap/LayerPanel.qml:580
 msgid "Pictures per second"
 msgstr "Saniyedeki görüntü sayısı"
 
@@ -4052,6 +4130,10 @@ msgstr "Pirate Weather (Anahtar Gerekli)"
 #: contents/ui/config/tabs/ConfigProviderTab.qml:239
 msgid "Pirate Weather API Key:"
 msgstr "Pirate Weather API Anahtarı:"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:736
+msgid "Pirate Weather returns one native index per request, so each enabled standard needs its own air-quality request. The live endpoint may also need a dev-endpoint fallback. Other providers can return multiple standards together."
+msgstr ""
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:686
 msgid "Plasma theme"
@@ -4073,18 +4155,18 @@ msgstr "Oynat veya duraklat (Boşluk)"
 msgid "Plays a sound alongside the notification for alerts of that severity. A switch greyed out here means that severity is turned off above, so it never notifies - with or without sound. By default only Red and Purple play a sound."
 msgstr "Bu şiddetteki uyarılar için bildirimin yanında ses çalar. Burada soluk görünen bir anahtar, o şiddetin yukarıda kapalı olduğu anlamına gelir; bu yüzden sesli veya sessiz hiçbir bildirim gönderilmez. Varsayılan olarak yalnızca Kırmızı ve Mor ses çalar."
 
-#: contents/ui/SimpleView.qml:832
+#: contents/ui/SimpleView.qml:946
 msgid "Point at a day to see its details. Double-click the graph, or hold Ctrl and scroll the mouse wheel, to zoom in."
 msgstr "Detaylarını görmek için bir günün üzerine gelin. Yakınlaştırmak için grafiğe çift tıklayın veya Ctrl basılı tutup fare tekerleğini kaydırın."
 
-#: contents/ui/config/configAppearance.qml:1928
-#: contents/ui/config/configAppearance.qml:2051
-#: contents/ui/config/configAppearance.qml:2174 contents/ui/DetailsView.qml:712
-#: contents/ui/SimpleView.qml:444
+#: contents/ui/config/configAppearance.qml:1929
+#: contents/ui/config/configAppearance.qml:2052
+#: contents/ui/config/configAppearance.qml:2175 contents/ui/DetailsView.qml:834
+#: contents/ui/SimpleView.qml:492
 msgid "Pollen"
 msgstr "Polen"
 
-#: contents/ui/DetailsView.qml:1970
+#: contents/ui/DetailsView.qml:2092
 msgid "Pollen data not available for this location."
 msgstr "Bu konum için polen verisi mevcut değil."
 
@@ -4096,24 +4178,24 @@ msgstr "Polen seçenekleri"
 msgid "Pollen:"
 msgstr "Polen:"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:986
+#: contents/ui/components/weathermap/LayerPanel.qml:1059
 msgid "Pollutant"
 msgstr "Kirletici"
 
-#: contents/ui/DetailsView.qml:456 contents/ui/js/airQuality.js:94
+#: contents/ui/DetailsView.qml:578 contents/ui/js/airQuality.js:120
 msgid "Poor"
 msgstr "Kötü"
 
-#: contents/ui/main.qml:1147
+#: contents/ui/main.qml:1185
 msgid "Postpone"
 msgstr "Ertele"
 
-#: contents/ui/SimpleView.qml:441
+#: contents/ui/SimpleView.qml:489
 msgid "Precip Sum"
 msgstr "Toplam Yağış"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2248
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2459
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2253
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2464
 msgid "Precip sum"
 msgstr "Yağış toplamı"
 
@@ -4122,13 +4204,13 @@ msgid "Precip. Sum:"
 msgstr "Toplam Yağış:"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:92
-#: contents/ui/components/weathermap/LayerPanel.qml:512
+#: contents/ui/components/weathermap/LayerPanel.qml:535
 #: contents/ui/components/weathermap/LoadBox.qml:36
-#: contents/ui/config/configAppearance.qml:1900
-#: contents/ui/config/configAppearance.qml:2023
-#: contents/ui/config/configAppearance.qml:2146 contents/ui/DetailsView.qml:708
-#: contents/ui/HistoryView.qml:261 contents/ui/SimpleView.qml:440
-#: contents/ui/SimpleView.qml:796
+#: contents/ui/config/configAppearance.qml:1901
+#: contents/ui/config/configAppearance.qml:2024
+#: contents/ui/config/configAppearance.qml:2147 contents/ui/DetailsView.qml:830
+#: contents/ui/HistoryView.qml:261 contents/ui/SimpleView.qml:488
+#: contents/ui/SimpleView.qml:910
 msgid "Precipitation"
 msgstr "Yağış"
 
@@ -4139,13 +4221,13 @@ msgctxt "@label chart legend"
 msgid "Precipitation"
 msgstr "Yağış"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:889
+#: contents/ui/components/weathermap/LayerPanel.qml:962
 msgid "Precipitation (rain, snow)"
 msgstr "Yağış (yağmur, kar)"
 
-#: contents/ui/config/configAppearance.qml:1907
-#: contents/ui/config/configAppearance.qml:2030
-#: contents/ui/config/configAppearance.qml:2153 contents/ui/DetailsView.qml:709
+#: contents/ui/config/configAppearance.qml:1908
+#: contents/ui/config/configAppearance.qml:2031
+#: contents/ui/config/configAppearance.qml:2154 contents/ui/DetailsView.qml:831
 msgid "Precipitation Sum"
 msgstr "Toplam Yağış"
 
@@ -4153,9 +4235,9 @@ msgstr "Toplam Yağış"
 msgid "Precipitation hours"
 msgstr "Yağışlı saatler"
 
-#: contents/ui/config/configAppearance.qml:1901
-#: contents/ui/config/configAppearance.qml:2024
-#: contents/ui/config/configAppearance.qml:2147
+#: contents/ui/config/configAppearance.qml:1902
+#: contents/ui/config/configAppearance.qml:2025
+#: contents/ui/config/configAppearance.qml:2148
 msgid "Precipitation rate (mm/h)"
 msgstr "Yağış oranı (mm/sa)"
 
@@ -4181,21 +4263,21 @@ msgstr "Widget'ı önceden hazırla:"
 
 #: contents/ui/components/RadarWebEngineView.qml:160
 #: contents/ui/components/weathermap/HelpPanel.qml:100
-#: contents/ui/components/weathermap/LayerPanel.qml:513
+#: contents/ui/components/weathermap/LayerPanel.qml:536
 #: contents/ui/components/weathermap/LoadBox.qml:37
-#: contents/ui/config/configAppearance.qml:1879
-#: contents/ui/config/configAppearance.qml:1981
-#: contents/ui/config/configAppearance.qml:2125
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2024
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2230
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2441
-#: contents/ui/DetailsView.qml:701 contents/ui/ForecastView.qml:683
+#: contents/ui/config/configAppearance.qml:1880
+#: contents/ui/config/configAppearance.qml:1982
+#: contents/ui/config/configAppearance.qml:2126
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2029
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2235
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2446
+#: contents/ui/DetailsView.qml:823 contents/ui/ForecastView.qml:683
 #: contents/ui/HistoryView.qml:310 contents/ui/HistoryView.qml:347
-#: contents/ui/SimpleView.qml:437 contents/ui/SimpleView.qml:661
+#: contents/ui/SimpleView.qml:485 contents/ui/SimpleView.qml:775
 msgid "Pressure"
 msgstr "Basınç"
 
-#: contents/ui/DetailsView.qml:1457
+#: contents/ui/DetailsView.qml:1579
 msgid "Pressure tendency"
 msgstr "Basınç eğilimi"
 
@@ -4224,8 +4306,8 @@ msgstr "Önceki dönem"
 msgid "Primary unit shown first (e.g. °C / °F)"
 msgstr "Birincil birim önce gösterilir (örn. °C / °F)"
 
-#: contents/ui/config/configGeneral.qml:684 contents/ui/DetailsView.qml:2508
-#: contents/ui/SimpleView.qml:178
+#: contents/ui/config/configGeneral.qml:684 contents/ui/DetailsView.qml:2630
+#: contents/ui/SimpleView.qml:226
 msgid "Provider"
 msgstr "Sağlayıcı"
 
@@ -4249,7 +4331,7 @@ msgid "Provider website:"
 msgstr "Sağlayıcı web sitesi:"
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:128
-#: contents/ui/DetailsView.qml:2216
+#: contents/ui/DetailsView.qml:2338
 msgid "Provider:"
 msgstr "Sağlayıcı:"
 
@@ -4302,22 +4384,22 @@ msgstr "QtLocation ve QtPositioning yüklü değil"
 msgid "QtWebEngine is not installed"
 msgstr "QtWebEngine yüklü değil"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:566
+#: contents/ui/components/weathermap/LayerPanel.qml:589
 msgid "Quarter"
 msgstr "Çeyrek"
 
-#: contents/ui/DetailsView.qml:2163 contents/ui/DetailsView.qml:2186
+#: contents/ui/DetailsView.qml:2285 contents/ui/DetailsView.qml:2308
 #: contents/ui/js/spaceWeather.js:178
 msgid "Quiet"
 msgstr "Sakin"
 
 #: contents/ui/components/RadarWebEngineView.qml:155
 #: contents/ui/components/weathermap/HelpPanel.qml:64
-#: contents/ui/components/weathermap/LayerPanel.qml:511
-#: contents/ui/components/weathermap/LayerPanel.qml:764
+#: contents/ui/components/weathermap/LayerPanel.qml:534
+#: contents/ui/components/weathermap/LayerPanel.qml:837
 #: contents/ui/components/weathermap/LoadBox.qml:35
 #: contents/ui/components/weathermap/TimeLine.qml:185
-#: contents/ui/components/WeatherMapView.qml:965
+#: contents/ui/components/WeatherMapView.qml:1033
 #: contents/ui/config/configGeneral.qml:689
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:735
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1041
@@ -4341,22 +4423,22 @@ msgstr "Radar sağlayıcısı: <a href='https://librewxr.net/'>LibreWXR</a><br/>
 msgid "Radar provider: <a href='https://www.rainviewer.com/'>Rain Viewer</a><br/><br/>The widget uses the free RainViewer API, which provides the past 2 hours of weather radar data in 10-minute intervals. Radar forecast is not supported.<br/><br/>Rain Viewer does not guarantee the availability of radar data. They do not conclude contracts with owners of this data. The reason is that the owners can ask them to remove their data from Rain Viewer, change the format, or stop sharing the data. They are trying to keep radar data for as long as possible, but sometimes the owners just stop providing the images."
 msgstr "Radar sağlayıcısı: <a href='https://www.rainviewer.com/'>Rain Viewer</a><br/><br/>Araç takımı, 10 dakikalık aralıklarla geçmiş 2 saatlik hava radarı verilerini sağlayan ücretsiz RainViewer API'sini kullanır. Radar tahmini desteklenmez.<br/><br/>Rain Viewer, radar verilerinin kullanılabilirliğini garanti etmez. Bu verilerin sahipleriyle sözleşme yapmazlar. Sahipler verilerini kaldırmalarını, formatı değiştirmelerini veya paylaşımı durdurmalarını isteyebilir. Radar verilerini olabildiğince uzun tutmaya çalışırlar ancak bazen sahipler görüntü sağlamayı durdurur."
 
-#: contents/ui/FullView.qml:883 contents/ui/FullView.qml:885
+#: contents/ui/FullView.qml:1003 contents/ui/FullView.qml:1005
 msgid "Radar:"
 msgstr "Radar:"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:721
-#: contents/ui/DetailsView.qml:1797 contents/ui/main.qml:1958
+#: contents/ui/DetailsView.qml:1919 contents/ui/main.qml:2000
 msgid "Ragweed"
 msgstr "Kanarya Otu"
 
 #: contents/ui/components/RadarWebEngineView.qml:156
-#: contents/ui/components/WeatherMapView.qml:836
-#: contents/ui/components/WeatherMapView.qml:1221
+#: contents/ui/components/WeatherMapView.qml:904
+#: contents/ui/components/WeatherMapView.qml:1289
 #: contents/ui/config/configNotifications.qml:112
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:64
-#: contents/ui/HistoryView.qml:331 contents/ui/main.qml:2101
-#: contents/ui/main.qml:3052 contents/ui/main.qml:3387
+#: contents/ui/HistoryView.qml:331 contents/ui/main.qml:2143
+#: contents/ui/main.qml:3094 contents/ui/main.qml:3429
 msgid "Rain"
 msgstr "Yağmur"
 
@@ -4372,8 +4454,8 @@ msgstr "Yağmur (gece)"
 msgid "Rain Viewer"
 msgstr "Rain Viewer"
 
-#: contents/ui/components/WeatherMapView.qml:836
-#: contents/ui/components/WeatherMapView.qml:1224
+#: contents/ui/components/WeatherMapView.qml:904
+#: contents/ui/components/WeatherMapView.qml:1292
 msgid "Rain and snow"
 msgstr "Yağmur ve kar"
 
@@ -4401,6 +4483,11 @@ msgstr "Aralık %1 günle sınırlıdır: seçilen aralık daha uzunsa bitiş ta
 msgid "Read-only while Adaptive mode is on - turn it off above to choose a specific provider."
 msgstr "Uyarlanabilir mod açıkken salt okunur - belirli bir sağlayıcı seçmek için yukarıdan kapatın."
 
+#: contents/ui/components/weathermap/LayerPanel.qml:686
+msgctxt "Moon drawn at its real size"
+msgid "Real"
+msgstr ""
+
 #: contents/ui/components/RadarWebEngineView.qml:185
 msgid "Real-time"
 msgstr "Gerçek zamanlı"
@@ -4415,26 +4502,26 @@ msgstr "Önerilen - örn. 560"
 
 #: contents/ui/config/configNotifications.qml:376
 #: contents/ui/config/configNotifications.qml:429
-#: contents/ui/DetailsView.qml:2830
+#: contents/ui/DetailsView.qml:2952
 msgid "Red"
 msgstr "Kırmızı"
 
-#: contents/ui/components/WeatherMapView.qml:860
+#: contents/ui/components/WeatherMapView.qml:928
 msgctxt "color"
 msgid "Red"
 msgstr "Kırmızı"
 
-#: contents/ui/DetailsView.qml:2840
+#: contents/ui/DetailsView.qml:2962
 msgid "Red warning"
 msgstr "Kırmızı uyarı"
 
-#: contents/ui/js/airQuality.js:123
+#: contents/ui/js/airQuality.js:149
 msgid "Reduce or reschedule strenuous outdoor activities, especially if you experience symptoms."
 msgstr "Özellikle belirti yaşıyorsanız ağır açık hava etkinliklerini azaltın veya yeniden planlayın."
 
 #: contents/ui/config/configLocation.qml:1635
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1305
-#: contents/ui/FullView.qml:524 contents/ui/main.qml:996
+#: contents/ui/FullView.qml:644 contents/ui/main.qml:1021
 msgid "Refresh"
 msgstr "Yenile"
 
@@ -4456,19 +4543,19 @@ msgstr "Bölge varsayılanı (kısa)"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:85
 #: contents/ui/components/weathermap/HelpPanel.qml:90
-#: contents/ui/components/weathermap/LayerPanel.qml:851
-#: contents/ui/components/weathermap/LayerPanel.qml:878
+#: contents/ui/components/weathermap/LayerPanel.qml:924
+#: contents/ui/components/weathermap/LayerPanel.qml:951
 msgid "Regional models"
 msgstr "Bölgesel modeller"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:513
-#: contents/ui/components/weathermap/LayerPanel.qml:967
+#: contents/ui/components/weathermap/LayerPanel.qml:536
+#: contents/ui/components/weathermap/LayerPanel.qml:1040
 #: contents/ui/components/weathermap/LoadBox.qml:37
 msgid "Relative humidity"
 msgstr "Bağıl nem"
 
-#: contents/ui/config/configAppearance.qml:1975
-#: contents/ui/config/configAppearance.qml:2119
+#: contents/ui/config/configAppearance.qml:1976
+#: contents/ui/config/configAppearance.qml:2120
 msgid "Relative humidity %"
 msgstr "Bağıl nem %"
 
@@ -4476,7 +4563,7 @@ msgstr "Bağıl nem %"
 msgid "Relative humidity at 2 m: how close the air is to being saturated. Brown: dry (under 30 %, fire risk). Sand and green: usual. Blue: near 100 % (fog, low clouds, rain). It goes up at night and down in the afternoon even when the air keeps the same water. For the water itself, see the dew point."
 msgstr "2 m'deki bağıl nem: havanın doymaya ne kadar yakın olduğu. Kahverengi: kuru (yüzde 30'un altında, yangın riski). Kum ve yeşil: normal. Mavi: yüzde 100'e yakın (sis, alçak bulutlar, yağmur). Hava aynı suyu tutsa bile gece yükselir, öğleden sonra düşer. Suyun kendisi için çiy noktasına bakın."
 
-#: contents/ui/config/configAppearance.qml:1873
+#: contents/ui/config/configAppearance.qml:1874
 msgid "Relative humidity percentage"
 msgstr "Bağıl nem yüzdesi"
 
@@ -4528,7 +4615,7 @@ msgstr "Tümünü Varsayılana Sıfırla"
 msgid "Reset to default"
 msgstr "Varsayılana sıfırla"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:564
+#: contents/ui/components/weathermap/LayerPanel.qml:587
 msgid "Resolution while playing"
 msgstr "Oynatırken çözünürlük"
 
@@ -4543,23 +4630,23 @@ msgstr "Geri yükle"
 msgid "Right click on the icon"
 msgstr "Simgeye sağ tıklayın"
 
-#: contents/ui/main.qml:3373
+#: contents/ui/main.qml:3415
 msgid "Rime fog"
 msgstr "Kırağı sisi"
 
-#: contents/ui/DetailsView.qml:577
+#: contents/ui/DetailsView.qml:699
 msgid "Rising"
 msgstr "Yükseliyor"
 
-#: contents/ui/DetailsView.qml:579
+#: contents/ui/DetailsView.qml:701
 msgid "Rising quickly"
 msgstr "Hızlı yükseliyor"
 
-#: contents/ui/DetailsView.qml:575
+#: contents/ui/DetailsView.qml:697
 msgid "Rising slowly"
 msgstr "Yavaş yükseliyor"
 
-#: contents/ui/DetailsView.qml:581
+#: contents/ui/DetailsView.qml:703
 msgid "Rising very rapidly"
 msgstr "Çok hızlı yükseliyor"
 
@@ -4579,17 +4666,17 @@ msgstr "Rutin testler (örneğin \"Required Weekly Test\") yok sayılır: bildir
 msgid "Routine tests (for example \"Required Weekly Test\") will show a notification, but never play an alert sound."
 msgstr "Rutin testler (örneğin \"Required Weekly Test\") bildirim gösterir ancak asla uyarı sesi çalmaz."
 
-#: contents/ui/components/WeatherMapView.qml:1217
+#: contents/ui/components/WeatherMapView.qml:1285
 #: contents/ui/HistoryView.qml:191
 msgid "S"
 msgstr "G"
 
-#: contents/ui/components/WeatherMapView.qml:1216
+#: contents/ui/components/WeatherMapView.qml:1284
 #: contents/ui/HistoryView.qml:191
 msgid "SE"
 msgstr "GD"
 
-#: contents/ui/main.qml:2487
+#: contents/ui/main.qml:2529
 msgctxt "Alert severity"
 msgid "SEVERE"
 msgstr "ŞİDDETLİ"
@@ -4598,17 +4685,18 @@ msgstr "ŞİDDETLİ"
 msgid "SO₂"
 msgstr "SO₂"
 
-#: contents/ui/components/WeatherMapView.qml:1218
+#: contents/ui/components/WeatherMapView.qml:1286
 #: contents/ui/HistoryView.qml:191
 msgid "SW"
 msgstr "GB"
 
+#: contents/ui/components/MapBackgroundChoices.qml:50
 #: contents/ui/components/weathermap/HelpPanel.qml:76
-#: contents/ui/components/weathermap/LayerPanel.qml:511
-#: contents/ui/components/weathermap/LayerPanel.qml:795
+#: contents/ui/components/weathermap/LayerPanel.qml:534
+#: contents/ui/components/weathermap/LayerPanel.qml:868
 #: contents/ui/components/weathermap/LoadBox.qml:35
 #: contents/ui/components/weathermap/TimeLine.qml:184
-#: contents/ui/components/WeatherMapView.qml:965
+#: contents/ui/components/WeatherMapView.qml:1033
 msgid "Satellite"
 msgstr "Uydu"
 
@@ -4636,7 +4724,7 @@ msgstr "Kaydırma animasyonu:"
 msgid "Scroll interval (sec):"
 msgstr "Kaydırma sıklığı (sn):"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:915
+#: contents/ui/components/weathermap/LayerPanel.qml:988
 msgid "Sea level pressure"
 msgstr "Deniz seviyesi basıncı"
 
@@ -4710,7 +4798,7 @@ msgstr "Ciddi risk; açık hava etkinliklerinden kaçının."
 msgid "Set <b>%1</b> as your default location?"
 msgstr "<b>%1</b> varsayılan konumunuz yapılsın mı?"
 
-#: contents/ui/FullView.qml:350
+#: contents/ui/FullView.qml:423
 msgid "Set Location…"
 msgstr "Konum Ayarla…"
 
@@ -4724,11 +4812,11 @@ msgstr "Varsayılan yapılsın mı?"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1527
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:386
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1556
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1561
 msgid "Set your own icons…"
 msgstr "Kendi simgelerinizi ayarlayın…"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:555
+#: contents/ui/components/weathermap/LayerPanel.qml:578
 msgid "Settings"
 msgstr "Ayarlar"
 
@@ -4736,7 +4824,7 @@ msgstr "Ayarlar"
 msgid "Settings where this theme is not available keep their current theme."
 msgstr "Bu temanın kullanılamadığı ayarlar mevcut temalarını korur."
 
-#: contents/ui/components/weathermap/LayerPanel.qml:541
+#: contents/ui/components/weathermap/LayerPanel.qml:564
 msgid "Settings: pictures per second, resolution while playing,<br>coasts and borders, Sun, Moon and night lights, dark map, see-through panels"
 msgstr "Ayarlar: saniyedeki görüntü sayısı, oynatırken çözünürlük,<br>kıyılar ve sınırlar, Güneş, Ay ve gece ışıkları, koyu harita, saydam paneller"
 
@@ -4769,15 +4857,15 @@ msgid "Shortcuts"
 msgstr "Kısayollar"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:947
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:669
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:664
 msgid "Show / hide the prefix icon"
 msgstr "Önek simgesini göster / gizle"
 
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:685
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:680
 msgid "Show / hide the prefix icon on the panel"
 msgstr "Panelde önek simgesini göster / gizle"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1960
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1965
 msgid "Show Today:"
 msgstr "Bugünü Göster:"
 
@@ -4797,7 +4885,7 @@ msgstr "Her gün için noktaları göster"
 msgid "Show dots for every hour"
 msgstr "Her saat için noktaları göster"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2183
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2188
 msgid "Show in daily forecast:"
 msgstr "Günlük tahminde göster:"
 
@@ -4805,11 +4893,11 @@ msgstr "Günlük tahminde göster:"
 msgid "Show in details"
 msgstr "Detaylarda göster"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2005
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2010
 msgid "Show in forecast:"
 msgstr "Tahminde göster:"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2387
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2392
 msgid "Show in hourly forecast:"
 msgstr "Saatlik tahminde göster:"
 
@@ -4825,7 +4913,7 @@ msgstr "Konumumu göster"
 msgid "Show or hide this detail item"
 msgstr "Bu detay öğesini göster veya gizle"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2089
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2094
 msgid "Show past weather info for today:"
 msgstr "Bugün için geçmiş hava durumu bilgilerini göster:"
 
@@ -4838,8 +4926,8 @@ msgid "Show pollutants in expanded view:"
 msgstr "Genişletilmiş görünümde kirleticileri göster:"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:417
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:477
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:472
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:472
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:467
 msgid "Show prefix icon"
 msgstr "Önek simgesini göster"
 
@@ -4863,7 +4951,7 @@ msgstr "Anahtarı göster/gizle"
 msgid "Show:"
 msgstr "Göster:"
 
-#: contents/ui/main.qml:3405
+#: contents/ui/main.qml:3447
 msgid "Showers"
 msgstr "Sağanak yağış"
 
@@ -4892,16 +4980,20 @@ msgstr "Basit"
 msgid "Simple (icon + temperature)"
 msgstr "Basit (simge + sıcaklık)"
 
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1310
+msgid "Simple / advanced view"
+msgstr ""
+
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:118
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1764
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1769
 msgid "Simple Mode Items"
 msgstr "Basit Mod Öğeleri"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2501
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2506
 msgid "Simple Widget"
 msgstr "Basit Araç Takımı"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1832
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1837
 msgid "Simple chips:"
 msgstr "Basit etiketler:"
 
@@ -4917,13 +5009,13 @@ msgstr "Tek gün…"
 msgid "Single line (all items at once)"
 msgstr "Tek satır (tüm öğeler aynı anda)"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:950
+#: contents/ui/components/weathermap/LayerPanel.qml:1023
 msgid "Size"
 msgstr "Boyut"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1462
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:321
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1498
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1503
 msgid "Size:"
 msgstr "Boyut:"
 
@@ -4959,7 +5051,7 @@ msgstr "Slovakça"
 msgid "Slovenian"
 msgstr "Slovence"
 
-#: contents/ui/components/WeatherMapView.qml:858
+#: contents/ui/components/WeatherMapView.qml:926
 msgctxt "text size"
 msgid "Small"
 msgstr "Küçük"
@@ -4968,7 +5060,7 @@ msgstr "Küçük"
 msgid "Small circle  ⚬"
 msgstr "Küçük Daire  ⚬"
 
-#: contents/ui/components/WeatherMapView.qml:595
+#: contents/ui/components/WeatherMapView.qml:663
 #: contents/ui/config/tabs/ConfigRadarTab.qml:668
 msgid "Smooth"
 msgstr "Yumuşak"
@@ -4984,11 +5076,11 @@ msgstr "Yumuşatma"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:67
 #: contents/ui/components/weathermap/RadarMenu.qml:193
-#: contents/ui/components/WeatherMapView.qml:836
-#: contents/ui/components/WeatherMapView.qml:1222
+#: contents/ui/components/WeatherMapView.qml:904
+#: contents/ui/components/WeatherMapView.qml:1290
 #: contents/ui/config/configNotifications.qml:731
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:68
-#: contents/ui/main.qml:3397
+#: contents/ui/main.qml:3439
 msgid "Snow"
 msgstr "Kar"
 
@@ -5000,10 +5092,10 @@ msgstr "Kar (gündüz)"
 msgid "Snow (night)"
 msgstr "Kar (gece)"
 
-#: contents/ui/config/configAppearance.qml:1949
-#: contents/ui/config/configAppearance.qml:2072
-#: contents/ui/config/configAppearance.qml:2195 contents/ui/DetailsView.qml:715
-#: contents/ui/SimpleView.qml:447
+#: contents/ui/config/configAppearance.qml:1950
+#: contents/ui/config/configAppearance.qml:2073
+#: contents/ui/config/configAppearance.qml:2196 contents/ui/DetailsView.qml:837
+#: contents/ui/SimpleView.qml:495
 msgid "Snow Cover"
 msgstr "Kar Örtüsü"
 
@@ -5011,40 +5103,40 @@ msgstr "Kar Örtüsü"
 msgid "Snow Cover:"
 msgstr "Kar Örtüsü:"
 
-#: contents/ui/config/configAppearance.qml:1950
-#: contents/ui/config/configAppearance.qml:2073
-#: contents/ui/config/configAppearance.qml:2196
+#: contents/ui/config/configAppearance.qml:1951
+#: contents/ui/config/configAppearance.qml:2074
+#: contents/ui/config/configAppearance.qml:2197
 msgid "Snow depth (cm/in)"
 msgstr "Kar kalınlığı (cm/inç)"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:70
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:648
-#: contents/ui/main.qml:3401
+#: contents/ui/main.qml:3443
 msgid "Snow grains"
 msgstr "Kar tanecikleri"
 
-#: contents/ui/main.qml:3146
+#: contents/ui/main.qml:3188
 msgid "Snow is ending"
 msgstr "Kar sona eriyor"
 
-#: contents/ui/main.qml:3141
+#: contents/ui/main.qml:3183
 msgid "Snow is expected"
 msgstr "Kar bekleniyor"
 
-#: contents/ui/main.qml:3147
+#: contents/ui/main.qml:3189
 msgid "Snow is expected to end %1."
 msgstr "Karın %1 sona ermesi bekleniyor."
 
-#: contents/ui/main.qml:3142
+#: contents/ui/main.qml:3184
 msgid "Snow is possible %1."
 msgstr "Kar %1 olası."
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:74
-#: contents/ui/main.qml:3411
+#: contents/ui/main.qml:3453
 msgid "Snow showers"
 msgstr "Sağanak kar yağışı"
 
-#: contents/ui/config/configNotifications.qml:80 contents/ui/main.qml:2069
+#: contents/ui/config/configNotifications.qml:80 contents/ui/main.qml:2111
 msgid "Snow/Ice"
 msgstr "Kar/Buz"
 
@@ -5053,7 +5145,7 @@ msgid "Snowfall"
 msgstr "Kar yağışı"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:800
-#: contents/ui/DetailsView.qml:2141
+#: contents/ui/DetailsView.qml:2263
 msgid "Solar Wind"
 msgstr "Güneş Rüzgarı"
 
@@ -5066,10 +5158,10 @@ msgstr "Sesler:"
 msgid "Space"
 msgstr "Boşluk"
 
-#: contents/ui/config/configAppearance.qml:1935
-#: contents/ui/config/configAppearance.qml:2058
-#: contents/ui/config/configAppearance.qml:2181 contents/ui/DetailsView.qml:713
-#: contents/ui/SimpleView.qml:445
+#: contents/ui/config/configAppearance.qml:1936
+#: contents/ui/config/configAppearance.qml:2059
+#: contents/ui/config/configAppearance.qml:2182 contents/ui/DetailsView.qml:835
+#: contents/ui/SimpleView.qml:493
 msgid "Space Weather"
 msgstr "Uzay Hava Durumu"
 
@@ -5089,12 +5181,12 @@ msgstr "İspanyolca"
 msgid "Speed"
 msgstr "Hız"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:1113
+#: contents/ui/components/weathermap/LayerPanel.qml:1186
 msgid "Speed x%1"
 msgstr "Hız x%1"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1988
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2146
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1993
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2151
 msgid "Standard"
 msgstr "Standart"
 
@@ -5106,21 +5198,21 @@ msgstr "Standart sağlayıcı. Aşağıda API anahtarı gereklidir."
 msgid "Start date"
 msgstr "Başlangıç tarihi"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1645
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1650
 msgid "Static scenes"
 msgstr "Statik sahneler"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1883
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1888
 msgid "Stats items:"
 msgstr "İstatistik öğeleri:"
 
-#: contents/ui/DetailsView.qml:573
+#: contents/ui/DetailsView.qml:695
 msgid "Steady"
 msgstr "Sabit"
 
 #: contents/ui/components/RadarWebEngineView.qml:191
 #: contents/ui/components/RadarWebEngineView.qml:889
-#: contents/ui/DetailsView.qml:520 contents/ui/js/spaceWeather.js:175
+#: contents/ui/DetailsView.qml:642 contents/ui/js/spaceWeather.js:175
 msgid "Storm"
 msgstr "Fırtına"
 
@@ -5137,7 +5229,7 @@ msgstr "StormGlass (Anahtar Gerekli)"
 msgid "StormGlass API Key:"
 msgstr "StormGlass API Anahtarı:"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2313
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2318
 msgid "Strip"
 msgstr "Çizgi"
 
@@ -5145,11 +5237,11 @@ msgstr "Çizgi"
 msgid "Strong"
 msgstr "Güçlü"
 
-#: contents/ui/DetailsView.qml:512
+#: contents/ui/DetailsView.qml:634
 msgid "Strong breeze"
 msgstr "Kuvvetli esinti"
 
-#: contents/ui/DetailsView.qml:518
+#: contents/ui/DetailsView.qml:640
 msgid "Strong gale"
 msgstr "Kuvvetli fırtına"
 
@@ -5165,24 +5257,24 @@ msgstr "En güçlü hamle"
 msgid "Strongest wind"
 msgstr "En güçlü rüzgar"
 
-#: contents/ui/DetailsView.qml:1721
+#: contents/ui/DetailsView.qml:1843
 msgid "Sulfur Dioxide (SO₂)"
 msgstr "Kükürt Dioksit (SO₂)"
 
-#: contents/ui/config/configAppearance.qml:1996
-#: contents/ui/config/configAppearance.qml:2133
+#: contents/ui/config/configAppearance.qml:1997
+#: contents/ui/config/configAppearance.qml:2134
 msgid "Sun rise & set times"
 msgstr "Güneş doğuş & batış saatleri"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:465
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:524
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:519
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:519
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:514
 msgid "Sun times mode:"
 msgstr "Güneş saatleri modu:"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:354
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:418
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:413
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:413
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:408
 msgid "Sun times options"
 msgstr "Güneş saatleri seçenekleri"
 
@@ -5190,8 +5282,8 @@ msgstr "Güneş saatleri seçenekleri"
 msgid "Sunday"
 msgstr "Pazar"
 
-#: contents/ui/DetailsView.qml:3308 contents/ui/DetailsView.qml:3312
-#: contents/ui/DetailsView.qml:3652 contents/ui/DetailsView.qml:3656
+#: contents/ui/DetailsView.qml:3430 contents/ui/DetailsView.qml:3434
+#: contents/ui/DetailsView.qml:3774 contents/ui/DetailsView.qml:3778
 #: contents/ui/ForecastView.qml:2381 contents/ui/HistoryView.qml:349
 msgid "Sunrise"
 msgstr "Gündoğumu"
@@ -5200,7 +5292,7 @@ msgstr "Gündoğumu"
 msgid "Sunrise / Sunset:"
 msgstr "Gündoğumu / Günbatımı:"
 
-#: contents/ui/config/configAppearance.qml:1851
+#: contents/ui/config/configAppearance.qml:1852
 msgid "Sunrise and sunset times"
 msgstr "Güneş doğuş ve batış saatleri"
 
@@ -5213,18 +5305,18 @@ msgid "Sunrise only"
 msgstr "Sadece gündoğumu"
 
 #: contents/ui/config/configAppearance.qml:1200
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:541
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:535
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:536
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:530
 msgid "Sunrise only  07:17"
 msgstr "Yalnız doğuş  07:17"
 
-#: contents/ui/config/configAppearance.qml:1850
-#: contents/ui/config/configAppearance.qml:1995
-#: contents/ui/config/configAppearance.qml:2132 contents/ui/DetailsView.qml:703
+#: contents/ui/config/configAppearance.qml:1851
+#: contents/ui/config/configAppearance.qml:1996
+#: contents/ui/config/configAppearance.qml:2133 contents/ui/DetailsView.qml:825
 msgid "Sunrise/Sunset"
 msgstr "Gündoğumu/Günbatımı"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2349
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2354
 msgid "Sunrise/sunset markers:"
 msgstr "Gündoğumu/günbatımı işaretleri:"
 
@@ -5233,8 +5325,8 @@ msgstr "Gündoğumu/günbatımı işaretleri:"
 msgid "Sunrise:"
 msgstr "Gündoğumu:"
 
-#: contents/ui/DetailsView.qml:3310 contents/ui/DetailsView.qml:3312
-#: contents/ui/DetailsView.qml:3654 contents/ui/DetailsView.qml:3656
+#: contents/ui/DetailsView.qml:3432 contents/ui/DetailsView.qml:3434
+#: contents/ui/DetailsView.qml:3776 contents/ui/DetailsView.qml:3778
 #: contents/ui/HistoryView.qml:351
 msgid "Sunset"
 msgstr "Günbatımı"
@@ -5248,8 +5340,8 @@ msgid "Sunset only"
 msgstr "Sadece günbatımı"
 
 #: contents/ui/config/configAppearance.qml:1204
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:545
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:539
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:540
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:534
 msgid "Sunset only   18:03"
 msgstr "Yalnız batış   18:03"
 
@@ -5270,14 +5362,22 @@ msgstr "Sırayı değiştir:"
 msgid "Swedish"
 msgstr "İsveççe"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:654
+#: contents/ui/components/weathermap/LayerPanel.qml:727
 msgid "Switch between the light and dark map style. Until first toggled, the map follows the Plasma theme."
 msgstr "Açık ve koyu harita stili arasında geçiş yapın. İlk değiştirmeye kadar harita Plasma temasını takip eder."
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1290
-#: contents/ui/FullView.qml:438
+#: contents/ui/FullView.qml:528
 msgid "Switch location"
 msgstr "Konumu değiştir"
+
+#: contents/ui/FullView.qml:622 contents/ui/main.qml:1028
+msgid "Switch to advanced view"
+msgstr ""
+
+#: contents/ui/FullView.qml:622 contents/ui/main.qml:1028
+msgid "Switch to simple view"
+msgstr ""
 
 #: contents/ui/config/configAppearance.qml:268
 #: contents/ui/config/tabs/ConfigPanelTab.qml:411
@@ -5301,7 +5401,7 @@ msgstr "Sistem Tepsisi Rozeti Arka Plan Rengi"
 msgid "System location unavailable, trying IP geolocation…"
 msgstr "Sistem konumu kullanılamıyor, IP tabanlı konum deneniyor…"
 
-#: contents/ui/config/configAppearance.qml:2504
+#: contents/ui/config/configAppearance.qml:2505
 msgid "System tray"
 msgstr "Sistem tepsisi"
 
@@ -5335,12 +5435,12 @@ msgstr "Sekme konumu:"
 
 #: contents/ui/components/RadarWebEngineView.qml:158
 #: contents/ui/components/weathermap/HelpPanel.qml:87
-#: contents/ui/components/weathermap/LayerPanel.qml:512
-#: contents/ui/components/weathermap/LayerPanel.qml:862
+#: contents/ui/components/weathermap/LayerPanel.qml:535
+#: contents/ui/components/weathermap/LayerPanel.qml:935
 #: contents/ui/components/weathermap/LoadBox.qml:36
-#: contents/ui/config/configAppearance.qml:1843
-#: contents/ui/config/configAppearance.qml:2090
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2415
+#: contents/ui/config/configAppearance.qml:1844
+#: contents/ui/config/configAppearance.qml:2091
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2420
 #: contents/ui/ForecastView.qml:1878
 msgid "Temperature"
 msgstr "Sıcaklık"
@@ -5349,7 +5449,7 @@ msgstr "Sıcaklık"
 msgid "Temperature Color"
 msgstr "Sıcaklık Rengi"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2408
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2413
 msgid "Temperature and chance of precip."
 msgstr "Sıcaklık ve yağış olasılığı"
 
@@ -5374,15 +5474,15 @@ msgstr "Sıcaklık rengi:"
 msgid "Temperature first"
 msgstr "Önce sıcaklık"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2212
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2217
 msgid "Temperature high"
 msgstr "En yüksek sıcaklık"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2217
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2222
 msgid "Temperature low"
 msgstr "En düşük sıcaklık"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2205
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2210
 msgid "Temperature low/high"
 msgstr "En düşük/en yüksek sıcaklık"
 
@@ -5407,7 +5507,7 @@ msgstr "Sıcaklık gölgesi:"
 msgid "Temperature:"
 msgstr "Sıcaklık:"
 
-#: contents/ui/DetailsView.qml:1455
+#: contents/ui/DetailsView.qml:1577
 msgid "Tendency: collecting data"
 msgstr "Eğilim: veri toplanıyor"
 
@@ -5489,7 +5589,7 @@ msgstr "Durum simgesi sistem KDE ikon temanıza göre hava durumuna uyum sağlar
 msgid "The geomagnetic (Kp/G) forecast is only available up to 3 days ahead"
 msgstr "Jeomanyetik (Kp/G) tahmini yalnızca 3 gün sonrasına kadar mevcuttur"
 
-#: contents/ui/components/WeatherMapView.qml:1882
+#: contents/ui/components/WeatherMapView.qml:1950
 msgid "The global model, then the finer regional<br>ones drawn over it in this view"
 msgstr "Küresel model, ardından bu görünümde onun üzerine<br>çizilen daha ince bölgesel olanlar"
 
@@ -5521,7 +5621,7 @@ msgstr "Harita yüklenemedi. İnternet bağlantınızı kontrol edin."
 msgid "The map needs QtWebEngine, which is not installed. You can still search for a location above."
 msgstr "Harita, yüklü olmayan QtWebEngine gerektirir. Yine de yukarıdan konum arayabilirsiniz."
 
-#: contents/ui/components/WeatherMapView.qml:1823
+#: contents/ui/components/WeatherMapView.qml:1891
 msgid "The map page needs WebGL, which this graphics setup does not offer."
 msgstr "Harita sayfası WebGL gerektiriyor, bu grafik kurulumu bunu sunmuyor."
 
@@ -5545,7 +5645,7 @@ msgstr "Sol kenarındaki ince düğme onu açar veya daraltır. Sütun haritanı
 msgid "The two clocks: how far back and how far ahead"
 msgstr "İki saat: ne kadar geriye ve ne kadar ileriye"
 
-#: contents/ui/components/WeatherMapView.qml:1822
+#: contents/ui/components/WeatherMapView.qml:1890
 msgid "The weather maps cannot play here"
 msgstr "Hava durumu haritaları burada oynatılamıyor"
 
@@ -5553,11 +5653,11 @@ msgstr "Hava durumu haritaları burada oynatılamıyor"
 msgid "The whiter, the more of the sky is covered. With the three levels ticked you see the model's total cover, without counting twice the clouds over each other."
 msgstr "Ne kadar beyazsa gökyüzünün o kadarı kaplıdır. Üç düzey de işaretliyken modelin toplam örtüsünü görürsünüz, üst üste binen bulutlar iki kez sayılmaz."
 
-#: contents/ui/DetailsView.qml:1458
+#: contents/ui/DetailsView.qml:1580
 msgid "The widget collects pressure readings as it updates; about an hour of readings is needed to work out the trend."
 msgstr "Widget güncellenirken basınç ölçümleri toplar; eğilimi hesaplamak için yaklaşık bir saatlik ölçüm gerekir."
 
-#: contents/ui/components/weathermap/LayerPanel.qml:529
+#: contents/ui/components/weathermap/LayerPanel.qml:552
 msgid "The wind is drawn over the map, so over every layer wherever it is in this list: its place here orders the column of the tab only."
 msgstr "Rüzgar haritanın üzerine çizilir, yani bu listede nerede olursa olsun her katmanın üzerine: buradaki yeri yalnızca sekmenin sütununu sıralar."
 
@@ -5565,7 +5665,7 @@ msgstr "Rüzgar haritanın üzerine çizilir, yani bu listede nerede olursa olsu
 msgid "The workaround script wasn't found on disk. Try toggling the option off and on again."
 msgstr "Geçici çözüm betiği diskte bulunamadı. Seçeneği kapatıp tekrar açmayı deneyin."
 
-#: contents/ui/components/WeatherMapView.qml:860
+#: contents/ui/components/WeatherMapView.qml:928
 msgctxt "color"
 msgid "Theme"
 msgstr "Tema"
@@ -5578,17 +5678,17 @@ msgstr "Tema varsayılanı"
 msgid "There are no saved locations yet. Save a location on the Location page to choose its alert language."
 msgstr "Henüz kayıtlı konum yok. Uyarı dilini seçmek için Konum sayfasında bir konum kaydedin."
 
-#: contents/ui/config/configAppearance.qml:2552
-#: contents/ui/config/configAppearance.qml:2593
+#: contents/ui/config/configAppearance.qml:2553
+#: contents/ui/config/configAppearance.qml:2594
 msgid "These settings only apply when the widget is placed in a panel or the system tray - they have no effect on the desktop."
 msgstr "Bu ayarlar yalnızca widget bir panele veya sistem tepsisine yerleştirildiğinde geçerlidir - masaüstünde hiçbir etkisi yoktur."
 
-#: contents/ui/components/WeatherMapView.qml:856
+#: contents/ui/components/WeatherMapView.qml:924
 msgctxt "isobar lines"
 msgid "Thick"
 msgstr "Kalın"
 
-#: contents/ui/components/WeatherMapView.qml:856
+#: contents/ui/components/WeatherMapView.qml:924
 msgctxt "isobar lines"
 msgid "Thin"
 msgstr "İnce"
@@ -5608,7 +5708,7 @@ msgstr "Bu yıl"
 #: contents/ui/config/configNotifications.qml:84
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:76
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:660
-#: contents/ui/main.qml:2073 contents/ui/main.qml:3413
+#: contents/ui/main.qml:2115 contents/ui/main.qml:3455
 msgid "Thunderstorm"
 msgstr "Gök Gürültülü Fırtına"
 
@@ -5622,7 +5722,7 @@ msgstr "Gök gürültülü fırtına (gece)"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:78
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:662
-#: contents/ui/main.qml:3415
+#: contents/ui/main.qml:3457
 msgid "Thunderstorm with hail"
 msgstr "Dolu ile Gök Gürültülü Fırtına"
 
@@ -5642,7 +5742,7 @@ msgstr "Gök gürültülü fırtına, şiddetli dolu (gündüz)"
 msgid "Thunderstorm, heavy hail (night)"
 msgstr "Gök gürültülü fırtına, şiddetli dolu (gece)"
 
-#: contents/ui/main.qml:3052
+#: contents/ui/main.qml:3094
 msgid "Thunderstorms"
 msgstr "Gök gürültülü fırtınalar"
 
@@ -5651,7 +5751,7 @@ msgid "Tiles"
 msgstr "Karolar"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:146
-#: contents/ui/components/weathermap/LayerPanel.qml:1014
+#: contents/ui/components/weathermap/LayerPanel.qml:1087
 msgid "Time"
 msgstr "Zaman"
 
@@ -5686,14 +5786,14 @@ msgid "To unlock additional map layers (Rain, Clouds, Temperature, Wind, Pressur
 msgstr "Ek harita katmanlarının (Yağmur, Bulutlar, Sıcaklık, Rüzgar, Basınç) kilidini açmak için: 'Sağlayıcı' sekmesinden Uyarlanabilir modu kapatın, hava durumu sağlayıcınız olarak OpenWeatherMap'i seçin ve yukarıya API anahtarınızı girin. Hazır olduğunuzda Uyarlanabilir modu yeniden etkinleştirebilirsiniz."
 
 #: contents/ui/ForecastView.qml:997 contents/ui/ForecastView.qml:1288
-#: contents/ui/ForecastView.qml:1653 contents/ui/main.qml:2847
-#: contents/ui/SimpleView.qml:747 contents/ui/SimpleView.qml:886
+#: contents/ui/ForecastView.qml:1653 contents/ui/main.qml:2889
+#: contents/ui/SimpleView.qml:861 contents/ui/SimpleView.qml:1038
 msgid "Today"
 msgstr "Bugün"
 
-#: contents/ui/config/configAppearance.qml:1908
-#: contents/ui/config/configAppearance.qml:2031
-#: contents/ui/config/configAppearance.qml:2154
+#: contents/ui/config/configAppearance.qml:1909
+#: contents/ui/config/configAppearance.qml:2032
+#: contents/ui/config/configAppearance.qml:2155
 msgid "Today's total precipitation (mm/in)"
 msgstr "Bugünün toplam yağışı (mm/inç)"
 
@@ -5701,7 +5801,7 @@ msgstr "Bugünün toplam yağışı (mm/inç)"
 msgid "Today's weather"
 msgstr "Bugünün hava durumu"
 
-#: contents/ui/main.qml:2961
+#: contents/ui/main.qml:3003
 msgid "Tomorrow"
 msgstr "Yarın"
 
@@ -5717,11 +5817,11 @@ msgstr "Tomorrow.io (Anahtar Gerekli)"
 msgid "Tomorrow.io API Key:"
 msgstr "Tomorrow.io API Anahtarı:"
 
-#: contents/ui/main.qml:2916
+#: contents/ui/main.qml:2958
 msgid "Tonight"
 msgstr "Bu Gece"
 
-#: contents/ui/config/configAppearance.qml:2512
+#: contents/ui/config/configAppearance.qml:2513
 #: contents/ui/config/tabs/ConfigMiscTab.qml:223
 msgid "Tooltip"
 msgstr "Widget önizlemesi"
@@ -5774,7 +5874,7 @@ msgstr "Üst Sol"
 msgid "Top Right"
 msgstr "Üst Sağ"
 
-#: contents/ui/components/WeatherMapView.qml:1230
+#: contents/ui/components/WeatherMapView.qml:1298
 msgctxt "@label total cloud cover"
 msgid "Total"
 msgstr "Toplam"
@@ -5805,33 +5905,37 @@ msgstr "Türkçe"
 msgid "Turn off all three switches above to pick a single standard here instead."
 msgstr "Bunun yerine buradan tek bir standart seçmek için yukarıdaki üç anahtarın hepsini kapatın."
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:736
-msgid "Turn on any combination to show them side by side instead of a single standard below."
-msgstr "Aşağıdaki tek bir standart yerine bunları yan yana göstermek için herhangi bir kombinasyonu açın."
+#: contents/ui/js/airQuality.js:162
+msgid "UK DAQI"
+msgstr ""
 
-#: contents/ui/main.qml:2495
+#: contents/ui/main.qml:2537
 msgctxt "Alert severity"
 msgid "UNKNOWN"
 msgstr "BİLİNMİYOR"
+
+#: contents/ui/js/airQuality.js:165
+msgid "US AQI"
+msgstr ""
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:701
 #: contents/ui/config/tabs/ConfigMiscTab.qml:761
 msgid "US AQI (0-500)"
 msgstr "ABD AQI (0-500)"
 
-#: contents/ui/js/airQuality.js:105
+#: contents/ui/js/airQuality.js:131
 msgid "USG"
 msgstr "USG"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:118
-#: contents/ui/components/WeatherMapView.qml:838
+#: contents/ui/components/WeatherMapView.qml:906
 msgid "UV"
 msgstr "UV"
 
-#: contents/ui/config/configAppearance.qml:1914
-#: contents/ui/config/configAppearance.qml:2037
-#: contents/ui/config/configAppearance.qml:2160 contents/ui/DetailsView.qml:710
-#: contents/ui/SimpleView.qml:442
+#: contents/ui/config/configAppearance.qml:1915
+#: contents/ui/config/configAppearance.qml:2038
+#: contents/ui/config/configAppearance.qml:2161 contents/ui/DetailsView.qml:832
+#: contents/ui/SimpleView.qml:490
 msgid "UV Index"
 msgstr "UV İndeksi"
 
@@ -5840,21 +5944,21 @@ msgid "UV Index:"
 msgstr "UV İndeksi:"
 
 #: contents/ui/config/configNotifications.qml:747
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2034
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2242
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2453
-#: contents/ui/ForecastView.qml:713 contents/ui/main.qml:3202
-#: contents/ui/SimpleView.qml:682
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2039
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2247
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2458
+#: contents/ui/ForecastView.qml:713 contents/ui/main.qml:3244
+#: contents/ui/SimpleView.qml:796
 msgid "UV index"
 msgstr "UV indeksi"
 
-#: contents/ui/main.qml:3198
+#: contents/ui/main.qml:3240
 msgid "UV index will be %1 (%2)"
 msgstr "UV indeksi %1 (%2) olacak"
 
-#: contents/ui/config/configAppearance.qml:1915
-#: contents/ui/config/configAppearance.qml:2038
-#: contents/ui/config/configAppearance.qml:2161
+#: contents/ui/config/configAppearance.qml:1916
+#: contents/ui/config/configAppearance.qml:2039
+#: contents/ui/config/configAppearance.qml:2162
 msgid "Ultraviolet index"
 msgstr "Ultraviyole indeksi"
 
@@ -5863,11 +5967,11 @@ msgstr "Ultraviyole indeksi"
 msgid "Unable to detect location. All methods failed."
 msgstr "Konum algılanamadı. Tüm yöntemler başarısız oldu."
 
-#: contents/ui/js/airQuality.js:106
+#: contents/ui/js/airQuality.js:132
 msgid "Unhealthy"
 msgstr "Sağlıksız"
 
-#: contents/ui/js/airQuality.js:105
+#: contents/ui/js/airQuality.js:131
 msgid "Unhealthy for Sensitive Groups"
 msgstr "Hassas Gruplar İçin Sağlıksız"
 
@@ -5881,7 +5985,7 @@ msgstr "Birimler"
 
 #: contents/ui/config/configLocation.qml:1878
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:663
-#: contents/ui/FullView.qml:464
+#: contents/ui/FullView.qml:554
 msgid "Unknown"
 msgstr "Bilinmeyen"
 
@@ -5889,7 +5993,7 @@ msgstr "Bilinmeyen"
 msgid "Unknown location"
 msgstr "Bilinmeyen konum"
 
-#: contents/ui/FullView.qml:487
+#: contents/ui/FullView.qml:577
 msgid "Unpin widget"
 msgstr "Araç takımını sabitlemekten kaldır"
 
@@ -5897,7 +6001,7 @@ msgstr "Araç takımını sabitlemekten kaldır"
 msgid "Unsettled"
 msgstr "Kararsız"
 
-#: contents/ui/DetailsView.qml:2451
+#: contents/ui/DetailsView.qml:2573
 msgid "Until"
 msgstr "Şuna kadar"
 
@@ -5906,45 +6010,45 @@ msgid "Upcoming (auto)"
 msgstr "Yaklaşan (otomatik)"
 
 #: contents/ui/config/configAppearance.qml:1192
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:533
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:531
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:528
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:526
 msgid "Upcoming (next sunrise or sunset)"
 msgstr "Yaklaşan (bir sonraki gündoğumu veya batımı)"
 
 #: contents/ui/config/configAppearance.qml:1356
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:527
-#: contents/ui/config/subpages/ConfigPanelSubPage.qml:593
-#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:587
+#: contents/ui/config/subpages/ConfigPanelSubPage.qml:588
+#: contents/ui/config/subpages/ConfigTooltipSubPage.qml:582
 msgid "Upcoming rise/set only"
 msgstr "Sadece yaklaşan doğuş/batış"
 
-#: contents/ui/main.qml:2615
+#: contents/ui/main.qml:2657
 msgid "Upcoming: %1"
 msgstr "Yaklaşan: %1"
 
-#: contents/ui/WeatherService.qml:1078
+#: contents/ui/WeatherService.qml:1111
 msgid "Updated %1 day ago"
 msgid_plural "Updated %1 days ago"
 msgstr[0] "%1 gün önce güncellendi"
 msgstr[1] "%1 gün önce güncellendi"
 
-#: contents/ui/WeatherService.qml:1076
+#: contents/ui/WeatherService.qml:1109
 msgid "Updated %1 hour ago"
 msgid_plural "Updated %1 hours ago"
 msgstr[0] "%1 saat önce güncellendi"
 msgstr[1] "%1 saat önce güncellendi"
 
-#: contents/ui/WeatherService.qml:1073
+#: contents/ui/WeatherService.qml:1106
 msgid "Updated %1 minute ago"
 msgid_plural "Updated %1 minutes ago"
 msgstr[0] "%1 dakika önce güncellendi"
 msgstr[1] "%1 dakika önce güncellendi"
 
-#: contents/ui/WeatherService.qml:1071
+#: contents/ui/WeatherService.qml:1104
 msgid "Updated just now"
 msgstr "Az önce güncellendi"
 
-#: contents/ui/FullView.qml:508
+#: contents/ui/FullView.qml:628
 msgid "Updating…"
 msgstr "Güncelleniyor…"
 
@@ -5986,15 +6090,15 @@ msgstr "Kullanılan:"
 msgid "Uses KDE system icons by default. Click the button to customise each item's icon."
 msgstr "Varsayılan olarak KDE sistem simgelerini kullanır. Öğelerin ikonunu özelleştirmek için tıklayın."
 
-#: contents/ui/js/airQuality.js:124
+#: contents/ui/js/airQuality.js:150
 msgid "V.High"
 msgstr "Ç.Yüksek"
 
-#: contents/ui/js/airQuality.js:95
+#: contents/ui/js/airQuality.js:121
 msgid "V.Poor"
 msgstr "Ç.Kötü"
 
-#: contents/ui/js/airQuality.js:107
+#: contents/ui/js/airQuality.js:133
 msgid "V.Unhealthy"
 msgstr "Ç.Sağlıksız"
 
@@ -6003,7 +6107,7 @@ msgid "Values are rounded to whole numbers"
 msgstr "Değerler tam sayıya yuvarlanmıştır"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:106
-#: contents/ui/components/weathermap/LayerPanel.qml:945
+#: contents/ui/components/weathermap/LayerPanel.qml:1018
 msgid "Values on the lines"
 msgstr "Çizgilerdeki değerler"
 
@@ -6011,57 +6115,65 @@ msgstr "Çizgilerdeki değerler"
 msgid "Values show decimal places"
 msgstr "Değerler ondalık kısımları gösterir"
 
+#: contents/ui/components/MapBackgroundChoices.qml:47
+msgid "VersaTiles Muted"
+msgstr ""
+
 #: contents/ui/config/tabs/ConfigPanelTab.qml:214
 msgid "Vertical"
 msgstr "Dikey"
 
-#: contents/ui/js/pollen.js:46 contents/ui/main.qml:1898
-#: contents/ui/main.qml:1939
+#: contents/ui/js/pollen.js:46 contents/ui/main.qml:1939
+#: contents/ui/main.qml:1981
 msgid "Very High"
 msgstr "Çok Yüksek"
 
-#: contents/ui/js/airQuality.js:124
+#: contents/ui/js/airQuality.js:150
 msgid "Very High Risk"
 msgstr "Çok Yüksek Risk"
 
-#: contents/ui/js/airQuality.js:95
+#: contents/ui/js/airQuality.js:121
 msgid "Very Poor"
 msgstr "Çok Kötü"
 
-#: contents/ui/js/airQuality.js:107
+#: contents/ui/js/airQuality.js:133
 msgid "Very Unhealthy"
 msgstr "Çok Sağlıksız"
 
-#: contents/ui/DetailsView.qml:480
+#: contents/ui/DetailsView.qml:602
 msgid "Very deep"
 msgstr "Çok derin"
 
-#: contents/ui/DetailsView.qml:476
+#: contents/ui/DetailsView.qml:598
 msgid "Very high"
 msgstr "Çok yüksek"
 
-#: contents/ui/DetailsView.qml:450
+#: contents/ui/DetailsView.qml:572
 msgid "Very humid"
 msgstr "Çok nemli"
+
+#: contents/ui/js/airQuality.js:172
+msgid "Vietnam AQI"
+msgstr ""
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:654
 msgid "Violent rain showers"
 msgstr "Şiddetli sağanak yağmur"
 
-#: contents/ui/DetailsView.qml:522
+#: contents/ui/DetailsView.qml:644
 msgid "Violent storm"
 msgstr "Şiddetli fırtına"
 
-#: contents/ui/config/configAppearance.qml:2009
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2039
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2254
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2465
-#: contents/ui/DetailsView.qml:705 contents/ui/ForecastView.qml:737
-#: contents/ui/SimpleView.qml:439 contents/ui/SimpleView.qml:691
+#: contents/ui/config/configAppearance.qml:2010
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2044
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2259
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2470
+#: contents/ui/DetailsView.qml:827 contents/ui/ForecastView.qml:737
+#: contents/ui/SimpleView.qml:487 contents/ui/SimpleView.qml:805
 msgid "Visibility"
 msgstr "Görüş"
 
-#: contents/ui/config/configAppearance.qml:2010
+#: contents/ui/config/configAppearance.qml:2011
 msgid "Visibility distance"
 msgstr "Görüş mesafesi"
 
@@ -6081,25 +6193,25 @@ msgstr "Visual Crossing (Anahtar Gerekli)"
 msgid "Visual Crossing API Key:"
 msgstr "Visual Crossing API Anahtarı:"
 
-#: contents/ui/components/WeatherMapView.qml:589
+#: contents/ui/components/WeatherMapView.qml:657
 #: contents/ui/config/tabs/ConfigRadarTab.qml:86
 msgid "Vivid"
 msgstr "Canlı"
 
-#: contents/ui/components/WeatherMapView.qml:1219
+#: contents/ui/components/WeatherMapView.qml:1287
 #: contents/ui/HistoryView.qml:191
 msgid "W"
 msgstr "B"
 
-#: contents/ui/main.qml:3640
+#: contents/ui/main.qml:3681
 msgid "Waning Crescent"
 msgstr "Küçülen Hilal"
 
-#: contents/ui/main.qml:3636
+#: contents/ui/main.qml:3677
 msgid "Waning Gibbous"
 msgstr "Küçülen Şişkin Ay"
 
-#: contents/ui/DetailsView.qml:488
+#: contents/ui/DetailsView.qml:610
 msgid "Warm"
 msgstr "Ilık"
 
@@ -6107,15 +6219,15 @@ msgstr "Ilık"
 msgid "Warmest day"
 msgstr "En sıcak gün"
 
-#: contents/ui/DetailsView.qml:2842
+#: contents/ui/DetailsView.qml:2964
 msgid "Warning"
 msgstr "Uyarı"
 
-#: contents/ui/main.qml:3628
+#: contents/ui/main.qml:3669
 msgid "Waxing Crescent"
 msgstr "Büyüyen Hilal"
 
-#: contents/ui/main.qml:3632
+#: contents/ui/main.qml:3673
 msgid "Waxing Gibbous"
 msgstr "Büyüyen Şişkin Ay"
 
@@ -6135,7 +6247,7 @@ msgstr "Hava Durumu Uyarıları"
 msgid "Weather Alerts Provider"
 msgstr "Hava Durumu Uyarı Sağlayıcısı"
 
-#: contents/ui/components/WeatherMapView.qml:1534
+#: contents/ui/components/WeatherMapView.qml:1602
 msgid "Weather Map"
 msgstr "Hava Durumu Haritası"
 
@@ -6164,18 +6276,18 @@ msgstr "Hava Durumu Sağlayıcısı"
 msgid "Weather Widget"
 msgstr "Hava Durumu Widget"
 
-#: contents/ui/main.qml:2511 contents/ui/main.qml:2602
+#: contents/ui/main.qml:2553 contents/ui/main.qml:2644
 msgid "Weather alert"
 msgstr "Hava durumu uyarısı"
 
-#: contents/ui/config/configAppearance.qml:1943
-#: contents/ui/config/configAppearance.qml:2066
-#: contents/ui/config/configAppearance.qml:2189
+#: contents/ui/config/configAppearance.qml:1944
+#: contents/ui/config/configAppearance.qml:2067
+#: contents/ui/config/configAppearance.qml:2190
 #: contents/ui/config/configNotifications.qml:342
 msgid "Weather alerts"
 msgstr "Hava durumu uyarıları"
 
-#: contents/ui/config/configAppearance.qml:2098
+#: contents/ui/config/configAppearance.qml:2099
 msgid "Weather condition text"
 msgstr "Hava durumu metni"
 
@@ -6183,7 +6295,7 @@ msgstr "Hava durumu metni"
 msgid "Weather history is unavailable (HTTP %1)."
 msgstr "Hava durumu geçmişi kullanılamıyor (HTTP %1)."
 
-#: contents/ui/config/configAppearance.qml:1837
+#: contents/ui/config/configAppearance.qml:1838
 msgid "Weather icon + condition text"
 msgstr "Hava durumu simgesi + durum metni"
 
@@ -6199,7 +6311,7 @@ msgstr "Hava durumu simge teması:"
 msgid "Weather maps"
 msgstr "Hava durumu haritaları"
 
-#: contents/ui/WeatherService.qml:1143
+#: contents/ui/WeatherService.qml:1176
 msgid "Weather provider:"
 msgstr "Hava durumu sağlayıcısı:"
 
@@ -6243,7 +6355,7 @@ msgstr "Weatherbit API Anahtarı:"
 msgid "WebP or PNG, 256 or 512 px. The satellite follows them too."
 msgstr "WebP veya PNG, 256 veya 512 px. Uydu da bunları izler."
 
-#: contents/ui/DetailsView.qml:2510 contents/ui/SimpleView.qml:180
+#: contents/ui/DetailsView.qml:2632 contents/ui/SimpleView.qml:228
 msgid "Website"
 msgstr "Web Sitesi"
 
@@ -6251,8 +6363,8 @@ msgstr "Web Sitesi"
 msgid "Welsh"
 msgstr "Galce"
 
-#: contents/ui/components/WeatherMapView.qml:836
-#: contents/ui/components/WeatherMapView.qml:1223
+#: contents/ui/components/WeatherMapView.qml:904
+#: contents/ui/components/WeatherMapView.qml:1291
 msgid "Wet snow"
 msgstr "Islak kar"
 
@@ -6272,17 +6384,17 @@ msgstr "Hava durumu radarlarının düşen olarak gördükleri, LibreWXR'den. Ş
 msgid "Wheel"
 msgstr "Tekerlek"
 
-#: contents/ui/components/WeatherMapView.qml:860
+#: contents/ui/components/WeatherMapView.qml:928
 msgctxt "color"
 msgid "White"
 msgstr "Beyaz"
 
-#: contents/ui/config/configAppearance.qml:2508
+#: contents/ui/config/configAppearance.qml:2509
 #: contents/ui/config/tabs/ConfigMiscTab.qml:213
 msgid "Widget"
 msgstr "Widget"
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:1331
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:1336
 msgid "Widget Size"
 msgstr "Araç Takımı Boyutu"
 
@@ -6298,30 +6410,30 @@ msgstr "Widget › Detaylar › Simge teması"
 msgid "Widget › General › Weather icon theme"
 msgstr "Widget › Genel › Hava durumu simge teması"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:840
+#: contents/ui/components/weathermap/LayerPanel.qml:913
 msgid "Width"
 msgstr "Genişlik"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:88
-#: contents/ui/components/weathermap/LayerPanel.qml:866
+#: contents/ui/components/weathermap/LayerPanel.qml:939
 msgid "Width of the bands"
 msgstr "Bantların genişliği"
 
 #: contents/ui/components/RadarWebEngineView.qml:159
 #: contents/ui/components/weathermap/HelpPanel.qml:81
-#: contents/ui/components/weathermap/LayerPanel.qml:511
-#: contents/ui/components/weathermap/LayerPanel.qml:807
+#: contents/ui/components/weathermap/LayerPanel.qml:534
+#: contents/ui/components/weathermap/LayerPanel.qml:880
 #: contents/ui/components/weathermap/LoadBox.qml:35
-#: contents/ui/config/configAppearance.qml:1857
-#: contents/ui/config/configAppearance.qml:1988
-#: contents/ui/config/configAppearance.qml:2111
+#: contents/ui/config/configAppearance.qml:1858
+#: contents/ui/config/configAppearance.qml:1989
+#: contents/ui/config/configAppearance.qml:2112
 #: contents/ui/config/configNotifications.qml:76
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2019
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2224
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:2435
-#: contents/ui/DetailsView.qml:702 contents/ui/ForecastView.qml:666
-#: contents/ui/HistoryView.qml:337 contents/ui/main.qml:2065
-#: contents/ui/SimpleView.qml:648
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2024
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2229
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:2440
+#: contents/ui/DetailsView.qml:824 contents/ui/ForecastView.qml:666
+#: contents/ui/HistoryView.qml:337 contents/ui/main.qml:2107
+#: contents/ui/SimpleView.qml:762
 msgid "Wind"
 msgstr "Rüzgar"
 
@@ -6343,12 +6455,12 @@ msgstr "Rüzgar rengi"
 msgid "Wind palette:"
 msgstr "Rüzgar paleti:"
 
-#: contents/ui/config/configAppearance.qml:1989
-#: contents/ui/config/configAppearance.qml:2112
+#: contents/ui/config/configAppearance.qml:1990
+#: contents/ui/config/configAppearance.qml:2113
 msgid "Wind speed + direction"
 msgstr "Rüzgar hızı + yön"
 
-#: contents/ui/config/configAppearance.qml:1858
+#: contents/ui/config/configAppearance.qml:1859
 msgid "Wind speed and direction"
 msgstr "Rüzgar hızı ve yön"
 
@@ -6369,22 +6481,22 @@ msgid "Wrap to next line"
 msgstr "Sonraki satıra sar"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:815
-#: contents/ui/DetailsView.qml:2187
+#: contents/ui/DetailsView.qml:2309
 msgid "X-ray Flare Class"
 msgstr "X-ışını Parlama Sınıfı"
 
 #: contents/ui/config/configNotifications.qml:366
 #: contents/ui/config/configNotifications.qml:415
-#: contents/ui/DetailsView.qml:2830
+#: contents/ui/DetailsView.qml:2952
 msgid "Yellow"
 msgstr "Sarı"
 
-#: contents/ui/components/WeatherMapView.qml:860
+#: contents/ui/components/WeatherMapView.qml:928
 msgctxt "color"
 msgid "Yellow"
 msgstr "Sarı"
 
-#: contents/ui/DetailsView.qml:2836
+#: contents/ui/DetailsView.qml:2958
 msgid "Yellow warning"
 msgstr "Sarı uyarı"
 
@@ -6410,7 +6522,7 @@ msgid "You selected <b>%1</b>. Apply it to every icon theme setting where it is 
 msgstr "<b>%1</b> seçtiniz. Kullanılabildiği her simge teması ayarına uygulansın mı?"
 
 #: contents/ui/components/LocationMapPickerView.qml:55
-#: contents/ui/components/WeatherMapView.qml:1210
+#: contents/ui/components/WeatherMapView.qml:1278
 #: contents/ui/ForecastView.qml:1052 contents/ui/ForecastView.qml:1827
 #: contents/ui/HistoryView.qml:969
 msgid "Zoom in"
@@ -6422,7 +6534,7 @@ msgid "Zoom in (or double-click the graph, or hold Ctrl and scroll the mouse whe
 msgstr "Yakınlaştır (veya grafiğe çift tıklayın ya da Ctrl basılı tutup fare tekerleğini kaydırın)"
 
 #: contents/ui/components/LocationMapPickerView.qml:55
-#: contents/ui/components/WeatherMapView.qml:1211
+#: contents/ui/components/WeatherMapView.qml:1279
 #: contents/ui/ForecastView.qml:1042 contents/ui/ForecastView.qml:1043
 #: contents/ui/ForecastView.qml:1817 contents/ui/ForecastView.qml:1818
 #: contents/ui/HistoryView.qml:959 contents/ui/HistoryView.qml:960
@@ -6433,11 +6545,11 @@ msgstr "Uzaklaştır"
 msgid "a click or a drag shows the picture under the pointer, and pauses."
 msgstr "tıklama veya sürükleme, imlecin altındaki görüntüyü gösterir ve duraklatır."
 
-#: contents/ui/main.qml:3166
+#: contents/ui/main.qml:3208
 msgid "a decrease from yesterday"
 msgstr "düne göre bir düşüş"
 
-#: contents/ui/main.qml:2894
+#: contents/ui/main.qml:2936
 msgid "a few clouds"
 msgstr "az bulutlu"
 
@@ -6473,11 +6585,11 @@ msgstr "6 km üzeri: ince buz perdeleri, güneş hâlâ geçer."
 msgid "already set"
 msgstr "zaten ayarlı"
 
-#: contents/ui/main.qml:3164
+#: contents/ui/main.qml:3206
 msgid "an increase from yesterday"
 msgstr "düne göre bir artış"
 
-#: contents/ui/SimpleView.qml:205
+#: contents/ui/SimpleView.qml:253
 msgid "and %1 more alert"
 msgid_plural "and %1 more alerts"
 msgstr[0] "ve %1 uyarı daha"
@@ -6496,7 +6608,7 @@ msgstr "ortalama"
 msgid "back to now."
 msgstr "şimdiye dön."
 
-#: contents/ui/main.qml:2895
+#: contents/ui/main.qml:2937
 msgid "clear skies"
 msgstr "açık gökyüzü"
 
@@ -6504,15 +6616,15 @@ msgstr "açık gökyüzü"
 msgid "closes this panel, then leaves full screen."
 msgstr "bu paneli kapatır, ardından tam ekrandan çıkar."
 
-#: contents/ui/main.qml:2892
+#: contents/ui/main.qml:2934
 msgid "cloudy skies"
 msgstr "bulutlu gökyüzü"
 
-#: contents/ui/main.qml:1984
+#: contents/ui/main.qml:2026
 msgid "cm"
 msgstr "cm"
 
-#: contents/ui/main.qml:2886
+#: contents/ui/main.qml:2928
 msgid "drizzle"
 msgstr "çisenti"
 
@@ -6520,7 +6632,7 @@ msgstr "çisenti"
 msgid "e.g. Sofia, Bulgaria"
 msgstr "örn. İstanbul, Türkiye"
 
-#: contents/ui/main.qml:3179 contents/ui/main.qml:3229
+#: contents/ui/main.qml:3221 contents/ui/main.qml:3271
 msgid "extreme"
 msgstr "aşırı"
 
@@ -6528,15 +6640,15 @@ msgstr "aşırı"
 msgid "feet"
 msgstr "fit"
 
-#: contents/ui/main.qml:2888
+#: contents/ui/main.qml:2930
 msgid "fog"
 msgstr "sis"
 
-#: contents/ui/main.qml:2882
+#: contents/ui/main.qml:2924
 msgid "freezing rain"
 msgstr "dondurucu yağmur"
 
-#: contents/ui/main.qml:2437
+#: contents/ui/main.qml:2479
 msgid "from %1"
 msgstr "başlangıç: %1"
 
@@ -6548,7 +6660,7 @@ msgstr "ft"
 msgid "full screen on or off."
 msgstr "tam ekranı açar veya kapatır."
 
-#: contents/ui/DetailsView.qml:1845 contents/ui/DetailsView.qml:1931
+#: contents/ui/DetailsView.qml:1967 contents/ui/DetailsView.qml:2053
 msgid "grains/m³"
 msgstr "tane/m³"
 
@@ -6561,7 +6673,7 @@ msgstr "sa"
 msgid "hPa"
 msgstr "hPa"
 
-#: contents/ui/main.qml:3176
+#: contents/ui/main.qml:3218
 msgid "high"
 msgstr "yüksek"
 
@@ -6577,15 +6689,15 @@ msgstr "her renk bandının kaç dereceyi kapsadığı."
 msgid "how the rain moves now. They are the same on every picture: they are not the wind of the time shown."
 msgstr "yağmurun şu anda nasıl hareket ettiği. Her görüntüde aynıdırlar: gösterilen zamanın rüzgarı değildirler."
 
-#: contents/ui/main.qml:1850 contents/ui/main.qml:1983
+#: contents/ui/main.qml:1891 contents/ui/main.qml:2025
 msgid "in"
 msgstr "inç"
 
-#: contents/ui/main.qml:3058
+#: contents/ui/main.qml:3100
 msgid "in the next few hours"
 msgstr "önümüzdeki birkaç saat içinde"
 
-#: contents/ui/components/RadarWebEngineView.qml:890 contents/ui/main.qml:1840
+#: contents/ui/components/RadarWebEngineView.qml:890 contents/ui/main.qml:1881
 msgid "in/h"
 msgstr "inç/sa"
 
@@ -6606,28 +6718,28 @@ msgstr "seçenekleri de."
 msgid "its options, at the left of the icon."
 msgstr "seçenekleri, simgenin solunda."
 
-#: contents/ui/main.qml:1861 contents/ui/SimpleView.qml:458
+#: contents/ui/main.qml:1902 contents/ui/SimpleView.qml:519
 #: contents/ui/TooltipContent.qml:469
 msgid "km"
 msgstr "km"
 
 #: contents/ui/components/RadarWebEngineView.qml:895
-#: contents/ui/components/WeatherMapView.qml:129
-#: contents/ui/components/WeatherMapView.qml:133
+#: contents/ui/components/WeatherMapView.qml:131
+#: contents/ui/components/WeatherMapView.qml:135
 #: contents/ui/config/tabs/ConfigMiscTab.qml:607 contents/ui/js/weather.js:588
 msgid "km/h"
 msgstr "km/sa"
 
-#: contents/ui/DetailsView.qml:2139
+#: contents/ui/DetailsView.qml:2261
 msgid "km/s"
 msgstr "km/sn"
 
 #: contents/ui/components/RadarWebEngineView.qml:896
-#: contents/ui/components/WeatherMapView.qml:131 contents/ui/js/weather.js:587
+#: contents/ui/components/WeatherMapView.qml:133 contents/ui/js/weather.js:587
 msgid "kn"
 msgstr "kn"
 
-#: contents/ui/DetailsView.qml:3566
+#: contents/ui/DetailsView.qml:3688
 msgid "left"
 msgstr "sol"
 
@@ -6635,7 +6747,7 @@ msgstr "sol"
 msgid "lists the days of the range. The mouse wheel over the date goes to the next or previous day."
 msgstr "aralığın günlerini listeler. Tarih üzerinde fare tekerleği bir sonraki veya önceki güne gider."
 
-#: contents/ui/main.qml:3172
+#: contents/ui/main.qml:3214
 msgid "low"
 msgstr "düşük"
 
@@ -6644,7 +6756,7 @@ msgid "m"
 msgstr "m"
 
 #: contents/ui/components/RadarWebEngineView.qml:897
-#: contents/ui/components/WeatherMapView.qml:130
+#: contents/ui/components/WeatherMapView.qml:132
 #: contents/ui/config/tabs/ConfigMiscTab.qml:615 contents/ui/js/weather.js:586
 msgid "m/s"
 msgstr "m/sn"
@@ -6657,15 +6769,15 @@ msgstr "met.no (ücretsiz)"
 msgid "meters"
 msgstr "metre"
 
-#: contents/ui/js/airQuality.js:283
+#: contents/ui/js/airQuality.js:348
 msgid "mg/m³"
 msgstr "mg/m³"
 
-#: contents/ui/main.qml:1860
+#: contents/ui/main.qml:1901
 msgid "mi"
 msgstr "mil"
 
-#: contents/ui/main.qml:3221
+#: contents/ui/main.qml:3263
 msgid "minor"
 msgstr "hafif"
 
@@ -6674,11 +6786,11 @@ msgstr "hafif"
 msgid "minutes"
 msgstr "dakikalar"
 
-#: contents/ui/main.qml:1851
+#: contents/ui/main.qml:1892
 msgid "mm"
 msgstr "mm"
 
-#: contents/ui/components/RadarWebEngineView.qml:890 contents/ui/main.qml:1841
+#: contents/ui/components/RadarWebEngineView.qml:890 contents/ui/main.qml:1882
 msgid "mm/h"
 msgstr "mm/sa"
 
@@ -6687,12 +6799,12 @@ msgstr "mm/sa"
 msgid "mmHg"
 msgstr "mmHg"
 
-#: contents/ui/main.qml:3174 contents/ui/main.qml:3223
+#: contents/ui/main.qml:3216 contents/ui/main.qml:3265
 msgid "moderate"
 msgstr "orta"
 
 #: contents/ui/components/RadarWebEngineView.qml:894
-#: contents/ui/components/WeatherMapView.qml:132
+#: contents/ui/components/WeatherMapView.qml:134
 #: contents/ui/config/tabs/ConfigMiscTab.qml:611 contents/ui/js/weather.js:585
 msgid "mph"
 msgstr "mil/sa"
@@ -6729,7 +6841,7 @@ msgstr "zaman çubuğunun düğmeleri gibi bir adım geri veya ileri."
 msgid "opens the list of choices. It also gives the range of the radar or of the satellite, which stays when another layer is switched on."
 msgstr "seçenek listesini açar. Ayrıca radarın veya uydunun aralığını verir; bu, başka bir katman açıldığında da kalır."
 
-#: contents/ui/main.qml:2890
+#: contents/ui/main.qml:2932
 msgid "overcast skies"
 msgstr "kapalı gökyüzü"
 
@@ -6751,11 +6863,11 @@ msgstr "pks yükseklik"
 msgid "px width"
 msgstr "pks genişlik"
 
-#: contents/ui/main.qml:3219
+#: contents/ui/main.qml:3261
 msgid "quiet"
 msgstr "sakin"
 
-#: contents/ui/main.qml:2884
+#: contents/ui/main.qml:2926
 msgid "rain"
 msgstr "yağmur"
 
@@ -6771,15 +6883,15 @@ msgstr "sütunu kaydırır."
 msgid "selected here"
 msgstr "burada seçildi"
 
-#: contents/ui/main.qml:3227
+#: contents/ui/main.qml:3269
 msgid "severe"
 msgstr "şiddetli"
 
-#: contents/ui/main.qml:2880
+#: contents/ui/main.qml:2922
 msgid "showers"
 msgstr "sağanak"
 
-#: contents/ui/main.qml:2872
+#: contents/ui/main.qml:2914
 msgid "showers and thunderstorms"
 msgstr "sağanak ve gök gürültülü fırtınalar"
 
@@ -6788,11 +6900,11 @@ msgctxt "@info a layer of the map is shown now"
 msgid "shown"
 msgstr "gösterilen"
 
-#: contents/ui/main.qml:3167
+#: contents/ui/main.qml:3209
 msgid "similar to yesterday"
 msgstr "düne benzer"
 
-#: contents/ui/main.qml:2878
+#: contents/ui/main.qml:2920
 msgid "snow"
 msgstr "kar"
 
@@ -6800,7 +6912,7 @@ msgstr "kar"
 msgid "snow in colors of its own."
 msgstr "karı kendi renkleriyle."
 
-#: contents/ui/main.qml:2876
+#: contents/ui/main.qml:2918
 msgid "snow showers"
 msgstr "kar sağanağı"
 
@@ -6808,7 +6920,7 @@ msgstr "kar sağanağı"
 msgid "softens the edges of the rain."
 msgstr "yağmurun kenarlarını yumuşatır."
 
-#: contents/ui/main.qml:3225
+#: contents/ui/main.qml:3267
 msgid "strong"
 msgstr "güçlü"
 
@@ -6945,19 +7057,19 @@ msgstr "hissettiğiniz rüzgar, yer şekilleriyle biçimlenmiş."
 msgid "thin, normal or thick."
 msgstr "ince, normal veya kalın."
 
-#: contents/ui/main.qml:3063
+#: contents/ui/main.qml:3105
 msgid "this afternoon"
 msgstr "bu öğleden sonra"
 
-#: contents/ui/main.qml:3061
+#: contents/ui/main.qml:3103
 msgid "this morning"
 msgstr "bu sabah"
 
-#: contents/ui/main.qml:2874
+#: contents/ui/main.qml:2916
 msgid "thunderstorms"
 msgstr "gök gürültülü fırtınalar"
 
-#: contents/ui/main.qml:3064
+#: contents/ui/main.qml:3106
 msgid "tonight"
 msgstr "bu gece"
 
@@ -6965,11 +7077,11 @@ msgstr "bu gece"
 msgid "under about 2 km: grey days, fog, drizzle."
 msgstr "yaklaşık 2 km altı: gri günler, sis, çisenti."
 
-#: contents/ui/main.qml:2439
+#: contents/ui/main.qml:2481
 msgid "until %1"
 msgstr "bitiş: %1"
 
-#: contents/ui/DetailsView.qml:3563
+#: contents/ui/DetailsView.qml:3685
 msgid "until dawn"
 msgstr "şafağa kadar"
 
@@ -6977,7 +7089,7 @@ msgstr "şafağa kadar"
 msgid "up to"
 msgstr "şuna kadar"
 
-#: contents/ui/main.qml:3178
+#: contents/ui/main.qml:3220
 msgid "very high"
 msgstr "çok yüksek"
 
@@ -6985,8 +7097,8 @@ msgstr "çok yüksek"
 msgid "will be changed"
 msgstr "değiştirilecek"
 
-#: contents/ui/main.qml:2447 contents/ui/main.qml:2845
-#: contents/ui/main.qml:2959
+#: contents/ui/main.qml:2489 contents/ui/main.qml:2887
+#: contents/ui/main.qml:3001
 msgid "your location"
 msgstr "konumunuz"
 
@@ -6994,20 +7106,31 @@ msgstr "konumunuz"
 msgid "zoom in or out."
 msgstr "yakınlaştırır veya uzaklaştırır."
 
-#: contents/ui/js/airQuality.js:284
+#: contents/ui/js/airQuality.js:349
 msgid "µg/m³"
 msgstr "µg/m³"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:826
+#: contents/ui/components/weathermap/LayerPanel.qml:899
 msgid "×%1"
 msgstr "×%1"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:592
+#: contents/ui/components/weathermap/LayerPanel.qml:687
+msgctxt "Moon size, as a multiple of the real Moon's"
+msgid "×%1"
+msgstr ""
+
+#: contents/ui/components/weathermap/LayerPanel.qml:615
 msgctxt "coasts and borders width, as a multiple"
 msgid "×%1"
 msgstr "×%1"
 
-#: contents/ui/components/weathermap/LayerPanel.qml:635
+#: contents/ui/components/weathermap/LayerPanel.qml:708
 msgctxt "night lights density, as a multiple"
 msgid "×%1"
 msgstr "×%1"
+
+#~ msgid "Automatic uses US AQI worldwide, switching to European CAQI or Canadian AQHI based on your location's country."
+#~ msgstr "Otomatik mod dünya çapında ABD AQI kullanır; konumunuzun ülkesine göre Avrupa CAQI veya Kanada AQHI'ye geçiş yapar."
+
+#~ msgid "Turn on any combination to show them side by side instead of a single standard below."
+#~ msgstr "Aşağıdaki tek bir standart yerine bunları yan yana göstermek için herhangi bir kombinasyonu açın."

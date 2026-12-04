@@ -4,7 +4,7 @@
 var config = {
   apiFixed: API_BASE,
   strings: STRINGS,
-  view: { lat: LAT, lon: LON, zoom: INIT_ZOOM, maxZoom: 12 },
+  view: { lat: LAT, lon: LON, zoom: INIT_ZOOM, maxZoom: 13 },
   layerMode: ACTIVE_LAYER,                      // 'radar' | 'satellite' | 'both'
   colorScheme: CURRENT_COLOR,                   // clamped 0..12
   cells: CELLS_INIT,                            // 'light' | 'dark' | '' (URL)
@@ -306,6 +306,11 @@ window.setMapLinesWidth = function (f) {
   if (_widgetAdapter.setLinesWidth) _widgetAdapter.setLinesWidth(f);
 };
 
+// The names of the big cities over the color layers, from the widget's setting.
+window.setMapCities = function (on) {
+  if (_widgetAdapter.setCitiesShown) _widgetAdapter.setCitiesShown(!!on);
+};
+
 // The stars, the Sun and the Moon around the globe, from the widget's setting.
 window.setGlobeSky = function (on) {
   if (_widgetAdapter.setSkyShown) _widgetAdapter.setSkyShown(!!on);
@@ -586,6 +591,13 @@ function animFineMoved() {
   var ids = animPickFines();
   if (ids.join() === animFineModels.join()) return;
   animSetFines(ids);
+}
+
+// A regional model left out (its newest run too old, its files or its
+// grid unreadable: WidgetModels.drop): the view picks again without it,
+// so the next models, or the global one alone, take its place.
+if (typeof WidgetModels !== 'undefined' && WidgetModels.onDrop) {
+  WidgetModels.onDrop(function () { setTimeout(animFineMoved, 0); });
 }
 
 function animSetFines(ids) {

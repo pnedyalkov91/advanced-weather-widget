@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright 2026 rcspam
+  SPDX-License-Identifier: GPL-2.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <g fill="none" stroke="#232629" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="1.5" y="2.5" width="13" height="11" rx="1"/>
+    <polyline points="4,10.5 6.5,7.5 9,9 12,5.5"/>
+  </g>
+</svg>

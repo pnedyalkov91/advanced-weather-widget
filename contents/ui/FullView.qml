@@ -90,7 +90,7 @@ Rectangle {
     readonly property string _fvFeelsLike: weatherRoot ? i18n("Feels like: %1", weatherRoot.tempValue(weatherRoot.apparentC)) : ""
     readonly property string _fvHigh: (weatherRoot && weatherRoot.dailyData && weatherRoot.dailyData.length > 0) ? weatherRoot.tempValue(weatherRoot.dailyData[0].maxC) : "--"
     readonly property string _fvLow: (weatherRoot && weatherRoot.dailyData && weatherRoot.dailyData.length > 0) ? weatherRoot.tempValue(weatherRoot.dailyData[0].minC) : "--"
-    readonly property var _fvCondIcon: weatherRoot ? fullView.resolveConditionIcon(weatherRoot.weatherCode, weatherRoot.isNightTime(), 32) : null
+    readonly property var _fvCondIcon: weatherRoot ? fullView.resolveConditionIcon(weatherRoot.weatherCode, weatherRoot.isNightTime(), 128) : null
 
     // Per-tab visibility flags (all visible by default).
     // widgetVisibleTabs is a semicolon-separated list ("details;forecast;radar;history").
@@ -199,8 +199,81 @@ Rectangle {
     readonly property bool _hdrShowPin: Plasmoid.configuration.headerShowPinButton !== false && !inSystemTray && Plasmoid.formFactor !== 0
     readonly property bool _hdrShowDetect: Plasmoid.configuration.headerShowDetectButton !== false && !inSystemTray
     readonly property bool _hdrShowRefresh: Plasmoid.configuration.headerShowRefreshButton !== false && !inSystemTray
+    readonly property bool _hdrShowLayout: Plasmoid.configuration.headerShowLayoutButton !== false && !inSystemTray
+    // ── Popup size per layout mode ───────────────────────────────────
+    // Plasma keeps one popup size for the applet. The two layouts need
+    // different room, so each one keeps its own size: saved while the user
+    // resizes, put back when the mode changes and when the popup opens.
+    // Only for the panel popup: on the desktop or in the system tray the
+    // window is not ours to resize.
+    readonly property bool _ownsPopupWindow: !inSystemTray && (Plasmoid.formFactor === 2 || Plasmoid.formFactor === 3)  // Horizontal, Vertical panel
+    readonly property var _popupWindow: _ownsPopupWindow ? fullView.Window.window : null
+
+    function _popupSizeKey(simple) {
+        return simple ? "widgetPopupSizeSimple" : "widgetPopupSizeAdvanced";
+    }
+    function _savePopupSize(simple) {
+        var w = fullView._popupWindow;
+        if (!w || !w.visible || w.width <= 0 || w.height <= 0)
+            return;
+        Plasmoid.configuration[_popupSizeKey(simple)] = Math.round(w.width) + "x" + Math.round(w.height);
+    }
+    function _applyPopupSize() {
+        var w = fullView._popupWindow;
+        if (!w)
+            return;
+        var m = /^(\d+)x(\d+)$/.exec(String(Plasmoid.configuration[_popupSizeKey(isSimpleMode)] || ""));
+        if (!m)
+            return;
+        var pw = parseInt(m[1], 10), ph = parseInt(m[2], 10);
+        if (pw !== w.width)
+            w.width = pw;
+        if (ph !== w.height)
+            w.height = ph;
+    }
+    // Header button and the Plasma action both come through here, so the
+    // size of the mode being left is saved before the layout changes it.
+    function switchLayoutMode() {
+        _popupSizeSaveTimer.stop();
+        _savePopupSize(isSimpleMode);
+        Plasmoid.configuration.widgetLayoutMode = isSimpleMode ? "advanced" : "simple";
+    }
+    onIsSimpleModeChanged: {
+        _popupSizeSaveTimer.stop();
+        Qt.callLater(_applyPopupSize);
+    }
+
+    Timer {
+        id: _popupSizeSaveTimer
+        interval: 600
+        onTriggered: fullView._savePopupSize(fullView.isSimpleMode)
+    }
+    Connections {
+        target: fullView._popupWindow
+        ignoreUnknownSignals: true
+        function onWidthChanged() {
+            _popupSizeSaveTimer.restart();
+        }
+        function onHeightChanged() {
+            _popupSizeSaveTimer.restart();
+        }
+    }
+    Connections {
+        target: fullView.weatherRoot
+        ignoreUnknownSignals: true
+        function onExpandedChanged() {
+            if (fullView.weatherRoot.expanded)
+                Qt.callLater(fullView._applyPopupSize);
+        }
+    }
+
     readonly property bool _hdrShowUpdating: !inSystemTray && !!weatherRoot && weatherRoot.loading === true
-    readonly property bool _headerHasContent: _hdrShowLocation || _hdrShowDateTime || _hdrShowSwitcher || _hdrShowPin || _hdrShowDetect || _hdrShowRefresh || _hdrShowUpdating
+    // Expand / collapse all cards: only on the Details tab of the Advanced layout,
+    // and only while the (lazily-built) Details view has expandable cards.
+    readonly property var _detailsView: detailsLoader.item
+    readonly property bool _hdrShowToggleAll: Plasmoid.configuration.headerShowExpandAllButton !== false && !isSimpleMode && showDetailsTab && activeTab === 0 && !!_detailsView && _detailsView.canToggleAll === true
+    readonly property bool _detailsAllExpanded: !!_detailsView && _detailsView.allExpanded === true
+    readonly property bool _headerHasContent: _hdrShowLocation || _hdrShowDateTime || _hdrShowSwitcher || _hdrShowToggleAll || _hdrShowPin || _hdrShowDetect || _hdrShowRefresh || _hdrShowLayout || _hdrShowUpdating
 
     // Whether not-currently-shown tabs stay instantiated. True while the
     // popup is open and always on the desktop (Planar), which has no popup.
@@ -425,6 +498,23 @@ Rectangle {
                 visible: !headerLocationLabel.visible && !headerDateTimeLabel.visible
             }
 
+            // ── Expand / collapse all Details cards ───────────────────────
+            // Leftmost of the buttons, so it appearing / disappearing on tab
+            // change does not move the ones that are always there.
+            ToolButton {
+                id: toggleAllCardsBtn
+                icon.name: fullView._detailsAllExpanded ? "arrow-up-double" : "arrow-down-double"
+                flat: true
+                display: AbstractButton.IconOnly
+                width: 22
+                height: 22
+                visible: fullView._hdrShowToggleAll
+                ToolTip.visible: hovered
+                ToolTip.text: fullView._detailsAllExpanded ? i18n("Collapse all cards") : i18n("Expand all cards")
+                onClicked: if (fullView._detailsView)
+                    fullView._detailsView.toggleAllExpanded()
+            }
+
             // ── Location switcher dropdown ────────────────────────────────
             ToolButton {
                 id: locationSwitcherBtn
@@ -501,6 +591,36 @@ Rectangle {
                 ToolTip.text: i18n("Detect / change location…")
                 onClicked: if (weatherRoot)
                     weatherRoot.openLocationSettings()
+            }
+
+            // Toggles the popup between the simple and the advanced layout
+            // (same setting as Widget > General > Layout mode).
+            ToolButton {
+                flat: true
+                display: AbstractButton.IconOnly
+                // Drawn for the widget: three columns = simple view, framed curve = advanced view.
+                // Drawn as a mask so it takes the theme text colour (icon.color does not
+                // tint a file icon here, it stayed dark on dark themes).
+                // The icon sits centred at its own size: a bare contentItem is
+                // stretched to the whole button.
+                contentItem: Item {
+                    implicitWidth: Kirigami.Units.iconSizes.small
+                    implicitHeight: Kirigami.Units.iconSizes.small
+                    Kirigami.Icon {
+                        anchors.centerIn: parent
+                        width: Kirigami.Units.iconSizes.small
+                        height: Kirigami.Units.iconSizes.small
+                        source: Qt.resolvedUrl(fullView.isSimpleMode ? "../icons/header/layout-simple.svg" : "../icons/header/layout-advanced.svg")
+                        isMask: true
+                        color: Kirigami.Theme.textColor
+                    }
+                }
+                width: 26
+                height: 26
+                visible: fullView._hdrShowLayout
+                ToolTip.visible: hovered
+                ToolTip.text: fullView.isSimpleMode ? i18n("Switch to advanced view") : i18n("Switch to simple view")
+                onClicked: fullView.switchLayoutMode()
             }
 
             Label {

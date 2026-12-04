@@ -44,7 +44,7 @@ Item {
 
     readonly property double lat: weatherRoot ? (Plasmoid.configuration.latitude || 0) : 0
     readonly property double lon: weatherRoot ? (Plasmoid.configuration.longitude || 0) : 0
-    readonly property int initialZoom: Math.min(12, Plasmoid.configuration.radarZoom || 7)
+    readonly property int initialZoom: Math.min(13, Plasmoid.configuration.radarZoom || 7)
     readonly property int colorScheme: Plasmoid.configuration.librewxrColorScheme !== undefined ? Plasmoid.configuration.librewxrColorScheme : 10
     readonly property bool arrowsOn: Plasmoid.configuration.librewxrArrows === true
     // Frame-rate budget of the wind from the settings: [base fps, ceiling fps].
@@ -115,6 +115,8 @@ Item {
     readonly property string tempPalette: ConfigUtils.formatTempPalette(ConfigUtils.tempPaletteStops(Plasmoid.configuration.librewxrTempPalette || "", Plasmoid.configuration.librewxrTempPalettes || "[]"))
     // Coasts and borders drawn over the color layers (the settings of the column).
     readonly property bool mapLinesOn: Plasmoid.configuration.librewxrMapLines !== false
+    // The names of the big cities over the color layers.
+    readonly property bool mapCitiesOn: Plasmoid.configuration.librewxrMapCities !== false
     // The stars, the Sun and the Moon around the globe (one setting of the column).
     readonly property bool globeSkyOn: Plasmoid.configuration.librewxrGlobeSky !== false
     // The box of the layers still loading (LoadBox), at the bottom left.
@@ -157,11 +159,11 @@ Item {
     }
 
     // ── Base map background ──────────────────────────────────────────────
-    // "auto" keeps the theme-driven pair this map uses (OSM in light,
-    // OpenFreeMap Dark in dark); any other id pins one background
-    // regardless of the theme. The page re-resolves "auto" itself on theme
+    // "auto" keeps the theme-driven pair this map uses (OpenFreeMap Liberty
+    // with relief in light, OSM Eclipse in dark); any other id pins one
+    // background regardless of the theme. The page re-resolves "auto" itself on theme
     // switches, so themeHint only seeds the initial load.
-    readonly property string mapBackground: Plasmoid.configuration.mapBackground || "auto"
+    readonly property string mapBackground: backgroundChoices.normalize(Plasmoid.configuration.mapBackground)
     /** Set while the in-map picker is what changed the background. */
     property bool _backgroundFromMap: false
 
@@ -175,6 +177,15 @@ Item {
     // active. The Dark map switch is locked while one is selected, since
     // toggling it would have no visible effect on the map.
     readonly property bool darkMapLocked: radarRoot.mapBackground !== "auto"
+    // Whether the base map's own names can go over the color layers: a
+    // vector one only (a raster one has them in the picture).
+    readonly property bool mapNamesLiftable: {
+        var l = backgroundChoices.list;
+        for (var i = 0; i < l.length; ++i)
+            if (l[i].id === radarRoot.mapBackground)
+                return !!l[i].vector;
+        return false;
+    }
 
     // A manual "Dark map" toggle only sticks until the Plasma theme itself
     // actually changes - at that point the override is cleared so the map
@@ -511,6 +522,26 @@ Item {
     // saved once it is let go.
     property int panelOpacity: Plasmoid.configuration.weatherMapPanelOpacity
     property int panelBlur: Plasmoid.configuration.weatherMapPanelBlur
+    // Whether the base map is a dark one (its entry's `dark`, "auto" resolved
+    // by the theme).
+    readonly property bool mapIsDark: {
+        var l = backgroundChoices.list;
+        for (var i = 0; i < l.length; ++i)
+            if (l[i].id === radarRoot.mapBackground)
+                return !!l[i].dark;
+        return radarRoot.mapTheme === "dark";
+    }
+    // The layers that cover the map with their colors (bright, whatever the
+    // base map): the wind, the isobars, the radar and the satellite leave
+    // most of it seen.
+    readonly property var colorLayerIds: ["temperature", "precipitation", "clouds", "pressure", "humidity", "dewpoint", "airquality"]
+    readonly property bool colorLayerShown: colorLayerIds.some(function (id) { return layerOn(id); })
+    // The tint under the controls over the map: the user's; over a map of
+    // the other tone than the theme's (a light map under a dark theme, or
+    // the reverse) or under a color layer, where a thinner one turns to a
+    // middle tone the theme's text and icons are lost on, the slider runs
+    // from 60 to 100 % instead.
+    readonly property int panelAlpha: mapIsDark !== isDark || colorLayerShown ? Math.round(60 + 0.4 * panelOpacity) : panelOpacity
     // What the menus blur under them, as the page does under the column and the bar.
     readonly property Item menuStage: mapStage
     function setPanelOpacity(v, save) {
@@ -535,6 +566,10 @@ Item {
     function setMapLines(on) {
         Plasmoid.configuration.librewxrMapLines = on;
         call("setMapLines", on);
+    }
+    function setMapCities(on) {
+        Plasmoid.configuration.librewxrMapCities = on;
+        call("setMapCities", on);
     }
     // Their width, a factor on the one drawn by default (0.5 to 3).
     property real mapLinesWidth: Plasmoid.configuration.librewxrMapLinesWidth > 0 ? Plasmoid.configuration.librewxrMapLinesWidth : 1
@@ -1275,7 +1310,7 @@ Item {
             ["wind", 0], ["windlevel", windLevel], ["windfps", windRate[0]], ["windmaxfps", windRate[1]], ["windwidth", windLineWidth],
             ["proj", projection], ["night", dayNight ? 1 : 0], ["glow", glow], ["nightdepth", nightDepth], ["prepare", prepareMode],
             ["windpalette", windPalette], ["winddensity", windDensity], ["temp", 0], ["temppalette", tempPalette],
-            ["tempopacity", tempOpacity], ["tempstep", tempStep], ["tempunit", tempUnit], ["lines", mapLinesOn ? 1 : 0], ["lineswidth", mapLinesWidth], ["sky", globeSkyOn ? 1 : 0], ["lights", nightLights], ["lightsdensity", nightLightsDensity], ["rim", rimGlow], ["moondist", moonCustom ? moonDistance : moonDrawnDistance], ["moonsize", moonCustom ? moonSize : moonDrawnSize],
+            ["tempopacity", tempOpacity], ["tempstep", tempStep], ["tempunit", tempUnit], ["lines", mapLinesOn ? 1 : 0], ["lineswidth", mapLinesWidth], ["cities", mapCitiesOn ? 1 : 0], ["sky", globeSkyOn ? 1 : 0], ["lights", nightLights], ["lightsdensity", nightLightsDensity], ["rim", rimGlow], ["moondist", moonCustom ? moonDistance : moonDrawnDistance], ["moonsize", moonCustom ? moonSize : moonDrawnSize],
             ["windunit", windUnit], ["cells", activeCells], ["alerts", alertsOn ? 1 : 0], ["smooth", smoothOn ? 1 : 0],
             ["snow", snowOn ? 1 : 0], ["format", tileFormat], ["tilesize", tileSizeChoice], ["theme", mapTheme], ["server", serverUrl],
             ["hour12", is24h ? 0 : 1], ["dtfmt", weatherRoot ? weatherRoot.dateTimeSpec : ""], ["locale", Qt.locale().name.replace("_", "-")],
