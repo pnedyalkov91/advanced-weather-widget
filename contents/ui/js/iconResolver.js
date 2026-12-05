@@ -396,6 +396,36 @@ function _conditionSvgStem(code, night) {
     // instead of rendering a wrong (and for NaN, alarmingly wrong -
     // thunderstorm) icon for data that simply isn't there.
     if (_isUnknownCode(code)) return "";
+    var dn = night ? "night-" : "day-";
+    switch (code) {
+    case 1:  return dn + "mostly-clear";
+    case 2:  return dn + "partly-cloudy";
+    case 45: return "fog";
+    case 48: return "rime-fog";
+    case 51: return "drizzle-light";
+    case 53: return "drizzle-moderate";
+    case 55: return "drizzle-heavy";
+    case 56: return "freezing-drizzle-light";
+    case 57: return "freezing-drizzle-moderate";
+    case 61: return "rain-light";
+    case 63: return "rain-moderate";
+    case 65: return "rain-heavy";
+    case 66: return "freezing-rain-light";
+    case 67: return "freezing-rain-moderate";
+    case 71: return "snow-light";
+    case 73: return "snow-moderate";
+    case 75: return "snow-heavy";
+    case 77: return "snow-grains";
+    case 80: return dn + "showers-light";
+    case 81: return dn + "showers-moderate";
+    case 82: return dn + "showers-heavy";
+    case 85: return dn + "snow-showers-light";
+    case 86: return dn + "snow-showers-heavy";
+    case 95: return "storm";
+    case 96: return "storm-hail-light";
+    case 99: return "storm-hail-heavy";
+    }
+    // Codes outside the WMO table above: legacy ranges.
     if (code === 0)  return night ? "night-clear" : "day-sunny";
     if (code <= 2)   return night ? "night-alt-partly-cloudy" : "day-cloudy";
     if (code === 3)  return "cloudy";
