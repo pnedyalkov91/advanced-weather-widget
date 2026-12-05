@@ -311,6 +311,10 @@ WidgetTemp.TempLayerGL = (function () {
   var FLAT_SHIFTS = [-1, 0, 1], GLOBE_SHIFTS = [0];
   GLLayer.prototype = {
     onAdd: function (map, gl) {
+      // Added again with no onRemove before (a new base map's style): what
+      // the last add made let go first, its programs' VAOs reading the old
+      // buffers (the view's mesh stuck on the view before the swap).
+      if (this.vbo) this.onRemove(map, gl);
       this.map = map;
       var idx = gridIndices(MESH_X, MESH_Y + 2), pidx = gridIndices(PATCH_N, PATCH_N);
       gl.bindVertexArray(null);
@@ -343,6 +347,7 @@ WidgetTemp.TempLayerGL = (function () {
       gl.deleteBuffer(this.ibo);
       gl.deleteBuffer(this.pvbo);
       gl.deleteBuffer(this.pibo);
+      this.vbo = this.ibo = this.pvbo = this.pibo = null;
       // Made again by onAdd and program() if the layer is put back (new base map).
       this.programs = {};
       this.drawn = -1;
