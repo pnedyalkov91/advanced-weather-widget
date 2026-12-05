@@ -375,9 +375,16 @@ var WidgetWebcams = (function () {
     g.restore();
     g.lineWidth = 1.5; g.strokeStyle = ring; g.stroke();
   }
-  function cameraPicture(ring) {
+  /** A camera's badge, ringed and drawn in ring; filled with it instead
+      when fill (the camera whose popup is open). */
+  function cameraPicture(ring, fill) {
     var size = 24 + 2 * PAD, c = canvasOf(size), g = c.g, mid = size / 2;
     badge(g, mid, mid, 24, ring);
+    if (fill) {
+      g.beginPath(); g.arc(mid, mid, 12 - 0.75, 0, 2 * Math.PI);
+      g.fillStyle = ring; g.fill();
+      ring = colors.bg;
+    }
     // The camera of CAMERA_SVG, 15 px wide.
     g.save();
     g.translate(mid - 7.5, mid - 7.5); g.scale(15 / 24, 15 / 24);
@@ -428,6 +435,8 @@ var WidgetWebcams = (function () {
     colorsKey = key;
     putImage(m, 'lv-cam', cameraPicture(colors.accent));
     putImage(m, 'lv-cam-user', cameraPicture(colors.user));
+    putImage(m, 'lv-cam-on', cameraPicture(colors.accent, true));
+    putImage(m, 'lv-cam-user-on', cameraPicture(colors.user, true));
     putImage(m, 'lv-cam-beam', beamPicture());
     for (var n = 2; n < 100; n++) groupImages.add(groupImageId(n));
     groupImages.forEach(function (id) { putImage(m, id, groupPictureOf(id)); });
@@ -462,13 +471,29 @@ var WidgetWebcams = (function () {
       // Turned with the map: north on the picture is north on the map.
       layout: layout({ 'icon-image': 'lv-cam-beam', 'icon-rotate': ['get', 'd'], 'icon-rotation-alignment': 'map', 'icon-pitch-alignment': 'viewport' }) });
     if (!m.getLayer(CAMS)) m.addLayer({ id: CAMS, type: 'symbol', source: SOURCE, filter: ['!', IS_GROUP],
-      layout: layout({ 'icon-image': ['case', ['==', ['get', 'user'], 1], 'lv-cam-user', 'lv-cam'] }) });
+      layout: layout({ 'icon-image': camIcon(), 'symbol-sort-key': camOrder() }) });
     if (!m.getLayer(GROUPS)) m.addLayer({ id: GROUPS, type: 'symbol', source: SOURCE, filter: groupFilter(),
       layout: layout({ 'icon-image': ['concat', 'lv-camc-',
         ['case', ['<', ['get', 'point_count'], 10], '26', ['<', ['get', 'point_count'], 100], '32', '38'],
         '-', ['to-string', ['get', 'point_count_abbreviated']]] }) });
     keepOnTop();
   }
+  /** The camera whose popup is open (its index), drawn filled and over
+      the others; -1 when none. */
+  var shown = -1;
+  function camIcon() {
+    var user = ['==', ['get', 'user'], 1], on = ['==', ['get', 'i'], shown];
+    return ['case', on, ['case', user, 'lv-cam-user-on', 'lv-cam-on'], user, 'lv-cam-user', 'lv-cam'];
+  }
+  function camOrder() { return ['case', ['==', ['get', 'i'], shown], 1, 0]; }
+  function showCam(i) {
+    shown = i;
+    var m = map();
+    if (!m || !m.getLayer(CAMS)) return;
+    m.setLayoutProperty(CAMS, 'icon-image', camIcon());
+    m.setLayoutProperty(CAMS, 'symbol-sort-key', camOrder());
+  }
+
   /** The group or camera under a point of the screen, groups first: the
       source's points near it (symbols placed over others cannot be asked
       with queryRenderedFeatures), none behind the globe. */
@@ -571,6 +596,32 @@ var WidgetWebcams = (function () {
     });
     popup = p;
     return p;
+  }
+
+  /** Lets the popup p be moved by dragging handle, without the map
+      turning under it nor the browser selecting the picture. */
+  function dragBy(p, handle) {
+    var off = [0, 0];
+    handle.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+    handle.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var x0 = e.clientX, y0 = e.clientY, from = off;
+      handle.setPointerCapture(e.pointerId);
+      function move(ev) {
+        off = [from[0] + ev.clientX - x0, from[1] + ev.clientY - y0];
+        p.setOffset(off);
+      }
+      function up() {
+        handle.removeEventListener('pointermove', move);
+        handle.removeEventListener('pointerup', up);
+        handle.removeEventListener('pointercancel', up);
+      }
+      handle.addEventListener('pointermove', move);
+      handle.addEventListener('pointerup', up);
+      handle.addEventListener('pointercancel', up);
+    });
   }
 
   // ---- The picture in large, over the map ----
@@ -940,7 +991,10 @@ var WidgetWebcams = (function () {
       foot.appendChild(el('span', 'lv-cam-credit', SOURCES[cam.src || 0]));
     }
     box.appendChild(foot);
-    newPopup(ll, 'lv-cam-popup', box);
+    var pop = newPopup(ll, 'lv-cam-popup', box);
+    dragBy(pop, head);
+    showCam(i);
+    pop.on('close', function () { if (shown === i) showCam(-1); });
     if (kind === PICTURE || fromPage) {
       refreshTimer = setInterval(function () {
         // The next one fetched aside, swapped in once it has come: no blank box between two.

@@ -465,11 +465,11 @@ body.lv-anim #aww-blur-load {
 .lv-cam-popup .maplibregl-popup-tip { display: none; }
 .lv-cam-popup .maplibregl-popup-close-button { color: var(--text-secondary); font-size: 16px; padding: 0 6px; }
 .lv-cam-box { display: flex; flex-direction: column; gap: 6px; min-width: 220px; font-size: 12px; }
-.lv-cam-head { display: flex; gap: 8px; align-items: baseline; padding-right: 18px; }
+.lv-cam-head { display: flex; gap: 8px; align-items: baseline; padding-right: 18px; cursor: move; user-select: none; touch-action: none; }
 .lv-cam-name { font-weight: 600; }
 .lv-cam-ele { color: var(--text-secondary); }
 .lv-cam-frame { width: 520px; max-width: 75vw; min-height: 60px; display: flex; align-items: center; justify-content: center; }
-.lv-cam-frame img { width: 100%; height: auto; max-height: 60vh; object-fit: contain; border-radius: 4px; }
+.lv-cam-frame img { user-select: none; -webkit-user-drag: none; width: 100%; height: auto; max-height: 60vh; object-fit: contain; border-radius: 4px; }
 .lv-cam-note { color: var(--text-secondary); }
 .lv-cam-foot { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
 .lv-cam-link { color: var(--accent); text-decoration: none; }
