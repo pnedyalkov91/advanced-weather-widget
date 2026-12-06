@@ -778,6 +778,17 @@ KCM.AbstractKCM {
                 label: i18n("Snow (night)"),
                 defaultIcon: "weather-snow-night"
             },
+            // ── Ice pellets ──
+            {
+                key: "condition-ice-pellets-day",
+                label: i18n("Ice pellets (day)"),
+                defaultIcon: "weather-hail"
+            },
+            {
+                key: "condition-ice-pellets-night",
+                label: i18n("Ice pellets (night)"),
+                defaultIcon: "weather-hail"
+            },
             // ── Thunderstorm ──
             {
                 key: "condition-storm-day",

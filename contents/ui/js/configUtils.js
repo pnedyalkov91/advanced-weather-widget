@@ -91,7 +91,7 @@ function resolveConditionKey(code, night) {
     if (code === 1) return night ? "condition-few-clouds-night" : "condition-few-clouds";
     if (code === 2) return night ? "condition-cloudy-night" : "condition-cloudy-day";
     if (code === 3) return "condition-overcast";
-    if (code === 45 || code === 48) return "condition-fog";
+    if (code === 4 || code === 5 || code === 10 || code === 45 || code === 48) return "condition-fog";
     if (code === 51 || code === 53 || code === 55 || code === 61 || code === 80)
         return night ? "condition-showers-scattered-night" : "condition-showers-scattered-day";
     if (code === 63 || code === 65 || code === 81 || code === 82)
@@ -104,6 +104,8 @@ function resolveConditionKey(code, night) {
         return night ? "condition-snow-scattered-night" : "condition-snow-scattered-day";
     if (code === 73 || code === 75 || code === 86)
         return night ? "condition-snow-night" : "condition-snow-day";
+    if (code === 79)
+        return night ? "condition-ice-pellets-night" : "condition-ice-pellets-day";
     if (code === 95) return night ? "condition-storm-night" : "condition-storm-day";
     if (code === 96) return night ? "condition-hail-storm-rain-night" : "condition-hail-storm-rain-day";
     if (code === 99) return night ? "condition-hail-storm-snow-night" : "condition-hail-storm-snow-day";

@@ -603,6 +603,8 @@ ColumnLayout {
             return "weather-freezing-rain";
         if (code <= 77)
             return "weather-snow";
+        if (code === 79)
+            return "weather-hail";
         if (code <= 82)
             return "weather-showers";
         if (code <= 86)
@@ -620,6 +622,12 @@ ColumnLayout {
             return i18n("Partly cloudy");
         if (code === 3)
             return i18n("Overcast");
+        if (code === 4)
+            return i18n("Smoke");
+        if (code === 5)
+            return i18n("Haze");
+        if (code === 10)
+            return i18n("Mist");
         if (code === 45 || code === 48)
             return i18n("Fog");
         if (code === 51)
@@ -646,6 +654,8 @@ ColumnLayout {
             return i18n("Heavy snowfall");
         if (code === 77)
             return i18n("Snow grains");
+        if (code === 79)
+            return i18n("Ice pellets");
         if (code === 80)
             return i18n("Slight rain showers");
         if (code === 81)

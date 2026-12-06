@@ -54,6 +54,12 @@ ColumnLayout {
             return i18n("Partly cloudy");
         if (code === 3)
             return i18n("Overcast");
+        if (code === 4)
+            return i18n("Smoke");
+        if (code === 5)
+            return i18n("Haze");
+        if (code === 10)
+            return i18n("Mist");
         if (code === 45 || code === 48)
             return i18n("Fog");
         if (code === 51 || code === 53 || code === 55)
@@ -68,6 +74,8 @@ ColumnLayout {
             return i18n("Snow");
         if (code === 77)
             return i18n("Snow grains");
+        if (code === 79)
+            return i18n("Ice pellets");
         if (code === 80 || code === 81 || code === 82)
             return i18n("Rain showers");
         if (code === 85 || code === 86)

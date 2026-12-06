@@ -2900,8 +2900,8 @@ PlasmoidItem {
             return 5;                  // snow / snow showers
         if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82))
             return 4; // drizzle/rain/showers
-        if (code === 45 || code === 48)
-            return 3;                // fog
+        if (code === 4 || code === 5 || code === 10 || code === 45 || code === 48)
+            return 3;                // fog / mist / haze / smoke
         if (code === 3)
             return 2;
         if (code === 2)
@@ -2922,10 +2922,18 @@ PlasmoidItem {
             return i18n("showers");
         if (code === 56 || code === 57 || code === 66 || code === 67)
             return i18n("freezing rain");
+        if (code === 79)
+            return i18n("ice pellets");
         if (code >= 61 && code <= 65)
             return i18n("rain");
         if (code === 51 || code === 53 || code === 55)
             return i18n("drizzle");
+        if (code === 4)
+            return i18n("smoke");
+        if (code === 5)
+            return i18n("haze");
+        if (code === 10)
+            return i18n("mist");
         if (code === 45 || code === 48)
             return i18n("fog");
         if (code === 3)
@@ -3018,10 +3026,10 @@ PlasmoidItem {
     function _isRainOrStormCode(code) {
         if (_isStormCode(code))
             return true;
-        // Drizzle (51-57), rain & freezing rain (61-67), rain showers (80-82).
-        // Deliberately excludes the snow band (71-77, 85-86) so snowfall does
-        // not trigger a "Rain expected" notification.
-        return (code >= 51 && code <= 67) || (code >= 80 && code <= 82);
+        // Drizzle (51-57), rain & freezing rain (61-67), ice pellets (79),
+        // rain showers (80-82). Deliberately excludes the snow band (71-77,
+        // 85-86) so snowfall does not trigger a "Rain expected" notification.
+        return (code >= 51 && code <= 67) || code === 79 || (code >= 80 && code <= 82);
     }
 
     function _hourSampleEpoch(dateStr, hhmm) {
@@ -3409,6 +3417,12 @@ PlasmoidItem {
             return i18n("Partly cloudy");
         case 3:
             return i18n("Overcast");
+        case 4:
+            return i18n("Smoke");
+        case 5:
+            return i18n("Haze");
+        case 10:
+            return i18n("Mist");
         case 45:
             return i18n("Fog");
         case 48:
@@ -3441,6 +3455,8 @@ PlasmoidItem {
             return i18n("Heavy snow");
         case 77:
             return i18n("Snow grains");
+        case 79:
+            return i18n("Ice pellets");
         case 80:
             return i18n("Light showers");
         case 81:
@@ -3596,6 +3612,12 @@ PlasmoidItem {
             return night ? "\uF028" : "\uF019";
         if (code <= 75)
             return "\uF064";
+        // 77 snow grains, 79 ice pellets, 85-86 snow showers
+        if (code === 77 || code === 79 || code === 85 || code === 86)
+            return "\uF064";
+        // 80-82 rain showers
+        if (code >= 80 && code <= 82)
+            return night ? "\uF028" : "\uF019";
         if (code <= 99)
             return "\uF01E";
         return "\uF041";
@@ -3806,12 +3828,18 @@ PlasmoidItem {
                 return n ? "\uF086" : "\uF002";
             if (c === 3)
                 return "\uF013";
-            if (c === 45 || c === 48)
+            if (c === 4 || c === 5 || c === 10 || c === 45 || c === 48)
                 return "\uF014";
             if (c <= 65)
                 return n ? "\uF028" : "\uF019";
             if (c <= 75)
                 return "\uF064";
+            // 77 snow grains, 79 ice pellets, 85-86 snow showers
+            if (c === 77 || c === 79 || c === 85 || c === 86)
+                return "\uF064";
+            // 80-82 rain showers
+            if (c >= 80 && c <= 82)
+                return n ? "\uF028" : "\uF019";
             if (c <= 99)
                 return "\uF01E";
             return "\uF041";

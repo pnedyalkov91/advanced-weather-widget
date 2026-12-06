@@ -75,26 +75,29 @@ function _iconToWmo(icon) {
             return 57;
         case "sleet":
         case "light-sleet":
-        case "mixed":
         case "very-light-sleet":
         case "possible-sleet-day":
         case "possible-sleet-night":
+        case "heavy-sleet":
+            return 79;  // Ice pellets (WMO 4677 code 79)
+        case "mixed":
         case "light-freezing-rain":
         case "freezing-rain":
         case "heavy-freezing-rain":
         case "possible-freezing-rain-day":
         case "possible-freezing-rain-night":
             return 66;
-        case "heavy-sleet":
-            return 67;
         case "wind":
         case "breezy":
         case "dangerous-wind":
             return 2;
-        case "fog":
         case "mist":
+            return 10;
         case "haze":
+            return 5;
         case "smoke":
+            return 4;
+        case "fog":
             return 45;
         case "thunderstorm":
         case "possible-thunderstorm-day":

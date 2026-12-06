@@ -53,9 +53,9 @@ function _codeToWmo(code) {
         case 6200: return 66;  // Light Freezing Rain
         case 6001: return 66;  // Freezing Rain
         case 6201: return 67;  // Heavy Freezing Rain
-        case 7102: return 77;  // Light Ice Pellets
-        case 7000: return 77;  // Ice Pellets
-        case 7101: return 77;  // Heavy Ice Pellets
+        case 7102: return 79;  // Light Ice Pellets
+        case 7000: return 79;  // Ice Pellets
+        case 7101: return 79;  // Heavy Ice Pellets
         case 8000: return 95;  // Thunderstorm
         default:   return 2;
     }

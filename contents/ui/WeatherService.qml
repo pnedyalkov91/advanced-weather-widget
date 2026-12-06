@@ -709,13 +709,21 @@ QtObject {
                             return 2;
                         if (icon === "cloudy")
                             return 3;
+                        if (icon.indexOf("freezing-rain") >= 0)
+                            return 66;
                         if (icon.indexOf("rain") >= 0)
                             return 63;
                         if (icon.indexOf("snow") >= 0)
                             return 73;
                         if (icon.indexOf("sleet") >= 0)
-                            return 66;
-                        if (icon === "fog" || icon === "mist" || icon === "haze")
+                            return 79;
+                        if (icon === "mist")
+                            return 10;
+                        if (icon === "haze")
+                            return 5;
+                        if (icon === "smoke")
+                            return 4;
+                        if (icon === "fog")
                             return 45;
                         if (icon.indexOf("thunder") >= 0)
                             return 95;
@@ -827,7 +835,7 @@ QtObject {
                         if (icon.indexOf("snow") >= 0)
                             return 73;
                         if (icon === "sleet")
-                            return 66;
+                            return 79;
                         if (icon.indexOf("rain") >= 0 || icon.indexOf("shower") >= 0)
                             return 63;
                         if (icon === "fog")
@@ -946,12 +954,12 @@ QtObject {
                             return 61;
                         if (code === 306 || code === 315)
                             return 63;
+                        if (code === 313)
+                            return 66;
                         if (code >= 307 && code <= 318)
                             return 65;
                         if (code === 399)
                             return 63;
-                        if (code === 313)
-                            return 66;
                         if (code === 400 || code === 408)
                             return 71;
                         if (code === 401 || code === 409)
@@ -964,6 +972,10 @@ QtObject {
                             return 77;
                         if (code === 499)
                             return 73;
+                        if (code === 500)
+                            return 10;
+                        if (code === 502 || (code >= 511 && code <= 513))
+                            return 5;
                         if (code >= 500 && code <= 515)
                             return 45;
                         return 2;

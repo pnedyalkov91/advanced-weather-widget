@@ -400,6 +400,9 @@ function _conditionSvgStem(code, night) {
     switch (code) {
     case 1:  return dn + "mostly-clear";
     case 2:  return dn + "partly-cloudy";
+    case 4:                          // Smoke
+    case 5:                          // Haze
+    case 10:                         // Mist
     case 45: return "fog";
     case 48: return "rime-fog";
     case 51: return "drizzle-light";
@@ -416,6 +419,7 @@ function _conditionSvgStem(code, night) {
     case 73: return "snow-moderate";
     case 75: return "snow-heavy";
     case 77: return "snow-grains";
+    case 79: return "snow-grains";    // Ice pellets: no dedicated art, small frozen grains are the closest match
     case 80: return dn + "showers-light";
     case 81: return dn + "showers-moderate";
     case 82: return dn + "showers-heavy";

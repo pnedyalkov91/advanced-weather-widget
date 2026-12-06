@@ -52,8 +52,11 @@ function _codeToWmo(code) {
     if (code === 621) return 85;  // Snow Shower
     if (code === 622) return 86;  // Heavy Snow Shower
     if (code === 623) return 77;  // Flurries
-    // Fog / Mist / Haze (700-751)
-    if (code >= 700 && code <= 751) return 45;
+    // Atmosphere (700-751)
+    if (code === 700) return 10;  // Mist
+    if (code === 711) return 4;   // Smoke
+    if (code === 721) return 5;   // Haze
+    if (code >= 700 && code <= 751) return 45; // Sand/dust, Fog, Freezing fog
     // Clear / Clouds
     if (code === 800) return 0;   // Clear
     if (code === 801) return 1;   // Few clouds

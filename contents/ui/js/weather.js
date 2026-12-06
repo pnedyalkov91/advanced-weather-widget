@@ -304,8 +304,11 @@ function weatherCodeToIcon(code, night, symbolic) {
     if (code === 3)
         return "weather-many-clouds" + s;
 
+    // 4 - Smoke, 5 - Haze, 10 - Mist (WMO table 4677; not Open-Meteo outputs,
+    // but reported by several other providers). Breeze has no dedicated icons
+    // for them, so they share the fog icon; only the text differs.
     // 45, 48 - Fog / rime fog
-    if (code === 45 || code === 48)
+    if (code === 4 || code === 5 || code === 10 || code === 45 || code === 48)
         return "weather-fog" + s;
 
     // 51, 53, 55 - Drizzle
@@ -334,7 +337,13 @@ function weatherCodeToIcon(code, night, symbolic) {
     if (code === 77)
         return "weather-snow-scattered" + s;
 
-    // 80, 81, 82 - Rain showers 
+    // 79 - Ice pellets (WMO table 4677; not an Open-Meteo output, but used by
+    // providers such as Pirate Weather, Tomorrow.io and WeatherAPI.com).
+    // Breeze has no dedicated ice-pellet icon; weather-hail is the closest match.
+    if (code === 79)
+        return "weather-hail" + s;
+
+    // 80, 81, 82 - Rain showers
     if (code === 80 || code === 81 || code === 82)
         return "weather-showers-" + d + s; // Sun/Moon + cloud + rain drops
 
@@ -360,7 +369,13 @@ function openWeatherCodeToWmo(code) {
     if (code >= 200 && code < 300) return 95;
     if (code >= 300 && code < 600) return 63;
     if (code >= 600 && code < 700) return 73;
-    if (code >= 700 && code < 800) return 45;
+    // Atmosphere group (7xx)
+    if (code === 701)              return 10;  // mist
+    if (code === 711)              return 4;   // smoke
+    if (code === 721)              return 5;   // haze
+    if (code === 771)              return 2;   // squalls: a wind event, no matching WMO condition
+    if (code === 781)              return 95;  // tornado: closest severe-weather condition
+    if (code >= 700 && code < 800) return 45;  // fog, dust/sand whirls, sand, dust, volcanic ash
     if (code === 800)              return 0;
     if (code === 801 || code === 802) return 2;
     if (code === 803 || code === 804) return 3;
@@ -381,14 +396,58 @@ function metNoSymbolToWmo(s) {
 
 /** Converts a WeatherAPI.com condition code to WMO weather code */
 function weatherApiCodeToWmo(code) {
-    if (code >= 1273)                                          return 95;
-    if (code >= 1114 && code <= 1237)                          return 73;
-    if ((code >= 1063 && code <= 1201) || (code >= 1240 && code <= 1246)) return 63;
-    if (code === 1000)                                         return 0;
-    if (code === 1003)                                         return 2;
-    if (code === 1006 || code === 1009)                        return 3;
-    if (code === 1030 || code === 1135 || code === 1147)       return 45;
-    return 2;
+    // https://www.weatherapi.com/docs/weather_conditions.json
+    switch (Number(code)) {
+        case 1000: return 0;                       // Sunny / Clear
+        case 1003: return 2;                       // Partly cloudy
+        case 1006:                                 // Cloudy
+        case 1009: return 3;                       // Overcast
+        case 1030: return 10;                      // Mist
+        case 1135:                                 // Fog
+        case 1147: return 45;                      // Freezing fog
+        case 1063: return 61;                      // Patchy rain possible
+        case 1066: return 71;                      // Patchy snow possible
+        case 1069: return 73;                      // Patchy sleet possible
+        case 1072: return 56;                      // Patchy freezing drizzle possible
+        case 1087: return 95;                      // Thundery outbreaks possible
+        case 1114: return 73;                      // Blowing snow
+        case 1117: return 75;                      // Blizzard
+        case 1150:                                 // Patchy light drizzle
+        case 1153: return 51;                      // Light drizzle
+        case 1168: return 56;                      // Freezing drizzle
+        case 1171: return 57;                      // Heavy freezing drizzle
+        case 1180:                                 // Patchy light rain
+        case 1183: return 61;                      // Light rain
+        case 1186:                                 // Moderate rain at times
+        case 1189: return 63;                      // Moderate rain
+        case 1192:                                 // Heavy rain at times
+        case 1195: return 65;                      // Heavy rain
+        case 1198: return 66;                      // Light freezing rain
+        case 1201: return 67;                      // Moderate or heavy freezing rain
+        case 1204:                                 // Light sleet
+        case 1207: return 73;                      // Moderate or heavy sleet
+        case 1210:                                 // Patchy light snow
+        case 1213: return 71;                      // Light snow
+        case 1216:                                 // Patchy moderate snow
+        case 1219: return 73;                      // Moderate snow
+        case 1222:                                 // Patchy heavy snow
+        case 1225: return 75;                      // Heavy snow
+        case 1237: return 79;                      // Ice pellets
+        case 1240: return 80;                      // Light rain shower
+        case 1243: return 81;                      // Moderate or heavy rain shower
+        case 1246: return 82;                      // Torrential rain shower
+        case 1249: return 85;                      // Light sleet showers
+        case 1252: return 86;                      // Moderate or heavy sleet showers
+        case 1255: return 85;                      // Light snow showers
+        case 1258: return 86;                      // Moderate or heavy snow showers
+        case 1261:                                 // Light showers of ice pellets
+        case 1264: return 79;                      // Moderate or heavy showers of ice pellets
+        case 1273:                                 // Patchy light rain with thunder
+        case 1276:                                 // Moderate or heavy rain with thunder
+        case 1279:                                 // Patchy light snow with thunder
+        case 1282: return 95;                      // Moderate or heavy snow with thunder
+        default:   return 2;
+    }
 }
 
 /** Converts a Pirate Weather / Dark Sky icon string to WMO weather code */
@@ -408,7 +467,7 @@ function pirateWeatherIconToWmo(icon) {
         case "snow":
             return 73;
         case "sleet":
-            return 66;
+            return 79;  // Dark Sky "sleet" = ice pellets
         case "wind":
             return 2;
         case "fog":
@@ -436,6 +495,7 @@ function bbcWeatherTypeToWmo(code) {
         case 3:  // Sunny intervals (day)
             return 2;
         case 5:  // Mist
+            return 10;
         case 6:  // Fog
             return 45;
         case 7:  // Light cloud
@@ -510,8 +570,8 @@ function aemetSkyToWmo(code) {
         case "16": return 3;   // Cubierto (overcast)
         case "17": return 2;   // Nubes altas (high clouds)
         case "81": return 45;  // Niebla (fog)
-        case "82": return 45;  // Bruma (mist)
-        case "83": return 45;  // Calima (haze) - closest available bucket
+        case "82": return 10;  // Bruma (mist)
+        case "83": return 5;   // Calima (haze)
         default: break;
     }
     // Remaining families are "<cloud state><precip type>" 2-digit codes in
