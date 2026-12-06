@@ -496,7 +496,10 @@ def hong_kong_cams(text, bbox):
 # The continent of a place, for the settings' groups of sources. Coarse on
 # purpose: the edges between continents are drawn through seas, and the
 # few land borders (Urals, Caucasus, Suez, Panama) by hand.
-AFRICA = [(-20.0, -40.0), (-20.0, 26.5), (-15.5, 30.2), (-10.5, 33.5), (-6.2, 35.95), (-5.25, 35.95), (-2.0, 35.4),
+# The west side takes in Cape Verde and the western Canary Islands (La Palma,
+# El Hierro), Madeira staying out.
+AFRICA = [(-20.0, -40.0), (-20.0, 13.5), (-25.6, 13.5), (-25.6, 17.5), (-20.0, 17.5), (-20.0, 26.5), (-18.5, 29.5),
+          (-15.5, 30.2), (-10.5, 33.5), (-6.2, 35.95), (-5.25, 35.95), (-2.0, 35.4),
           (0.0, 36.0), (3.0, 37.0), (8.6, 37.4), (9.9, 37.6), (11.2, 37.2), (11.6, 36.3), (12.0, 35.0), (14.0, 34.5),
           (20.0, 33.8), (24.5, 33.5), (29.0, 32.0), (32.3, 31.6), (32.35, 31.3), (32.55, 29.95), (33.8, 27.8),
           (36.5, 22.5), (39.5, 17.0), (43.3, 12.6), (52.5, 12.5), (60.0, 0.0), (63.0, -20.0), (60.0, -40.0)]
@@ -530,6 +533,8 @@ def continent(lat, lon):
     if lon < -25:
         if 36 <= lat <= 40.5 and lon >= -32:
             return "eu"  # the Azores
+        if 14 <= lat <= 17.5 and lon >= -25.6:
+            return "af"  # Santo Antão, Cape Verde
         if lon < -140 and lat < 30:
             return "oc"  # Hawaii and Polynesia
         if lat < 7.2 or (lon > -77.2 and lat < 12.6 and (lon < -62 or lat < 9.5)):
