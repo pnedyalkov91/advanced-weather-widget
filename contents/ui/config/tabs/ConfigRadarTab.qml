@@ -28,6 +28,7 @@ import QtQuick.Dialogs as QtDialogs
 import org.kde.plasma.plasmoid
 import "../../js/configUtils.js" as ConfigUtils
 import "../../js/weather.js" as W
+import "../../components/vendor/webcams-sources.js" as CamSources
 
 GridLayout {
     id: radarTab
@@ -497,6 +498,364 @@ GridLayout {
             wrapMode: Text.WordWrap
             opacity: 0.7
             text: i18n("Glow of the atmosphere around the globe (globe button on the map). Lower it if the day side looks washed out.")
+        }
+    }
+
+    // The sources of the webcams button of the map, each one to show or
+    // hide. The numbers are the sources' numbers in the list file
+    // (SOURCES in glue-webcams.js).
+    Label {
+        text: i18n("Webcam sources:")
+        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        wrapMode: Text.Wrap
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+        Layout.topMargin: radarTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
+    }
+    ColumnLayout {
+        id: webcamSources
+        Layout.fillWidth: true
+        spacing: 8
+        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+
+        readonly property var off: (radarTab.configRoot.cfg_librewxrWebcamSourcesOff || "").split(",").filter(function (s) {
+            return s !== "";
+        }).map(Number)
+        function setShown(n, shown) {
+            var next = off.filter(function (m) {
+                return m !== n;
+            });
+            if (!shown)
+                next.push(n);
+            radarTab.configRoot.cfg_librewxrWebcamSourcesOff = next.sort(function (a, b) {
+                return a - b;
+            }).join(",");
+        }
+
+        GridLayout {
+            columns: radarTab.columns === 2 ? 2 : 1
+            columnSpacing: Kirigami.Units.largeSpacing
+            rowSpacing: 0
+
+            Repeater {
+                model: [
+                    { n: 0, name: "OpenStreetMap" },
+                    { n: 12, name: "Windy.com" },
+                    { n: 7, name: i18n("Finnish roads (Digitraffic)") },
+                    { n: 9, name: i18n("Spanish roads (DGT)") },
+                    { n: 10, name: i18n("London roads (TfL)") },
+                    { n: 13, name: i18n("Slovenian roads (promet.si)") },
+                    { n: 14, name: i18n("Hungarian roads (Útinform)") },
+                    { n: 8, name: i18n("Icelandic roads (Vegagerðin)") },
+                    { n: 11, name: i18n("Lithuanian roads (eismoinfo)") },
+                    { n: 1, name: "foto-webcam.eu" },
+                    { n: 2, name: "Panomax" },
+                    { n: 16, name: "Roundshot" },
+                    { n: 3, name: "Skaping" },
+                    { n: 15, name: "Vision-Environnement" },
+                    { n: 17, name: "WhatsUpCams" },
+                    { n: 4, name: "meter.ac" },
+                    { n: 5, name: "airport-bg.com" },
+                    { n: 6, name: "bulgaria-hotels.com" }
+                ]
+                delegate: CheckBox {
+                    required property var modelData
+                    readonly property int count: CamSources.counts[String(modelData.n)] || 0
+                    // Only the sources the widget's list has.
+                    visible: count > 0
+                    text: i18nc("@option:check webcam source and its number of cameras", "%1 (%2)", modelData.name, count.toLocaleString(Qt.locale(), "f", 0))
+                    checked: webcamSources.off.indexOf(modelData.n) < 0
+                    onToggled: webcamSources.setShown(modelData.n, checked)
+                }
+            }
+        }
+
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+            text: i18n("The cameras shown by the webcams button on the map. Your own cameras are always shown.")
+        }
+    }
+
+    // The user's own webcams, one by one: the same as a right click on the
+    // map adds (JSON [{lon, lat, name, url}]), at most 200.
+    Label {
+        text: i18n("My webcams:")
+        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        wrapMode: Text.Wrap
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+        Layout.topMargin: radarTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
+    }
+    ColumnLayout {
+        id: myWebcams
+        Layout.fillWidth: true
+        spacing: 8
+        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+
+        readonly property var cams: {
+            var l = [];
+            try {
+                l = JSON.parse(radarTab.configRoot.cfg_librewxrUserWebcams || "[]");
+            } catch (e) {
+                l = [];
+            }
+            return Array.isArray(l) ? l.filter(function (c) {
+                return c && typeof c.url === "string";
+            }) : [];
+        }
+        function save(next) {
+            radarTab.configRoot.cfg_librewxrUserWebcams = JSON.stringify(next);
+        }
+
+        Repeater {
+            model: myWebcams.cams
+            delegate: RowLayout {
+                required property var modelData
+                required property int index
+                Layout.fillWidth: true
+
+                Label {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    text: modelData.name || modelData.url
+                    ToolTip.text: modelData.url + "\n" + Number(modelData.lat).toFixed(4) + ", " + Number(modelData.lon).toFixed(4)
+                    ToolTip.visible: camHover.hovered
+                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                    HoverHandler {
+                        id: camHover
+                    }
+                }
+                ToolButton {
+                    icon.name: "document-edit"
+                    display: AbstractButton.IconOnly
+                    text: i18n("Edit this webcam")
+                    ToolTip.text: text
+                    ToolTip.visible: hovered
+                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                    onClicked: webcamDialog.openFor(index)
+                }
+                ToolButton {
+                    icon.name: "list-remove"
+                    display: AbstractButton.IconOnly
+                    text: i18n("Remove this webcam")
+                    ToolTip.text: text
+                    ToolTip.visible: hovered
+                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                    onClicked: {
+                        var next = myWebcams.cams.slice();
+                        next.splice(index, 1);
+                        myWebcams.save(next);
+                    }
+                }
+            }
+        }
+
+        Button {
+            icon.name: "list-add"
+            text: i18n("Add a webcam…")
+            enabled: myWebcams.cams.length < 200
+            onClicked: webcamDialog.openFor(-1)
+        }
+
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+            text: i18n("A webcam of your own: the address of its picture (JPEG, PNG, WebP) or of its MJPEG stream, and where it is. A right click on the map adds one there too.")
+        }
+
+        // Editor of one webcam: name, picture address, place as
+        // "latitude, longitude" (as copied from most maps).
+        Dialog {
+            id: webcamDialog
+
+            property int index: -1   // webcam edited; -1 for a new one
+            readonly property var place: {
+                var m = /^\s*(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)\s*$/.exec(camPlaceField.text);
+                if (!m)
+                    return null;
+                var lat = Number(m[1].replace(",", ".")), lon = Number(m[2].replace(",", "."));
+                return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? [lat, lon] : null;
+            }
+            readonly property bool urlOk: /^https?:\/\/[^\s\/]+\S*$/i.test(camUrlField.text.trim())
+
+            function openFor(i) {
+                index = i;
+                var c = i >= 0 ? myWebcams.cams[i] : null;
+                camNameField.text = c ? (c.name || "") : "";
+                camUrlField.text = c ? c.url : "";
+                camPlaceField.text = c ? Number(c.lat).toFixed(5) + ", " + Number(c.lon).toFixed(5) : "";
+                open();
+            }
+
+            parent: Overlay.overlay
+            anchors.centerIn: parent
+            modal: true
+            width: Math.min(parent ? parent.width - Kirigami.Units.gridUnit * 2 : 600, Kirigami.Units.gridUnit * 30)
+            title: index >= 0 ? i18n("Edit a webcam") : i18n("Add a webcam")
+            standardButtons: Dialog.Ok | Dialog.Cancel
+            onOpened: okButton().enabled = Qt.binding(function () {
+                return webcamDialog.urlOk && webcamDialog.place !== null;
+            })
+            function okButton() {
+                return standardButton(Dialog.Ok);
+            }
+            onAccepted: {
+                if (!urlOk || !place)
+                    return;
+                var cam = {
+                    lon: place[1],
+                    lat: place[0],
+                    name: camNameField.text.trim().slice(0, 80),
+                    url: camUrlField.text.trim()
+                };
+                var next = myWebcams.cams.slice();
+                if (index >= 0)
+                    next[index] = cam;
+                else
+                    next.push(cam);
+                myWebcams.save(next);
+            }
+
+            GridLayout {
+                anchors.fill: parent
+                columns: 2
+
+                Label {
+                    text: i18n("Name:")
+                }
+                TextField {
+                    id: camNameField
+                    Layout.fillWidth: true
+                    placeholderText: i18n("Optional")
+                }
+                Label {
+                    text: i18n("Picture or stream:")
+                }
+                TextField {
+                    id: camUrlField
+                    Layout.fillWidth: true
+                    placeholderText: "https://…/webcam.jpg"
+                }
+                Label {
+                    text: i18n("Latitude, longitude:")
+                }
+                TextField {
+                    id: camPlaceField
+                    Layout.fillWidth: true
+                    placeholderText: "48.58, 7.75"
+                }
+            }
+        }
+    }
+
+    // The user's own lists of webcams, in the format of the widget's list
+    // (vendor/webcams.json.gz), gzipped or not. They stay on the user's
+    // computer, so a list made for oneself can hold any camera.
+    Label {
+        text: i18n("Webcam lists:")
+        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        wrapMode: Text.Wrap
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+        Layout.topMargin: radarTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
+    }
+    ColumnLayout {
+        id: webcamLists
+        Layout.fillWidth: true
+        spacing: 8
+        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+
+        readonly property var lists: {
+            var l = [];
+            try {
+                l = JSON.parse(radarTab.configRoot.cfg_librewxrWebcamLists || "[]");
+            } catch (e) {
+                l = [];
+            }
+            return Array.isArray(l) ? l.filter(function (x) {
+                return x && typeof x.url === "string";
+            }) : [];
+        }
+        function save(next) {
+            radarTab.configRoot.cfg_librewxrWebcamLists = JSON.stringify(next);
+        }
+        function nameOf(url) {
+            return decodeURIComponent(url.split(/[?#]/)[0].split("/").pop() || url);
+        }
+
+        Repeater {
+            model: webcamLists.lists
+            delegate: RowLayout {
+                required property var modelData
+                required property int index
+                Layout.fillWidth: true
+
+                CheckBox {
+                    Layout.fillWidth: true
+                    text: webcamLists.nameOf(modelData.url)
+                    checked: modelData.on !== false
+                    onToggled: {
+                        var next = webcamLists.lists.slice();
+                        next[index] = {
+                            url: modelData.url,
+                            on: checked
+                        };
+                        webcamLists.save(next);
+                    }
+                    ToolTip.text: modelData.url
+                    ToolTip.visible: hovered
+                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                }
+                ToolButton {
+                    icon.name: "list-remove"
+                    display: AbstractButton.IconOnly
+                    text: i18n("Remove this list")
+                    ToolTip.text: text
+                    ToolTip.visible: hovered
+                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                    onClicked: {
+                        var next = webcamLists.lists.slice();
+                        next.splice(index, 1);
+                        webcamLists.save(next);
+                    }
+                }
+            }
+        }
+
+        Button {
+            icon.name: "list-add"
+            text: i18n("Add a list…")
+            enabled: webcamLists.lists.length < 20
+            onClicked: webcamListDialog.open()
+        }
+
+        QtDialogs.FileDialog {
+            id: webcamListDialog
+            title: i18n("Add a webcam list")
+            nameFilters: [i18n("Webcam lists (*.json *.json.gz *.gz *.tgz)"), i18n("All files (*)")]
+            onAccepted: {
+                var url = selectedFile.toString();
+                if (webcamLists.lists.some(function (l) {
+                    return l.url === url;
+                }))
+                    return;
+                webcamLists.save(webcamLists.lists.concat([{
+                    url: url,
+                    on: true
+                }]));
+            }
+        }
+
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+            textFormat: Text.RichText
+            text: i18n("Lists of your own, in the format of the widget's list (JSON, gzipped or not). They stay on your computer. <a href='%1'>How to make one</a>", "https://github.com/rcspam/advanced-weather-widget/blob/feature/webcams/docs/webcam-lists.md")
+            onLinkActivated: link => Qt.openUrlExternally(link)
         }
     }
 

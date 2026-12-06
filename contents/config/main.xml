@@ -234,6 +234,10 @@
     <entry name="librewxrWebcams"       type="Bool"><default>false</default></entry>
     <!-- The user's own webcams on the radar map, added with a right click: JSON [{lon, lat, name, url}] -->
     <entry name="librewxrUserWebcams"   type="String"><default></default></entry>
+    <!-- Webcam sources hidden on the radar map, by their number in the list file: "3,12"; set in the Weather Maps settings -->
+    <entry name="librewxrWebcamSourcesOff" type="String"><default></default></entry>
+    <!-- The user's own webcam lists, in the format of the widget's list: JSON [{url, on}], url a local file or web address; set in the Weather Maps settings -->
+    <entry name="librewxrWebcamLists"   type="String"><default>[]</default></entry>
     <!-- Glow of the globe's atmosphere, percent of full strength; set in the Radar settings -->
     <entry name="librewxrGlow"          type="Int"><default>30</default><min>0</min><max>100</max></entry>
     <!-- Darkness of the deep night on the radar map, percent of black; set in the Radar settings -->

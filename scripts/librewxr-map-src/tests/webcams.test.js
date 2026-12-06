@@ -58,7 +58,7 @@ test('the list file read, bad rows left out', () => {
     [7.5643, 46.4481, 'Adelboden: Engstligenalp', 'https://backend.roundshot.com/cams/1555/default', 0, null, null, 16],
     [5.7861, 52.972, 'Joure harbour', 'https://cdn.whatsupcams.com/snapshot/nl_joure01.jpg', 0, null, null, 17]
   ] });
-  assert.deepEqual(last.map((c) => W.SOURCES[c.src]), ['promet.si', 'Útinform', 'Vision-Environnement', 'Roundshot', 'WhatsUpCams']);
+  assert.deepEqual(last.map((c) => W.SOURCES[c.src]), ['Traffic Information Centre for Public Roads', 'Útinform', 'Vision-Environnement', 'Roundshot', 'WhatsUpCams']);
   const dirs = W.decode({ v: 1, c: [
     [10.98, 47.42, 'Zugspitze', 'https://a.org/1.jpg', 0, null, null, 1, 210],
     [5.79, 52.97, 'Joure', 'https://a.org/2.jpg', 0, null, null, 12, 360],
@@ -91,6 +91,15 @@ test('the GeoJSON: listed ones then the user ones, each with its index', () => {
   assert.deepEqual(g.features[2].geometry.coordinates, [5, 6]);
   const d = W.toGeoJSON([{ lon: 1, lat: 2, dir: 0 }, { lon: 3, lat: 4, dir: null }], [{ lon: 5, lat: 6 }]);
   assert.deepEqual(d.features.map((f) => f.properties.d), [0, undefined, undefined]);
+});
+
+test('the sources turned off: left out, the indexes kept', () => {
+  assert.deepEqual(W.offSources('3, 12,x,-1,999'), { 3: 1, 12: 1 });
+  assert.deepEqual(W.offSources(''), {});
+  const g = W.toGeoJSON([{ lon: 1, lat: 2, src: 0 }, { lon: 3, lat: 4, src: 3 }, { lon: 5, lat: 6, src: 7 }], [{ lon: 7, lat: 8 }], W.offSources('3'));
+  assert.deepEqual(g.features.map((f) => f.properties.i), [0, 2, 3]);
+  const m = W.toGeoJSON([{ lon: 1, lat: 2, src: 3, mine: true }], [], W.offSources('3'));
+  assert.equal(m.features.length, 1);
 });
 
 test('a picture address made new, its query and anchor kept', () => {
@@ -188,4 +197,21 @@ test('Skaping pictures, from the one its page names', () => {
   assert.equal(W.skapingUrl(h.id, Date.UTC(2026, 10, 5, 12, 0)), 'https://skaping.s3.gra.io.cloud.ovh.net/sommet-cap-de-pales/panoramique/2026/11/05/hd/12-00.jpg');
   assert.equal(W.largeUrl(og), 'https://skaping.s3.gra.io.cloud.ovh.net/sommet-cap-de-pales/panoramique/2026/12/04/hd/21-20.jpg?_aww=9');
   assert.equal(W.historyOf('https://www.skaping.com/peyragudes/belvedere'), null);
+});
+
+test('the user lists: their addresses, names and cameras', () => {
+  assert.deepEqual(W.listUrls('["file:///home/a/cams.json.gz", " https://a.org/l.json ", "ftp://x", 3, "javascript:x"]'),
+    ['file:///home/a/cams.json.gz', 'https://a.org/l.json']);
+  assert.deepEqual(W.listUrls('nope'), []);
+  assert.equal(W.listName('file:///home/a/My%20cams.json.gz'), 'My cams');
+  assert.equal(W.listName('https://a.org/l.tgz?x=1'), 'l');
+  const mine = W.decode({ v: 1, source: 'My site', link: 'https://my.site', c: [[1, 2, 'A', 'https://my.site/a.jpg'], [3, 4, 'B', 'https://a.org/b.jpg', 0, null, null, 7]] }, 'cams');
+  assert.equal(mine[0].src, -1);
+  assert.equal(mine[0].credit, 'My site');
+  assert.equal(mine[0].creditLink, 'https://my.site');
+  assert.equal(mine[1].src, 7);
+  const bare = W.decode({ v: 1, c: [[1, 2, 'A', 'https://my.site/a.jpg']] }, 'cams');
+  assert.equal(bare[0].credit, 'cams');
+  const merged = W.mergeLists([{ url: 'https://a.org/b.jpg' }], [mine, [{ url: 'https://my.site/a.jpg' }]]);
+  assert.deepEqual(merged.map((c) => c.url), ['https://a.org/b.jpg', 'https://my.site/a.jpg']);
 });

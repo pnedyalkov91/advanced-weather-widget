@@ -67,20 +67,35 @@ and contributors, license text in `maplibre-contour.LICENSE`
 # Webcams
 
 `webcams.json.gz`: the webcams the radar map shows with its webcam button,
-about 20 000 in Europe, made by `scripts/make_webcams.py` from these sources:
-the OpenStreetMap objects tagged `contact:webcam` whose address is a picture
-or an MJPEG stream, the public camera list of foto-webcam.eu, the public map
-of Panomax, the Skaping camera pages found from its client references
-(the map reads such a page for its latest picture when it is opened), the
-meter.ac stations that have a camera, and the cameras of airport-bg.com and
-bulgaria-hotels.com placed by hand in scripts/webcams_fixed.json, the road
-cameras of national open data (Fintraffic Digitraffic, CC BY 4.0; Vegagerdin;
-DGT; TfL JamCams, Powered by TfL Open Data; eismoinfo.lt; promet.si for
-Slovenia; utinform.hu for Hungary), the pictures Vision-Environnement hosts
-and the Roundshot cameras its list places, the WhatsUpCams camera pages,
-and the Windy.com cameras that none of these covers. Only those that answered with a recent picture when the file
-was made are kept. Only the place, name, elevation and addresses are kept;
-the pictures stay on the cameras' own servers and are fetched when a camera
-is opened on the map, where its source is credited and linked.
-OpenStreetMap data (c) OpenStreetMap contributors, under the Open Database
-License (https://www.openstreetmap.org/copyright).
+about 6 600 in Europe, made by `scripts/make_webcams.py` from the sources
+whose terms let them be shown:
+
+- OpenStreetMap objects tagged `contact:webcam` whose address is a picture or
+  an MJPEG stream: data (c) OpenStreetMap contributors, under the Open
+  Database License 1.0 (https://www.openstreetmap.org/copyright). The
+  pictures stay their operators' own.
+- Fintraffic Digitraffic road cameras (Finland): "Source: Fintraffic /
+  digitraffic.fi", under CC BY 4.0
+  (https://www.digitraffic.fi/en/terms-of-service/).
+- DGT road cameras (Spain), from the national access point, under CC BY
+  (https://nap.dgt.es/dataset/camaras-dgt-datex2-v3-7).
+- TfL JamCams (London): "Powered by TfL Open Data", under the TfL open data
+  licence, based on the Open Government Licence
+  (https://tfl.gov.uk/corporate/terms-and-conditions/transport-data-service).
+- promet.si road cameras (Slovenia): "Traffic Information Centre for Public
+  Roads", non-commercial reproduction with the source named
+  (https://www.promet.si/en/kolofon).
+
+Only the cameras that answered with a recent picture when the file was made
+are kept, with their place, name, elevation and addresses. The pictures stay
+on the cameras' own servers and are fetched when a camera is opened on the
+map, where its source and licence are credited and linked. The file itself,
+a database derived from OpenStreetMap, is under the Open Database License 1.0.
+
+`webcams-sources.js`: the number of cameras of each source in the file, for
+the list of sources in the settings, written by the same script.
+
+The script reads other platforms too with `--all-sources`, for a list made
+for oneself: such a list is added in the settings (Weather Maps, Webcam
+lists) and stays on the user's computer. Those platforms reserve their
+rights, so their cameras are not shipped with the widget.

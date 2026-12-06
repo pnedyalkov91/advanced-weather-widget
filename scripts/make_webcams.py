@@ -107,6 +107,24 @@ OSM, FOTO, PANO, SKAPING, METER = 0, 1, 2, 3, 4
 FINTRAFFIC, ICELAND, SPAIN, LONDON, LITHUANIA, WINDY = 7, 8, 9, 10, 11, 12
 SLOVENIA, HUNGARY, VISION_ENV, ROUNDSHOT, WHATSUPCAMS = 13, 14, 15, 16, 17
 SOURCES = 18
+# The sources whose terms let the widget show their cameras (see
+# contents/ui/components/vendor/README.md). The others go only into a list
+# made for oneself (--all-sources), added in the widget's settings.
+OPEN_SOURCES = {OSM, FINTRAFFIC, SPAIN, LONDON, SLOVENIA}
+# Picture servers of the platforms left out: an OpenStreetMap camera served
+# by one of them is left out too.
+CLOSED_HOST_RE = re.compile(r"(^|\.)(foto-webcam\.eu|megacam\.at|panomax\.com|skaping\.com|meter\.ac|airport-bg\.com"
+                            r"|bulgaria-hotels\.com|vegagerdin\.is|eismoinfo\.lt|utinform\.hu|vision-environnement\.com"
+                            r"|roundshot\.com|whatsupcams\.com|windy\.com)$")
+
+
+def open_only(cams):
+    """The cameras of the open sources, without those served by a platform
+    left out."""
+    def host(url):
+        return (urllib.parse.urlsplit(url or "").hostname or "").lower()
+    return [c for c in cams if c["src"] in OPEN_SOURCES
+            and not CLOSED_HOST_RE.search(host(c["url"])) and not CLOSED_HOST_RE.search(host(c.get("page")))]
 # Windy cameras whose page is one of these sites are listed from the site.
 WINDY_KNOWN_RE = re.compile(r"(^|\.)(foto-webcam\.eu|panomax\.com|skaping\.com|meter\.ac|airport-bg\.com|"
                             r"bulgaria-hotels\.com|vegagerdin\.is|digitraffic\.fi|dgt\.es|tfl\.gov\.uk|eismoinfo\.lt|liikennevirasto\.fi|londontraffic\.org|"
@@ -774,10 +792,16 @@ def main():
     ap.add_argument("--no-vision", action="store_true", help="leave Vision-Environnement and Roundshot out")
     ap.add_argument("--no-whatsupcams", action="store_true", help="leave WhatsUpCams out")
     ap.add_argument("--no-windy", action="store_true", help="leave Windy.com out")
+    ap.add_argument("--all-sources", action="store_true",
+                    help="keep every source, for a list made for oneself (the widget ships the open ones only)")
     ap.add_argument("--windy-details", help="a JSON file of Windy camera details already read, by id")
     ap.add_argument("--max-age", type=int, default=30, help="drop pictures older than this many days (0: keep)")
     ap.add_argument("--workers", type=int, default=32)
     args = ap.parse_args()
+    if not args.all_sources:
+        # Not read at all: their cameras would be left out anyway.
+        args.no_foto_webcam = args.no_panomax = args.no_skaping = args.no_meter_ac = True
+        args.no_vision = args.no_whatsupcams = args.no_windy = True
 
     bbox = tuple(float(v) for v in args.bbox.split(","))
     if args.input:
@@ -812,6 +836,8 @@ def main():
                              ("eismoinfo.lt", lambda: eismoinfo_cams(get_json(EISMOINFO), bbox)),
                              ("promet.si", lambda: promet_cams(promet_fetch(), bbox)),
                              ("utinform.hu", lambda: utinform_cams(get_json(UTINFORM), bbox))):
+            if not args.all_sources and label in ("Vegagerdin", "eismoinfo.lt", "utinform.hu"):
+                continue
             try:
                 road = list(fetch())
             except Exception as err:
@@ -857,12 +883,33 @@ def main():
         print("%d Windy webcams kept, away from the others" % len(windy), file=sys.stderr)
         kept += windy
 
+    if not args.all_sources:
+        kept = open_only(kept)
+        print("%d webcams of the open sources" % len(kept), file=sys.stderr)
     kept.sort(key=lambda c: (round(c["lat"], 4), round(c["lon"], 4)))
     out = {"v": 1, "date": datetime.date.today().isoformat(),
            "c": [[round(c["lon"], 4), round(c["lat"], 4), c["name"], c["url"], c["kind"], c["ele"], c["page"], c["src"],
                   c.get("dir")] for c in kept]}
     with gzip.open(args.out, "wt", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
+    write_counts(out["c"], os.path.join(os.path.dirname(os.path.abspath(args.out)), COUNTS_FILE))
+
+
+COUNTS_FILE = "webcams-sources.js"
+
+
+def write_counts(rows, path):
+    """Write the number of cameras of each source, for the settings' list
+    of sources, as a QML JavaScript library: counts[source] = number."""
+    counts = {}
+    for c in rows:
+        src = c[7] if len(c) > 7 and isinstance(c[7], int) else 0
+        counts[src] = counts.get(src, 0) + 1
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("// The number of cameras of each source in webcams.json.gz, by the source's\n"
+                 "// number. Written by scripts/make_webcams.py: do not edit.\n"
+                 ".pragma library\n\n"
+                 "var counts = %s;\n" % json.dumps({str(k): counts[k] for k in sorted(counts)}, separators=(", ", ": ")))
 
 
 if __name__ == "__main__":

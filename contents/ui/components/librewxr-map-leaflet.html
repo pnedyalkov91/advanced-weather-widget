@@ -1356,6 +1356,21 @@ body {
       .cam-btn.active svg {
         stroke: var(--accent);
       }
+      /* The webcams button's camera is a filled drawing, its light a
+         hole of the button's color. */
+      .locate-btn.cam-btn svg {
+        stroke: none;
+        width: 20px;
+        height: 20px;
+        fill: var(--text-secondary);
+      }
+      .locate-btn.cam-btn:hover svg,
+      .locate-btn.cam-btn.active svg {
+        fill: var(--accent);
+      }
+      .locate-btn.cam-btn svg .lv-cam-light {
+        fill: var(--card-bg);
+      }
       .night-btn:hover svg path,
       .night-btn.active svg path {
         fill: var(--accent);
@@ -1567,7 +1582,9 @@ body.lv-anim #aww-blur-load {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 .lv-cam { width: 24px; height: 24px; }
-.lv-cam svg { width: 15px; height: 15px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.lv-cam svg { width: 14px; height: 14px; stroke: none; fill: var(--accent); }
+.lv-cam svg .lv-cam-light { fill: var(--btn-bg); }
+.lv-cam-user svg { fill: #f0a030; }
 .lv-cam-user { border-color: #f0a030; }
 /* Where a camera looks: a 60 degree beam out of its badge, turned by the
    camera's direction (--dir, from north) less the map's (--lv-bearing). */
@@ -1579,7 +1596,6 @@ body.lv-anim #aww-blur-load {
   mask: radial-gradient(circle, transparent 11px, rgba(0, 0, 0, .9) 12px, rgba(0, 0, 0, .25) 23px);
   transform: rotate(calc((var(--dir, 0) - var(--lv-bearing, 0)) * 1deg));
 }
-.lv-cam-user svg { stroke: #f0a030; }
 .lv-cam:hover { transform: scale(1.15); }
 .lv-cam-cluster {
   width: var(--size, 28px); height: var(--size, 28px);
@@ -1602,6 +1618,8 @@ body.lv-anim #aww-blur-load {
 .lv-cam-link { color: var(--accent); text-decoration: none; }
 .lv-cam-link:hover { text-decoration: underline; }
 .lv-cam-credit { color: var(--text-secondary); font-size: 10px; }
+.lv-cam-licence { color: inherit; }
+.lv-cam-licence:hover { color: var(--accent); }
 .lv-cam-form input {
   background: var(--input-bg, transparent); color: var(--input-text, var(--text));
   border: 1px solid var(--input-border, var(--btn-border)); border-radius: 4px; padding: 4px 6px; font: inherit;

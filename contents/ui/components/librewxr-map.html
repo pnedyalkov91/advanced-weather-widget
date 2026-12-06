@@ -1354,6 +1354,21 @@ body {
       .cam-btn.active svg {
         stroke: var(--accent);
       }
+      /* The webcams button's camera is a filled drawing, its light a
+         hole of the button's color. */
+      .locate-btn.cam-btn svg {
+        stroke: none;
+        width: 20px;
+        height: 20px;
+        fill: var(--text-secondary);
+      }
+      .locate-btn.cam-btn:hover svg,
+      .locate-btn.cam-btn.active svg {
+        fill: var(--accent);
+      }
+      .locate-btn.cam-btn svg .lv-cam-light {
+        fill: var(--card-bg);
+      }
       .night-btn:hover svg path,
       .night-btn.active svg path {
         fill: var(--accent);
@@ -1565,7 +1580,9 @@ body.lv-anim #aww-blur-load {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 .lv-cam { width: 24px; height: 24px; }
-.lv-cam svg { width: 15px; height: 15px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.lv-cam svg { width: 14px; height: 14px; stroke: none; fill: var(--accent); }
+.lv-cam svg .lv-cam-light { fill: var(--btn-bg); }
+.lv-cam-user svg { fill: #f0a030; }
 .lv-cam-user { border-color: #f0a030; }
 /* Where a camera looks: a 60 degree beam out of its badge, turned by the
    camera's direction (--dir, from north) less the map's (--lv-bearing). */
@@ -1577,7 +1594,6 @@ body.lv-anim #aww-blur-load {
   mask: radial-gradient(circle, transparent 11px, rgba(0, 0, 0, .9) 12px, rgba(0, 0, 0, .25) 23px);
   transform: rotate(calc((var(--dir, 0) - var(--lv-bearing, 0)) * 1deg));
 }
-.lv-cam-user svg { stroke: #f0a030; }
 .lv-cam:hover { transform: scale(1.15); }
 .lv-cam-cluster {
   width: var(--size, 28px); height: var(--size, 28px);
@@ -1600,6 +1616,8 @@ body.lv-anim #aww-blur-load {
 .lv-cam-link { color: var(--accent); text-decoration: none; }
 .lv-cam-link:hover { text-decoration: underline; }
 .lv-cam-credit { color: var(--text-secondary); font-size: 10px; }
+.lv-cam-licence { color: inherit; }
+.lv-cam-licence:hover { color: var(--accent); }
 .lv-cam-form input {
   background: var(--input-bg, transparent); color: var(--input-text, var(--text));
   border: 1px solid var(--input-border, var(--btn-border)); border-radius: 4px; padding: 4px 6px; font: inherit;
@@ -1677,9 +1695,11 @@ body.lv-anim #aww-blur-load {
         </svg>
       </button>
       <button class="locate-btn cam-btn" id="lv-webcams" title="Webcams">
-        <svg viewBox="0 0 24 24">
-          <path d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"></path>
-          <circle cx="12" cy="12.5" r="3.5"></circle>
+        <!-- camera-video of the WhiteSur icon theme (GPL-3.0), without its tile, in one color -->
+        <svg viewBox="13 13 38 38">
+          <path d="M47.91 21.081a1.8 1.8 0 0 0-.68.163c-.401.18-5.175 4.221-6.403 5.42-.435.423-.813.71-.816 1.402L39.999 32l.015 3.935c0 .695.378.983.813 1.406 1.228 1.198 6.002 5.238 6.403 5.42a1.9 1.9 0 0 0 .68.162 2.1 2.1 0 0 0 1.822-.979s.264-.378.264-.797v-18.29c0-.415-.264-.797-.264-.797a2.1 2.1 0 0 0-1.822-.982z"></path>
+          <path d="M18.796 21.001h14.4c2.66 0 4.8 2.158 4.8 4.838V38.16c0 2.683-2.14 4.838-4.8 4.838h-14.4c-2.657 0-4.8-2.155-4.8-4.838V25.839c0-2.68 2.143-4.838 4.8-4.838"></path>
+          <circle class="lv-cam-light" cx="18" cy="25" r="1.6"></circle>
         </svg>
       </button>
       <div class="bg-picker" id="bgPicker">
@@ -18356,6 +18376,7 @@ var WidgetWebcams = (function () {
   var LIST_URL = 'vendor/webcams.json.gz';
   var REFRESH_MS = 60000;
   var MAX_USER = 200;
+  var MAX_LISTS = 20; // lists of the user's read at most
   var PICTURE = 0, STREAM = 1, PAGE = 2;
 
   /** PICTURE, STREAM or PAGE for an address. */
@@ -18395,11 +18416,20 @@ var WidgetWebcams = (function () {
   // Where the listed cameras come from, by the list file's source number.
   var SOURCES = ['© OpenStreetMap', 'foto-webcam.eu', 'Panomax', 'Skaping', 'meter.ac', 'airport-bg.com', 'bulgaria-hotels.com',
     'Fintraffic / Digitraffic', 'Vegagerðin', 'DGT', 'Powered by TfL Open Data', 'eismoinfo.lt', 'Windy.com',
-    'promet.si', 'Útinform', 'Vision-Environnement', 'Roundshot', 'WhatsUpCams'];
+    'Traffic Information Centre for Public Roads', 'Útinform', 'Vision-Environnement', 'Roundshot', 'WhatsUpCams'];
+  // The licence a source's list is under, by its index in SOURCES: [name, link].
+  var LICENCES = {
+    0: ['ODbL', 'https://www.openstreetmap.org/copyright'],
+    7: ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
+    9: ['CC BY', 'https://nap.dgt.es/dataset/camaras-dgt-datex2-v3-7'],
+    10: ['OGL', 'https://tfl.gov.uk/corporate/terms-and-conditions/transport-data-service']
+  };
 
-  /** The cameras of the list file: [{ lon, lat, name, url, kind, ele, page, src }].
-      A page is kept only from a site the map knows how to read. */
-  function decode(data) {
+  /** The cameras of a list file: [{ lon, lat, name, url, kind, ele, page, src }].
+      A page is kept only from a site the map knows how to read. A list of
+      the user's (mine) may leave its rows' source out: its cameras are
+      then credited to the list's own source (src -1, credit, creditLink). */
+  function decode(data, mine) {
     if (!data || data.v !== 1 || !Array.isArray(data.c)) return [];
     return data.c.filter(function (c) {
       return Array.isArray(c) && isFinite(c[0]) && isFinite(c[1]) && validUrl(c[3]) && (c[4] !== PAGE || pageHasPicture(c[3]));
@@ -18407,9 +18437,51 @@ var WidgetWebcams = (function () {
       .map(function (c) {
         return { lon: c[0], lat: c[1], name: c[2] || '', url: c[3], kind: c[4] === STREAM || c[4] === PAGE ? c[4] : PICTURE,
           ele: isFinite(c[5]) && c[5] !== null ? c[5] : null,
-          page: validUrl(c[6]) ? c[6] : null, src: SOURCES[c[7]] ? c[7] : 0,
+          page: validUrl(c[6]) ? c[6] : null, src: SOURCES[c[7]] ? c[7] : (mine ? -1 : 0),
           dir: typeof c[8] === 'number' && c[8] >= 0 && c[8] <= 360 ? c[8] % 360 : null };
+      })
+      .map(function (cam) {
+        if (mine) cam.mine = true;
+        if (cam.src < 0) {
+          cam.credit = String(data.source || mine).slice(0, 80);
+          cam.creditLink = validUrl(data.link) ? data.link : null;
+        }
+        return cam;
       });
+  }
+
+  /** The lists of the user's to read, from the settings (JSON text of
+      their addresses): local files or web addresses, at most MAX_LISTS. */
+  function listUrls(saved) {
+    var list = saved;
+    if (typeof saved === 'string') {
+      try { list = JSON.parse(saved || '[]'); } catch (e) { list = []; }
+    }
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (u) { return typeof u === 'string' && /^(file:\/\/\/|https?:\/\/)\S+$/i.test(u.trim()); })
+      .map(function (u) { return u.trim(); }).slice(0, MAX_LISTS);
+  }
+
+  /** A list's name: its file name without the extensions. */
+  function listName(url) {
+    var name = decodeURIComponent(String(url).split(/[?#]/)[0].split('/').pop() || '');
+    return name.replace(/\.(json\.gz|json|gz|tgz)$/i, '') || 'Webcams';
+  }
+
+  /** The cameras of the user's lists after the widget's own, those whose
+      picture the widget's list already has left out. */
+  function mergeLists(own, lists) {
+    var seen = {};
+    own.forEach(function (c) { seen[c.url] = 1; });
+    var out = own.slice();
+    lists.forEach(function (cams) {
+      cams.forEach(function (c) {
+        if (seen[c.url]) return;
+        seen[c.url] = 1;
+        out.push(c);
+      });
+    });
+    return out;
   }
 
   /** The user's cameras as saved (JSON text or array), the bad ones left
@@ -18427,12 +18499,26 @@ var WidgetWebcams = (function () {
     });
   }
 
+  /** The sources the user turned off, from their numbers as saved
+      ("3,12"): { 3: 1, 12: 1 }. */
+  function offSources(saved) {
+    var off = {};
+    String(saved || '').split(',').forEach(function (s) {
+      var n = parseInt(s, 10);
+      if (n >= 0 && n < SOURCES.length) off[n] = 1;
+    });
+    return off;
+  }
+
   /** The GeoJSON of all cameras: listed ones then the user's, each with
       its index (i) in that order, user: 1 for the user's, and d, where it
-      looks, when known. */
-  function toGeoJSON(listed, own) {
+      looks, when known. Cameras of the widget's list from a source in off
+      are left out; those of the user's lists are not (they have their own
+      switch). */
+  function toGeoJSON(listed, own, off) {
     var features = [];
     listed.forEach(function (c, i) {
+      if (off && !c.mine && off[c.src]) return;
       features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lon, c.lat] }, properties: c.dir === null || c.dir === undefined ? { i: i, user: 0 } : { i: i, user: 0, d: c.dir } });
     });
     own.forEach(function (c, i) {
@@ -18595,7 +18681,7 @@ var WidgetWebcams = (function () {
   }
 
   if (typeof module !== 'undefined' && typeof window === 'undefined') {
-    module.exports = { kindOf: kindOf, validUrl: validUrl, pageHasPicture: pageHasPicture, ogImage: ogImage, spreadOffsets: spreadOffsets, decode: decode, userCams: userCams, toGeoJSON: toGeoJSON, freshUrl: freshUrl, largeUrl: largeUrl,
+    module.exports = { kindOf: kindOf, validUrl: validUrl, pageHasPicture: pageHasPicture, ogImage: ogImage, spreadOffsets: spreadOffsets, decode: decode, userCams: userCams, toGeoJSON: toGeoJSON, offSources: offSources, listUrls: listUrls, listName: listName, mergeLists: mergeLists, freshUrl: freshUrl, largeUrl: largeUrl,
       historyOf: historyOf, windyFrames: windyFrames, panomaxDayFrames: panomaxDayFrames, panomaxMonthFrames: panomaxMonthFrames,
       roundshotLatest: roundshotLatest, roundshotUrl: roundshotUrl, fotoUrl: fotoUrl, skapingUrl: skapingUrl, steppedFrames: steppedFrames, wallDate: wallDate,
       PICTURE: PICTURE, STREAM: STREAM, PAGE: PAGE, SOURCES: SOURCES, MAX_USER: MAX_USER };
@@ -18609,6 +18695,8 @@ var WidgetWebcams = (function () {
   var on = PARAMS.get('webcams') === '1';
   var listed = null, listLoading = false, listFailed = false;
   var own = userCams(PARAMS.get('mycams'));
+  var off = offSources(PARAMS.get('camsoff'));
+  var lists = listUrls(PARAMS.get('camlists')), listGen = 0;
   var popup = null, refreshTimer = 0;
   var btn = document.getElementById('lv-webcams');
 
@@ -18632,23 +18720,57 @@ var WidgetWebcams = (function () {
     if (text !== undefined) e.textContent = text;
     return e;
   }
-  var CAMERA_SVG = '<svg viewBox="0 0 24 24"><path d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"></path><circle cx="12" cy="12.5" r="3.5"></circle></svg>';
+  // The video camera of the WhiteSur icon theme (devices/camera-video,
+  // https://github.com/vinceliuice/WhiteSur-icon-theme, GPL-3.0): its body,
+  // lens and light in one color, without the icon's tile, in the
+  // icon's 64 unit box (the camera spans x 14 to 50, y 21 to 43).
+  var CAMERA_BODY = 'M18.796 21.001h14.4c2.66 0 4.8 2.158 4.8 4.838V38.16c0 2.683-2.14 4.838-4.8 4.838h-14.4c-2.657 0-4.8-2.155-4.8-4.838V25.839c0-2.68 2.143-4.838 4.8-4.838';
+  var CAMERA_LENS = 'M47.91 21.081a1.8 1.8 0 0 0-.68.163c-.401.18-5.175 4.221-6.403 5.42-.435.423-.813.71-.816 1.402L39.999 32l.015 3.935c0 .695.378.983.813 1.406 1.228 1.198 6.002 5.238 6.403 5.42a1.9 1.9 0 0 0 .68.162 2.1 2.1 0 0 0 1.822-.979s.264-.378.264-.797v-18.29c0-.415-.264-.797-.264-.797a2.1 2.1 0 0 0-1.822-.982z';
+  var CAMERA_SVG = '<svg viewBox="13 13 38 38"><path d="' + CAMERA_LENS + '"/><path d="' + CAMERA_BODY + '"/>' +
+    '<circle class="lv-cam-light" cx="18" cy="25" r="1.6"/></svg>';
+  /** The camera drawn on a canvas in color, its light in light, in the
+      icon's units. */
+  function drawCamera(g, color, light) {
+    g.fillStyle = color;
+    g.fill(new Path2D(CAMERA_LENS));
+    g.fill(new Path2D(CAMERA_BODY));
+    g.beginPath(); g.arc(18, 25, 1.6, 0, 2 * Math.PI);
+    g.fillStyle = light; g.fill();
+  }
 
+  /** A list file's JSON, gzipped or not. */
+  function readList(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok && r.status !== 0) throw new Error('HTTP ' + r.status);
+      return r.arrayBuffer();
+    }).then(function (buf) {
+      var b = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
+      if (b[0] === 0x1f && b[1] === 0x8b) {
+        return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      }
+      return new TextDecoder().decode(buf);
+    }).then(function (text) { return JSON.parse(text); });
+  }
+
+  /** The widget's list and the user's, read once (again when the user's
+      lists change). A list that cannot be read is left out. */
   function loadList() {
     if (listed || listLoading || listFailed) return;
     listLoading = true;
-    fetch(LIST_URL).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
-      return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-    }).then(function (text) {
-      listed = decode(JSON.parse(text));
-      listLoading = false;
-      apply();
-    }).catch(function (e) {
-      listLoading = false;
-      listFailed = true;
-      console.warn('webcams: ' + e);
-      apply();
+    var gen = ++listGen;
+    var mine = lists.map(function (url) {
+      return readList(url).then(function (data) { return decode(data, listName(url)); }, function (e) {
+        console.warn('webcams: list ' + url + ': ' + e);
+        return [];
+      });
     });
+    Promise.all([readList(LIST_URL).then(decode, function (e) { console.warn('webcams: ' + e); return []; })].concat(mine))
+      .then(function (all) {
+        if (gen !== listGen) return;
+        listed = mergeLists(all[0], all.slice(1));
+        listLoading = false;
+        apply();
+      });
   }
 
   /** The source and its hit layer added (or their data set again), or
@@ -18666,7 +18788,7 @@ var WidgetWebcams = (function () {
       return;
     }
     if (!listed && !listFailed) { loadList(); if (!own.length) return; }
-    var data = toGeoJSON(listed || [], own);
+    var data = toGeoJSON(listed || [], own, off);
     var src = m.getSource(SOURCE);
     if (src) src.setData(data);
     else {
@@ -18710,17 +18832,16 @@ var WidgetWebcams = (function () {
   function cameraPicture(ring, fill) {
     var size = 24 + 2 * PAD, c = canvasOf(size), g = c.g, mid = size / 2;
     badge(g, mid, mid, 24, ring);
+    var light = colors.bg;
     if (fill) {
       g.beginPath(); g.arc(mid, mid, 12 - 0.75, 0, 2 * Math.PI);
       g.fillStyle = ring; g.fill();
-      ring = colors.bg;
+      light = ring; ring = colors.bg;
     }
-    // The camera of CAMERA_SVG, 15 px wide.
+    // The camera of CAMERA_SVG, 14 px wide.
     g.save();
-    g.translate(mid - 7.5, mid - 7.5); g.scale(15 / 24, 15 / 24);
-    g.strokeStyle = ring; g.lineWidth = 2; g.lineJoin = 'round';
-    g.stroke(new Path2D('M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z'));
-    g.beginPath(); g.arc(12, 12.5, 3.5, 0, 2 * Math.PI); g.stroke();
+    g.translate(mid, mid); g.scale(14 / 36, 14 / 36); g.translate(-32, -32);
+    drawCamera(g, ring, light);
     g.restore();
     return c.cv;
   }
@@ -19277,6 +19398,33 @@ var WidgetWebcams = (function () {
     return askPage(cam.url).then(function (url) { return freshUrl(url, Date.now()); });
   }
 
+  /** The credit of a listed camera: its source and the source's licence,
+      linked. An OpenStreetMap camera's picture is its owner's: the site it
+      comes from is named too. */
+  function creditOf(cam) {
+    var src = cam.src || 0, box = el('span', 'lv-cam-credit');
+    var host = '';
+    try { host = new URL(cam.url).hostname.replace(/^www\./, ''); } catch (e) { /* named by its source only */ }
+    if (src < 0) {
+      // A camera of a list of the user's: that list's source.
+      var own = cam.creditLink ? el('a', 'lv-cam-licence', cam.credit) : document.createTextNode(cam.credit || host);
+      if (cam.creditLink) { own.href = cam.creditLink; own.target = '_blank'; own.rel = 'noopener noreferrer'; }
+      box.appendChild(own);
+      return box;
+    }
+    box.appendChild(document.createTextNode(src === 0 && host ? host + ' · ' + SOURCES[0] : SOURCES[src]));
+    var lic = LICENCES[src];
+    if (lic) {
+      var a = el('a', 'lv-cam-licence', lic[0]);
+      a.href = lic[1];
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      box.appendChild(document.createTextNode(' · '));
+      box.appendChild(a);
+    }
+    return box;
+  }
+
   function openCam(i, ll) {
     var cams = all(), cam = cams[i];
     if (!cam) return;
@@ -19318,7 +19466,7 @@ var WidgetWebcams = (function () {
       del.addEventListener('click', function () { removeOwn(i - (listed || []).length); });
       foot.appendChild(del);
     } else {
-      foot.appendChild(el('span', 'lv-cam-credit', SOURCES[cam.src || 0]));
+      foot.appendChild(creditOf(cam));
     }
     box.appendChild(foot);
     var pop = newPopup(ll, 'lv-cam-popup', box);
@@ -19407,6 +19555,27 @@ var WidgetWebcams = (function () {
     var next = userCams(saved);
     if (JSON.stringify(next) === JSON.stringify(own)) return;
     own = next;
+    unspread();
+    apply();
+  };
+  /** The user's lists from QML (JSON text of their addresses): the cameras
+      read again. */
+  window.setWebcamLists = function (saved) {
+    var next = listUrls(saved);
+    if (JSON.stringify(next) === JSON.stringify(lists)) return;
+    lists = next;
+    listGen++;
+    listed = null; listLoading = false; listFailed = false;
+    closePopup();
+    unspread();
+    apply();
+  };
+  /** The sources turned off in the settings ("3,12"). */
+  window.setWebcamSourcesOff = function (saved) {
+    var next = offSources(saved);
+    if (JSON.stringify(next) === JSON.stringify(off)) return;
+    off = next;
+    if (shown >= 0 && listed && shown < listed.length && !listed[shown].mine && off[listed[shown].src]) closePopup();
     unspread();
     apply();
   };

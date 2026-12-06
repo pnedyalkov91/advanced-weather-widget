@@ -76,6 +76,25 @@ Item {
     readonly property bool dayNight: Plasmoid.configuration.librewxrDayNight !== false
     // Webcams on the map, switched from the button under the day and night one.
     readonly property bool webcamsOn: Plasmoid.configuration.librewxrWebcams === true
+    readonly property string webcamSourcesOff: Plasmoid.configuration.librewxrWebcamSourcesOff || ""
+    // The user's own webcams (right click on the map, or the settings).
+    readonly property string userWebcams: Plasmoid.configuration.librewxrUserWebcams || "[]"
+    // The addresses of the user's webcam lists that are on, as JSON.
+    readonly property string webcamLists: {
+        var lists = [];
+        try {
+            lists = JSON.parse(Plasmoid.configuration.librewxrWebcamLists || "[]");
+        } catch (e) {
+            lists = [];
+        }
+        if (!Array.isArray(lists))
+            return "[]";
+        return JSON.stringify(lists.filter(function (l) {
+            return l && l.on !== false && typeof l.url === "string";
+        }).map(function (l) {
+            return l.url;
+        }));
+    }
     // A webcam's picture shown in large over the whole map: the time bar, the
     // layer column and the badges step aside, the picture takes the tab.
     property bool camViewer: false
@@ -1362,7 +1381,7 @@ Item {
         var params = [
             ["lat", lat], ["lon", lon], ["zoom", initialZoom], ["layer", "radar"], ["color", colorScheme], ["arrows", arrowsOn ? 1 : 0],
             ["wind", 0], ["windlevel", windLevel], ["windfps", windRate[0]], ["windmaxfps", windRate[1]], ["windwidth", windLineWidth],
-            ["proj", projection], ["night", dayNight ? 1 : 0], ["webcams", webcamsOn ? 1 : 0], ["mycams", Plasmoid.configuration.librewxrUserWebcams || "[]"], ["glow", glow], ["nightdepth", nightDepth], ["prepare", prepareMode],
+            ["proj", projection], ["night", dayNight ? 1 : 0], ["webcams", webcamsOn ? 1 : 0], ["mycams", userWebcams], ["camsoff", webcamSourcesOff], ["camlists", webcamLists], ["glow", glow], ["nightdepth", nightDepth], ["prepare", prepareMode],
             ["windpalette", windPalette], ["winddensity", windDensity], ["temp", 0], ["temppalette", tempPalette],
             ["tempopacity", tempOpacity], ["tempstep", tempStep], ["tempunit", tempUnit], ["lines", mapLinesOn ? 1 : 0], ["lineswidth", mapLinesWidth], ["cities", mapCitiesOn ? 1 : 0], ["sky", globeSkyOn ? 1 : 0], ["lights", nightLights], ["lightsdensity", nightLightsDensity], ["rim", rimGlow], ["moondist", moonCustom ? moonDistance : moonDrawnDistance], ["moonsize", moonCustom ? moonSize : moonDrawnSize],
             ["windunit", windUnit], ["cells", activeCells], ["alerts", alertsOn ? 1 : 0], ["smooth", smoothOn ? 1 : 0],
@@ -2026,6 +2045,15 @@ Item {
                         }
                         function onWebcamsOnChanged() {
                             radarRoot.call("setWebcams", radarRoot.webcamsOn);
+                        }
+                        function onWebcamSourcesOffChanged() {
+                            radarRoot.call("setWebcamSourcesOff", radarRoot.webcamSourcesOff);
+                        }
+                        function onUserWebcamsChanged() {
+                            radarRoot.call("setUserWebcams", radarRoot.userWebcams);
+                        }
+                        function onWebcamListsChanged() {
+                            radarRoot.call("setWebcamLists", radarRoot.webcamLists);
                         }
                         function onGlowChanged() {
                             radarRoot.call("setGlow", radarRoot.glow);
