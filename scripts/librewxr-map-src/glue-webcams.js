@@ -548,16 +548,19 @@ var WidgetWebcams = (function () {
     if (!m || !/^lv-camc-\d+-/.test(e.id) || m.hasImage(e.id)) return;
     if (!colors) colors = readColors();
     groupImages.add(e.id);
+    // Added at once, the tile being laid out takes it. No new setData:
+    // reloading every tile while the globe turns flashes the cameras of
+    // its far side for a moment.
     putImage(m, e.id, groupPictureOf(e.id));
-    // A bigger group (100 and more, rare): its tile may be built already
-    // without it, so the groups are made again once it is there.
-    if (!retile) retile = setTimeout(function () { retile = 0; apply(); }, 200);
   }
-  var retile = 0;
 
   var IS_GROUP = ['has', 'point_count'];
   function groupFilter() { return spreadId === null ? IS_GROUP : ['all', IS_GROUP, ['!=', ['get', 'cluster_id'], spreadId]]; }
-  var ICON = { 'icon-allow-overlap': true, 'icon-ignore-placement': true };
+  // icon-overlap rather than icon-allow-overlap: MapLibre shows a symbol
+  // not placed yet when its layer has icon-allow-overlap, so a tile coming
+  // in while the globe turns flashed its cameras from the far side, drawn
+  // over the near one, before they were found behind the edge.
+  var ICON = { 'icon-overlap': 'always', 'icon-ignore-placement': true };
   function layout(more) { var o = {}; [ICON, more].forEach(function (s) { for (var k in s) o[k] = s[k]; }); return o; }
   function addLayers(m) {
     ensureImages(m);
