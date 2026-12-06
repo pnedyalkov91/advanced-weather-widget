@@ -421,6 +421,13 @@ GridLayout {
         }
     }
 
+    SectionHeader {
+        title: i18n("Day, Night and Globe")
+        Layout.columnSpan: radarTab.columns
+        Layout.topMargin: Kirigami.Units.largeSpacing
+        visible: radarTab.newMapSettings
+    }
+
     // How dark the night gets on the map at its deepest, when day and night
     // are shown (the button on the map switches them).
     Label {
@@ -501,12 +508,250 @@ GridLayout {
         }
     }
 
+    SectionHeader {
+        title: i18n("Wind")
+        Layout.columnSpan: radarTab.columns
+        Layout.topMargin: Kirigami.Units.largeSpacing
+        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+    }
+
+    // The animated wind layer of the LibreWXR map. Its data comes from
+    // Open-Meteo, not from the LibreWXR server. It redraws the map at
+    // every frame, so the frame-rate budget is what the CPU cost
+    // depends on; the rate rises with the wind speed inside the range.
+    Label {
+        text: i18n("Wind animation:")
+        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        wrapMode: Text.Wrap
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+        Layout.topMargin: radarTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
+    }
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 8
+        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+
+        ComboBox {
+            id: windQualityCombo
+            Layout.preferredWidth: 280
+            model: [
+                {
+                    text: i18n("Economy (8 to 10 fps)"),
+                    value: "economy"
+                },
+                {
+                    text: i18n("Balanced (10 to 20 fps)"),
+                    value: "balanced"
+                },
+                {
+                    text: i18n("Smooth (20 to 30 fps)"),
+                    value: "smooth"
+                }
+            ]
+            textRole: "text"
+            currentIndex: radarTab.configRoot.cfg_librewxrWindQuality === "economy" ? 0 : (radarTab.configRoot.cfg_librewxrWindQuality === "smooth" ? 2 : 1)
+            onActivated: radarTab.configRoot.cfg_librewxrWindQuality = model[currentIndex].value
+        }
+
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+            text: i18n("The Radar tab can animate the wind as moving particles (switch it on there). The wind data comes from <a href='https://open-meteo.com/'>Open-Meteo</a>, independently of the LibreWXR server. This sets the frame rate: lower it on a slow computer, raise it if strong winds look jerky.")
+            onLinkActivated: link => Qt.openUrlExternally(link)
+        }
+    }
+
+    // Wind palettes: the default one, and the ones made here, kept by name.
+    Label {
+        text: i18n("Wind palette:")
+        visible: radarTab.newMapSettings
+        wrapMode: Text.Wrap
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+        Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Kirigami.Units.smallSpacing
+        visible: radarTab.newMapSettings
+
+        ComboBox {
+            id: windPaletteCombo
+            Layout.preferredWidth: 200
+            model: [i18n("Default")].concat(radarTab.windPalettes.map(function (p) {
+                return p.name;
+            }))
+            currentIndex: {
+                var name = radarTab.configRoot.cfg_librewxrWindPalette;
+                for (var i = 0; i < radarTab.windPalettes.length; i++) {
+                    if (radarTab.windPalettes[i].name === name)
+                        return i + 1;
+                }
+                return 0;
+            }
+            onActivated: radarTab.configRoot.cfg_librewxrWindPalette = currentIndex === 0 ? "" : radarTab.windPalettes[currentIndex - 1].name
+        }
+        Button {
+            icon.name: "list-add"
+            text: i18n("New…")
+            onClicked: windPaletteDialog.openFor(-1)
+        }
+        Button {
+            icon.name: "document-edit"
+            text: i18n("Edit…")
+            enabled: windPaletteCombo.currentIndex > 0
+            onClicked: windPaletteDialog.openFor(windPaletteCombo.currentIndex - 1)
+        }
+        Button {
+            icon.name: "edit-delete"
+            text: i18n("Delete")
+            enabled: windPaletteCombo.currentIndex > 0
+            onClicked: {
+                var list = radarTab.windPalettes.slice();
+                list.splice(windPaletteCombo.currentIndex - 1, 1);
+                radarTab.saveWindPalettes(list, "");
+            }
+        }
+    }
+
+    SectionHeader {
+        title: i18n("Temperature")
+        Layout.columnSpan: radarTab.columns
+        Layout.topMargin: Kirigami.Units.largeSpacing
+        visible: radarTab.newMapSettings
+    }
+
+    // Temperature palettes: the three that come with the widget, and the ones
+    // made here, kept by name.
+    Label {
+        text: i18n("Temperature palette:")
+        visible: radarTab.newMapSettings
+        wrapMode: Text.Wrap
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+        Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Kirigami.Units.smallSpacing
+        visible: radarTab.newMapSettings
+
+        ComboBox {
+            id: tempPaletteCombo
+            readonly property int builtins: ConfigUtils.TEMP_BUILTINS.length
+            Layout.preferredWidth: 200
+            model: radarTab.tempBuiltinNames.concat(radarTab.tempPalettes.map(function (p) {
+                return p.name;
+            }))
+            currentIndex: {
+                var sel = radarTab.configRoot.cfg_librewxrTempPalette || "";
+                for (var i = 0; i < builtins; i++) {
+                    if (ConfigUtils.TEMP_BUILTINS[i].id === sel)
+                        return i;
+                }
+                for (var k = 0; k < radarTab.tempPalettes.length; k++) {
+                    if (radarTab.tempPalettes[k].name === sel)
+                        return builtins + k;
+                }
+                return 0;
+            }
+            onActivated: radarTab.configRoot.cfg_librewxrTempPalette = currentIndex < builtins ? ConfigUtils.TEMP_BUILTINS[currentIndex].id : radarTab.tempPalettes[currentIndex - builtins].name
+        }
+        Button {
+            icon.name: "list-add"
+            text: i18n("New…")
+            onClicked: {
+                tempPaletteDialog.takenNames = radarTab.tempBuiltinNames.concat(radarTab.tempPalettes.map(function (p) {
+                    return p.name;
+                }));
+                tempPaletteDialog.openFor(-1, "", ConfigUtils.tempPaletteStops(radarTab.configRoot.cfg_librewxrTempPalette, radarTab.configRoot.cfg_librewxrTempPalettes));
+            }
+        }
+        Button {
+            icon.name: "document-edit"
+            text: i18n("Edit…")
+            enabled: tempPaletteCombo.currentIndex >= tempPaletteCombo.builtins
+            onClicked: {
+                var k = tempPaletteCombo.currentIndex - tempPaletteCombo.builtins;
+                tempPaletteDialog.takenNames = radarTab.tempBuiltinNames.concat(radarTab.tempPalettes.filter(function (p, j) {
+                    return j !== k;
+                }).map(function (p) {
+                    return p.name;
+                }));
+                tempPaletteDialog.openFor(k, radarTab.tempPalettes[k].name, ConfigUtils.tempPaletteStops(radarTab.tempPalettes[k].name, radarTab.configRoot.cfg_librewxrTempPalettes));
+            }
+        }
+        Button {
+            icon.name: "edit-delete"
+            text: i18n("Delete")
+            enabled: tempPaletteCombo.currentIndex >= tempPaletteCombo.builtins
+            onClicked: {
+                var list = radarTab.tempPalettes.slice();
+                list.splice(tempPaletteCombo.currentIndex - tempPaletteCombo.builtins, 1);
+                radarTab.saveTempPalettes(list, "");
+            }
+        }
+    }
+
+    // A see-through layer leaves the base map and its names readable.
+    Label {
+        text: i18n("Temperature opacity:")
+        visible: radarTab.newMapSettings
+        wrapMode: Text.Wrap
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+        Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Kirigami.Units.smallSpacing
+        visible: radarTab.newMapSettings
+
+        Slider {
+            Layout.preferredWidth: 220
+            from: 0
+            to: 100
+            stepSize: 5
+            value: radarTab.configRoot.cfg_librewxrTempOpacity
+            onMoved: radarTab.configRoot.cfg_librewxrTempOpacity = Math.round(value)
+        }
+        Label {
+            text: i18n("%1 %", radarTab.configRoot.cfg_librewxrTempOpacity)
+        }
+    }
+
+    // Zones of one color every few degrees, or a smooth gradient.
+    Label {
+        text: i18n("Temperature bands:")
+        visible: radarTab.newMapSettings
+        wrapMode: Text.Wrap
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+        Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+    }
+    ComboBox {
+        readonly property var steps: [0, 2, 2.5, 5, 10]
+        visible: radarTab.newMapSettings
+        Layout.preferredWidth: 200
+        model: steps.map(function (n) {
+            // 2.5 written the local way (2,5 in French)
+            return n === 0 ? i18n("Smooth") : Number(n).toLocaleString(Qt.locale(), "f", n % 1 ? 1 : 0) + " °" + radarTab.tempUnit;
+        })
+        currentIndex: Math.max(0, steps.indexOf(radarTab.configRoot.cfg_librewxrTempStep))
+        onActivated: radarTab.configRoot.cfg_librewxrTempStep = steps[currentIndex]
+    }
+
+    SectionHeader {
+        title: i18n("Webcams")
+        Layout.columnSpan: radarTab.columns
+        Layout.topMargin: Kirigami.Units.largeSpacing
+        visible: radarTab.newMapSettings
+    }
+
     // The sources of the webcams button of the map, each one to show or
     // hide. The numbers are the sources' numbers in the list file
     // (SOURCES in glue-webcams.js).
     Label {
         text: i18n("Webcam sources:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
@@ -516,7 +761,7 @@ GridLayout {
         id: webcamSources
         Layout.fillWidth: true
         spacing: 8
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
 
         readonly property var off: (radarTab.configRoot.cfg_librewxrWebcamSourcesOff || "").split(",").filter(function (s) {
             return s !== "";
@@ -582,7 +827,7 @@ GridLayout {
     // map adds (JSON [{lon, lat, name, url}]), at most 200.
     Label {
         text: i18n("My webcams:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
@@ -592,7 +837,7 @@ GridLayout {
         id: myWebcams
         Layout.fillWidth: true
         spacing: 8
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
 
         readonly property var cams: {
             var l = [];
@@ -756,7 +1001,7 @@ GridLayout {
     // computer, so a list made for oneself can hold any camera.
     Label {
         text: i18n("Webcam lists:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
@@ -766,7 +1011,7 @@ GridLayout {
         id: webcamLists
         Layout.fillWidth: true
         spacing: 8
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
 
         readonly property var lists: {
             var l = [];
@@ -859,221 +1104,11 @@ GridLayout {
         }
     }
 
-    // The animated wind layer of the LibreWXR map. Its data comes from
-    // Open-Meteo, not from the LibreWXR server. It redraws the map at
-    // every frame, so the frame-rate budget is what the CPU cost
-    // depends on; the rate rises with the wind speed inside the range.
-    Label {
-        text: i18n("Wind animation:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
-        wrapMode: Text.Wrap
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
-        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-        Layout.topMargin: radarTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
-    }
-    ColumnLayout {
-        Layout.fillWidth: true
-        spacing: 8
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
-
-        ComboBox {
-            id: windQualityCombo
-            Layout.preferredWidth: 280
-            model: [
-                {
-                    text: i18n("Economy (8 to 10 fps)"),
-                    value: "economy"
-                },
-                {
-                    text: i18n("Balanced (10 to 20 fps)"),
-                    value: "balanced"
-                },
-                {
-                    text: i18n("Smooth (20 to 30 fps)"),
-                    value: "smooth"
-                }
-            ]
-            textRole: "text"
-            currentIndex: radarTab.configRoot.cfg_librewxrWindQuality === "economy" ? 0 : (radarTab.configRoot.cfg_librewxrWindQuality === "smooth" ? 2 : 1)
-            onActivated: radarTab.configRoot.cfg_librewxrWindQuality = model[currentIndex].value
-        }
-
-        Label {
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            opacity: 0.7
-            text: i18n("The Radar tab can animate the wind as moving particles (switch it on there). The wind data comes from <a href='https://open-meteo.com/'>Open-Meteo</a>, independently of the LibreWXR server. This sets the frame rate: lower it on a slow computer, raise it if strong winds look jerky.")
-            onLinkActivated: link => Qt.openUrlExternally(link)
-        }
-    }
-
-    // Wind palettes: the default one, and the ones made here, kept by name.
-    Label {
-        text: i18n("Wind palette:")
+    SectionHeader {
+        title: i18n("Map Display")
+        Layout.columnSpan: radarTab.columns
+        Layout.topMargin: Kirigami.Units.largeSpacing
         visible: radarTab.newMapSettings
-        wrapMode: Text.Wrap
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
-        Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-    }
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Kirigami.Units.smallSpacing
-        visible: radarTab.newMapSettings
-
-        ComboBox {
-            id: windPaletteCombo
-            Layout.preferredWidth: 200
-            model: [i18n("Default")].concat(radarTab.windPalettes.map(function (p) {
-                return p.name;
-            }))
-            currentIndex: {
-                var name = radarTab.configRoot.cfg_librewxrWindPalette;
-                for (var i = 0; i < radarTab.windPalettes.length; i++) {
-                    if (radarTab.windPalettes[i].name === name)
-                        return i + 1;
-                }
-                return 0;
-            }
-            onActivated: radarTab.configRoot.cfg_librewxrWindPalette = currentIndex === 0 ? "" : radarTab.windPalettes[currentIndex - 1].name
-        }
-        Button {
-            icon.name: "list-add"
-            text: i18n("New…")
-            onClicked: windPaletteDialog.openFor(-1)
-        }
-        Button {
-            icon.name: "document-edit"
-            text: i18n("Edit…")
-            enabled: windPaletteCombo.currentIndex > 0
-            onClicked: windPaletteDialog.openFor(windPaletteCombo.currentIndex - 1)
-        }
-        Button {
-            icon.name: "edit-delete"
-            text: i18n("Delete")
-            enabled: windPaletteCombo.currentIndex > 0
-            onClicked: {
-                var list = radarTab.windPalettes.slice();
-                list.splice(windPaletteCombo.currentIndex - 1, 1);
-                radarTab.saveWindPalettes(list, "");
-            }
-        }
-    }
-
-    // Temperature palettes: the three that come with the widget, and the ones
-    // made here, kept by name.
-    Label {
-        text: i18n("Temperature palette:")
-        visible: radarTab.newMapSettings
-        wrapMode: Text.Wrap
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
-        Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-    }
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Kirigami.Units.smallSpacing
-        visible: radarTab.newMapSettings
-
-        ComboBox {
-            id: tempPaletteCombo
-            readonly property int builtins: ConfigUtils.TEMP_BUILTINS.length
-            Layout.preferredWidth: 200
-            model: radarTab.tempBuiltinNames.concat(radarTab.tempPalettes.map(function (p) {
-                return p.name;
-            }))
-            currentIndex: {
-                var sel = radarTab.configRoot.cfg_librewxrTempPalette || "";
-                for (var i = 0; i < builtins; i++) {
-                    if (ConfigUtils.TEMP_BUILTINS[i].id === sel)
-                        return i;
-                }
-                for (var k = 0; k < radarTab.tempPalettes.length; k++) {
-                    if (radarTab.tempPalettes[k].name === sel)
-                        return builtins + k;
-                }
-                return 0;
-            }
-            onActivated: radarTab.configRoot.cfg_librewxrTempPalette = currentIndex < builtins ? ConfigUtils.TEMP_BUILTINS[currentIndex].id : radarTab.tempPalettes[currentIndex - builtins].name
-        }
-        Button {
-            icon.name: "list-add"
-            text: i18n("New…")
-            onClicked: {
-                tempPaletteDialog.takenNames = radarTab.tempBuiltinNames.concat(radarTab.tempPalettes.map(function (p) {
-                    return p.name;
-                }));
-                tempPaletteDialog.openFor(-1, "", ConfigUtils.tempPaletteStops(radarTab.configRoot.cfg_librewxrTempPalette, radarTab.configRoot.cfg_librewxrTempPalettes));
-            }
-        }
-        Button {
-            icon.name: "document-edit"
-            text: i18n("Edit…")
-            enabled: tempPaletteCombo.currentIndex >= tempPaletteCombo.builtins
-            onClicked: {
-                var k = tempPaletteCombo.currentIndex - tempPaletteCombo.builtins;
-                tempPaletteDialog.takenNames = radarTab.tempBuiltinNames.concat(radarTab.tempPalettes.filter(function (p, j) {
-                    return j !== k;
-                }).map(function (p) {
-                    return p.name;
-                }));
-                tempPaletteDialog.openFor(k, radarTab.tempPalettes[k].name, ConfigUtils.tempPaletteStops(radarTab.tempPalettes[k].name, radarTab.configRoot.cfg_librewxrTempPalettes));
-            }
-        }
-        Button {
-            icon.name: "edit-delete"
-            text: i18n("Delete")
-            enabled: tempPaletteCombo.currentIndex >= tempPaletteCombo.builtins
-            onClicked: {
-                var list = radarTab.tempPalettes.slice();
-                list.splice(tempPaletteCombo.currentIndex - tempPaletteCombo.builtins, 1);
-                radarTab.saveTempPalettes(list, "");
-            }
-        }
-    }
-
-    // A see-through layer leaves the base map and its names readable.
-    Label {
-        text: i18n("Temperature opacity:")
-        visible: radarTab.newMapSettings
-        wrapMode: Text.Wrap
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
-        Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-    }
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Kirigami.Units.smallSpacing
-        visible: radarTab.newMapSettings
-
-        Slider {
-            Layout.preferredWidth: 220
-            from: 0
-            to: 100
-            stepSize: 5
-            value: radarTab.configRoot.cfg_librewxrTempOpacity
-            onMoved: radarTab.configRoot.cfg_librewxrTempOpacity = Math.round(value)
-        }
-        Label {
-            text: i18n("%1 %", radarTab.configRoot.cfg_librewxrTempOpacity)
-        }
-    }
-
-    // Zones of one color every few degrees, or a smooth gradient.
-    Label {
-        text: i18n("Temperature bands:")
-        visible: radarTab.newMapSettings
-        wrapMode: Text.Wrap
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
-        Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-    }
-    ComboBox {
-        readonly property var steps: [0, 2, 2.5, 5, 10]
-        visible: radarTab.newMapSettings
-        Layout.preferredWidth: 200
-        model: steps.map(function (n) {
-            // 2.5 written the local way (2,5 in French)
-            return n === 0 ? i18n("Smooth") : Number(n).toLocaleString(Qt.locale(), "f", n % 1 ? 1 : 0) + " °" + radarTab.tempUnit;
-        })
-        currentIndex: Math.max(0, steps.indexOf(radarTab.configRoot.cfg_librewxrTempStep))
-        onActivated: radarTab.configRoot.cfg_librewxrTempStep = steps[currentIndex]
     }
 
     // How the Weather Maps' buttons, sliders and choices are drawn.
@@ -1168,12 +1203,11 @@ GridLayout {
         }
     }
 
-    Kirigami.Heading {
+    SectionHeader {
+        title: i18n("Map Cache")
         Layout.columnSpan: radarTab.columns
         Layout.topMargin: Kirigami.Units.largeSpacing
         visible: radarTab.cacheShown
-        level: 4
-        text: i18n("Map Cache")
     }
 
     Label {
