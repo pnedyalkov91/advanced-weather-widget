@@ -25,6 +25,9 @@ Sources, each kept to the box given (Europe by default):
 - Vision-Environnement: the list its home page carries, kept to the
   pictures it hosts itself; the Roundshot cameras of that list give
   Roundshot's place for each of them (Roundshot publishes no list).
+- Road cameras of open data outside Europe: DriveBC (British Columbia,
+  the BC HighwayCams list of DataBC), Caltrans (California, its CWWP2
+  data) and the Transport Department of Hong Kong (DATA.GOV.HK).
 - WhatsUpCams: its camera pages, from its sitemaps; a page gives the
   camera's place (its map link) and its latest snapshot.
 - Windy.com: its map tiles give each camera's place, its camera details the
@@ -40,18 +43,23 @@ links are left out: the map could only open them in the browser.
 
 Output, gzipped JSON:
   { "v": 1, "date": "YYYY-MM-DD",
-    "c": [[lon, lat, "name", "url", kind, elevation, "page", source, direction], ...] }
+    "c": [[lon, lat, "name", "url", kind, elevation, "page", source, direction, continent], ...] }
 lon and lat rounded to 1e-4 degree, kind 0 for a picture, 1 for an MJPEG
 stream, elevation in metres or null, page the camera's web page or null,
 kind 2 for a page the map reads for its latest picture (Skaping),
+continent eu, as, af, na, sa, oc or an (Antarctica), from the camera's place,
 source 0 for OpenStreetMap, 1 for foto-webcam.eu, 2 for Panomax, 3 for Skaping,
 4 for meter.ac, 5 for airport-bg.com, 6 for bulgaria-hotels.com,
 7 for Digitraffic, 8 for Vegagerdin, 9 for DGT, 10 for TfL, 11 for
 eismoinfo.lt, 12 for Windy.com, 13 for promet.si, 14 for utinform.hu,
 15 for Vision-Environnement, 16 for Roundshot, 17 for WhatsUpCams,
+18 for DriveBC, 19 for Caltrans, 20 for the Transport Department of Hong Kong,
 direction where the camera looks, in degrees clockwise from north, or null
 (given by OpenStreetMap's camera:direction, foto-webcam.eu, Vegagerdin's
-descriptions and Windy's names).
+descriptions, DriveBC and Windy's names).
+
+Without --all-sources the box is the whole world, and only the open sources
+are read and kept.
 
 usage: make_webcams.py <out.json.gz> [--bbox S,W,N,E] [--overpass URL]
                        [--input overpass.json] [--no-foto-webcam]
@@ -77,6 +85,7 @@ import urllib.parse
 import urllib.request
 
 EUROPE = (34.0, -25.0, 72.0, 45.0)
+WORLD = (-90.0, -180.0, 90.0, 180.0)
 OVERPASS = "https://overpass-api.de/api/interpreter"
 FOTO_WEBCAM = "https://www.foto-webcam.eu/webcam/include/metadata.php"
 PANOMAX = "https://api.panomax.com/1.0/maps/panomaxweb"
@@ -103,14 +112,19 @@ VISION_OWN_RE = re.compile(r"^https://(www|s1)\.vision-environnement\.com/live/"
 ROUNDSHOT_RE = re.compile(r"^https://backend\.roundshot\.com/cams/(\d+)/", re.I)
 WHATSUPCAMS_SITEMAP = "https://www.whatsupcams.com/en/webcams-sitemap%d.xml"
 WHATSUPCAMS_MAX_PAGES = 6000
+DRIVEBC = ("https://catalogue.data.gov.bc.ca/dataset/6b39a910-6c77-476f-ac96-7b4f18849b1c/resource/"
+           "a9d52d85-8402-4ce7-b2ac-a2779837c48a/download/webcams.csv")
+CALTRANS = "https://cwwp2.dot.ca.gov/data/d%d/cctv/cctvStatusD%02d.json"
+HONG_KONG = "https://static.data.gov.hk/td/traffic-snapshot-images/code/Traffic_Camera_Locations_En.xml"
 OSM, FOTO, PANO, SKAPING, METER = 0, 1, 2, 3, 4
 FINTRAFFIC, ICELAND, SPAIN, LONDON, LITHUANIA, WINDY = 7, 8, 9, 10, 11, 12
 SLOVENIA, HUNGARY, VISION_ENV, ROUNDSHOT, WHATSUPCAMS = 13, 14, 15, 16, 17
-SOURCES = 18
+BRITISH_COLUMBIA, CALIFORNIA, HONG_KONG_TD = 18, 19, 20
+SOURCES = 21
 # The sources whose terms let the widget show their cameras (see
 # contents/ui/components/vendor/README.md). The others go only into a list
 # made for oneself (--all-sources), added in the widget's settings.
-OPEN_SOURCES = {OSM, FINTRAFFIC, SPAIN, LONDON, SLOVENIA}
+OPEN_SOURCES = {OSM, FINTRAFFIC, SPAIN, LONDON, SLOVENIA, BRITISH_COLUMBIA, CALIFORNIA, HONG_KONG_TD}
 # Picture servers of the platforms left out: an OpenStreetMap camera served
 # by one of them is left out too.
 CLOSED_HOST_RE = re.compile(r"(^|\.)(foto-webcam\.eu|megacam\.at|panomax\.com|skaping\.com|meter\.ac|airport-bg\.com"
@@ -128,7 +142,8 @@ def open_only(cams):
 # Windy cameras whose page is one of these sites are listed from the site.
 WINDY_KNOWN_RE = re.compile(r"(^|\.)(foto-webcam\.eu|panomax\.com|skaping\.com|meter\.ac|airport-bg\.com|"
                             r"bulgaria-hotels\.com|vegagerdin\.is|digitraffic\.fi|dgt\.es|tfl\.gov\.uk|eismoinfo\.lt|liikennevirasto\.fi|londontraffic\.org|"
-                            r"promet\.si|utinform\.hu|vision-environnement\.com|roundshot\.com|whatsupcams\.com)$", re.I)
+                            r"promet\.si|utinform\.hu|vision-environnement\.com|roundshot\.com|whatsupcams\.com|drivebc\.ca|"
+                            r"dot\.ca\.gov|data\.one\.gov\.hk)$", re.I)
 # Panomax cameras on cruise ships: where they are changes, the list's does not.
 CRUISE_RE = re.compile(r"^(viking |msc |aida|mein schiff|costa |hurtigruten|havila|ponant|celebrity |norwegian )", re.I)
 UA = "advanced-weather-widget-webcams/1.0"
@@ -401,6 +416,134 @@ def tfl_cams(data, bbox):
             continue
         yield {"lon": c["lon"], "lat": c["lat"], "name": (c.get("commonName") or "").strip()[:80], "url": url,
                "kind": 0, "ele": None, "page": None, "src": LONDON}
+
+
+def drivebc_cams(text, bbox):
+    """British Columbia's highway cameras, from the BC HighwayCams list of
+    DataBC (Open Government Licence - British Columbia)."""
+    import csv
+    import io
+    for row in csv.DictReader(io.StringIO(text.lstrip("\ufeff"))):
+        try:
+            lat, lon = float(row["latitude"]), float(row["longitude"])
+        except (KeyError, ValueError):
+            continue
+        url = row.get("links_imageURL") or ""
+        if not url.startswith("https://") or not in_box(bbox, lat, lon):
+            continue
+        try:
+            ele = round(float(row.get("elevation") or ""))
+        except ValueError:
+            ele = None
+        page = row.get("links_camDetailsPage") or ""
+        yield {"lon": lon, "lat": lat, "name": (row.get("camName") or "").strip()[:80], "url": url, "kind": 0,
+               "ele": ele, "page": page if page.startswith("https://") else None, "src": BRITISH_COLUMBIA,
+               "dir": bearing(row.get("orientation"))}
+
+
+def caltrans_cams(districts, bbox):
+    """California's highway cameras in service, from the CWWP2 data of its
+    twelve districts."""
+    for data in districts:
+        for item in data.get("data") or []:
+            c = item.get("cctv") or {}
+            if c.get("inService") != "true":
+                continue
+            loc = c.get("location") or {}
+            try:
+                lat, lon = float(loc["latitude"]), float(loc["longitude"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            url = ((c.get("imageData") or {}).get("static") or {}).get("currentImageURL") or ""
+            if not url.startswith("https://") or not in_box(bbox, lat, lon):
+                continue
+            try:
+                ele = round(float(loc.get("elevation") or ""))
+            except ValueError:
+                ele = None
+            yield {"lon": lon, "lat": lat, "name": (loc.get("locationName") or "").strip()[:80], "url": url,
+                   "kind": 0, "ele": ele, "page": None, "src": CALIFORNIA}
+
+
+def caltrans_fetch():
+    """The CWWP2 camera lists of the districts that answer."""
+    out = []
+    for d in range(1, 13):
+        try:
+            out.append(get_json(CALTRANS % (d, d)))
+        except Exception as err:
+            print("Caltrans district %d left out: %s" % (d, err), file=sys.stderr)
+    return out
+
+
+def hong_kong_cams(text, bbox):
+    """The traffic cameras of the Transport Department of Hong Kong, from
+    DATA.GOV.HK."""
+    import xml.etree.ElementTree as ET
+    for img in ET.fromstring(text).iter("image"):
+        try:
+            lat, lon = float(img.findtext("latitude")), float(img.findtext("longitude"))
+        except (TypeError, ValueError):
+            continue
+        url = (img.findtext("url") or "").strip()
+        if not url.startswith("https://") or not in_box(bbox, lat, lon):
+            continue
+        name = re.sub(r"\s*\[[A-Z0-9]+\]$", "", (img.findtext("description") or "").strip())
+        yield {"lon": lon, "lat": lat, "name": name[:80], "url": url, "kind": 0, "ele": None, "page": None,
+               "src": HONG_KONG_TD}
+
+
+# The continent of a place, for the settings' groups of sources. Coarse on
+# purpose: the edges between continents are drawn through seas, and the
+# few land borders (Urals, Caucasus, Suez, Panama) by hand.
+AFRICA = [(-20.0, -40.0), (-20.0, 26.5), (-15.5, 30.2), (-10.5, 33.5), (-6.2, 35.95), (-5.25, 35.95), (-2.0, 35.4),
+          (0.0, 36.0), (3.0, 37.0), (8.6, 37.4), (9.9, 37.6), (11.2, 37.2), (11.6, 36.3), (12.0, 35.0), (14.0, 34.5),
+          (20.0, 33.8), (24.5, 33.5), (29.0, 32.0), (32.3, 31.6), (32.35, 31.3), (32.55, 29.95), (33.8, 27.8),
+          (36.5, 22.5), (39.5, 17.0), (43.3, 12.6), (52.5, 12.5), (60.0, 0.0), (63.0, -20.0), (60.0, -40.0)]
+EUROPE_LAND = [(-25.0, 31.0), (-25.0, 82.0), (70.0, 82.0), (69.0, 70.0), (66.0, 68.0), (60.0, 64.0), (59.5, 60.0),
+               (59.5, 55.0), (58.5, 51.5), (55.0, 51.0), (51.4, 51.2), (51.9, 47.1), (49.0, 46.5), (47.5, 45.5),
+               (48.6, 41.8), (46.5, 41.9), (44.5, 42.7), (42.0, 43.2), (40.0, 43.4), (39.0, 43.3), (34.0, 43.2),
+               (29.5, 42.0), (28.0, 41.98), (29.05, 41.3), (29.05, 41.0), (27.5, 40.4), (26.4, 40.2), (26.65, 39.5),
+               (26.25, 38.4), (26.9, 37.6), (27.3, 36.9),
+               (27.6, 36.75), (28.15, 36.55), (28.4, 36.45), (28.5, 35.5), (28.0, 34.0)]
+
+
+def inside(poly, lon, lat):
+    """Whether (lon, lat) is inside the polygon [(lon, lat), ...]."""
+    hit = False
+    j = len(poly) - 1
+    for i in range(len(poly)):
+        (xi, yi), (xj, yj) = poly[i], poly[j]
+        if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi:
+            hit = not hit
+        j = i
+    return hit
+
+
+def continent(lat, lon):
+    """eu, as, af, na, sa, oc or an for a place."""
+    if lat < -60:
+        return "an"
+    if lat > 59 and lon < -11:
+        # Iceland, or Greenland (North America).
+        return "eu" if 63 <= lat <= 66.7 and lon >= -25 else "na"
+    if lon < -25:
+        if 36 <= lat <= 40.5 and lon >= -32:
+            return "eu"  # the Azores
+        if lon < -140 and lat < 30:
+            return "oc"  # Hawaii and Polynesia
+        if lat < 7.2 or (lon > -77.2 and lat < 12.6 and (lon < -62 or lat < 9.5)):
+            return "sa"
+        return "na"
+    if lon >= 172 and 50 <= lat <= 56:
+        return "na"  # the western Aleutians
+    if inside(AFRICA, lon, lat):
+        return "af"
+    if inside(EUROPE_LAND, lon, lat):
+        return "eu"
+    if (lat < 0 and lon >= 141) or (lat < -10.5 and lon >= 112) or (lon >= 144 and -30 < lat < 25):
+        return "oc"
+    return "as"
 
 
 def lks94_to_wgs84(x, y):
@@ -780,7 +923,7 @@ def alive(cam, max_age, timeout=12):
 def main():
     ap = argparse.ArgumentParser(description="Make the radar map's webcam list from OpenStreetMap.")
     ap.add_argument("out")
-    ap.add_argument("--bbox", default=",".join(str(v) for v in EUROPE), help="south,west,north,east")
+    ap.add_argument("--bbox", help="south,west,north,east (default: the world, or Europe with --all-sources)")
     ap.add_argument("--overpass", default=OVERPASS)
     ap.add_argument("--input", help="an Overpass JSON answer already fetched")
     ap.add_argument("--no-foto-webcam", action="store_true", help="leave foto-webcam.eu out")
@@ -803,7 +946,7 @@ def main():
         args.no_foto_webcam = args.no_panomax = args.no_skaping = args.no_meter_ac = True
         args.no_vision = args.no_whatsupcams = args.no_windy = True
 
-    bbox = tuple(float(v) for v in args.bbox.split(","))
+    bbox = tuple(float(v) for v in args.bbox.split(",")) if args.bbox else (EUROPE if args.all_sources else WORLD)
     if args.input:
         with open(args.input, encoding="utf-8") as fh:
             data = json.load(fh)
@@ -835,7 +978,10 @@ def main():
                              ("TfL", lambda: tfl_cams(get_json(TFL), bbox)),
                              ("eismoinfo.lt", lambda: eismoinfo_cams(get_json(EISMOINFO), bbox)),
                              ("promet.si", lambda: promet_cams(promet_fetch(), bbox)),
-                             ("utinform.hu", lambda: utinform_cams(get_json(UTINFORM), bbox))):
+                             ("utinform.hu", lambda: utinform_cams(get_json(UTINFORM), bbox)),
+                             ("DriveBC", lambda: drivebc_cams(get_text(DRIVEBC, 60)[1], bbox)),
+                             ("Caltrans", lambda: caltrans_cams(caltrans_fetch(), bbox)),
+                             ("Hong Kong", lambda: hong_kong_cams(get_text(HONG_KONG, 60)[1], bbox))):
             if not args.all_sources and label in ("Vegagerdin", "eismoinfo.lt", "utinform.hu"):
                 continue
             try:
@@ -889,7 +1035,7 @@ def main():
     kept.sort(key=lambda c: (round(c["lat"], 4), round(c["lon"], 4)))
     out = {"v": 1, "date": datetime.date.today().isoformat(),
            "c": [[round(c["lon"], 4), round(c["lat"], 4), c["name"], c["url"], c["kind"], c["ele"], c["page"], c["src"],
-                  c.get("dir")] for c in kept]}
+                  c.get("dir"), continent(c["lat"], c["lon"])] for c in kept]}
     with gzip.open(args.out, "wt", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
     write_counts(out["c"], os.path.join(os.path.dirname(os.path.abspath(args.out)), COUNTS_FILE))
@@ -899,17 +1045,21 @@ COUNTS_FILE = "webcams-sources.js"
 
 
 def write_counts(rows, path):
-    """Write the number of cameras of each source, for the settings' list
-    of sources, as a QML JavaScript library: counts[source] = number."""
+    """Write the number of cameras of each source on each continent, for the
+    settings' list of sources, as a QML JavaScript library:
+    counts[continent][source] = number."""
     counts = {}
     for c in rows:
         src = c[7] if len(c) > 7 and isinstance(c[7], int) else 0
-        counts[src] = counts.get(src, 0) + 1
+        ct = c[9] if len(c) > 9 and c[9] else continent(c[1], c[0])
+        by = counts.setdefault(ct, {})
+        by[src] = by.get(src, 0) + 1
     with open(path, "w", encoding="utf-8") as fh:
-        fh.write("// The number of cameras of each source in webcams.json.gz, by the source's\n"
-                 "// number. Written by scripts/make_webcams.py: do not edit.\n"
+        fh.write("// The number of cameras of each source in webcams.json.gz, by continent and\n"
+                 "// by the source's number. Written by scripts/make_webcams.py: do not edit.\n"
                  ".pragma library\n\n"
-                 "var counts = %s;\n" % json.dumps({str(k): counts[k] for k in sorted(counts)}, separators=(", ", ": ")))
+                 "var counts = %s;\n" % json.dumps({ct: {str(k): counts[ct][k] for k in sorted(counts[ct])}
+                                                     for ct in sorted(counts)}, separators=(", ", ": ")))
 
 
 if __name__ == "__main__":

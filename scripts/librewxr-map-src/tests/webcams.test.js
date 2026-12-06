@@ -19,7 +19,7 @@ test('the list file read, bad rows left out', () => {
     [NaN, 48, 'no place', 'https://a.org/x.jpg', 0, null]
   ] });
   assert.equal(cams.length, 2);
-  assert.deepEqual(cams[0], { lon: 7.33, lat: 48.25, name: 'Haut-Koenigsbourg', url: 'https://inforoute.alsace.eu/x.jpeg', kind: W.PICTURE, ele: 757, page: null, src: 0, dir: null });
+  assert.deepEqual(cams[0], { lon: 7.33, lat: 48.25, name: 'Haut-Koenigsbourg', url: 'https://inforoute.alsace.eu/x.jpeg', kind: W.PICTURE, ele: 757, page: null, src: 0, dir: null, ct: null });
   assert.equal(cams[1].kind, W.STREAM);
   assert.equal(cams[1].ele, null);
   assert.deepEqual(W.decode({ v: 2, c: [] }), []);
@@ -95,6 +95,7 @@ test('the GeoJSON: listed ones then the user ones, each with its index', () => {
 
 test('the sources turned off: left out, the indexes kept', () => {
   assert.deepEqual(W.offSources('3, 12,x,-1,999'), { 3: 1, 12: 1 });
+  assert.deepEqual(W.offSources('eu:0,na:18,zz:0,eu:999'), { 'eu:0': 1, 'na:18': 1 });
   assert.deepEqual(W.offSources(''), {});
   const g = W.toGeoJSON([{ lon: 1, lat: 2, src: 0 }, { lon: 3, lat: 4, src: 3 }, { lon: 5, lat: 6, src: 7 }], [{ lon: 7, lat: 8 }], W.offSources('3'));
   assert.deepEqual(g.features.map((f) => f.properties.i), [0, 2, 3]);
@@ -214,6 +215,16 @@ test('the user lists: their addresses, names and cameras', () => {
   assert.equal(bare[0].credit, 'cams');
   const merged = W.mergeLists([{ url: 'https://a.org/b.jpg' }], [mine, [{ url: 'https://my.site/a.jpg' }]]);
   assert.equal(merged.length, 4);
+});
+
+test('a source turned off on one continent only', () => {
+  const listed = W.decode({ v: 1, c: [[2, 48, 'Paris', 'https://a.org/1.jpg', 0, null, null, 0, null, 'eu'],
+    [-74, 40.7, 'New York', 'https://a.org/2.jpg', 0, null, null, 0, null, 'na'],
+    [-123, 49, 'Vancouver', 'https://a.org/3.jpg', 0, null, null, 18, null, 'na']] });
+  assert.deepEqual(listed.map((c) => c.ct), ['eu', 'na', 'na']);
+  assert.deepEqual(W.toGeoJSON(listed, [], W.offSources('na:0')).features.map((f) => f.properties.i), [0, 2]);
+  assert.deepEqual(W.toGeoJSON(listed, [], W.offSources('0')).features.map((f) => f.properties.i), [2]);
+  assert.equal(W.isOff(Object.assign({}, listed[1], { mine: true }), W.offSources('na:0')), false);
 });
 
 test('a camera in several lists: shown once, from the next list when the first one is off', () => {

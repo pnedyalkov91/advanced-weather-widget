@@ -25,6 +25,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import QtQuick.Dialogs as QtDialogs
+import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.plasmoid
 import "../../js/configUtils.js" as ConfigUtils
 import "../../js/weather.js" as W
@@ -746,9 +747,11 @@ GridLayout {
         visible: radarTab.newMapSettings
     }
 
-    // The sources of the webcams button of the map, each one to show or
-    // hide. The numbers are the sources' numbers in the list file
-    // (SOURCES in glue-webcams.js).
+    // The sources of the webcams button of the map, by continent, each one
+    // to show or hide. Saved as "continent:number" ("na:0"), the numbers
+    // being the sources' numbers in the list file (SOURCES in
+    // glue-webcams.js); a number alone, as saved before, hides that source
+    // on every continent.
     Label {
         text: i18n("Webcam sources:")
         visible: radarTab.newMapSettings
@@ -763,54 +766,138 @@ GridLayout {
         spacing: 8
         visible: radarTab.newMapSettings
 
+        readonly property var sources: [
+            { n: 0, name: "OpenStreetMap" },
+            { n: 12, name: "Windy.com" },
+            { n: 7, name: i18n("Finnish roads (Digitraffic)") },
+            { n: 9, name: i18n("Spanish roads (DGT)") },
+            { n: 10, name: i18n("London roads (TfL)") },
+            { n: 13, name: i18n("Slovenian roads (promet.si)") },
+            { n: 14, name: i18n("Hungarian roads (Útinform)") },
+            { n: 8, name: i18n("Icelandic roads (Vegagerðin)") },
+            { n: 11, name: i18n("Lithuanian roads (eismoinfo)") },
+            { n: 18, name: i18n("British Columbia roads (DriveBC)") },
+            { n: 19, name: i18n("California roads (Caltrans)") },
+            { n: 20, name: i18n("Hong Kong roads (Transport Department)") },
+            { n: 1, name: "foto-webcam.eu" },
+            { n: 2, name: "Panomax" },
+            { n: 16, name: "Roundshot" },
+            { n: 3, name: "Skaping" },
+            { n: 15, name: "Vision-Environnement" },
+            { n: 17, name: "WhatsUpCams" },
+            { n: 4, name: "meter.ac" },
+            { n: 5, name: "airport-bg.com" },
+            { n: 6, name: "bulgaria-hotels.com" }
+        ]
+        readonly property var continents: [
+            { ct: "eu", name: i18n("Europe") },
+            { ct: "na", name: i18n("North America") },
+            { ct: "sa", name: i18n("South America") },
+            { ct: "as", name: i18n("Asia") },
+            { ct: "af", name: i18n("Africa") },
+            { ct: "oc", name: i18n("Oceania") },
+            { ct: "an", name: i18n("Antarctica") }
+        ]
         readonly property var off: (radarTab.configRoot.cfg_librewxrWebcamSourcesOff || "").split(",").filter(function (s) {
             return s !== "";
-        }).map(Number)
-        function setShown(n, shown) {
-            var next = off.filter(function (m) {
-                return m !== n;
+        })
+        function count(ct, n) {
+            var c = CamSources.counts[ct];
+            return c ? (c[String(n)] || 0) : 0;
+        }
+        // The sources the widget's list has on a continent.
+        function listed(ct) {
+            return sources.filter(function (s) {
+                return count(ct, s.n) > 0;
             });
-            if (!shown)
-                next.push(n);
-            radarTab.configRoot.cfg_librewxrWebcamSourcesOff = next.sort(function (a, b) {
-                return a - b;
-            }).join(",");
+        }
+        function total(ct) {
+            return listed(ct).reduce(function (t, s) {
+                return t + count(ct, s.n);
+            }, 0);
+        }
+        function isShown(ct, n) {
+            return off.indexOf(String(n)) < 0 && off.indexOf(ct + ":" + n) < 0;
+        }
+        // Shows or hides sources on a continent. A source hidden everywhere
+        // (saved before the continents) is first split by continent.
+        function setShown(ct, numbers, shown) {
+            var next = [];
+            off.forEach(function (t) {
+                if (t.indexOf(":") >= 0) {
+                    next.push(t);
+                    return;
+                }
+                continents.forEach(function (c) {
+                    if (count(c.ct, t) > 0)
+                        next.push(c.ct + ":" + t);
+                });
+            });
+            numbers.forEach(function (n) {
+                var t = ct + ":" + n, i = next.indexOf(t);
+                if (shown && i >= 0)
+                    next.splice(i, 1);
+                else if (!shown && i < 0)
+                    next.push(t);
+            });
+            radarTab.configRoot.cfg_librewxrWebcamSourcesOff = next.sort().join(",");
         }
 
-        GridLayout {
-            columns: radarTab.columns === 2 ? 2 : 1
-            columnSpacing: Kirigami.Units.largeSpacing
-            rowSpacing: 0
+        Repeater {
+            model: webcamSources.continents
+            delegate: ColumnLayout {
+                id: continentBox
+                required property var modelData
+                readonly property var listed: webcamSources.listed(modelData.ct)
+                readonly property int shownCount: listed.filter(function (s) {
+                    return webcamSources.isShown(modelData.ct, s.n);
+                }).length
+                // Folded at first: the arrow shows the continent's sources.
+                property bool expanded: false
+                Layout.fillWidth: true
+                spacing: 0
+                visible: listed.length > 0
 
-            Repeater {
-                model: [
-                    { n: 0, name: "OpenStreetMap" },
-                    { n: 12, name: "Windy.com" },
-                    { n: 7, name: i18n("Finnish roads (Digitraffic)") },
-                    { n: 9, name: i18n("Spanish roads (DGT)") },
-                    { n: 10, name: i18n("London roads (TfL)") },
-                    { n: 13, name: i18n("Slovenian roads (promet.si)") },
-                    { n: 14, name: i18n("Hungarian roads (Útinform)") },
-                    { n: 8, name: i18n("Icelandic roads (Vegagerðin)") },
-                    { n: 11, name: i18n("Lithuanian roads (eismoinfo)") },
-                    { n: 1, name: "foto-webcam.eu" },
-                    { n: 2, name: "Panomax" },
-                    { n: 16, name: "Roundshot" },
-                    { n: 3, name: "Skaping" },
-                    { n: 15, name: "Vision-Environnement" },
-                    { n: 17, name: "WhatsUpCams" },
-                    { n: 4, name: "meter.ac" },
-                    { n: 5, name: "airport-bg.com" },
-                    { n: 6, name: "bulgaria-hotels.com" }
-                ]
-                delegate: CheckBox {
-                    required property var modelData
-                    readonly property int count: CamSources.counts[String(modelData.n)] || 0
-                    // Only the sources the widget's list has.
-                    visible: count > 0
-                    text: i18nc("@option:check webcam source and its number of cameras", "%1 (%2)", modelData.name, count.toLocaleString(Qt.locale(), "f", 0))
-                    checked: webcamSources.off.indexOf(modelData.n) < 0
-                    onToggled: webcamSources.setShown(modelData.n, checked)
+                RowLayout {
+                    spacing: 0
+
+                    ToolButton {
+                        icon.name: continentBox.expanded ? "arrow-down" : (Qt.application.layoutDirection === Qt.RightToLeft ? "arrow-left" : "arrow-right")
+                        display: AbstractButton.IconOnly
+                        text: continentBox.expanded ? i18n("Hide the sources") : i18n("Show the sources")
+                        ToolTip.text: text
+                        ToolTip.visible: hovered
+                        ToolTip.delay: Kirigami.Units.toolTipDelay
+                        onClicked: continentBox.expanded = !continentBox.expanded
+                    }
+                    CheckBox {
+                        text: i18nc("@option:check continent and its number of webcams", "%1 (%2)", continentBox.modelData.name, webcamSources.total(continentBox.modelData.ct).toLocaleString(Qt.locale(), "f", 0))
+                        checkState: continentBox.shownCount === 0 ? Qt.Unchecked : continentBox.shownCount === continentBox.listed.length ? Qt.Checked : Qt.PartiallyChecked
+                        // All shown: hide them all; otherwise show them all.
+                        // (Read from the sources: the box's own state is
+                        // already the next one when it is clicked.)
+                        onClicked: webcamSources.setShown(continentBox.modelData.ct, continentBox.listed.map(function (s) {
+                            return s.n;
+                        }), continentBox.shownCount < continentBox.listed.length)
+                    }
+                }
+
+                GridLayout {
+                    visible: continentBox.expanded
+                    Layout.leftMargin: Kirigami.Units.gridUnit * 3
+                    columns: radarTab.columns === 2 ? 2 : 1
+                    columnSpacing: Kirigami.Units.largeSpacing
+                    rowSpacing: 0
+
+                    Repeater {
+                        model: continentBox.listed
+                        delegate: CheckBox {
+                            required property var modelData
+                            text: i18nc("@option:check webcam source and its number of cameras", "%1 (%2)", modelData.name, webcamSources.count(continentBox.modelData.ct, modelData.n).toLocaleString(Qt.locale(), "f", 0))
+                            checked: webcamSources.isShown(continentBox.modelData.ct, modelData.n)
+                            onToggled: webcamSources.setShown(continentBox.modelData.ct, [modelData.n], checked)
+                        }
+                    }
                 }
             }
         }
@@ -1030,68 +1117,239 @@ GridLayout {
         function nameOf(url) {
             return decodeURIComponent(url.split(/[?#]/)[0].split("/").pop() || url);
         }
+        function dirOf(url) {
+            var path = url.split(/[?#]/)[0];
+            return path.substring(0, path.lastIndexOf("/"));
+        }
+        // The lists as a tree of folders, from the folder each one was added
+        // with (its "root": the folder picked with "Add a folder…", or its own
+        // folder), flattened into the rows shown: the folders unfolded show
+        // their subfolders, then their lists. A row: { folder, key, depth,
+        // name, indexes, onCount } or { folder: false, depth, url, on, index }.
+        readonly property var rows: {
+            var top = [], nodes = {};
+            function node(key, name, parentNode) {
+                if (!nodes[key]) {
+                    nodes[key] = {
+                        key: key,
+                        name: name,
+                        folders: [],
+                        lists: [],
+                        indexes: [],
+                        onCount: 0
+                    };
+                    (parentNode ? parentNode.folders : top).push(nodes[key]);
+                }
+                return nodes[key];
+            }
+            lists.forEach(function (l, i) {
+                var dir = dirOf(l.url);
+                var root = typeof l.root === "string" && (dir === l.root || dir.indexOf(l.root + "/") === 0) ? l.root : dir;
+                var n = node(root, decodeURIComponent(root.split("/").pop() || root), null), path = [n];
+                dir.substring(root.length).split("/").filter(function (s) {
+                    return s !== "";
+                }).forEach(function (part) {
+                    n = node(n.key + "/" + part, decodeURIComponent(part), n);
+                    path.push(n);
+                });
+                n.lists.push({
+                    folder: false,
+                    url: l.url,
+                    on: l.on !== false,
+                    index: i
+                });
+                path.forEach(function (p) {
+                    p.indexes.push(i);
+                    if (l.on !== false)
+                        p.onCount++;
+                });
+            });
+            var out = [];
+            function walk(n, depth) {
+                out.push({
+                    folder: true,
+                    key: n.key,
+                    depth: depth,
+                    name: n.name,
+                    indexes: n.indexes,
+                    onCount: n.onCount
+                });
+                if (!openDirs[n.key])
+                    return;
+                n.folders.forEach(function (f) {
+                    walk(f, depth + 1);
+                });
+                n.lists.forEach(function (l) {
+                    out.push(Object.assign({
+                        depth: depth + 1
+                    }, l));
+                });
+            }
+            top.forEach(function (n) {
+                walk(n, 0);
+            });
+            return out;
+        }
+        // The folders unfolded, kept here since a change rebuilds the rows.
+        property var openDirs: ({})
+        // Adds lists at the end, 200 at most. root: the folder they were
+        // added with; a list already there is filed under it too.
+        function add(urls, root) {
+            var next = lists.slice();
+            urls.forEach(function (url) {
+                var at = -1;
+                next.forEach(function (l, i) {
+                    if (decodeURIComponent(l.url) === decodeURIComponent(url))
+                        at = i;
+                });
+                if (at >= 0) {
+                    if (root)
+                        next[at] = Object.assign({}, next[at], {
+                            root: root
+                        });
+                } else if (next.length < 200) {
+                    var l = {
+                        url: url,
+                        on: true
+                    };
+                    if (root)
+                        l.root = root;
+                    next.push(l);
+                }
+            });
+            save(next);
+        }
+        // Adds every list file of a folder and of its subfolders (a list per
+        // country in a folder per continent, say), read by find.
+        property string findingRoot: ""
+        function addFolder(folderUrl) {
+            var path = decodeURIComponent(folderUrl.toString().replace(/^file:\/\//, "")).replace(/\/+$/, "");
+            if (!path)
+                return;
+            findingRoot = "file://" + path.split("/").map(encodeURIComponent).join("/");
+            listFinder.connectSource("find '" + path.replace(/'/g, "'\\''") + "' -maxdepth 4 -type f \\( -name '*.json' -o -name '*.gz' -o -name '*.tgz' \\) | sort");
+        }
+        function setOn(indexes, on) {
+            var next = lists.slice();
+            indexes.forEach(function (i) {
+                next[i] = Object.assign({}, next[i], {
+                    on: on
+                });
+            });
+            save(next);
+        }
+        function remove(indexes) {
+            save(lists.filter(function (l, i) {
+                return indexes.indexOf(i) < 0;
+            }));
+        }
 
         Repeater {
-            model: webcamLists.lists
+            model: webcamLists.rows
             delegate: RowLayout {
+                id: listRow
                 required property var modelData
-                required property int index
+                readonly property bool folder: modelData.folder
+                readonly property bool expanded: folder && !!webcamLists.openDirs[modelData.key]
+                readonly property int total: folder ? modelData.indexes.length : 1
                 Layout.fillWidth: true
+                Layout.leftMargin: Kirigami.Units.gridUnit * 1.5 * modelData.depth
+                spacing: 0
 
+                ToolButton {
+                    // A list has no arrow, but the same room, under its folder's name.
+                    opacity: listRow.folder ? 1 : 0
+                    enabled: listRow.folder
+                    icon.name: listRow.expanded ? "arrow-down" : (Qt.application.layoutDirection === Qt.RightToLeft ? "arrow-left" : "arrow-right")
+                    display: AbstractButton.IconOnly
+                    text: listRow.expanded ? i18n("Hide the lists") : i18n("Show the lists")
+                    ToolTip.text: text
+                    ToolTip.visible: hovered && listRow.folder
+                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                    onClicked: {
+                        var open = Object.assign({}, webcamLists.openDirs);
+                        open[listRow.modelData.key] = !listRow.expanded;
+                        webcamLists.openDirs = open;
+                    }
+                }
                 CheckBox {
                     Layout.fillWidth: true
-                    text: webcamLists.nameOf(modelData.url)
-                    checked: modelData.on !== false
-                    onToggled: {
-                        var next = webcamLists.lists.slice();
-                        next[index] = {
-                            url: modelData.url,
-                            on: checked
-                        };
-                        webcamLists.save(next);
+                    text: listRow.folder ? i18ncp("@option:check folder of webcam lists", "%2 (%1 list)", "%2 (%1 lists)", listRow.total, listRow.modelData.name) : webcamLists.nameOf(listRow.modelData.url)
+                    checkState: listRow.folder ? (listRow.modelData.onCount === 0 ? Qt.Unchecked : listRow.modelData.onCount === listRow.total ? Qt.Checked : Qt.PartiallyChecked) : (listRow.modelData.on ? Qt.Checked : Qt.Unchecked)
+                    // Read from the lists: the box's own state is already
+                    // the next one when it is clicked. A folder all on is
+                    // turned all off, otherwise all on.
+                    onClicked: {
+                        if (listRow.folder)
+                            webcamLists.setOn(listRow.modelData.indexes, listRow.modelData.onCount < listRow.total);
+                        else
+                            webcamLists.setOn([listRow.modelData.index], !listRow.modelData.on);
                     }
-                    ToolTip.text: modelData.url
+                    ToolTip.text: listRow.folder ? decodeURIComponent(listRow.modelData.key) : listRow.modelData.url
                     ToolTip.visible: hovered
                     ToolTip.delay: Kirigami.Units.toolTipDelay
                 }
                 ToolButton {
                     icon.name: "list-remove"
                     display: AbstractButton.IconOnly
-                    text: i18n("Remove this list")
+                    text: listRow.folder ? i18n("Remove these lists") : i18n("Remove this list")
                     ToolTip.text: text
                     ToolTip.visible: hovered
                     ToolTip.delay: Kirigami.Units.toolTipDelay
-                    onClicked: {
-                        var next = webcamLists.lists.slice();
-                        next.splice(index, 1);
-                        webcamLists.save(next);
-                    }
+                    onClicked: webcamLists.remove(listRow.folder ? listRow.modelData.indexes : [listRow.modelData.index])
                 }
             }
         }
 
-        Button {
-            icon.name: "list-add"
-            text: i18n("Add a list…")
-            enabled: webcamLists.lists.length < 20
-            onClicked: webcamListDialog.open()
+        RowLayout {
+            Button {
+                icon.name: "list-add"
+                text: i18n("Add lists…")
+                enabled: webcamLists.lists.length < 200
+                onClicked: webcamListDialog.open()
+            }
+            Button {
+                icon.name: "folder-add"
+                text: i18n("Add a folder…")
+                enabled: webcamLists.lists.length < 200
+                onClicked: webcamFolderDialog.open()
+                ToolTip.text: i18n("Adds every list of the folder and of its subfolders")
+                ToolTip.visible: hovered
+                ToolTip.delay: Kirigami.Units.toolTipDelay
+            }
+        }
+
+        QtDialogs.FolderDialog {
+            id: webcamFolderDialog
+            title: i18n("Add the webcam lists of a folder")
+            onAccepted: webcamLists.addFolder(selectedFolder)
+        }
+
+        Plasma5Support.DataSource {
+            id: listFinder
+            engine: "executable"
+            connectedSources: []
+            onNewData: function (sourceName, data) {
+                disconnectSource(sourceName);
+                var files = (data["stdout"] || "").toString().split("\n").filter(function (f) {
+                    return f !== "";
+                });
+                webcamLists.add(files.map(function (f) {
+                    return "file://" + f.split("/").map(encodeURIComponent).join("/");
+                }), webcamLists.findingRoot);
+            }
         }
 
         QtDialogs.FileDialog {
             id: webcamListDialog
-            title: i18n("Add a webcam list")
+            title: i18n("Add webcam lists")
+            fileMode: QtDialogs.FileDialog.OpenFiles
             nameFilters: [i18n("Webcam lists (*.json *.json.gz *.gz *.tgz)"), i18n("All files (*)")]
-            onAccepted: {
-                var url = selectedFile.toString();
-                if (webcamLists.lists.some(function (l) {
-                    return l.url === url;
-                }))
-                    return;
-                webcamLists.save(webcamLists.lists.concat([{
-                    url: url,
-                    on: true
-                }]));
-            }
+            // Several files at once (a country's list each, say); those
+            // already there are skipped, and 200 lists at most are kept.
+            onAccepted: webcamLists.add(selectedFiles.map(function (f) {
+                return f.toString();
+            }))
         }
 
         Label {

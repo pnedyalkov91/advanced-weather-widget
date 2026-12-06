@@ -26,7 +26,7 @@ var WidgetWebcams = (function () {
   var LIST_URL = 'vendor/webcams.json.gz';
   var REFRESH_MS = 60000;
   var MAX_USER = 200;
-  var MAX_LISTS = 20; // lists of the user's read at most
+  var MAX_LISTS = 200; // lists of the user's read at most (a country's list each, say)
   var PICTURE = 0, STREAM = 1, PAGE = 2;
 
   /** PICTURE, STREAM or PAGE for an address. */
@@ -66,14 +66,20 @@ var WidgetWebcams = (function () {
   // Where the listed cameras come from, by the list file's source number.
   var SOURCES = ['© OpenStreetMap', 'foto-webcam.eu', 'Panomax', 'Skaping', 'meter.ac', 'airport-bg.com', 'bulgaria-hotels.com',
     'Fintraffic / Digitraffic', 'Vegagerðin', 'DGT', 'Powered by TfL Open Data', 'eismoinfo.lt', 'Windy.com',
-    'Traffic Information Centre for Public Roads', 'Útinform', 'Vision-Environnement', 'Roundshot', 'WhatsUpCams'];
+    'Traffic Information Centre for Public Roads', 'Útinform', 'Vision-Environnement', 'Roundshot', 'WhatsUpCams',
+    'DriveBC, Province of British Columbia', 'Caltrans', 'Transport Department, DATA.GOV.HK'];
   // The licence a source's list is under, by its index in SOURCES: [name, link].
   var LICENCES = {
     0: ['ODbL', 'https://www.openstreetmap.org/copyright'],
     7: ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
     9: ['CC BY', 'https://nap.dgt.es/dataset/camaras-dgt-datex2-v3-7'],
-    10: ['OGL', 'https://tfl.gov.uk/corporate/terms-and-conditions/transport-data-service']
+    10: ['OGL', 'https://tfl.gov.uk/corporate/terms-and-conditions/transport-data-service'],
+    18: ['OGL-BC', 'https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc'],
+    19: ['Public domain', 'https://dot.ca.gov/conditions-of-use'],
+    20: ['DATA.GOV.HK terms', 'https://data.gov.hk/en/terms-and-conditions']
   };
+  // The continents of the widget's list (its rows' tenth field).
+  var CONTINENTS = ['eu', 'as', 'af', 'na', 'sa', 'oc', 'an'];
 
   /** The cameras of a list file: [{ lon, lat, name, url, kind, ele, page, src }].
       A page is kept only from a site the map knows how to read. A list of
@@ -88,7 +94,8 @@ var WidgetWebcams = (function () {
         return { lon: c[0], lat: c[1], name: c[2] || '', url: c[3], kind: c[4] === STREAM || c[4] === PAGE ? c[4] : PICTURE,
           ele: isFinite(c[5]) && c[5] !== null ? c[5] : null,
           page: validUrl(c[6]) ? c[6] : null, src: SOURCES[c[7]] ? c[7] : (mine ? -1 : 0),
-          dir: typeof c[8] === 'number' && c[8] >= 0 && c[8] <= 360 ? c[8] % 360 : null };
+          dir: typeof c[8] === 'number' && c[8] >= 0 && c[8] <= 360 ? c[8] % 360 : null,
+          ct: CONTINENTS.indexOf(c[9]) >= 0 ? c[9] : null };
       })
       .map(function (cam) {
         if (mine) cam.mine = true;
@@ -140,15 +147,22 @@ var WidgetWebcams = (function () {
     });
   }
 
-  /** The sources the user turned off, from their numbers as saved
-      ("3,12"): { 3: 1, 12: 1 }. */
+  /** The sources the user turned off, as saved: a source's number for
+      it everywhere ("3"), or a continent and a number for it on that
+      continent ("na:0"). "3,eu:0" gives { 3: 1, 'eu:0': 1 }. */
   function offSources(saved) {
     var off = {};
     String(saved || '').split(',').forEach(function (s) {
-      var n = parseInt(s, 10);
-      if (n >= 0 && n < SOURCES.length) off[n] = 1;
+      var m = /^\s*(?:([a-z]{2}):)?(\d+)\s*$/.exec(s);
+      if (!m || +m[2] >= SOURCES.length || (m[1] && CONTINENTS.indexOf(m[1]) < 0)) return;
+      off[m[1] ? m[1] + ':' + m[2] : m[2]] = 1;
     });
     return off;
+  }
+  /** Whether a camera of the widget's list is turned off (those of the
+      user's lists never are: they have their own switch). */
+  function isOff(c, off) {
+    return !!off && !c.mine && !!(off[c.src] || (c.ct && off[c.ct + ':' + c.src]));
   }
 
   /** The GeoJSON of all cameras: listed ones then the user's, each with
@@ -160,7 +174,7 @@ var WidgetWebcams = (function () {
   function toGeoJSON(listed, own, off) {
     var features = [], seen = {};
     listed.forEach(function (c, i) {
-      if (off && !c.mine && off[c.src]) return;
+      if (isOff(c, off)) return;
       if (c.url && seen[c.url]) return;
       if (c.url) seen[c.url] = 1;
       features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lon, c.lat] }, properties: c.dir === null || c.dir === undefined ? { i: i, user: 0 } : { i: i, user: 0, d: c.dir } });
@@ -325,7 +339,7 @@ var WidgetWebcams = (function () {
   }
 
   if (typeof module !== 'undefined' && typeof window === 'undefined') {
-    module.exports = { kindOf: kindOf, validUrl: validUrl, pageHasPicture: pageHasPicture, ogImage: ogImage, spreadOffsets: spreadOffsets, decode: decode, userCams: userCams, toGeoJSON: toGeoJSON, offSources: offSources, listUrls: listUrls, listName: listName, mergeLists: mergeLists, freshUrl: freshUrl, largeUrl: largeUrl,
+    module.exports = { kindOf: kindOf, validUrl: validUrl, pageHasPicture: pageHasPicture, ogImage: ogImage, spreadOffsets: spreadOffsets, decode: decode, userCams: userCams, toGeoJSON: toGeoJSON, offSources: offSources, isOff: isOff, listUrls: listUrls, listName: listName, mergeLists: mergeLists, freshUrl: freshUrl, largeUrl: largeUrl,
       historyOf: historyOf, windyFrames: windyFrames, panomaxDayFrames: panomaxDayFrames, panomaxMonthFrames: panomaxMonthFrames,
       roundshotLatest: roundshotLatest, roundshotUrl: roundshotUrl, fotoUrl: fotoUrl, skapingUrl: skapingUrl, steppedFrames: steppedFrames, wallDate: wallDate,
       PICTURE: PICTURE, STREAM: STREAM, PAGE: PAGE, SOURCES: SOURCES, MAX_USER: MAX_USER };
@@ -1222,7 +1236,7 @@ var WidgetWebcams = (function () {
     var next = offSources(saved);
     if (JSON.stringify(next) === JSON.stringify(off)) return;
     off = next;
-    if (shown >= 0 && listed && shown < listed.length && !listed[shown].mine && off[listed[shown].src]) closePopup();
+    if (shown >= 0 && listed && shown < listed.length && isOff(listed[shown], off)) closePopup();
     unspread();
     apply();
   };

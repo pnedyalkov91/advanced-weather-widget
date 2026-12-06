@@ -67,7 +67,7 @@ and contributors, license text in `maplibre-contour.LICENSE`
 # Webcams
 
 `webcams.json.gz`: the webcams the radar map shows with its webcam button,
-about 6 600 in Europe, made by `scripts/make_webcams.py` from the sources
+all over the world, made by `scripts/make_webcams.py` from the sources
 whose terms let them be shown:
 
 - OpenStreetMap objects tagged `contact:webcam` whose address is a picture or
@@ -85,15 +85,22 @@ whose terms let them be shown:
 - promet.si road cameras (Slovenia): "Traffic Information Centre for Public
   Roads", non-commercial reproduction with the source named
   (https://www.promet.si/en/kolofon).
+- DriveBC highway cameras (British Columbia, Canada), from the BC Data
+  Catalogue, under the Open Government Licence - British Columbia
+  (https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc).
+- Caltrans CCTV cameras (California), public domain
+  (https://dot.ca.gov/conditions-of-use).
+- Transport Department traffic cameras (Hong Kong), from DATA.GOV.HK, reuse
+  allowed with the source named (https://data.gov.hk/en/terms-and-conditions).
 
 Only the cameras that answered with a recent picture when the file was made
-are kept, with their place, name, elevation and addresses. The pictures stay
+are kept, with their place, name, elevation, addresses and continent. The pictures stay
 on the cameras' own servers and are fetched when a camera is opened on the
 map, where its source and licence are credited and linked. The file itself,
 a database derived from OpenStreetMap, is under the Open Database License 1.0.
 
-`webcams-sources.js`: the number of cameras of each source in the file, for
-the list of sources in the settings, written by the same script.
+`webcams-sources.js`: the number of cameras of each source on each continent,
+for the list of sources in the settings, written by the same script.
 
 The script reads other platforms too with `--all-sources`, for a list made
 for oneself: such a list is added in the settings (Weather Maps, Webcam

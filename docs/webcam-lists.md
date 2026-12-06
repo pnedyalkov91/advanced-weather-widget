@@ -1,7 +1,8 @@
 # Webcam lists of your own
 
-The Weather Maps tab shows webcams from open sources (OpenStreetMap,
-Digitraffic, DGT, TfL, promet.si). You can add your own cameras on top:
+The Weather Maps tab shows webcams from open sources (OpenStreetMap and road
+agencies in Europe, Canada, California and Hong Kong). You can add your own
+cameras on top:
 
 - one by one: a right click on the map, or Settings, Weather Maps, My webcams;
 - as a whole list: Settings, Weather Maps, Webcam lists, "Add a list…".
