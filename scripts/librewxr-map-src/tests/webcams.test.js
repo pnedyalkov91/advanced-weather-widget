@@ -213,5 +213,17 @@ test('the user lists: their addresses, names and cameras', () => {
   const bare = W.decode({ v: 1, c: [[1, 2, 'A', 'https://my.site/a.jpg']] }, 'cams');
   assert.equal(bare[0].credit, 'cams');
   const merged = W.mergeLists([{ url: 'https://a.org/b.jpg' }], [mine, [{ url: 'https://my.site/a.jpg' }]]);
-  assert.deepEqual(merged.map((c) => c.url), ['https://a.org/b.jpg', 'https://my.site/a.jpg']);
+  assert.equal(merged.length, 4);
+});
+
+test('a camera in several lists: shown once, from the next list when the first one is off', () => {
+  const listed = [
+    { lon: 1, lat: 2, url: 'https://a.org/1.jpg', src: 0 },
+    { lon: 3, lat: 4, url: 'https://a.org/2.jpg', src: 7 },
+    { lon: 1, lat: 2, url: 'https://a.org/1.jpg', src: 0, mine: true },
+    { lon: 5, lat: 6, url: 'https://a.org/3.jpg', src: -1, mine: true },
+    { lon: 5, lat: 6, url: 'https://a.org/3.jpg', src: -1, mine: true }
+  ];
+  assert.deepEqual(W.toGeoJSON(listed, [], {}).features.map((f) => f.properties.i), [0, 1, 3]);
+  assert.deepEqual(W.toGeoJSON(listed, [], W.offSources('0')).features.map((f) => f.properties.i), [1, 2, 3]);
 });

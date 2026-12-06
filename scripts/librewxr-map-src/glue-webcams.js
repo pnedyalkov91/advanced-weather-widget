@@ -118,21 +118,12 @@ var WidgetWebcams = (function () {
     return name.replace(/\.(json\.gz|json|gz|tgz)$/i, '') || 'Webcams';
   }
 
-  /** The cameras of the user's lists after the widget's own, those whose
-      picture the widget's list already has left out. */
+  /** The cameras of the user's lists after the widget's own. A camera in
+      several of them is kept in each: toGeoJSON shows it once. */
   function mergeLists(own, lists) {
-    var seen = {};
-    own.forEach(function (c) { seen[c.url] = 1; });
-    var out = own.slice();
-    lists.forEach(function (cams) {
-      cams.forEach(function (c) {
-        if (seen[c.url]) return;
-        seen[c.url] = 1;
-        out.push(c);
-      });
-    });
-    return out;
+    return own.concat.apply(own, lists);
   }
+
 
   /** The user's cameras as saved (JSON text or array), the bad ones left
       out: [{ lon, lat, name, url }]. */
@@ -164,11 +155,14 @@ var WidgetWebcams = (function () {
       its index (i) in that order, user: 1 for the user's, and d, where it
       looks, when known. Cameras of the widget's list from a source in off
       are left out; those of the user's lists are not (they have their own
-      switch). */
+      switch). A picture address already shown is not shown again: the
+      first list has it, and the next one when the first one's is off. */
   function toGeoJSON(listed, own, off) {
-    var features = [];
+    var features = [], seen = {};
     listed.forEach(function (c, i) {
       if (off && !c.mine && off[c.src]) return;
+      if (c.url && seen[c.url]) return;
+      if (c.url) seen[c.url] = 1;
       features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lon, c.lat] }, properties: c.dir === null || c.dir === undefined ? { i: i, user: 0 } : { i: i, user: 0, d: c.dir } });
     });
     own.forEach(function (c, i) {
