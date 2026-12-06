@@ -19,7 +19,7 @@ test('the list file read, bad rows left out', () => {
     [NaN, 48, 'no place', 'https://a.org/x.jpg', 0, null]
   ] });
   assert.equal(cams.length, 2);
-  assert.deepEqual(cams[0], { lon: 7.33, lat: 48.25, name: 'Haut-Koenigsbourg', url: 'https://inforoute.alsace.eu/x.jpeg', kind: W.PICTURE, ele: 757, page: null, src: 0, dir: null, ct: null });
+  assert.deepEqual(cams[0], { lon: 7.33, lat: 48.25, name: 'Haut-Koenigsbourg', url: 'https://inforoute.alsace.eu/x.jpeg', kind: W.PICTURE, ele: 757, page: null, src: 0, dir: null, ct: null, co: null });
   assert.equal(cams[1].kind, W.STREAM);
   assert.equal(cams[1].ele, null);
   assert.deepEqual(W.decode({ v: 2, c: [] }), []);
@@ -215,6 +215,19 @@ test('the user lists: their addresses, names and cameras', () => {
   assert.equal(bare[0].credit, 'cams');
   const merged = W.mergeLists([{ url: 'https://a.org/b.jpg' }], [mine, [{ url: 'https://my.site/a.jpg' }]]);
   assert.equal(merged.length, 4);
+});
+
+test('places turned off in a list of the user', () => {
+  const lists = W.readLists('["file:///a/l1.json.gz", {"url": "file:///a/l2.json.gz", "off": ["eu|France", "na|", "bad", 3]}, {"url": "ftp://x"}, null]');
+  assert.deepEqual(lists, [{ url: 'file:///a/l1.json.gz', off: null }, { url: 'file:///a/l2.json.gz', off: { 'eu|France': 1, 'na|': 1 } }]);
+  assert.deepEqual(W.listUrls('[{"url": "https://a.org/l.json", "off": []}]'), ['https://a.org/l.json']);
+  const cams = W.decode({ v: 1, c: [[2, 48, 'Paris', 'https://a.org/1.jpg', 0, null, null, null, null, 'eu', 'France'],
+    [8, 50, 'Mainz', 'https://a.org/2.jpg', 0, null, null, null, null, 'eu', 'Germany'],
+    [-100, 40, 'Plains', 'https://a.org/3.jpg', 0, null, null, null, null, 'na'],
+    [0, 0, 'Nowhere', 'https://a.org/4.jpg']] }, 'l2');
+  assert.deepEqual(cams.map((c) => c.co), ['France', 'Germany', null, null]);
+  assert.deepEqual(cams.filter((c) => !W.inZoneOff(c, lists[1].off)).map((c) => c.name), ['Mainz', 'Nowhere']);
+  assert.equal(W.inZoneOff(cams[3], W.zoneOff(['|'])), true);
 });
 
 test('a source turned off on one continent only', () => {

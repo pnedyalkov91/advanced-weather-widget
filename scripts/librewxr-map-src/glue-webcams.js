@@ -95,7 +95,8 @@ var WidgetWebcams = (function () {
           ele: isFinite(c[5]) && c[5] !== null ? c[5] : null,
           page: validUrl(c[6]) ? c[6] : null, src: SOURCES[c[7]] ? c[7] : (mine ? -1 : 0),
           dir: typeof c[8] === 'number' && c[8] >= 0 && c[8] <= 360 ? c[8] % 360 : null,
-          ct: CONTINENTS.indexOf(c[9]) >= 0 ? c[9] : null };
+          ct: CONTINENTS.indexOf(c[9]) >= 0 ? c[9] : null,
+          co: typeof c[10] === 'string' && c[10] ? c[10].slice(0, 60) : null };
       })
       .map(function (cam) {
         if (mine) cam.mine = true;
@@ -107,16 +108,40 @@ var WidgetWebcams = (function () {
       });
   }
 
-  /** The lists of the user's to read, from the settings (JSON text of
-      their addresses): local files or web addresses, at most MAX_LISTS. */
-  function listUrls(saved) {
+  /** The lists of the user's to read, from the settings (JSON text): each
+      one its address, or { url, off } with the places turned off in it.
+      Local files or web addresses, at most MAX_LISTS: [{ url, off }],
+      off as zoneOff gives it. */
+  function readLists(saved) {
     var list = saved;
     if (typeof saved === 'string') {
       try { list = JSON.parse(saved || '[]'); } catch (e) { list = []; }
     }
     if (!Array.isArray(list)) return [];
-    return list.filter(function (u) { return typeof u === 'string' && /^(file:\/\/\/|https?:\/\/)\S+$/i.test(u.trim()); })
-      .map(function (u) { return u.trim(); }).slice(0, MAX_LISTS);
+    return list.map(function (l) {
+      return typeof l === 'string' ? { url: l, off: null } : (l && typeof l.url === 'string' ? { url: l.url, off: l.off } : null);
+    }).filter(function (l) { return l && /^(file:\/\/\/|https?:\/\/)\S+$/i.test(l.url.trim()); })
+      .map(function (l) { return { url: l.url.trim(), off: zoneOff(l.off) }; }).slice(0, MAX_LISTS);
+  }
+  /** Their addresses alone. */
+  function listUrls(saved) {
+    return readLists(saved).map(function (l) { return l.url; });
+  }
+  /** The places of a list turned off, as saved: "eu|France" for a
+      country, "eu|" for the cameras of a continent without one, "|" for
+      those without either: { 'eu|France': 1 }, or null for none. */
+  function zoneOff(saved) {
+    if (!Array.isArray(saved)) return null;
+    var off = null;
+    saved.forEach(function (t) {
+      if (typeof t !== 'string' || t.indexOf('|') < 0 || t.length > 70) return;
+      (off = off || {})[t] = 1;
+    });
+    return off;
+  }
+  /** Whether a camera of a list is in a place turned off in it. */
+  function inZoneOff(cam, off) {
+    return !!off && !!off[(cam.ct || '') + '|' + (cam.co || '')];
   }
 
   /** A list's name: its file name without the extensions. */
@@ -339,7 +364,7 @@ var WidgetWebcams = (function () {
   }
 
   if (typeof module !== 'undefined' && typeof window === 'undefined') {
-    module.exports = { kindOf: kindOf, validUrl: validUrl, pageHasPicture: pageHasPicture, ogImage: ogImage, spreadOffsets: spreadOffsets, decode: decode, userCams: userCams, toGeoJSON: toGeoJSON, offSources: offSources, isOff: isOff, listUrls: listUrls, listName: listName, mergeLists: mergeLists, freshUrl: freshUrl, largeUrl: largeUrl,
+    module.exports = { kindOf: kindOf, validUrl: validUrl, pageHasPicture: pageHasPicture, ogImage: ogImage, spreadOffsets: spreadOffsets, decode: decode, userCams: userCams, toGeoJSON: toGeoJSON, offSources: offSources, isOff: isOff, listUrls: listUrls, readLists: readLists, zoneOff: zoneOff, inZoneOff: inZoneOff, listName: listName, mergeLists: mergeLists, freshUrl: freshUrl, largeUrl: largeUrl,
       historyOf: historyOf, windyFrames: windyFrames, panomaxDayFrames: panomaxDayFrames, panomaxMonthFrames: panomaxMonthFrames,
       roundshotLatest: roundshotLatest, roundshotUrl: roundshotUrl, fotoUrl: fotoUrl, skapingUrl: skapingUrl, steppedFrames: steppedFrames, wallDate: wallDate,
       PICTURE: PICTURE, STREAM: STREAM, PAGE: PAGE, SOURCES: SOURCES, MAX_USER: MAX_USER };
@@ -354,7 +379,7 @@ var WidgetWebcams = (function () {
   var listed = null, listLoading = false, listFailed = false;
   var own = userCams(PARAMS.get('mycams'));
   var off = offSources(PARAMS.get('camsoff'));
-  var lists = listUrls(PARAMS.get('camlists')), listGen = 0;
+  var lists = readLists(PARAMS.get('camlists')), listGen = 0;
   var popup = null, refreshTimer = 0;
   var btn = document.getElementById('lv-webcams');
 
@@ -416,9 +441,11 @@ var WidgetWebcams = (function () {
     if (listed || listLoading || listFailed) return;
     listLoading = true;
     var gen = ++listGen;
-    var mine = lists.map(function (url) {
-      return readList(url).then(function (data) { return decode(data, listName(url)); }, function (e) {
-        console.warn('webcams: list ' + url + ': ' + e);
+    var mine = lists.map(function (l) {
+      return readList(l.url).then(function (data) {
+        return decode(data, listName(l.url)).filter(function (cam) { return !inZoneOff(cam, l.off); });
+      }, function (e) {
+        console.warn('webcams: list ' + l.url + ': ' + e);
         return [];
       });
     });
@@ -1219,10 +1246,10 @@ var WidgetWebcams = (function () {
     unspread();
     apply();
   };
-  /** The user's lists from QML (JSON text of their addresses): the cameras
-      read again. */
+  /** The user's lists from QML (JSON text, as readLists takes it): the
+      cameras read again. */
   window.setWebcamLists = function (saved) {
-    var next = listUrls(saved);
+    var next = readLists(saved);
     if (JSON.stringify(next) === JSON.stringify(lists)) return;
     lists = next;
     listGen++;

@@ -1124,8 +1124,9 @@ GridLayout {
         // The lists as a tree of folders, from the folder each one was added
         // with (its "root": the folder picked with "Add a folder…", or its own
         // folder), flattened into the rows shown: the folders unfolded show
-        // their subfolders, then their lists. A row: { folder, key, depth,
-        // name, indexes, onCount } or { folder: false, depth, url, on, index }.
+        // their subfolders, then their lists. A row: { kind: "folder", key, depth,
+        // name, indexes, onCount }, { kind: "list", depth, url, on, off,
+        // index }, and under a list unfolded, the rows of placeRows.
         readonly property var rows: {
             var top = [], nodes = {};
             function node(key, name, parentNode) {
@@ -1153,9 +1154,10 @@ GridLayout {
                     path.push(n);
                 });
                 n.lists.push({
-                    folder: false,
+                    kind: "list",
                     url: l.url,
                     on: l.on !== false,
+                    off: Array.isArray(l.off) ? l.off : [],
                     index: i
                 });
                 path.forEach(function (p) {
@@ -1167,7 +1169,7 @@ GridLayout {
             var out = [];
             function walk(n, depth) {
                 out.push({
-                    folder: true,
+                    kind: "folder",
                     key: n.key,
                     depth: depth,
                     name: n.name,
@@ -1181,14 +1183,145 @@ GridLayout {
                 });
                 n.lists.forEach(function (l) {
                     out.push(Object.assign({
-                        depth: depth + 1
+                        depth: depth + 1,
+                        key: l.url
                     }, l));
+                    if (openDirs[l.url])
+                        placeRows(l, depth + 2).forEach(function (r) {
+                            out.push(r);
+                        });
                 });
             }
             top.forEach(function (n) {
                 walk(n, 0);
             });
             return out;
+        }
+        // The rows of a list's places: its continents, then, unfolded, their
+        // countries, with their number of cameras (read from the file).
+        function placeRows(l, depth) {
+            var info = fileInfo[l.url];
+            if (info === undefined || typeof info === "string")
+                return [{
+                    kind: "note",
+                    depth: depth,
+                    key: l.url + "#note",
+                    name: info === undefined || info === "reading" ? i18n("Reading the list…") : info
+                }];
+            var out = [];
+            webcamSources.continents.concat([{
+                ct: "",
+                name: i18n("Unknown place")
+            }]).forEach(function (c) {
+                var countries = info[c.ct];
+                if (!countries)
+                    return;
+                var names = Object.keys(countries).sort(function (a, b) {
+                    return a === "" ? 1 : b === "" ? -1 : a.localeCompare(b);
+                });
+                var tokens = names.map(function (co) {
+                    return c.ct + "|" + co;
+                });
+                var key = l.url + "#" + c.ct;
+                out.push({
+                    kind: "continent",
+                    depth: depth,
+                    key: key,
+                    index: l.index,
+                    name: c.name,
+                    count: names.reduce(function (t, co) {
+                        return t + countries[co];
+                    }, 0),
+                    tokens: tokens,
+                    offCount: tokens.filter(function (t) {
+                        return l.off.indexOf(t) >= 0;
+                    }).length,
+                    unfolds: names.length > 1 || names[0] !== ""
+                });
+                if (openDirs[key] && (names.length > 1 || names[0] !== ""))
+                    names.forEach(function (co, k) {
+                        out.push({
+                            kind: "country",
+                            depth: depth + 1,
+                            key: key + "|" + co,
+                            index: l.index,
+                            name: co || i18n("No country"),
+                            count: countries[co],
+                            token: tokens[k],
+                            on: l.off.indexOf(tokens[k]) < 0
+                        });
+                    });
+            });
+            return out.length ? out : [{
+                kind: "note",
+                depth: depth,
+                key: l.url + "#note",
+                name: i18n("No places in this list")
+            }];
+        }
+        // What each list file holds, by its address: { continent: { country:
+        // number of cameras } } ("" for none), or a text while it is read or
+        // when it cannot be.
+        property var fileInfo: ({})
+        property var reading: ({})
+        function readFile(url) {
+            if (fileInfo[url] !== undefined || url.indexOf("file://") !== 0)
+                return;
+            var info = Object.assign({}, fileInfo);
+            info[url] = "reading";
+            fileInfo = info;
+            var path = decodeURIComponent(url.replace(/^file:\/\//, "").split(/[?#]/)[0]);
+            var cmd = "zcat -f -- '" + path.replace(/'/g, "'\\''") + "'";
+            reading[cmd] = url;
+            fileReader.connectSource(cmd);
+        }
+        function placesOf(text) {
+            var data;
+            try {
+                data = JSON.parse(text);
+            } catch (e) {
+                return i18n("This list cannot be read");
+            }
+            if (!data || !Array.isArray(data.c))
+                return i18n("This list cannot be read");
+            var info = {};
+            data.c.forEach(function (c) {
+                if (!Array.isArray(c))
+                    return;
+                var ct = typeof c[9] === "string" ? c[9] : "", co = typeof c[10] === "string" ? c[10].slice(0, 60) : "";
+                var byCo = info[ct] = info[ct] || {};
+                byCo[co] = (byCo[co] || 0) + 1;
+            });
+            return info;
+        }
+        // Turns places of a list on or off (their "continent|country").
+        function setPlaces(index, tokens, on) {
+            var next = lists.slice();
+            var off = (Array.isArray(next[index].off) ? next[index].off : []).filter(function (t) {
+                return tokens.indexOf(t) < 0;
+            });
+            if (!on)
+                off = off.concat(tokens);
+            next[index] = Object.assign({}, next[index], {
+                off: off.sort()
+            });
+            save(next);
+        }
+
+        Plasma5Support.DataSource {
+            id: fileReader
+            engine: "executable"
+            connectedSources: []
+            onNewData: function (sourceName, data) {
+                disconnectSource(sourceName);
+                var url = webcamLists.reading[sourceName];
+                delete webcamLists.reading[sourceName];
+                if (!url)
+                    return;
+                var info = Object.assign({}, webcamLists.fileInfo);
+                info[url] = data["exit code"] === 0 ? webcamLists.placesOf((data["stdout"] || "").toString()) : i18n("This list cannot be read");
+                webcamLists.fileInfo = info;
+            }
         }
         // The folders unfolded, kept here since a change rebuilds the rows.
         property var openDirs: ({})
@@ -1249,52 +1382,93 @@ GridLayout {
             delegate: RowLayout {
                 id: listRow
                 required property var modelData
-                readonly property bool folder: modelData.folder
-                readonly property bool expanded: folder && !!webcamLists.openDirs[modelData.key]
+                readonly property string kind: modelData.kind
+                readonly property bool folder: kind === "folder"
+                readonly property bool unfolds: folder || (kind === "list" && modelData.url.indexOf("file://") === 0) || (kind === "continent" && modelData.unfolds)
+                readonly property bool expanded: unfolds && !!webcamLists.openDirs[modelData.key]
                 readonly property int total: folder ? modelData.indexes.length : 1
                 Layout.fillWidth: true
                 Layout.leftMargin: Kirigami.Units.gridUnit * 1.5 * modelData.depth
                 spacing: 0
 
                 ToolButton {
-                    // A list has no arrow, but the same room, under its folder's name.
-                    opacity: listRow.folder ? 1 : 0
-                    enabled: listRow.folder
+                    // A row that does not unfold keeps the room of the arrow.
+                    opacity: listRow.unfolds ? 1 : 0
+                    enabled: listRow.unfolds
                     icon.name: listRow.expanded ? "arrow-down" : (Qt.application.layoutDirection === Qt.RightToLeft ? "arrow-left" : "arrow-right")
                     display: AbstractButton.IconOnly
-                    text: listRow.expanded ? i18n("Hide the lists") : i18n("Show the lists")
+                    text: listRow.kind === "list" ? (listRow.expanded ? i18n("Hide the places") : i18n("Show the places")) : (listRow.expanded ? i18n("Hide the lists") : i18n("Show the lists"))
                     ToolTip.text: text
-                    ToolTip.visible: hovered && listRow.folder
+                    ToolTip.visible: hovered && listRow.unfolds
                     ToolTip.delay: Kirigami.Units.toolTipDelay
+                    // Everything read first: a change of openDirs or fileInfo
+                    // rebuilds the rows, this one with them.
                     onClicked: {
-                        var open = Object.assign({}, webcamLists.openDirs);
-                        open[listRow.modelData.key] = !listRow.expanded;
-                        webcamLists.openDirs = open;
+                        var lists = webcamLists, m = listRow.modelData, opening = !listRow.expanded, isList = listRow.kind === "list";
+                        var open = Object.assign({}, lists.openDirs);
+                        open[m.key] = opening;
+                        lists.openDirs = open;
+                        if (isList && opening)
+                            lists.readFile(m.url);
                     }
                 }
-                CheckBox {
+                Label {
+                    visible: listRow.kind === "note"
                     Layout.fillWidth: true
-                    text: listRow.folder ? i18ncp("@option:check folder of webcam lists", "%2 (%1 list)", "%2 (%1 lists)", listRow.total, listRow.modelData.name) : webcamLists.nameOf(listRow.modelData.url)
-                    checkState: listRow.folder ? (listRow.modelData.onCount === 0 ? Qt.Unchecked : listRow.modelData.onCount === listRow.total ? Qt.Checked : Qt.PartiallyChecked) : (listRow.modelData.on ? Qt.Checked : Qt.Unchecked)
-                    // Read from the lists: the box's own state is already
-                    // the next one when it is clicked. A folder all on is
-                    // turned all off, otherwise all on.
-                    onClicked: {
+                    opacity: 0.7
+                    text: listRow.modelData.name || ""
+                }
+                CheckBox {
+                    visible: listRow.kind !== "note"
+                    Layout.fillWidth: true
+                    text: {
+                        var m = listRow.modelData;
                         if (listRow.folder)
-                            webcamLists.setOn(listRow.modelData.indexes, listRow.modelData.onCount < listRow.total);
-                        else
-                            webcamLists.setOn([listRow.modelData.index], !listRow.modelData.on);
+                            return i18ncp("@option:check folder of webcam lists", "%2 (%1 list)", "%2 (%1 lists)", listRow.total, m.name);
+                        if (listRow.kind === "list")
+                            return webcamLists.nameOf(m.url);
+                        if (listRow.kind === "continent" || listRow.kind === "country")
+                            return i18nc("@option:check place of a webcam list and its number of cameras", "%1 (%2)", m.name, m.count.toLocaleString(Qt.locale(), "f", 0));
+                        return "";
                     }
-                    ToolTip.text: listRow.folder ? decodeURIComponent(listRow.modelData.key) : listRow.modelData.url
-                    ToolTip.visible: hovered
+                    checkState: {
+                        var m = listRow.modelData;
+                        if (listRow.folder)
+                            return m.onCount === 0 ? Qt.Unchecked : m.onCount === listRow.total ? Qt.Checked : Qt.PartiallyChecked;
+                        if (listRow.kind === "list")
+                            return !m.on ? Qt.Unchecked : m.off.length ? Qt.PartiallyChecked : Qt.Checked;
+                        if (listRow.kind === "continent")
+                            return m.offCount === m.tokens.length ? Qt.Unchecked : m.offCount ? Qt.PartiallyChecked : Qt.Checked;
+                        if (listRow.kind === "country")
+                            return m.on ? Qt.Checked : Qt.Unchecked;
+                        return Qt.Unchecked;
+                    }
+                    // Read from the lists: the box's own state is already the
+                    // next one when it is clicked. A row all on is turned all
+                    // off, otherwise all on.
+                    onClicked: {
+                        var m = listRow.modelData;
+                        if (listRow.folder)
+                            webcamLists.setOn(m.indexes, m.onCount < listRow.total);
+                        else if (listRow.kind === "list")
+                            webcamLists.setOn([m.index], !m.on);
+                        else if (listRow.kind === "continent")
+                            webcamLists.setPlaces(m.index, m.tokens, m.offCount > 0);
+                        else if (listRow.kind === "country")
+                            webcamLists.setPlaces(m.index, [m.token], !m.on);
+                    }
+                    ToolTip.text: listRow.folder ? decodeURIComponent(listRow.modelData.key) : (listRow.kind === "list" ? listRow.modelData.url : "")
+                    ToolTip.visible: hovered && ToolTip.text !== ""
                     ToolTip.delay: Kirigami.Units.toolTipDelay
                 }
                 ToolButton {
+                    opacity: listRow.folder || listRow.kind === "list" ? 1 : 0
+                    enabled: listRow.folder || listRow.kind === "list"
                     icon.name: "list-remove"
                     display: AbstractButton.IconOnly
                     text: listRow.folder ? i18n("Remove these lists") : i18n("Remove this list")
                     ToolTip.text: text
-                    ToolTip.visible: hovered
+                    ToolTip.visible: hovered && enabled
                     ToolTip.delay: Kirigami.Units.toolTipDelay
                     onClicked: webcamLists.remove(listRow.folder ? listRow.modelData.indexes : [listRow.modelData.index])
                 }

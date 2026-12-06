@@ -89,10 +89,14 @@ Item {
         }
         if (!Array.isArray(lists))
             return "[]";
+        // A list with places turned off in it goes with them ({ url, off }).
         return JSON.stringify(lists.filter(function (l) {
             return l && l.on !== false && typeof l.url === "string";
         }).map(function (l) {
-            return l.url;
+            return Array.isArray(l.off) && l.off.length ? {
+                url: l.url,
+                off: l.off
+            } : l.url;
         }));
     }
     // A webcam's picture shown in large over the whole map: the time bar, the
