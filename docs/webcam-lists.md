@@ -60,54 +60,94 @@ widget's own list is not shown twice.
 
 ## Making a list with an AI assistant
 
-Any assistant that can browse the web and run code can build such a file.
+Any assistant that can search the web and run Python can build such a file,
+a local model too (for example Open WebUI with Ollama, web search and a
+Jupyter code interpreter). The prompts below are written in steps so that a small model
+can follow them, and they keep its context short.
 
 ### For one site
 
 Replace the site's address and ask:
 
 > Make a list of the public webcams of the site https://example.org for the
-> Advanced Weather Widget (KDE Plasma). Output one gzipped JSON file named
-> `example-webcams.json.gz`, in this format:
+> Advanced Weather Widget (KDE Plasma), as one gzipped JSON file named
+> `example-webcams.json.gz`. Work in Python. Print only counts and at most 5
+> sample lines, never a whole page or list.
+>
+> 1. Find the site's camera pages, and in each one the direct address of the
+>    latest picture. Look in the page's HTML and in the JSON it loads; the
+>    picture address often ends in .jpg and stays the same while the picture
+>    changes.
+> 2. Find each camera's place: from the site, or from its town or summit.
+>    Check that the point falls on that town or site.
+> 3. Check each picture address: it must answer now with an image
+>    (Content-Type image/..., or multipart/x-mixed-replace for MJPEG). Leave
+>    out the others and the cameras with no direct picture address.
+> 4. Write the file and give it to me.
+>
+> File format:
 > `{"v": 1, "source": "<site name>", "link": "<site address>", "c": [[lon, lat, "name", "picture url", kind, elevation, "page url", null, direction, "continent", "country"], ...]}`.
-> For each camera: longitude and latitude in degrees (4 decimals), checked to
-> fall on the camera's town or site; its name; the direct address of its
-> latest picture (a JPEG, PNG or WebP that always shows the current image, or
-> an MJPEG stream), never the address of a web page or of a video player;
-> kind 0 for a picture, 1 for an MJPEG stream; its elevation in metres or
-> null; its web page or null; null; the direction it looks in degrees from north, or
-> null when unknown; its continent as a code ("eu" Europe, "as" Asia, "af"
-> Africa, "na" North America with Central America, the Caribbean and
-> Greenland, "sa" South America, "oc" Oceania, "an" Antarctica); and its
-> country's name in English. Check that each picture address answers with an
-> image. Leave out cameras with no direct picture address. Keep one row per
-> picture address. Then give me the file.
+> For each camera: longitude and latitude in degrees (4 decimals); its name;
+> the direct address of its latest picture (a JPEG, PNG or WebP that always
+> shows the current image, or an MJPEG stream), never the address of a web
+> page or of a video player; kind 0 for a picture, 1 for an MJPEG stream; its
+> elevation in metres or null; its web page or null; null; the direction it
+> looks in degrees from north, or null when unknown; its continent as a code
+> ("eu" Europe, "as" Asia, "af" Africa, "na" North America with Central
+> America, the Caribbean and Greenland, "sa" South America, "oc" Oceania, "an"
+> Antarctica); and its country's name in English. A territory with its own
+> ISO 3166-1 code (Hong Kong, Macau, an overseas territory…) keeps its own
+> name and continent. Keep one row per picture address.
 
 ### For a country
 
-Replace the country's name and ask:
+Replace the country's name, its two-letter ISO code (here PT) and the file
+name, and ask:
 
 > Make a list of the public webcams of Portugal for the Advanced Weather
-> Widget (KDE Plasma). Output one gzipped JSON file named
-> `portugal-webcams.json.gz`, in this format:
+> Widget (KDE Plasma), as one gzipped JSON file named
+> `portugal-webcams.json.gz`. Work in Python, step by step. At every step:
+> print only counts and at most 5 sample lines, never a whole page or list;
+> open web pages with Python, never with a tool that reads a whole page to
+> you; make at most 5 web searches; give up on a source after 3 tries that
+> bring nothing new; and at the end of the step, write the file with all the
+> cameras found so far, so that it is never lost.
+>
+> 1. OpenStreetMap. POST this query to
+>    https://overpass-api.de/api/interpreter, with a User-Agent of your own:
+>    `[out:json][timeout:300];area["ISO3166-1"="PT"][admin_level=2]->.a;nwr["contact:webcam"](area.a);out center tags;`
+>    The server is often busy: if the answer is not JSON, wait 30 s and try
+>    again, up to 3 times. Keep the objects whose `contact:webcam` is a direct
+>    picture address.
+> 2. Open data. Search the web, in English and in the country's language, for
+>    the traffic cameras of the road agency and of the big cities, the open
+>    data portal, the weather service, the ports and the airports. Look for a
+>    feed (JSON, CSV, XML or an API) that lists many cameras with their
+>    picture addresses and places: one such feed is worth more than hundreds
+>    of single pages.
+> 3. Other cameras: towns, tourist offices, ski resorts, beaches. Webcam
+>    directories (webcamtaxi, skylinewebcams, earthcam…) mostly show videos:
+>    use them only to find a camera's own site, never take their addresses.
+> 4. Check each picture address, 10 at a time with a 10 s timeout: it must
+>    answer now with an image (Content-Type image/..., or
+>    multipart/x-mixed-replace for MJPEG). Leave out the others, and those
+>    whose Last-Modified header is older than 30 days.
+> 5. Keep only the cameras inside the country, write the file a last time,
+>    and tell me how many cameras each source gave.
+>
+> File format:
 > `{"v": 1, "source": "<the main source, or Portugal webcams>", "link": "<its address, or null>", "c": [[lon, lat, "name", "picture url", kind, elevation, "page url", null, direction, "continent", "country"], ...]}`.
-> Look first for open data: the national road agency's camera feed, the
-> OpenStreetMap objects of the country tagged `contact:webcam` (Overpass API),
-> the weather service, the ports and airports. Then the webcams of towns,
-> tourist offices and ski resorts. For each camera: longitude and latitude in
-> degrees (4 decimals), inside the country; its name; the direct address of
-> its latest picture (a JPEG, PNG or WebP that always shows the current image,
-> or an MJPEG stream), never the address of a web page or of a video player;
-> kind 0 for a picture, 1 for an MJPEG stream; its elevation in metres or
-> null; its web page or null; null; the direction it looks in degrees from
-> north, or null when unknown; its continent as a code ("eu" Europe, "as"
-> Asia, "af" Africa, "na" North America with Central America, the Caribbean
-> and Greenland, "sa" South America, "oc" Oceania, "an" Antarctica); and its
-> country's name in English (for an overseas territory, the territory's own
-> continent and country). Keep one row per picture address. Check that each
-> picture address answers now with an image, and leave out those that do not
-> or that show a picture older than 30 days. Tell me how many cameras each
-> source gave, then give me the file.
+> For each camera: longitude and latitude in degrees (4 decimals); its name;
+> the direct address of its latest picture (a JPEG, PNG or WebP that always
+> shows the current image, or an MJPEG stream), never the address of a web
+> page or of a video player; kind 0 for a picture, 1 for an MJPEG stream; its
+> elevation in metres or null; its web page or null; null; the direction it
+> looks in degrees from north, or null when unknown; its continent as a code
+> ("eu" Europe, "as" Asia, "af" Africa, "na" North America with Central
+> America, the Caribbean and Greenland, "sa" South America, "oc" Oceania, "an"
+> Antarctica); and its country's name in English. A territory with its own
+> ISO 3166-1 code (Hong Kong, Macau, an overseas territory…) keeps its own
+> name and continent. Keep one row per picture address.
 
 Then add the file in Settings, Weather Maps, Webcam lists. Several countries
 can go in one folder, added at once with "Add a folder…".
