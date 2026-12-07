@@ -64,10 +64,18 @@ Item {
     // the newer map needs (vector base maps, wind files, MapLibre from unpkg...)
     // is blocked. Changing it swaps the loaded map at once.
     readonly property bool librewxrCompat182: Plasmoid.configuration.librewxrCompat182 === true
+    // The browser has no WebGL (no video driver installed, a blocked GPU): the
+    // newer map's page cannot draw its map and hands over to a plain one, and
+    // that is told here (WeatherMapView.classicPage). The 1.8.x map has no need
+    // of WebGL, so it is loaded in place of the newer one, for this session,
+    // with a note that says why. It is not stored: with a driver installed the
+    // newer map is back at the next start.
+    property bool noWebGL: false
+    readonly property bool useCompat182: librewxrCompat182 || noWebGL
     readonly property url radarSource: {
         if (radarProvider !== "librewxr")
             return Qt.resolvedUrl("components/RadarWebEngineView.qml");
-        return librewxrCompat182 ? Qt.resolvedUrl("components/RadarWebEngineViewLibreWXR.qml") : Qt.resolvedUrl("components/WeatherMapView.qml");
+        return useCompat182 ? Qt.resolvedUrl("components/RadarWebEngineViewLibreWXR.qml") : Qt.resolvedUrl("components/WeatherMapView.qml");
     }
     readonly property string externalRadarUrl: {
         if (radarProvider === "librewxr")
@@ -197,9 +205,43 @@ Item {
         source: Qt.resolvedUrl("components/MangoHudProbe.qml")
     }
 
+    // The note stands over the map, which starts below it, so that none of the
+    // map's own controls are hidden by it.
+    Kirigami.InlineMessage {
+        id: noWebGLNote
+        anchors {
+            top: parent.top
+            left: parent.left
+            right: parent.right
+        }
+        visible: radarRoot.noWebGL && radarRoot.radarProvider === "librewxr" && radarLoader.status === Loader.Ready
+        showCloseButton: false
+        type: Kirigami.MessageType.Error
+        text: i18n("No video drivers found: WebGL is not available on this system. The Weather Maps are shown in the 1.8.x compatibility mode (radar, satellite, wind, storm cells and alerts). Install the drivers of your video card to get the full map.")
+    }
+
+    // The newer map says it fell back to the plain page, which is what a
+    // browser without WebGL gets: swap it for the 1.8.x map. Later than the
+    // signal, since this swaps the map that sent it.
+    Connections {
+        target: radarLoader.item
+        ignoreUnknownSignals: true
+        function onClassicPageChanged() {
+            if (radarLoader.item && radarLoader.item.classicPage === true && !radarRoot.noWebGL) {
+                Dbg.warn("Radar", "no WebGL: the Weather Maps switch to the 1.8.x compatibility map");
+                Qt.callLater(function () { radarRoot.noWebGL = true; });
+            }
+        }
+    }
+
     Loader {
         id: radarLoader
-        anchors.fill: parent
+        anchors {
+            top: noWebGLNote.visible ? noWebGLNote.bottom : parent.top
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+        }
         active: (radarRoot.visible || radarRoot.keepLoaded) && radarRoot.loadEmbeddedRadar
         source: radarRoot.radarSource
         // Load synchronously: QtWebEngine has GUI-thread requirements during

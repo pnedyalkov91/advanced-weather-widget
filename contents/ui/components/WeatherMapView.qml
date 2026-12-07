@@ -2211,8 +2211,8 @@ Item {
                 LoadBox {
                     id: loadBox
                     map: radarRoot
-                    // (LoadBox's own: visible while it fades)
-                    visible: opacity > 0 && !radarRoot.classicPage
+                    // (LoadBox's own: visible while it fades, not over a webcam's picture)
+                    visible: opacity > 0 && !radarRoot.camViewer && !radarRoot.classicPage
                     progress: {
                         var p = radarRoot.loadProgress, o = {};
                         if (!radarRoot.loadBoxOn)
@@ -2257,8 +2257,8 @@ Item {
                 DateBox {
                     id: dateBox
                     map: radarRoot
-                    // (DateBox's own: a time to show)
-                    visible: radarRoot.shownTime !== null && !radarRoot.classicPage
+                    // (DateBox's own: a time to show, not over a webcam's picture)
+                    visible: radarRoot.shownTime !== null && !radarRoot.camViewer && !radarRoot.classicPage
                     anchors.left: parent.left
                     anchors.bottom: parent.bottom
                     anchors.leftMargin: radarRoot.dateLeft
@@ -2273,11 +2273,10 @@ Item {
             LayerPanel {
                 id: layerPanel
                 map: radarRoot
-                visible: !radarRoot.classicPage
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.bottom: timeBar.top
-                visible: !radarRoot.camViewer
+                visible: !radarRoot.camViewer && !radarRoot.classicPage
                 z: 1
             }
 
