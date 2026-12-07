@@ -24,6 +24,7 @@ WidgetTemp.TempLayerGL = (function () {
   var Grids = typeof WidgetGrids !== 'undefined' ? WidgetGrids : require('./glue-grids.js');
   var DEG = Math.PI / 180;
   var MESH_X = 256, MESH_Y = 128, MERC_MAX_LAT = 85.0511;
+  var PATCH_N = 48, PATCH_ZOOM = 6;   // the view's own mesh on the globe (patchBox)
   var ATLAS_MAX_TILES = 36;      // elevation tiles in the view's texture
 
   // Up to FINE_MAX finer regional models over the temperature, each on its
@@ -203,6 +204,40 @@ WidgetTemp.TempLayerGL = (function () {
     return v;
   }
 
+  /** The view's own mesh on the globe. A cell of the world mesh (1.4 by
+      up to 2.8 degrees) is drawn flat between its corners, the sphere is
+      not: inside it a point lands off its place, tens of pixels near
+      zoom 11 (the fog by its relief 200 m south of it), and it grows
+      with the zoom until the map turns flat at 12. From PATCH_ZOOM the
+      layer is drawn instead on PATCH_N x PATCH_N cells over the view and
+      half of it more on each side: [x0, y0, x1, y1] in Mercator, null
+      for a view reaching a pole or half the world (the world mesh then). */
+  function patchBox(n, s, w, e) {
+    if (!(n < 84 && s > -84 && e - w < 180)) return null;
+    var x0 = (w + 180) / 360, x1 = (e + 180) / 360, y0 = mercY(n), y1 = mercY(s);
+    var mx = (x1 - x0) / 2, my = (y1 - y0) / 2;
+    return [x0 - mx, Math.max(mercY(MERC_MAX_LAT), y0 - my), x1 + mx, Math.min(mercY(-MERC_MAX_LAT), y1 + my)];
+  }
+  function patchVertices(box) {
+    var v = new Float32Array((PATCH_N + 1) * (PATCH_N + 1) * 3), n = 0;
+    for (var j = 0; j <= PATCH_N; j++) {
+      for (var i = 0; i <= PATCH_N; i++) {
+        v[n++] = box[0] + (box[2] - box[0]) * i / PATCH_N; v[n++] = box[1] + (box[3] - box[1]) * j / PATCH_N; v[n++] = 0;
+      }
+    }
+    return v;
+  }
+  function gridIndices(cols, rows) {
+    var idx = [];
+    for (var j = 0; j < rows; j++) {
+      for (var i = 0; i < cols; i++) {
+        var k = j * (cols + 1) + i;
+        idx.push(k, k + 1, k + cols + 1, k + 1, k + cols + 2, k + cols + 1);
+      }
+    }
+    return new Uint32Array(idx);
+  }
+
   /** The latitude a fragment shader gets (fragLat in FS_HEAD), in degrees,
       from Mercator y and v_pole. On a cap the chip draws flat triangles
       from the edge to the pole, and the interpolated v_pole follows the
@@ -276,21 +311,29 @@ WidgetTemp.TempLayerGL = (function () {
   var FLAT_SHIFTS = [-1, 0, 1], GLOBE_SHIFTS = [0];
   GLLayer.prototype = {
     onAdd: function (map, gl) {
+      // Added again with no onRemove before (a new base map's style): what
+      // the last add made let go first, its programs' VAOs reading the old
+      // buffers (the view's mesh stuck on the view before the swap).
+      if (this.vbo) this.onRemove(map, gl);
       this.map = map;
-      var idx = [];
-      for (var j = 0; j < MESH_Y + 2; j++) {
-        for (var i = 0; i < MESH_X; i++) {
-          var k = j * (MESH_X + 1) + i;
-          idx.push(k, k + 1, k + MESH_X + 1, k + 1, k + MESH_X + 2, k + MESH_X + 1);
-        }
-      }
+      var idx = gridIndices(MESH_X, MESH_Y + 2), pidx = gridIndices(PATCH_N, PATCH_N);
+      gl.bindVertexArray(null);
       this.vbo = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
       gl.bufferData(gl.ARRAY_BUFFER, meshVertices(), gl.STATIC_DRAW);
       this.ibo = gl.createBuffer();
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo);
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
       this.count = idx.length;
+      // The view's mesh: its vertices written again when the view moves.
+      this.pvbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.pvbo);
+      gl.bufferData(gl.ARRAY_BUFFER, (PATCH_N + 1) * (PATCH_N + 1) * 12, gl.DYNAMIC_DRAW);
+      this.pibo = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.pibo);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, pidx, gl.STATIC_DRAW);
+      this.pcount = pidx.length;
+      this.pbox = '';
     },
     onRemove: function (map, gl) {
       var self = this;
@@ -298,10 +341,13 @@ WidgetTemp.TempLayerGL = (function () {
       this.textures.clear();
       Object.keys(this.programs).forEach(function (k) {
         var pr = self.programs[k];
-        if (pr) { gl.deleteProgram(pr.p); gl.deleteVertexArray(pr.vao); }
+        if (pr) { gl.deleteProgram(pr.p); gl.deleteVertexArray(pr.vao); gl.deleteVertexArray(pr.pvao); }
       });
       gl.deleteBuffer(this.vbo);
       gl.deleteBuffer(this.ibo);
+      gl.deleteBuffer(this.pvbo);
+      gl.deleteBuffer(this.pibo);
+      this.vbo = this.ibo = this.pvbo = this.pibo = null;
       // Made again by onAdd and program() if the layer is put back (new base map).
       this.programs = {};
       this.drawn = -1;
@@ -335,15 +381,18 @@ WidgetTemp.TempLayerGL = (function () {
         var name = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, '');
         loc[name] = gl.getUniformLocation(p, name);
       }
-      var vao = gl.createVertexArray();
-      gl.bindVertexArray(vao);
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
       var ap = gl.getAttribLocation(p, 'a_pos');
-      gl.enableVertexAttribArray(ap);
-      gl.vertexAttribPointer(ap, 3, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo);
-      gl.bindVertexArray(null);
-      return (this.programs[sd.variantName] = { p: p, loc: loc, vao: vao });
+      function vaoOf(vbo, ibo) {
+        var vao = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.enableVertexAttribArray(ap);
+        gl.vertexAttribPointer(ap, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+        gl.bindVertexArray(null);
+        return vao;
+      }
+      return (this.programs[sd.variantName] = { p: p, loc: loc, vao: vaoOf(this.vbo, this.ibo), pvao: vaoOf(this.pvbo, this.pibo) });
     },
     /** The texture of a data array (made once): R16F floats, RG16F pairs
         ('rg'), R8 bytes ('r8'), or RGBA8 bytes ('rgba', 'rgba-nearest').
@@ -416,12 +465,23 @@ WidgetTemp.TempLayerGL = (function () {
       }
       gl.disable(gl.STENCIL_TEST);
       gl.disable(gl.CULL_FACE);
-      gl.bindVertexArray(pr.vao);
+      // On the globe from PATCH_ZOOM, the view's own mesh (patchBox).
+      var box = null;
+      if (sd.variantName === 'globe' && !this.depthOnly && this.map && this.map.getZoom() >= PATCH_ZOOM) {
+        var b = this.map.getBounds();
+        box = patchBox(b.getNorth(), b.getSouth(), b.getWest(), b.getEast());
+      }
+      if (box && String(box) !== this.pbox) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.pvbo);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, patchVertices(box));
+        this.pbox = String(box);
+      }
+      gl.bindVertexArray(box ? pr.pvao : pr.vao);
       // Flat, the copies of the world on either side; on the globe one is all.
       var shifts = sd.variantName === 'globe' ? GLOBE_SHIFTS : FLAT_SHIFTS;
       for (var k = 0; k < shifts.length; k++) {
         gl.uniform1f(u.u_shift, shifts[k]);
-        gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0);
+        gl.drawElements(gl.TRIANGLES, box ? this.pcount : this.count, gl.UNSIGNED_INT, 0);
       }
       gl.bindVertexArray(null);
       if (this.depthOnly) gl.colorMask(true, true, true, true);
@@ -661,6 +721,8 @@ WidgetTemp.TempLayerGL = (function () {
   TempLayerGL.CAPS_FS = CAPS_FS;
   TempLayerGL.VS_MAIN = VS_MAIN;
   TempLayerGL.MESH_X = MESH_X;
+  TempLayerGL.patchBox = patchBox;
+  TempLayerGL.patchVertices = patchVertices;
   TempLayerGL.MESH_Y = MESH_Y;
   TempLayerGL.meshVertices = meshVertices;
   TempLayerGL.fragLat = fragLat;

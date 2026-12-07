@@ -1612,6 +1612,7 @@ var WidgetMapLibreAdapter = function (maplibregl) {
   function registerAlertsPopup() {
     if (popupHandler) return;
     popupHandler = function (e) {
+      if (e.defaultPrevented) return;   // taken by a webcam (glue-webcams.js)
       var hits = map.queryRenderedFeatures(e.point, { layers: ['lv-alerts-fill'] });
       var f = hits && hits[0];
       if (!f || !f.properties || !f.properties.__popup) return;

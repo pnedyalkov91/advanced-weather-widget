@@ -74,6 +74,38 @@ Item {
     readonly property string projection: Plasmoid.configuration.librewxrProjection === "globe" ? "globe" : "flat"
     // Day and night on the map, switched from the button under the globe one.
     readonly property bool dayNight: Plasmoid.configuration.librewxrDayNight !== false
+    // Webcams on the map, switched from the button under the day and night one.
+    readonly property bool webcamsOn: Plasmoid.configuration.librewxrWebcams === true
+    readonly property string webcamSourcesOff: Plasmoid.configuration.librewxrWebcamSourcesOff || ""
+    // The user's own webcams (right click on the map, or the settings).
+    readonly property string userWebcams: Plasmoid.configuration.librewxrUserWebcams || "[]"
+    // The addresses of the user's webcam lists that are on, as JSON.
+    readonly property string webcamLists: {
+        var lists = [];
+        try {
+            lists = JSON.parse(Plasmoid.configuration.librewxrWebcamLists || "[]");
+        } catch (e) {
+            lists = [];
+        }
+        if (!Array.isArray(lists))
+            return "[]";
+        // A list with places turned off in it goes with them ({ url, off }).
+        return JSON.stringify(lists.filter(function (l) {
+            return l && l.on !== false && typeof l.url === "string";
+        }).map(function (l) {
+            return Array.isArray(l.off) && l.off.length ? {
+                url: l.url,
+                off: l.off
+            } : l.url;
+        }));
+    }
+    // A webcam's picture shown in large over the whole map: the time bar, the
+    // layer column and the badges step aside, the picture takes the tab.
+    property bool camViewer: false
+    // Its past pictures, told by the page ("[camhist] "): { has, loading,
+    // n, at, playing, range, time }; the time bar goes through them.
+    property var camHist: null
+    function camAct(what, value) { call("camHist", what, value === undefined ? null : value); }
     // Glow of the globe's atmosphere, in percent of full strength (Radar settings).
     readonly property int glow: Plasmoid.configuration.librewxrGlow
     // Darkness of the deep night, in percent of black (Radar settings).
@@ -416,6 +448,29 @@ Item {
     /** Calls window[fn](args...) in the page when it has it. */
     function call(fn) {
         js(jsCall.apply(null, arguments));
+    }
+    /** Reads a webcam page for the map, which may not read it itself (CORS),
+        and hands back its meta tags, where the page names its latest
+        picture. Only the webcam sites the map knows are read. */
+    function readWebcamPage(url) {
+        if (!/^https?:\/\/([^\/?#:]+\.)?(skaping\.com|panomax\.com|foto-webcam\.eu|bulgaria-hotels\.com)([\/?#:]|$)/i.test(url)) {
+            call("webcamPageMeta", url, "");
+            return;
+        }
+        var xhr = new XMLHttpRequest();
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== XMLHttpRequest.DONE)
+                return;
+            var text = xhr.status === 200 ? String(xhr.responseText) : "";
+            var tags = text.match(/<meta\b[^>]*>/gi) || [];
+            // A skilive page (bulgaria-hotels.com) lists its pictures, newest first.
+            var pic = /"pics":\[\{"url":"(\\?\/webcam\\?\/[^"]+\.jpg)"/.exec(text);
+            if (pic)
+                tags.unshift('<meta property="og:image" content="' + pic[1].replace(/\\\//g, "/") + '">');
+            call("webcamPageMeta", url, tags.join("\n").slice(0, 20000));
+        };
+        xhr.open("GET", url);
+        xhr.send();
     }
     /** A setting kept as JSON text, fallback when it is empty or does not read. */
     function jsonOf(text, fallback) {
@@ -1283,6 +1338,19 @@ Item {
             "connFailed": i18n("Connection failed"),
             "globe": i18n("Globe"),
             "dayNight": i18n("Day and night"),
+            "webcams": i18nc("@info:tooltip map button", "Webcams"),
+            "webcamAddHint": i18nc("@info:tooltip map button, after Webcams", "right click on the map to add one"),
+            "webcam": i18nc("@title a webcam without a name", "Webcam"),
+            "webcamOffline": i18nc("@info the webcam's picture did not load", "No picture right now"),
+            "webcamSource": i18nc("@action:button opens the webcam's address in the browser", "Open the source"),
+            "webcamRemove": i18nc("@action:button removes the user's webcam", "Remove"),
+            "webcamAdd": i18nc("@title form on the map", "Add a webcam here"),
+            "webcamName": i18nc("@info:placeholder", "Name"),
+            "webcamUrl": i18nc("@info:placeholder", "Picture, stream or page address"),
+            "webcamAddBtn": i18nc("@action:button adds the webcam", "Add"),
+            "webcamBadUrl": i18nc("@info", "The address must start with http:// or https://"),
+            "webcamEnlarge": i18nc("@info:tooltip on a webcam's picture", "Enlarge"),
+            "cancel": i18n("Cancel"),
             "isobars": i18n("Isobars"),
             "zoomIn": i18n("Zoom in"),
             "zoomOut": i18n("Zoom out"),
@@ -1317,7 +1385,7 @@ Item {
         var params = [
             ["lat", lat], ["lon", lon], ["zoom", initialZoom], ["layer", "radar"], ["color", colorScheme], ["arrows", arrowsOn ? 1 : 0],
             ["wind", 0], ["windlevel", windLevel], ["windfps", windRate[0]], ["windmaxfps", windRate[1]], ["windwidth", windLineWidth],
-            ["proj", projection], ["night", dayNight ? 1 : 0], ["glow", glow], ["nightdepth", nightDepth], ["prepare", prepareMode],
+            ["proj", projection], ["night", dayNight ? 1 : 0], ["webcams", webcamsOn ? 1 : 0], ["mycams", userWebcams], ["camsoff", webcamSourcesOff], ["camlists", webcamLists], ["glow", glow], ["nightdepth", nightDepth], ["prepare", prepareMode],
             ["windpalette", windPalette], ["winddensity", windDensity], ["temp", 0], ["temppalette", tempPalette],
             ["tempopacity", tempOpacity], ["tempstep", tempStep], ["tempunit", tempUnit], ["lines", mapLinesOn ? 1 : 0], ["lineswidth", mapLinesWidth], ["cities", mapCitiesOn ? 1 : 0], ["sky", globeSkyOn ? 1 : 0], ["lights", nightLights], ["lightsdensity", nightLightsDensity], ["rim", rimGlow], ["moondist", moonCustom ? moonDistance : moonDrawnDistance], ["moonsize", moonCustom ? moonSize : moonDrawnSize],
             ["windunit", windUnit], ["cells", activeCells], ["alerts", alertsOn ? 1 : 0], ["smooth", smoothOn ? 1 : 0],
@@ -1529,7 +1597,9 @@ Item {
     // (or Ctrl and an arrow) go to the previous or next picture from the
     // forecast file. Only while the map can be seen: the shortcuts belong
     // to the whole popup.
-    readonly property bool keysOn: started && shown
+    readonly property bool keysOn: started && shown && !camViewer
+    // The same keys go through a webcam's past pictures while it is shown in large.
+    readonly property bool camKeysOn: started && shown && camViewer
     // The same keys from the page (window.animKeyFor): "play", "step:1",
     // "file:-1", "layer:wind", "loop", "now", "speed:1", "zoom:-1".
     function pageKey(k) {
@@ -1686,7 +1756,13 @@ Item {
     anchors.fill: parent
 
     Shortcut { sequence: "F11"; enabled: radarRoot.started && radarRoot.visible; onActivated: radarRoot.setFullScreen(!radarRoot.fullScreen) }
-    Shortcut { sequence: "Escape"; enabled: radarRoot.fullScreen && !helpPanel.opened; onActivated: radarRoot.setFullScreen(false) }
+    Shortcut { sequence: "Escape"; enabled: radarRoot.fullScreen && !helpPanel.opened && !radarRoot.camViewer; onActivated: radarRoot.setFullScreen(false) }
+    Shortcut { sequence: "Escape"; enabled: radarRoot.camKeysOn && !helpPanel.opened; onActivated: radarRoot.camAct("close") }
+    Shortcut { sequence: "Space"; enabled: radarRoot.camKeysOn; onActivated: radarRoot.camAct("play") }
+    Shortcut { sequence: "Left"; enabled: radarRoot.camKeysOn; onActivated: radarRoot.camAct("step", -1) }
+    Shortcut { sequence: "Right"; enabled: radarRoot.camKeysOn; onActivated: radarRoot.camAct("step", 1) }
+    Shortcut { sequence: "Home"; enabled: radarRoot.camKeysOn; onActivated: radarRoot.camAct("end", -1) }
+    Shortcut { sequence: "End"; enabled: radarRoot.camKeysOn; onActivated: radarRoot.camAct("end", 1) }
     Shortcut { sequence: "Space"; enabled: radarRoot.keysOn; onActivated: radarRoot.toggle() }
     Shortcut { sequence: "Left"; enabled: radarRoot.keysOn; onActivated: radarRoot.call("animStepButton", -1) }
     Shortcut { sequence: "Right"; enabled: radarRoot.keysOn; onActivated: radarRoot.call("animStepButton", 1) }
@@ -1787,6 +1863,17 @@ Item {
                             radarRoot.testUi(message.slice(5));
                         } else if (message.indexOf("[readout] ctrl:") === 0) {
                             radarRoot.ctrlDown = message.slice(15) === "1";
+                        } else if (message.indexOf("[camhist] ") === 0) {
+                            try {
+                                radarRoot.camHist = JSON.parse(message.slice(10));
+                            } catch (e) {
+                                radarRoot.camHist = null;
+                            }
+                        } else if (message.indexOf("[webcam-page] ") === 0) {
+                            radarRoot.readWebcamPage(message.slice(14));
+                        } else if (message.indexOf("[webcams] ") === 0) {
+                            // The user's webcams, after one was added or removed on the map.
+                            Plasmoid.configuration.librewxrUserWebcams = message.slice(10);
                         } else if (message.indexOf("[credits] ") === 0) {
                             var cr = message.slice(10).split(" ").map(Number);
                             radarRoot.creditsRect = cr.length === 5 ? cr.slice(1) : null;
@@ -1886,6 +1973,16 @@ Item {
                             var night = title.substring(6) === "1";
                             if (night !== (Plasmoid.configuration.librewxrDayNight !== false))
                                 Plasmoid.configuration.librewxrDayNight = night;
+                        } else if (title.indexOf("camview:") === 0) {
+                            // The large webcam picture opened or closed on the page.
+                            radarRoot.camViewer = title.substring(8) === "1";
+                            if (!radarRoot.camViewer)
+                                radarRoot.camHist = null;
+                        } else if (title.indexOf("cams:") === 0) {
+                            // Switched with the webcam button: the page already shows it.
+                            var cams = title.substring(5) === "1";
+                            if (cams !== radarRoot.webcamsOn)
+                                Plasmoid.configuration.librewxrWebcams = cams;
                         } else if (title.indexOf("bg:") === 0) {
                             // Picked from the in-map picker: the page already swapped
                             // its tiles, so persist the choice without reloading.
@@ -1949,6 +2046,18 @@ Item {
                         }
                         function onDayNightChanged() {
                             radarRoot.call("setDayNight", radarRoot.dayNight);
+                        }
+                        function onWebcamsOnChanged() {
+                            radarRoot.call("setWebcams", radarRoot.webcamsOn);
+                        }
+                        function onWebcamSourcesOffChanged() {
+                            radarRoot.call("setWebcamSourcesOff", radarRoot.webcamSourcesOff);
+                        }
+                        function onUserWebcamsChanged() {
+                            radarRoot.call("setUserWebcams", radarRoot.userWebcams);
+                        }
+                        function onWebcamListsChanged() {
+                            radarRoot.call("setWebcamLists", radarRoot.webcamLists);
                         }
                         function onGlowChanged() {
                             radarRoot.call("setGlow", radarRoot.glow);
@@ -2051,7 +2160,7 @@ Item {
                     height: countLabel.implicitHeight + 4
                     radius: height / 2
                     color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, 0.7)
-                    visible: radarRoot.count > 0 && !radarRoot.classicPage
+                    visible: radarRoot.count > 0 && !radarRoot.classicPage && !radarRoot.camViewer
                     PlasmaComponents.Label {
                         id: countLabel
                         anchors.centerIn: parent
@@ -2081,7 +2190,7 @@ Item {
                     height: modelsLabel.implicitHeight + 4
                     radius: height / 2
                     color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, 0.7)
-                    visible: !radarRoot.classicPage && !!(radarRoot.animState && radarRoot.animState.models && radarRoot.animState.models.length)
+                    visible: !radarRoot.classicPage && !!(radarRoot.animState && radarRoot.animState.models && radarRoot.animState.models.length) && !radarRoot.camViewer
                     PlasmaComponents.Label {
                         id: modelsLabel
                         anchors.centerIn: parent
@@ -2168,6 +2277,7 @@ Item {
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.bottom: timeBar.top
+                visible: !radarRoot.camViewer
                 z: 1
             }
 

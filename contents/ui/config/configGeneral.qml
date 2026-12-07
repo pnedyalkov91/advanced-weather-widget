@@ -62,6 +62,9 @@ KCM.AbstractKCM {
     property string cfg_librewxrWindQuality: "balanced"
     property int cfg_librewxrNightDepth: 40
     property int cfg_librewxrGlow: 30
+    property string cfg_librewxrWebcamSourcesOff: ""
+    property string cfg_librewxrWebcamLists: "[]"
+    property string cfg_librewxrUserWebcams: ""
     property string cfg_librewxrWindPalettes: "[]"
     property string cfg_librewxrWindPalette: ""
     property string cfg_librewxrTempPalettes: "[]"

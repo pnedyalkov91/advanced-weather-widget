@@ -58,7 +58,7 @@ Rectangle {
         return fromNowMetrics.advanceWidth(box.offsetText(t));
     })))) + 2
 
-    visible: box.map.shownTime !== null
+    visible: box.map.shownTime !== null && !box.map.camViewer
     width: dateRow.implicitWidth + 24
     height: 36
     radius: 8
