@@ -59,6 +59,16 @@ Item {
     readonly property double lat: Plasmoid.configuration.latitude || 0
     readonly property double lon: Plasmoid.configuration.longitude || 0
     readonly property string radarProvider: Plasmoid.configuration.radarProvider || "rainviewer"
+    // "LibreWXR 1.8.x compatibility mode" (General > Weather Maps): the map of
+    // widget version 1.8.x instead of the newer one, for a network where a host
+    // the newer map needs (vector base maps, wind files, MapLibre from unpkg...)
+    // is blocked. Changing it swaps the loaded map at once.
+    readonly property bool librewxrCompat182: Plasmoid.configuration.librewxrCompat182 === true
+    readonly property url radarSource: {
+        if (radarProvider !== "librewxr")
+            return Qt.resolvedUrl("components/RadarWebEngineView.qml");
+        return librewxrCompat182 ? Qt.resolvedUrl("components/RadarWebEngineViewLibreWXR.qml") : Qt.resolvedUrl("components/WeatherMapView.qml");
+    }
     readonly property string externalRadarUrl: {
         if (radarProvider === "librewxr")
             return "https://librewxr.net/examples/maplibre";
@@ -191,7 +201,7 @@ Item {
         id: radarLoader
         anchors.fill: parent
         active: (radarRoot.visible || radarRoot.keepLoaded) && radarRoot.loadEmbeddedRadar
-        source: radarRoot.radarProvider === "librewxr" ? Qt.resolvedUrl("components/WeatherMapView.qml") : Qt.resolvedUrl("components/RadarWebEngineView.qml")
+        source: radarRoot.radarSource
         // Load synchronously: QtWebEngine has GUI-thread requirements during
         // init and is historically fragile when created via an async Loader,
         // so for this crash-sensitive component we prefer the conventional

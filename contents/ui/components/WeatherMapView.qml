@@ -430,7 +430,16 @@ Item {
     property var animState: null      // window.animState(), the last one read
     property string _stateText: ""    // as the page wrote it: the same text read again changes nothing
     property bool started: false      // window.animStart() took
-    property bool startFailed: false  // the page cannot animate here (no WebGL)
+    property bool startFailed: false  // the page cannot animate here
+    // The page is the plain Leaflet build (librewxr-map-leaflet.html), where
+    // the WebGL page hands over when the browser has no WebGL (no GPU driver,
+    // software rendering off...). That build has the map and its own player
+    // only: none of the animation the layer column and the time bar drive
+    // (animStart() answers false there), so those stay away and the page's
+    // own buttons show.
+    readonly property bool classicPage: webView.url.toString().indexOf("librewxr-map-leaflet") !== -1
+    // The note on the plain map, closed by a click until the page is reloaded.
+    property bool classicNoteClosed: false
     property bool ctrlDown: false     // Ctrl held: readout under the pointer, cross cursor
     // The map's credits are open (the (i) button), and where they stand
     // over the map ([left, top, right, bottom], null if not known). When
@@ -1314,7 +1323,7 @@ Item {
             ["windunit", windUnit], ["cells", activeCells], ["alerts", alertsOn ? 1 : 0], ["smooth", smoothOn ? 1 : 0],
             ["snow", snowOn ? 1 : 0], ["format", tileFormat], ["tilesize", tileSizeChoice], ["theme", mapTheme], ["server", serverUrl],
             ["hour12", is24h ? 0 : 1], ["dtfmt", weatherRoot ? weatherRoot.dateTimeSpec : ""], ["locale", Qt.locale().name.replace("_", "-")],
-            ["strings", JSON.stringify(strings)], ["bg", mapBackground], ["bglist", backgroundChoices.toJson()],
+            ["strings", JSON.stringify(strings)], ["bg", radarRoot._bgOverride !== "" ? radarRoot._bgOverride : mapBackground], ["bglist", backgroundChoices.toJson()],
             ["font", Kirigami.Theme.defaultFont.family || ""]
         ];
         return Qt.resolvedUrl("librewxr-map.html") + "?" + params.map(function (kv) { return kv[0] + "=" + encodeURIComponent(kv[1]); }).join("&");
@@ -1383,13 +1392,26 @@ Item {
 
     // The map comes a little after the page: ask until the animation takes,
     // for 15 s at most (a page without WebGL cannot animate); the page says
-    // "wait" while its map loads its style, which does not count.
+    // "wait" while its map loads its style, which does not count against the
+    // 15 s - but it does not wait for ever either: the page answers "wait"
+    // until MapLibre's first 'load', and a base-map host that never answers
+    // (blocked, filtered, slow DNS, rejecting a file:// page) kept the map
+    // blank for good, with no message, since nothing reloads a page kept
+    // loaded. Only the time the map is on screen counts (a hidden page may
+    // get no frames at all), see _styleStalled().
     Timer {
         id: startTimer
         property int tries: 0
+        // Consecutive "wait" answers given while the map was shown.
+        property int waits: 0
         interval: 500
         repeat: true
         onTriggered: {
+            // The plain build has no animation to start.
+            if (radarRoot.classicPage) {
+                stop();
+                return;
+            }
             if (++tries > 30) {
                 stop();
                 radarRoot.startFailed = true;
@@ -1398,9 +1420,18 @@ Item {
             }
             var layers = {};
             radarRoot.animLayerIds.forEach(function (id) { layers[id] = !!radarRoot.layersSaved[id] && radarRoot.layerEnabled(id); });
+            var gen = radarRoot._pageGen;
             webView.runJavaScript(radarRoot._layerChoices() + "window.animStart ? window.animStart(" + radarRoot.pastH + ", " + radarRoot.futureH + ", " + JSON.stringify(layers) + ") : false", function (ok) {
-                if (ok === "wait")
+                // An answer from a page that has been replaced since.
+                if (gen !== radarRoot._pageGen)
+                    return;
+                if (ok === "wait") {
                     startTimer.tries = 0;
+                    if (radarRoot.shown && ++startTimer.waits >= radarRoot._styleWaitLimit)
+                        radarRoot._styleStalled();
+                } else {
+                    startTimer.waits = 0;
+                }
                 if (ok !== true || radarRoot.started)
                     return;
                 radarRoot.started = true;
@@ -1408,6 +1439,51 @@ Item {
                 radarRoot._afterStart();
             });
         }
+    }
+
+    // ── Style watchdog ───────────────────────────────────────────────────
+    // "Wait" answers (500 ms apart, map on screen) before the base map is
+    // given up: 30 = 15 s, far more than a style needs on a working network.
+    readonly property int _styleWaitLimit: 30
+    // Counts the pages loaded, to tell a late answer of an old one.
+    property int _pageGen: 0
+    // A background that replaces the chosen one for this page only, after
+    // the chosen one stalled. Never written to the settings.
+    property string _bgOverride: ""
+    // Even the fallback did not load: the map says so, with a Retry.
+    property bool styleStalled: false
+
+    /** A background on another host than the one that stalled: OpenFreeMap
+        for the OSM ones (and the "auto" dark map), OSM for OpenFreeMap. */
+    function _fallbackBackground() {
+        var cur = radarRoot._bgOverride !== "" ? radarRoot._bgOverride : radarRoot.mapBackground;
+        var dark = radarRoot.mapTheme === "dark";
+        if (cur === "auto")
+            cur = dark ? "osm-eclipse" : "openfreemap-liberty-relief";
+        if (cur.indexOf("openfreemap") === 0)
+            return dark ? "osm-eclipse" : "osm-standard";
+        return dark ? "openfreemap-dark" : "openfreemap-positron";
+    }
+
+    function _styleStalled() {
+        startTimer.waits = 0;
+        if (radarRoot._bgOverride === "") {
+            var fb = radarRoot._fallbackBackground();
+            Dbg.warn("Weather Map", "the base map did not load in " + (radarRoot._styleWaitLimit * startTimer.interval / 1000) + " s (background=" + radarRoot.mapBackground + "); trying " + fb + " for this page");
+            radarRoot._bgOverride = fb;
+            radarRoot._loadPage("base map stalled");
+            return;
+        }
+        startTimer.stop();
+        radarRoot.styleStalled = true;
+        Dbg.warn("Weather Map", "the fallback base map (" + radarRoot._bgOverride + ") did not load either; giving up until Retry");
+    }
+
+    /** The Retry of the message: the chosen background again. */
+    function retryMap() {
+        radarRoot._bgOverride = "";
+        radarRoot.styleStalled = false;
+        radarRoot._loadPage("retry after a stalled base map");
     }
 
     // What the page shows, ten times a second while it can be seen. A text
@@ -1715,6 +1791,13 @@ Item {
                             var cr = message.slice(10).split(" ").map(Number);
                             radarRoot.creditsRect = cr.length === 5 ? cr.slice(1) : null;
                             radarRoot.creditsOpen = cr[0] === 1;
+                        } else if (level === WebEngineView.ErrorMessageLevel) {
+                            // The page's own errors (a module that did not load,
+                            // a style that failed...) were silent here: always
+                            // printed, they say why a map stays blank.
+                            Dbg.warn("Weather Map page error", message, "(line", lineNumber + ")", Dbg.shortUrl(sourceID));
+                        } else {
+                            Dbg.log("Weather Map page console", message, "(line", lineNumber + ")");
                         }
                     }
 
@@ -1723,8 +1806,12 @@ Item {
                         if (loadRequest.status === WebEngineView.LoadStartedStatus) {
                             // A new page: the animation starts again on it.
                             startTimer.stop();
+                            startTimer.waits = 0;
+                            radarRoot._pageGen++;
+                            radarRoot.styleStalled = false;
                             radarRoot.started = false;
                             radarRoot.startFailed = false;
+                            radarRoot.classicNoteClosed = false;
                             radarRoot.animState = null;
                             radarRoot._stateText = "";
                             radarRoot.layersOn = {};
@@ -1744,7 +1831,8 @@ Item {
                             // lost; re-assert it here. No-op when they already match.
                             radarRoot.call("setTheme", radarRoot.mapTheme);
                             startTimer.tries = 0;
-                            startTimer.restart();
+                            if (!radarRoot.classicPage)
+                                startTimer.restart();
                         }
                     }
 
@@ -1869,6 +1957,8 @@ Item {
                             radarRoot.call("setNightDepth", radarRoot.nightDepth);
                         }
                         function onMapBackgroundChanged() {
+                            // A background chosen by the user ends the fallback.
+                            radarRoot._bgOverride = "";
                             if (radarRoot._backgroundFromMap) {
                                 // The map itself made the change; swapping tiles again
                                 // would throw away the current pan and zoom.
@@ -1885,10 +1975,64 @@ Item {
                 Kirigami.PlaceholderMessage {
                     anchors.centerIn: parent
                     width: parent.width - Kirigami.Units.gridUnit * 4
-                    visible: radarRoot.startFailed
+                    visible: radarRoot.startFailed && !radarRoot.classicPage
                     icon.name: "dialog-warning"
                     text: i18n("The weather maps cannot play here")
-                    explanation: i18n("The map page needs WebGL, which this graphics setup does not offer.")
+                    explanation: i18n("The map page did not start its animation. Reload the map, or check the graphics setup.")
+                }
+
+                // No WebGL: the plain radar map shows, with its own player.
+                // A small note, over nothing the page draws (top centre).
+                Rectangle {
+                    id: classicNote
+                    visible: radarRoot.classicPage && !radarRoot.classicNoteClosed
+                    anchors.top: parent.top
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.topMargin: Kirigami.Units.smallSpacing
+                    width: Math.min(parent.width - Kirigami.Units.gridUnit * 8, noteRow.implicitWidth + Kirigami.Units.largeSpacing * 2)
+                    height: noteRow.implicitHeight + Kirigami.Units.smallSpacing * 2
+                    radius: height / 2
+                    color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, 0.85)
+                    border.width: 1
+                    border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.2)
+                    RowLayout {
+                        id: noteRow
+                        anchors.centerIn: parent
+                        width: parent.width - Kirigami.Units.largeSpacing * 2
+                        spacing: Kirigami.Units.smallSpacing
+                        Kirigami.Icon {
+                            source: "dialog-information"
+                            Layout.preferredWidth: Kirigami.Units.iconSizes.small
+                            Layout.preferredHeight: Kirigami.Units.iconSizes.small
+                        }
+                        PlasmaComponents.Label {
+                            Layout.fillWidth: true
+                            text: i18n("Basic radar map: WebGL is not available")
+                            elide: Text.ElideRight
+                            font.pointSize: Kirigami.Theme.smallFont.pointSize
+                        }
+                    }
+                    HoverHandler { id: noteHover }
+                    TapHandler { onTapped: radarRoot.classicNoteClosed = true }
+                    PlasmaComponents.ToolTip {
+                        visible: noteHover.hovered
+                        text: i18n("This graphics setup does not offer WebGL (a GPU driver may be missing), so the plain radar is shown. The layers, the forecast animation and the time bar need WebGL. Click to hide this note.")
+                    }
+                }
+
+                // The base map never loaded, not even the fallback one.
+                Kirigami.PlaceholderMessage {
+                    anchors.centerIn: parent
+                    width: parent.width - Kirigami.Units.gridUnit * 4
+                    visible: radarRoot.styleStalled && !radarRoot.startFailed
+                    icon.name: "network-disconnect"
+                    text: i18n("The map did not load")
+                    explanation: i18n("The map servers did not answer. Check the connection, then try again.")
+                    helpfulAction: Kirigami.Action {
+                        icon.name: "view-refresh"
+                        text: i18n("Retry")
+                        onTriggered: radarRoot.retryMap()
+                    }
                 }
 
                 // Pictures loaded out of those of the range, and the pictures
@@ -1907,7 +2051,7 @@ Item {
                     height: countLabel.implicitHeight + 4
                     radius: height / 2
                     color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, 0.7)
-                    visible: radarRoot.count > 0
+                    visible: radarRoot.count > 0 && !radarRoot.classicPage
                     PlasmaComponents.Label {
                         id: countLabel
                         anchors.centerIn: parent
@@ -1937,7 +2081,7 @@ Item {
                     height: modelsLabel.implicitHeight + 4
                     radius: height / 2
                     color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, 0.7)
-                    visible: !!(radarRoot.animState && radarRoot.animState.models && radarRoot.animState.models.length)
+                    visible: !radarRoot.classicPage && !!(radarRoot.animState && radarRoot.animState.models && radarRoot.animState.models.length)
                     PlasmaComponents.Label {
                         id: modelsLabel
                         anchors.centerIn: parent
@@ -1958,6 +2102,8 @@ Item {
                 LoadBox {
                     id: loadBox
                     map: radarRoot
+                    // (LoadBox's own: visible while it fades)
+                    visible: opacity > 0 && !radarRoot.classicPage
                     progress: {
                         var p = radarRoot.loadProgress, o = {};
                         if (!radarRoot.loadBoxOn)
@@ -2002,6 +2148,8 @@ Item {
                 DateBox {
                     id: dateBox
                     map: radarRoot
+                    // (DateBox's own: a time to show)
+                    visible: radarRoot.shownTime !== null && !radarRoot.classicPage
                     anchors.left: parent.left
                     anchors.bottom: parent.bottom
                     anchors.leftMargin: radarRoot.dateLeft
@@ -2016,6 +2164,7 @@ Item {
             LayerPanel {
                 id: layerPanel
                 map: radarRoot
+                visible: !radarRoot.classicPage
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.bottom: timeBar.top
@@ -2025,6 +2174,7 @@ Item {
             TimeBar {
                 id: timeBar
                 map: radarRoot
+                visible: !radarRoot.classicPage
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom

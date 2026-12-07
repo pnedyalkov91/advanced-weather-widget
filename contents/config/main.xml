@@ -207,6 +207,15 @@
          OpenStreetMap. Any other value is an id from providers/mapProviders.js
          and applies to both maps. -->
     <entry name="mapBackground"         type="String"><default>auto</default></entry>
+    <!-- LibreWXR 1.8.x compatibility mode (General > Weather Maps): show the Weather
+         Maps of widget version 1.8.x instead of the newer map. For a network that blocks
+         a host the newer map needs. -->
+    <entry name="librewxrCompat182"     type="Bool"><default>false</default></entry>
+    <!-- Used by the 1.8.x compatibility map only: layer shown (radar | satellite | both),
+         animated wind on the map, and whether its "Options" panel is expanded -->
+    <entry name="librewxrLayer"         type="String"><default>radar</default></entry>
+    <entry name="librewxrWind"          type="Bool"><default>false</default></entry>
+    <entry name="librewxrOptionsExpanded" type="Bool"><default>false</default></entry>
     <entry name="librewxrColorScheme"   type="Int"><default>10</default><min>0</min><max>12</max></entry>
     <entry name="librewxrArrows"        type="Bool"><default>false</default></entry>
     <!-- Wind level for the animated particles: "10m" (surface) or "700hPa" (aloft) -->

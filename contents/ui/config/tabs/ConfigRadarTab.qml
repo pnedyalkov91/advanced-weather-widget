@@ -46,6 +46,11 @@ GridLayout {
     /** Reference to the root KCM (configGeneral) for cfg_* properties, functions and state */
     required property var configRoot
 
+    /** The LibreWXR provider with the newer map. In LibreWXR 1.8.x compatibility mode
+        the map of widget version 1.8.x is shown, so the settings only the newer map
+        reads are hidden. */
+    readonly property bool newMapSettings: configRoot.cfg_radarProvider === "librewxr" && !configRoot.cfg_librewxrCompat182
+
     /** The default wind palette (the Beaufort scale grouped), upper bounds in
         m/s as the map page has them; the last level is open. */
     readonly property var defaultWindPalette: [[5, "#ffffff"], [12, "#2ecc40"], [20, "#7fdbff"], [38, "#1e64ff"], [50, "#ffdc00"], [75, "#ff851b"], [118, "#ff2020"], [0, "#8a5cff"]].map(function (b, i) {
@@ -170,7 +175,7 @@ GridLayout {
 
         WrappingSwitch {
             objectName: "weatherMapPrepareLayersSwitch"
-            visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+            visible: radarTab.newMapSettings
             enabled: radarTab.configRoot.cfg_radarKeepLoaded
             text: i18n("Download the forecast layers in the background")
             checked: radarTab.configRoot.cfg_weatherMapPrepareLayers
@@ -179,7 +184,7 @@ GridLayout {
 
         Label {
             Layout.fillWidth: true
-            visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+            visible: radarTab.newMapSettings
             wrapMode: Text.WordWrap
             opacity: 0.7
             text: i18n("Each new forecast run is downloaded as it comes out, so the map opens without waiting. Useful on a slow connection; it downloads even if you never open the map, so leave it off on a metered one.")
@@ -374,10 +379,13 @@ GridLayout {
         }
     }
 
-    // How dark the night gets on the map at its deepest, when day and night
-    // are shown (the button on the map switches them).
+    // LibreWXR 1.8.x compatibility mode: the Weather Maps as they were in
+    // widget version 1.8.x. The newer map reads more files from more hosts
+    // (vector base maps, the wind files, MapLibre from unpkg.com...); on a
+    // network where one of them is blocked it stays empty, while the 1.8.x map,
+    // which needs fewer, keeps working.
     Label {
-        text: i18n("Night darkness:")
+        text: i18n("Compatibility:")
         visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
@@ -388,6 +396,44 @@ GridLayout {
         Layout.fillWidth: true
         spacing: 8
         visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+
+        WrappingSwitch {
+            objectName: "librewxrCompat182Switch"
+            text: i18n("Advanced Weather Widget 1.8.x compatibility mode")
+            checked: radarTab.configRoot.cfg_librewxrCompat182
+            onToggled: radarTab.configRoot.cfg_librewxrCompat182 = checked
+        }
+
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+            text: i18n("Shows the Weather Maps as they were in widget version 1.8.x. Turn it on if the map stays empty or does not load, for example because your internet provider or network blocks some of the sites the newer map uses.")
+        }
+
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            visible: radarTab.configRoot.cfg_librewxrCompat182
+            showCloseButton: false
+            type: Kirigami.MessageType.Information
+            text: i18n("In this mode the map has the radar, satellite, wind, storm cell and alert layers of version 1.8.x. The forecast layers, the globe and the other settings of the newer map are not available, so their settings are hidden.")
+        }
+    }
+
+    // How dark the night gets on the map at its deepest, when day and night
+    // are shown (the button on the map switches them).
+    Label {
+        text: i18n("Night darkness:")
+        visible: radarTab.newMapSettings
+        wrapMode: Text.Wrap
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+        Layout.topMargin: radarTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
+    }
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 8
+        visible: radarTab.newMapSettings
 
         RowLayout {
             spacing: Kirigami.Units.smallSpacing
@@ -418,7 +464,7 @@ GridLayout {
     // the map out.
     Label {
         text: i18n("Globe glow:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
@@ -427,7 +473,7 @@ GridLayout {
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
 
         RowLayout {
             spacing: Kirigami.Units.smallSpacing
@@ -505,7 +551,7 @@ GridLayout {
     // Wind palettes: the default one, and the ones made here, kept by name.
     Label {
         text: i18n("Wind palette:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
@@ -513,7 +559,7 @@ GridLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
 
         ComboBox {
             id: windPaletteCombo
@@ -558,7 +604,7 @@ GridLayout {
     // made here, kept by name.
     Label {
         text: i18n("Temperature palette:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
@@ -566,7 +612,7 @@ GridLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
 
         ComboBox {
             id: tempPaletteCombo
@@ -628,7 +674,7 @@ GridLayout {
     // A see-through layer leaves the base map and its names readable.
     Label {
         text: i18n("Temperature opacity:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
@@ -636,7 +682,7 @@ GridLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
 
         Slider {
             Layout.preferredWidth: 220
@@ -654,14 +700,14 @@ GridLayout {
     // Zones of one color every few degrees, or a smooth gradient.
     Label {
         text: i18n("Temperature bands:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
     }
     ComboBox {
         readonly property var steps: [0, 2, 2.5, 5, 10]
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         Layout.preferredWidth: 200
         model: steps.map(function (n) {
             // 2.5 written the local way (2,5 in French)
@@ -674,14 +720,14 @@ GridLayout {
     // How the Weather Maps' buttons, sliders and choices are drawn.
     Label {
         text: i18n("Map controls:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
     }
     ComboBox {
         readonly property var styles: ["plasma", "custom"]
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         Layout.preferredWidth: 200
         model: [i18n("Plasma theme"), i18n("Clean style")]
         currentIndex: Math.max(0, styles.indexOf(radarTab.configRoot.cfg_weatherMapControlStyle))
@@ -691,14 +737,14 @@ GridLayout {
     // Icons of the Weather Maps' layers and radar menu.
     Label {
         text: i18n("Map icon theme:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
     }
     ComboBox {
         readonly property var themes: ["weathermap", "symbolic", "flat-color", "3d-oxygen", "meteocons", "kde"]
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         Layout.preferredWidth: 200
         model: [i18n("Weather Map (Bundled)"), i18n("Symbolic (Bundled)"), i18n("Flat Color (Bundled)"), i18n("3D Oxygen (Bundled)"), i18n("Meteocons (Bundled)"), i18n("KDE Icon Theme")]
         currentIndex: Math.max(0, themes.indexOf(radarTab.configRoot.cfg_weatherMapIconTheme))
@@ -707,7 +753,7 @@ GridLayout {
 
     // ── Map cache: the tiles the map keeps on disk (its web profile's HTTP
     // cache, see MapWebProfile.qml), LibreWXR only.
-    readonly property bool cacheShown: radarTab.configRoot.cfg_radarEnabled && radarTab.configRoot.cfg_radarProvider === "librewxr"
+    readonly property bool cacheShown: radarTab.configRoot.cfg_radarEnabled && radarTab.newMapSettings
     readonly property var cacheSizes: [250, 500, 1024, 2048]
     // The size in force: the one the map's profile was made with in this
     // Plasma session, else (no map yet) the one chosen. The alert and the
