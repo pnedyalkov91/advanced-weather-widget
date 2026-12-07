@@ -60,26 +60,46 @@ widget's own list is not shown twice.
 
 ## Making a list with an AI assistant
 
-Any assistant that can search the web and run Python can build such a file,
-a local model too (for example Open WebUI with Ollama, web search and a
-Jupyter code interpreter). The prompts below are written in steps so that a small model
-can follow them, and they keep its context short.
+An AI assistant can build such a file. How to ask depends on where its code
+runs:
+
+- A coding agent on your computer (Claude Code, Codex CLI, Gemini CLI,
+  Mistral Vibe, or Open WebUI with a Jupyter server) runs Python with web
+  access: use the prompts "For one site" and "For a country" below.
+- A chat app (ChatGPT, Gemini, Le Chat, claude.ai…) mostly runs its Python
+  in a sandbox that cannot reach the web, or only a few sites. Use the prompt
+  "In a chat app": the assistant searches with its own tools and gives you a
+  Python script, which you run on your computer.
+
+With a local model (Ollama, say):
+
+- In Open WebUI, the Pyodide code interpreter runs in the browser and cannot
+  reach the web: use a Jupyter server.
+- Give the model a context of 64,000 tokens or more. Turn on context
+  compaction with a threshold well below it (about 40,000 for 64,000): the
+  history is summed up when you send a message, never during an answer.
+  That is why the country prompt comes in one message per step. A large
+  hosted model can take the four messages at once.
 
 ### For one site
 
-Replace the site's address and ask:
+Replace the site's address and the file name, and ask:
 
 > Make a list of the public webcams of the site https://example.org for the
 > Advanced Weather Widget (KDE Plasma), as one gzipped JSON file named
 > `example-webcams.json.gz`. Work in Python. Print only counts and at most 5
-> sample lines, never a whole page or list.
+> sample lines, never a whole page or list. Open pages with Python, never
+> with a tool that reads a whole page to you.
 >
 > 1. Find the site's camera pages, and in each one the direct address of the
 >    latest picture. Look in the page's HTML and in the JSON it loads; the
 >    picture address often ends in .jpg and stays the same while the picture
->    changes.
-> 2. Find each camera's place: from the site, or from its town or summit.
->    Check that the point falls on that town or site.
+>    changes. When a page fills its cameras in with JavaScript, look in its
+>    .js files for the address of the list it loads (`.json`, `/api/`).
+> 2. Find each camera's place: from the site, or else from its town or
+>    summit with OpenStreetMap's Nominatim
+>    (https://nominatim.openstreetmap.org/search?format=json&q=..., one
+>    request a second, with a User-Agent of your own). Never guess a place.
 > 3. Check each picture address: it must answer now with an image
 >    (Content-Type image/..., or multipart/x-mixed-replace for MJPEG). Leave
 >    out the others and the cameras with no direct picture address.
@@ -101,39 +121,143 @@ Replace the site's address and ask:
 
 ### For a country
 
-Replace the country's name, its two-letter ISO code (here PT) and the file
-name, and ask:
+Send the messages below one at a time, each when the assistant has ended its
+answer to the one before. Replace the country's name, its two-letter ISO code
+(here PT), its continent code and the file name.
+
+**Message 1:**
 
 > Make a list of the public webcams of Portugal for the Advanced Weather
 > Widget (KDE Plasma), as one gzipped JSON file named
-> `portugal-webcams.json.gz`. Work in Python, step by step. At every step:
-> print only counts and at most 5 sample lines, never a whole page or list;
-> open web pages with Python, never with a tool that reads a whole page to
-> you; make at most 5 web searches; give up on a source after 3 tries that
-> bring nothing new; and at the end of the step, write the file with all the
-> cameras found so far, so that it is never lost.
+> `portugal-webcams.json.gz`. I will give you the work in steps, one message
+> each. In every step:
 >
-> 1. OpenStreetMap. POST this query to
->    https://overpass-api.de/api/interpreter, with a User-Agent of your own:
->    `[out:json][timeout:300];area["ISO3166-1"="PT"][admin_level=2]->.a;nwr["contact:webcam"](area.a);out center tags;`
->    The server is often busy: if the answer is not JSON, wait 30 s and try
->    again, up to 3 times. Keep the objects whose `contact:webcam` is a direct
->    picture address.
-> 2. Open data. Search the web, in English and in the country's language, for
->    the traffic cameras of the road agency and of the big cities, the open
->    data portal, the weather service, the ports and the airports. Look for a
->    feed (JSON, CSV, XML or an API) that lists many cameras with their
->    picture addresses and places: one such feed is worth more than hundreds
->    of single pages.
-> 3. Other cameras: towns, tourist offices, ski resorts, beaches. Webcam
+> - work in Python, and open web pages with Python, never with a tool that
+>   reads a whole page to you;
+> - print only counts and at most 5 sample lines, never a whole page or list;
+> - make at most 5 web searches, and give up on a source after 3 tries that
+>   bring nothing new;
+> - end the step with `save(rows)`, so that nothing found is ever lost.
+>
+> First run this code. It keeps the cameras by picture address in the file,
+> in the widget's format, and loads the file again if it is already there.
+>
+> ```python
+> import gzip, json, os
+> FILE, SOURCE, LINK = "portugal-webcams.json.gz", "Portugal webcams", None
+> CONTINENT, COUNTRY = "eu", "Portugal"
+> cams = {}
+> if os.path.exists(FILE):
+>     with gzip.open(FILE, "rt", encoding="utf-8") as fh:
+>         cams = {r[3]: r for r in json.load(fh)["c"]}
+>
+> def save(rows, continent=CONTINENT, country=COUNTRY):
+>     """rows: (lon, lat, name, picture_url, kind, elevation, page, direction).
+>     kind 0 for a picture, 1 for an MJPEG stream; unknown values are None."""
+>     for lon, lat, name, url, kind, ele, page, direction in rows:
+>         cams[url] = [round(lon, 4), round(lat, 4), name, url, kind, ele, page, None,
+>                      direction, continent, country]
+>     with gzip.open(FILE, "wt", encoding="utf-8") as fh:
+>         json.dump({"v": 1, "source": SOURCE, "link": LINK, "c": list(cams.values())},
+>                   fh, ensure_ascii=False)
+>     print(len(cams), "cameras in", FILE)
+> ```
+>
+> A camera is kept only with the direct address of its latest picture (a
+> JPEG, PNG or WebP that always shows the current image, or an MJPEG
+> stream), never the address of a web page or of a video player. A
+> territory with its own ISO 3166-1 code (Hong Kong, Macau, an overseas
+> territory…) keeps its own name and continent: give them to `save`.
+>
+> Step 1, OpenStreetMap. POST this query to
+> https://overpass-api.de/api/interpreter, with a User-Agent of your own:
+> `[out:json][timeout:300];area["ISO3166-1"="PT"][admin_level=2]->.a;nwr["contact:webcam"](area.a);out center tags;`
+> The server is often busy: if the answer is not JSON, wait 30 s and try
+> again, up to 3 times. Save the objects whose `contact:webcam` is a direct
+> picture address, with their name, `ele`, `website` and
+> `camera:direction` when they have them.
+
+**Message 2:**
+
+> Step 2, open data. Same rules as before, and end with `save(rows)`.
+> Search the web, in English and in the country's language, for the traffic
+> cameras of the road agency and of the big cities, the open data portal, the
+> weather service, the ports and the airports. Look for a feed (JSON, CSV,
+> XML or an API) that lists many cameras with their picture addresses and
+> places: one such feed is worth more than hundreds of single pages. When a
+> camera map fills its cameras in with JavaScript, look in its .js files for
+> the address of the list it loads (`.json`, `/api/`).
+
+**Message 3:**
+
+> Step 3, other cameras. Same rules as before, and end with `save(rows)`.
+> Look for the cameras of towns, tourist offices, ski resorts and beaches.
+> Webcam directories (webcamtaxi, skylinewebcams, earthcam…) mostly show
+> videos: use them only to find a camera's own site, never take their
+> addresses. When a site gives no place, find it from the town or summit
+> with OpenStreetMap's Nominatim
+> (https://nominatim.openstreetmap.org/search?format=json&q=..., one request
+> a second, with a User-Agent of your own). Never guess a place.
+
+**Message 4:**
+
+> Step 4, check. Same rules as before. Check every picture address in
+> `cams`, 10 at a time with a 10 s timeout: it must answer now with an image
+> (Content-Type image/..., or multipart/x-mixed-replace for MJPEG). Remove
+> from `cams` the others, those whose Last-Modified header is older than 30
+> days, and those outside Portugal. Then call `save([])` to write the file a
+> last time, and tell me how many cameras each source gave.
+
+If the assistant stops in the middle of a step (its context full, say),
+send:
+
+> Go on with the step you were in. Run the setup code of my first message
+> again: it loads what you already saved.
+
+Then add the file in Settings, Weather Maps, Webcam lists. Several countries
+can go in one folder, added at once with "Add a folder…".
+
+### In a chat app
+
+Replace the country (or write "of the site https://example.org"), its
+two-letter ISO code, its continent code and the file names, and ask:
+
+> Make a list of the public webcams of Portugal for the Advanced Weather
+> Widget (KDE Plasma). Your Python may not reach the web, so work in two
+> parts.
+>
+> First, search the web and read pages with your own tools, in English and
+> in the country's language. Look for:
+>
+> 1. feeds (JSON, CSV, XML or an API) that list many cameras with their
+>    picture addresses and places: the road agency and the big cities'
+>    traffic cameras, the open data portal, the weather service, the ports,
+>    the airports. When a camera map fills its cameras in with JavaScript,
+>    look in its .js files for the address of the list it loads;
+> 2. single cameras of towns, tourist offices, ski resorts and beaches, with
+>    the direct address of their latest picture and their place. Webcam
 >    directories (webcamtaxi, skylinewebcams, earthcam…) mostly show videos:
 >    use them only to find a camera's own site, never take their addresses.
-> 4. Check each picture address, 10 at a time with a 10 s timeout: it must
->    answer now with an image (Content-Type image/..., or
->    multipart/x-mixed-replace for MJPEG). Leave out the others, and those
->    whose Last-Modified header is older than 30 days.
-> 5. Keep only the cameras inside the country, write the file a last time,
->    and tell me how many cameras each source gave.
+>
+> Then give me one Python script, `portugal_webcams.py`, using only the
+> standard library, that I will run on my computer. It must:
+>
+> - POST to https://overpass-api.de/api/interpreter, with a User-Agent of
+>   its own, this query:
+>   `[out:json][timeout:300];area["ISO3166-1"="PT"][admin_level=2]->.a;nwr["contact:webcam"](area.a);out center tags;`
+>   and keep the objects whose `contact:webcam` is a direct picture
+>   address; if the answer is not JSON, wait 30 s and try again, up to 3
+>   times;
+> - read each feed you found and take its cameras;
+> - add the single cameras you found, written in the script;
+> - check each picture address, 10 at a time with a 10 s timeout: it must
+>   answer now with an image (Content-Type image/..., or
+>   multipart/x-mixed-replace for MJPEG), and its Last-Modified header, when
+>   there is one, must not be older than 30 days;
+> - keep the cameras inside Portugal, one row per picture address;
+> - write `portugal-webcams.json.gz` and print how many cameras each source
+>   gave. A source that fails is skipped with a message, the others still
+>   count.
 >
 > File format:
 > `{"v": 1, "source": "<the main source, or Portugal webcams>", "link": "<its address, or null>", "c": [[lon, lat, "name", "picture url", kind, elevation, "page url", null, direction, "continent", "country"], ...]}`.
@@ -147,7 +271,8 @@ name, and ask:
 > America, the Caribbean and Greenland, "sa" South America, "oc" Oceania, "an"
 > Antarctica); and its country's name in English. A territory with its own
 > ISO 3166-1 code (Hong Kong, Macau, an overseas territory…) keeps its own
-> name and continent. Keep one row per picture address.
+> name and continent.
 
-Then add the file in Settings, Weather Maps, Webcam lists. Several countries
-can go in one folder, added at once with "Add a folder…".
+Run it with `python3 portugal_webcams.py`, then add the file in Settings,
+Weather Maps, Webcam lists. Read a script before you run it: it should only
+download from the sites it names and write the one file.
