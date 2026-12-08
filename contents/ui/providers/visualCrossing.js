@@ -55,7 +55,7 @@ function _iconToWmo(icon) {
         case "snow-showers-night":
             return 85;
         case "sleet":
-            return 79;  // Visual Crossing lists sleet as "ice pellets"
+            return 79;  // Not in the documented VC icon sets; kept as a safe fallback (ice pellets)
         case "wind":
             return 2;
         case "fog":

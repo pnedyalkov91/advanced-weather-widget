@@ -789,6 +789,28 @@ KCM.AbstractKCM {
                 label: i18n("Ice pellets (night)"),
                 defaultIcon: "weather-hail"
             },
+            // ── Sleet / rain and snow mixed ──
+            {
+                key: "condition-sleet-day",
+                label: i18n("Sleet / rain and snow (day)"),
+                defaultIcon: "weather-snow-rain"
+            },
+            {
+                key: "condition-sleet-night",
+                label: i18n("Sleet / rain and snow (night)"),
+                defaultIcon: "weather-snow-rain"
+            },
+            // ── Wind ──
+            {
+                key: "condition-wind-day",
+                label: i18n("Strong wind / squalls (day)"),
+                defaultIcon: "weather-clouds-wind"
+            },
+            {
+                key: "condition-wind-night",
+                label: i18n("Strong wind / squalls (night)"),
+                defaultIcon: "weather-clouds-wind-night"
+            },
             // ── Thunderstorm ──
             {
                 key: "condition-storm-day",

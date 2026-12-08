@@ -700,34 +700,88 @@ QtObject {
                 try {
                     var d = JSON.parse(xhr.responseText);
                     var arr = [];
+                    // Mirror of _iconToWmo() in providers/pirateWeather.js - keep the two in sync.
                     function _pwIcon(icon) {
                         if (!icon)
                             return 2;
-                        if (icon.indexOf("clear") >= 0)
+                        switch (icon) {
+                        case "clear-day":
+                        case "clear-night":
                             return 0;
-                        if (icon.indexOf("partly-cloudy") >= 0)
+                        case "mostly-clear-day":
+                        case "mostly-clear-night":
+                            return 1;
+                        case "partly-cloudy-day":
+                        case "partly-cloudy-night":
+                        case "mostly-cloudy-day":
+                        case "mostly-cloudy-night":
                             return 2;
-                        if (icon === "cloudy")
+                        case "cloudy":
                             return 3;
-                        if (icon.indexOf("freezing-rain") >= 0)
-                            return 66;
-                        if (icon.indexOf("rain") >= 0)
+                        case "drizzle":
+                            return 53;
+                        case "light-rain":
+                            return 61;
+                        case "rain":
+                        case "precipitation":
                             return 63;
-                        if (icon.indexOf("snow") >= 0)
+                        case "heavy-rain":
+                            return 65;
+                        case "possible-rain-day":
+                        case "possible-rain-night":
+                        case "possible-precipitation-day":
+                        case "possible-precipitation-night":
+                            return 81;
+                        case "flurries":
+                        case "light-snow":
+                            return 71;
+                        case "snow":
                             return 73;
-                        if (icon.indexOf("sleet") >= 0)
+                        case "heavy-snow":
+                            return 75;
+                        case "possible-snow-day":
+                        case "possible-snow-night":
+                            return 85;
+                        case "freezing-drizzle":
+                            return 57;
+                        case "sleet":
+                        case "light-sleet":
+                        case "very-light-sleet":
+                        case "possible-sleet-day":
+                        case "possible-sleet-night":
+                        case "heavy-sleet":
                             return 79;
-                        if (icon === "mist")
+                        case "mixed":
+                            return 69;
+                        case "light-freezing-rain":
+                        case "freezing-rain":
+                        case "possible-freezing-rain-day":
+                        case "possible-freezing-rain-night":
+                            return 66;
+                        case "heavy-freezing-rain":
+                            return 67;
+                        case "wind":
+                        case "breezy":
+                            return 2;
+                        case "dangerous-wind":
+                            return 18;
+                        case "mist":
                             return 10;
-                        if (icon === "haze")
+                        case "haze":
                             return 5;
-                        if (icon === "smoke")
+                        case "smoke":
                             return 4;
-                        if (icon === "fog")
+                        case "fog":
                             return 45;
-                        if (icon.indexOf("thunder") >= 0)
+                        case "hail":
+                            return 90;
+                        case "thunderstorm":
+                        case "possible-thunderstorm-day":
+                        case "possible-thunderstorm-night":
                             return 95;
-                        return 2;
+                        default:
+                            return 2;
+                        }
                     }
                     if (d.hourly && d.hourly.data)
                         d.hourly.data.forEach(function (h) {
@@ -944,7 +998,9 @@ QtObject {
                             return 2;
                         if (code === 103 || code === 104 || code === 153)
                             return 3;
-                        if (code === 302 || code === 303)
+                        if (code === 303)
+                            return 97;
+                        if (code === 302)
                             return 95;
                         if (code === 304)
                             return 99;
@@ -966,9 +1022,13 @@ QtObject {
                             return 73;
                         if (code === 402 || code === 403 || code === 410)
                             return 75;
-                        if (code === 404 || code === 405)
-                            return 66;
-                        if (code === 406 || code === 407 || code === 456 || code === 457)
+                        if (code === 404)
+                            return 68;
+                        if (code === 405)
+                            return 69;
+                        if (code === 406 || code === 456)
+                            return 83;
+                        if (code === 407 || code === 457)
                             return 77;
                         if (code === 499)
                             return 73;
@@ -976,6 +1036,12 @@ QtObject {
                             return 10;
                         if (code === 502 || (code >= 511 && code <= 513))
                             return 5;
+                        if (code === 503)
+                            return 7;
+                        if (code === 504)
+                            return 6;
+                        if (code === 507 || code === 508)
+                            return 9;
                         if (code >= 500 && code <= 515)
                             return 45;
                         return 2;

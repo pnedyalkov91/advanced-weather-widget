@@ -2894,14 +2894,17 @@ PlasmoidItem {
     }
 
     function _conditionPriority(code) {
-        if (code === 95 || code === 96 || code === 99)
+        code = W.wmoCanonicalCode(code);
+        if (code === 95 || code === 96 || code === 97 || code === 98 || code === 99)
             return 6; // thunderstorm
-        if (code >= 71 && code <= 86)
-            return 5;                  // snow / snow showers
-        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82))
-            return 4; // drizzle/rain/showers
-        if (code === 4 || code === 5 || code === 10 || code === 45 || code === 48)
-            return 3;                // fog / mist / haze / smoke
+        if (code === 19)
+            return 6; // funnel cloud / tornado
+        if ((code >= 71 && code <= 86) || code === 36 || code === 38 || code === 39)
+            return 5;                  // snow / snow showers / blowing snow
+        if ((code >= 51 && code <= 69) || (code >= 80 && code <= 90))
+            return 4; // drizzle/rain/sleet/showers/hail
+        if (code === 4 || code === 5 || code === 6 || code === 7 || code === 9 || code === 10 || code === 45 || code === 48)
+            return 3;                // fog / mist / haze / smoke / dust
         if (code === 3)
             return 2;
         if (code === 2)
@@ -2910,20 +2913,49 @@ PlasmoidItem {
     }
 
     function _conditionPhrase(code) {
+        code = W.wmoCanonicalCode(code);
         if (code === 96 || code === 99)
             return i18n("showers and thunderstorms");
-        if (code === 95)
+        if (code === 95 || code === 97)
             return i18n("thunderstorms");
+        if (code === 98)
+            return i18n("a thunderstorm with dust storm");
+        if (code === 13)
+            return i18n("lightning");
+        if (code === 19)
+            return i18n("a funnel cloud or tornado");
+        if (code === 18)
+            return i18n("squalls");
         if (code === 85 || code === 86)
             return i18n("snow showers");
-        if (code >= 71 && code <= 77)
+        if (code === 83 || code === 84)
+            return i18n("rain and snow showers");
+        if (code === 68 || code === 69)
+            return i18n("rain and snow");
+        if (code === 38 || code === 39)
+            return i18n("blowing snow");
+        if (code === 36)
+            return i18n("drifting snow");
+        if (code === 76 || code === 78)
+            return i18n("ice crystals");
+        if ((code >= 71 && code <= 77))
             return i18n("snow");
         if (code >= 80 && code <= 82)
             return i18n("showers");
+        if (code === 14)
+            return i18n("distant precipitation");
         if (code === 56 || code === 57 || code === 66 || code === 67)
             return i18n("freezing rain");
         if (code === 79)
             return i18n("ice pellets");
+        if (code === 87 || code === 88)
+            return i18n("snow pellet showers");
+        if (code === 89 || code === 90)
+            return i18n("hail");
+        if (code === 6)
+            return i18n("dust haze");
+        if (code === 7 || code === 9)
+            return i18n("dust or sand storms");
         if (code >= 61 && code <= 65)
             return i18n("rain");
         if (code === 51 || code === 53 || code === 55)
@@ -3015,12 +3047,14 @@ PlasmoidItem {
     }
 
     function _isStormCode(code) {
-        return code === 95 || code === 96 || code === 99;
+        code = W.wmoCanonicalCode(code);
+        return code === 95 || code === 96 || code === 97 || code === 98 || code === 99;
     }
 
     /** Snow fall / snow grains (71-77) and snow showers (85-86). */
     function _isSnowCode(code) {
-        return (code >= 71 && code <= 77) || code === 85 || code === 86;
+        code = W.wmoCanonicalCode(code);
+        return (code >= 71 && code <= 78) || code === 85 || code === 86 || code === 36 || code === 38 || code === 39;
     }
 
     function _isRainOrStormCode(code) {
@@ -3029,7 +3063,8 @@ PlasmoidItem {
         // Drizzle (51-57), rain & freezing rain (61-67), ice pellets (79),
         // rain showers (80-82). Deliberately excludes the snow band (71-77,
         // 85-86) so snowfall does not trigger a "Rain expected" notification.
-        return (code >= 51 && code <= 67) || code === 79 || (code >= 80 && code <= 82);
+        code = W.wmoCanonicalCode(code);
+        return (code >= 51 && code <= 69) || code === 79 || (code >= 80 && code <= 84) || (code >= 87 && code <= 90);
     }
 
     function _hourSampleEpoch(dateStr, hhmm) {
@@ -3408,6 +3443,8 @@ PlasmoidItem {
      */
     function weatherCodeToText(code, night) {
         var n = (night === true);
+        // Any WMO 4677 code (0-99) is folded onto one that has text below.
+        code = W.wmoCanonicalCode(code);
         switch (code) {
         case 0:
             return n ? i18n("Clear night") : i18n("Clear sky");
@@ -3421,8 +3458,28 @@ PlasmoidItem {
             return i18n("Smoke");
         case 5:
             return i18n("Haze");
+        case 6:
+            return i18n("Dust haze");
+        case 7:
+            return i18n("Blowing dust or sand");
+        case 9:
+            return i18n("Dust or sandstorm");
         case 10:
             return i18n("Mist");
+        case 13:
+            return i18n("Lightning, no thunder");
+        case 14:
+            return i18n("Distant precipitation");
+        case 18:
+            return i18n("Squalls");
+        case 19:
+            return i18n("Funnel cloud or tornado");
+        case 36:
+            return i18n("Drifting snow");
+        case 38:
+            return i18n("Blowing snow");
+        case 39:
+            return i18n("Heavy blowing snow");
         case 45:
             return i18n("Fog");
         case 48:
@@ -3447,6 +3504,10 @@ PlasmoidItem {
             return i18n("Light freezing rain");
         case 67:
             return i18n("Freezing rain");
+        case 68:
+            return i18n("Light rain and snow");
+        case 69:
+            return i18n("Rain and snow");
         case 71:
             return i18n("Light snow");
         case 73:
@@ -3455,6 +3516,10 @@ PlasmoidItem {
             return i18n("Heavy snow");
         case 77:
             return i18n("Snow grains");
+        case 76:
+            return i18n("Ice crystals");
+        case 78:
+            return i18n("Snow crystals");
         case 79:
             return i18n("Ice pellets");
         case 80:
@@ -3463,12 +3528,28 @@ PlasmoidItem {
             return i18n("Showers");
         case 82:
             return i18n("Heavy showers");
+        case 83:
+            return i18n("Light rain and snow showers");
+        case 84:
+            return i18n("Rain and snow showers");
         case 85:
             return i18n("Light snow showers");
         case 86:
             return i18n("Snow showers");
+        case 87:
+            return i18n("Light snow pellet showers");
+        case 88:
+            return i18n("Snow pellet showers");
+        case 89:
+            return i18n("Light hail showers");
+        case 90:
+            return i18n("Hail showers");
         case 95:
             return i18n("Thunderstorm");
+        case 97:
+            return i18n("Heavy thunderstorm");
+        case 98:
+            return i18n("Thunderstorm with dust storm");
         case 96:
             return i18n("Thunderstorm with hail");
         case 99:
@@ -3597,30 +3678,53 @@ PlasmoidItem {
         return W.weatherCodeToIcon(code, night);
     }
 
-    function getSimpleModeIconChar() {
-        var code = weatherCode;
-        var night = isNightTime();
-        if (code === 0)
+    /**
+     * Weather Icons font glyph for a condition. Any WMO 4677 code (0-99) is
+     * folded onto the codes the widget knows first (W.wmoCanonicalCode).
+     */
+    function _conditionGlyph(code, night) {
+        var c = W.wmoCanonicalCode(code);
+        if (c === 0)
             return night ? "\uF02E" : "\uF00D";
-        if (code <= 2)
+        if (c === 1 || c === 2)
             return night ? "\uF086" : "\uF002";
-        if (code === 3)
+        if (c === 3)
             return "\uF013";
-        if (code <= 48)
-            return "\uF014";
-        if (code <= 65)
+        if (c === 4)
+            return "\uF062";                   // wi-smoke
+        if (c === 5 || c === 10 || c === 45 || c === 48)
+            return "\uF014";                   // wi-fog (haze, mist, fog, rime fog)
+        if (c === 6)
+            return "\uF063";                   // wi-dust
+        if (c === 7 || c === 9)
+            return "\uF082";                   // wi-sandstorm
+        if (c === 13)
+            return "\uF016";                   // wi-lightning
+        if (c === 14)
+            return "\uF01C";                   // wi-sprinkle
+        if (c === 18)
+            return "\uF050";                   // wi-strong-wind
+        if (c === 19)
+            return "\uF056";                   // wi-tornado
+        if (c === 76 || c === 78)
+            return "\uF076";                   // wi-snowflake-cold
+        if (c === 36 || c === 38 || c === 39 || c === 71 || c === 73 || c === 75 || c === 77 || c === 85 || c === 86)
+            return "\uF064";                   // snow
+        if (c === 56 || c === 57 || c === 66 || c === 67 || c === 68 || c === 69 || c === 83 || c === 84)
+            return "\uF017";                   // wi-rain-mix (freezing rain, rain and snow)
+        if (c === 79)
+            return "\uF0B5";                   // wi-sleet (ice pellets)
+        if (c === 87 || c === 88 || c === 89 || c === 90)
+            return "\uF015";                   // wi-hail
+        if (c >= 95 && c <= 99)
+            return "\uF01E";                   // wi-thunderstorm
+        if ((c >= 51 && c <= 65) || (c >= 80 && c <= 82))
             return night ? "\uF028" : "\uF019";
-        if (code <= 75)
-            return "\uF064";
-        // 77 snow grains, 79 ice pellets, 85-86 snow showers
-        if (code === 77 || code === 79 || code === 85 || code === 86)
-            return "\uF064";
-        // 80-82 rain showers
-        if (code >= 80 && code <= 82)
-            return night ? "\uF028" : "\uF019";
-        if (code <= 99)
-            return "\uF01E";
         return "\uF041";
+    }
+
+    function getSimpleModeIconChar() {
+        return _conditionGlyph(weatherCode, isNightTime());
     }
 
     function isNightTime() {
@@ -3820,30 +3924,8 @@ PlasmoidItem {
             return "\uF0CA";
         if (tok === "wind")
             return W.windDirectionGlyph(windDirection);
-        if (tok === "condition") {
-            var n = isNightTime(), c = weatherCode;
-            if (c === 0)
-                return n ? "\uF02E" : "\uF00D";
-            if (c <= 2)
-                return n ? "\uF086" : "\uF002";
-            if (c === 3)
-                return "\uF013";
-            if (c === 4 || c === 5 || c === 10 || c === 45 || c === 48)
-                return "\uF014";
-            if (c <= 65)
-                return n ? "\uF028" : "\uF019";
-            if (c <= 75)
-                return "\uF064";
-            // 77 snow grains, 79 ice pellets, 85-86 snow showers
-            if (c === 77 || c === 79 || c === 85 || c === 86)
-                return "\uF064";
-            // 80-82 rain showers
-            if (c >= 80 && c <= 82)
-                return n ? "\uF028" : "\uF019";
-            if (c <= 99)
-                return "\uF01E";
-            return "\uF041";
-        }
+        if (tok === "condition")
+            return _conditionGlyph(weatherCode, isNightTime());
         if (tok === "suntimes") {
             var mode = Plasmoid.configuration.panelSunTimesMode || "upcoming";
             if (mode === "sunset")

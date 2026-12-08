@@ -27,6 +27,8 @@
  */
 .pragma library
 
+.import "weather.js" as W
+
 /**
  * Parses a semicolon-separated "key=value;key=value" config string into
  * a plain JS object { key: value, ... }.
@@ -87,11 +89,23 @@ function parseBoolMap(raw) {
  * @returns {string} - Condition key like "condition-clear-night"
  */
 function resolveConditionKey(code, night) {
+    code = W.wmoCanonicalCode(code);
     if (code === 0) return night ? "condition-clear-night" : "condition-clear";
     if (code === 1) return night ? "condition-few-clouds-night" : "condition-few-clouds";
     if (code === 2) return night ? "condition-cloudy-night" : "condition-cloudy-day";
     if (code === 3) return "condition-overcast";
-    if (code === 4 || code === 5 || code === 10 || code === 45 || code === 48) return "condition-fog";
+    if (code === 4 || code === 5 || code === 6 || code === 7 || code === 9 || code === 10 || code === 45 || code === 48) return "condition-fog";
+    if (code === 18) return night ? "condition-wind-night" : "condition-wind-day";
+    if (code === 68 || code === 69 || code === 83 || code === 84)
+        return night ? "condition-sleet-night" : "condition-sleet-day";
+    if (code === 87 || code === 88 || code === 89 || code === 90)
+        return night ? "condition-ice-pellets-night" : "condition-ice-pellets-day";
+    if (code === 14)
+        return night ? "condition-showers-scattered-night" : "condition-showers-scattered-day";
+    if (code === 36 || code === 76 || code === 78)
+        return night ? "condition-snow-scattered-night" : "condition-snow-scattered-day";
+    if (code === 38 || code === 39)
+        return night ? "condition-snow-night" : "condition-snow-day";
     if (code === 51 || code === 53 || code === 55 || code === 61 || code === 80)
         return night ? "condition-showers-scattered-night" : "condition-showers-scattered-day";
     if (code === 63 || code === 65 || code === 81 || code === 82)
@@ -106,7 +120,8 @@ function resolveConditionKey(code, night) {
         return night ? "condition-snow-night" : "condition-snow-day";
     if (code === 79)
         return night ? "condition-ice-pellets-night" : "condition-ice-pellets-day";
-    if (code === 95) return night ? "condition-storm-night" : "condition-storm-day";
+    if (code === 13 || code === 19 || code === 95 || code === 97 || code === 98)
+        return night ? "condition-storm-night" : "condition-storm-day";
     if (code === 96) return night ? "condition-hail-storm-rain-night" : "condition-hail-storm-rain-day";
     if (code === 99) return night ? "condition-hail-storm-snow-night" : "condition-hail-storm-snow-day";
     return night ? "condition-clear-night" : "condition-clear";

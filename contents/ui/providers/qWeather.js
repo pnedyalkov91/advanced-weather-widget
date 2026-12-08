@@ -61,7 +61,8 @@ function _qwCodeToWmo(code) {
     // Cloudy / overcast
     if (code === 103 || code === 104 || code === 153) return 3;
     // Thunderstorm
-    if (code === 302 || code === 303) return 95;
+    if (code === 303) return 97;                  // Intense thunderstorm
+    if (code === 302) return 95;
     // Hail
     if (code === 304) return 99;
     // Shower rain (day/night)
@@ -77,12 +78,17 @@ function _qwCodeToWmo(code) {
     if (code === 400 || code === 408) return 71;  // light snow
     if (code === 401 || code === 409) return 73;  // moderate snow
     if (code === 402 || code === 403 || code === 410) return 75; // heavy snow / snowstorm
-    if (code === 404 || code === 405) return 66;  // sleet / rain and snow
-    if (code === 406 || code === 407 || code === 456 || code === 457) return 77; // snow flurry
+    if (code === 404) return 68;               // Sleet (rain and snow mixed, light)
+    if (code === 405) return 69;               // Rain and snow
+    if (code === 406 || code === 456) return 83; // Shower rain and snow
+    if (code === 407 || code === 457) return 77; // Snow flurry (showery snow)
     if (code === 499) return 73;               // generic snow
     // Mist / haze / fog / dust
     if (code === 500) return 10;                                   // Mist
     if (code === 502 || (code >= 511 && code <= 513)) return 5;   // Haze, Moderate/Heavy/Severe haze
+    if (code === 503) return 7;                                    // Blowing sand
+    if (code === 504) return 6;                                    // Floating dust
+    if (code === 507 || code === 508) return 9;                    // Sandstorm / Severe sandstorm
     if (code >= 500 && code <= 515) return 45;                     // Fog, Sand, Dust, storms, Dense/Strong/Heavy fog
     // Hot / Cold
     if (code === 900 || code === 901) return 0;
