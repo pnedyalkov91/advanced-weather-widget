@@ -548,7 +548,10 @@ WidgetWind.createTableWindLayer = function (maplibregl) {
       var t0 = performance.now(), ctx = this._warmCtx || this._ctx, dpr = this._dpr, o = this.options, t = this._table, cols = t.cols;
       this._fadeTrails(ctx, o.fade);
       var map = this._map, glZoom = map.getZoom(), z = glZoom + 1;
-      var pxPerDeg = 512 * Math.pow(2, glZoom) / 360 / Math.cos(map.getCenter().lat * DEG);
+      // MapLibre sizes the globe for the centre's latitude capped at
+      // Mercator's last one: past it, near the pole, the raw cosine falls
+      // to 0 and the particles would barely move.
+      var pxPerDeg = 512 * Math.pow(2, glZoom) / 360 / Math.cos(Math.min(85.051129, Math.abs(map.getCenter().lat)) * DEG);
       var tw = WindField.timeWeights(grid.times, this._time(grid));
       // Relief weighting near the ground, from the API grid's elevations.
       var sigma = o.relief && z >= o.reliefMinZoom && grid.elev && o.level === '10m' ? o.sigma : 0;
