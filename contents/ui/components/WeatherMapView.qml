@@ -514,7 +514,6 @@ Item {
     }
     property real creditsLiftShown: creditsLift
     Behavior on creditsLiftShown { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-    onCtrlDownChanged: if (ctrlDown && !mapHover.hovered) call("setReadoutOver", false)
     // None while a page loads (its pictures are not known yet).
     readonly property int count: animState ? frameTimes.length : 0
     readonly property int readyCount: animState ? frameReady.filter(function (r) { return r; }).length : 0
@@ -1316,7 +1315,7 @@ Item {
             code.push(jsCall("animSetOpacity", id, opacities[id]));
         for (var l in legendsHidden)
             code.push(jsCall("animSetLegend", l, false));
-        code.push(jsCall("animSetRightInset", panelInset(panelFolded)), jsCall("animSetBottomInset", bottomInset), jsCall("animSetPanelBlur", panelBlur), jsCall("animSetLegendTop", legendTop), jsCall("animSetDateBox", dateRect[0], dateRect[1], dateRect[2], dateRect[3], dateRect[4]), jsCall("animSetLoadBox", loadRect[0], loadRect[1], loadRect[2], loadRect[3], loadRect[4], loadRect[5]), jsCall("animSetEdges", edgeX, edgeTop, overlayScale));
+        code.push(jsCall("animSetRightInset", panelInset(panelFolded)), jsCall("animSetBottomInset", bottomInset), jsCall("animSetPanelBlur", panelBlur), jsCall("animSetLegendTop", legendTop), jsCall("animSetDateBox", dateRect[0], dateRect[1], dateRect[2], dateRect[3], dateRect[4]), jsCall("animSetLoadBox", loadRect[0], loadRect[1], loadRect[2], loadRect[3], loadRect[4], loadRect[5]), jsCall("animSetEdges", edgeX, edgeTop, overlayScale), jsCall("setReadoutOver", mapHover.overMap));
         if (Plasmoid.configuration.weatherMapLightning === true)
             code.push(jsCall("animSetRadarOption", "lightning", true));
         code.push(jsCall("animSetRadar", !!layersSaved.radar), jsCall("animSetSatellite", !!layersSaved.satellite && layerEnabled("satellite")));
@@ -1730,6 +1729,17 @@ Item {
             });
         }
     }
+    // The keyboard to the map's own keys (Ctrl, the shortcuts), unless the
+    // page or a text field has it.
+    function takeKeys() {
+        var af = radarRoot.Window.activeFocusItem;
+        if (webView.activeFocus || keyCatcher.activeFocus)
+            return;
+        if (af && af.cursorPosition !== undefined)
+            return;
+        keyCatcher.forceActiveFocus();
+    }
+
     // ── Full screen ──────────────────────────────────────────────────────
     // The whole tab (map, column, time bar, help, keys) moves into a window
     // of its own, on the widget's screen, and back: the page stays loaded.
@@ -1813,6 +1823,11 @@ Item {
                 radarRoot.call("setReadout", true);
             }
         }
+        // The keyboard gone with Ctrl held: its release will not come here.
+        onActiveFocusChanged: if (!activeFocus && radarRoot.ctrlDown) {
+            radarRoot.ctrlDown = false;
+            radarRoot.call("setReadout", false);
+        }
         Keys.onReleased: function (event) {
             if (event.key === Qt.Key_Control && !event.isAutoRepeat) {
                 radarRoot.ctrlDown = false;
@@ -1830,6 +1845,27 @@ Item {
             Item {
                 id: mapArea
                 anchors.fill: parent
+
+                // Whether the pointer is over the map left uncovered by the
+                // column and the time bar, told to the page on every change,
+                // Ctrl or not, so it is right the moment Ctrl goes down. On
+                // the page's own parent: an ancestor keeps the hover while
+                // its children take it, where an item laid over the page took
+                // it from the page. The column and the bar lie over this item,
+                // so the pointer leaves it for them; the margins cover their
+                // see-through parts, where it still gets the moves.
+                HoverHandler {
+                    id: mapHover
+                    readonly property bool overMap: hovered
+                        && point.position.x < mapArea.width - layerPanel.width
+                        && point.position.y < mapArea.height - timeBar.height
+                    onOverMapChanged: radarRoot.call("setReadoutOver", overMap)
+                    // The keyboard to the map as the pointer comes over it,
+                    // when it is elsewhere (the desktop, another widget): Ctrl
+                    // reached nothing otherwise until the pointer moved. Not
+                    // from the page or a text field.
+                    onHoveredChanged: if (hovered) radarRoot.takeKeys()
+                }
 
                 WebEngineView {
                     id: webView
@@ -2241,20 +2277,15 @@ Item {
                     transformOrigin: Item.BottomLeft
                 }
 
-                // The cross while Ctrl is held, set by Qt at once. Only over
-                // the map left uncovered: over the open column, no readout.
-                // Only there while Ctrl is held: over the map, it kept every
-                // hover from the page, whose cursor then stayed the map's
-                // open hand over its buttons.
+                // The cross while Ctrl is held, set by Qt at once, and where
+                // the pointer is. Only there while Ctrl is held: an item with
+                // a hover handler over the page takes the hover from it (no
+                // moves, the map's open hand kept over its buttons).
                 Item {
                     visible: radarRoot.ctrlDown
                     anchors.fill: parent
                     anchors.rightMargin: layerPanel.width
                     anchors.bottomMargin: timeBar.height
-                    HoverHandler {
-                        id: mapHover
-                        onHoveredChanged: if (radarRoot.ctrlDown) radarRoot.call("setReadoutOver", hovered)
-                    }
                     HoverHandler {
                         enabled: radarRoot.ctrlDown
                         cursorShape: Qt.CrossCursor

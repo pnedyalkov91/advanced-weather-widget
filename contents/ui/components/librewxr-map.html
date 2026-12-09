@@ -16349,6 +16349,9 @@ document.addEventListener('mousemove', function (e) {
   readout.known = true;
   // A move without Ctrl only ends it when no key holds it: Qt sends moves
   // of its own, without the modifiers, when the window changes the cursor.
+  // Ctrl seen on a move but its press missed (the keyboard elsewhere):
+  // held from here, so the widget shows the cross too.
+  if (e.ctrlKey) readoutKey(true);
   readoutShow((e.ctrlKey || readout.keyDown) && readout.over);
 });
 // The animation's keys, told to the widget: once the map has the keyboard
@@ -16402,8 +16405,7 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') console.log('[keys] escape');
   if (e.key !== 'Control' || e.repeat) return;
   readoutKey(true);
-  readout.over = true;   // the widget says at once if the pointer is off the map
-  readoutShow(true);
+  readoutShow(readout.over);
 });
 // Ctrl seen by QML while the keyboard is on its side (the page then gets no
 // key at all): the box shows at once at the last pointer position.
@@ -16415,12 +16417,13 @@ window.readoutAt = function (x, y) {
   readout.known = true;
   if (readout.shown) readoutDraw();
 };
-// Only the keyboard says whether Ctrl is held. The widget's hover says
-// apart whether the pointer is over the map it leaves uncovered: a hover
-// told late, after Ctrl went up, cannot show the box again.
+// Two facts, each from one place. Whether Ctrl is held: the keyboard only
+// (the page's keys, or the widget's when it has them). Whether the pointer
+// is over the map the widget leaves uncovered: the widget's hover, told on
+// every change, Ctrl or not, so it is right when Ctrl goes down. The box
+// shows when both hold; a fact told late cannot show it after Ctrl went up.
 window.setReadout = function (on) {
   readoutKey(!!on);
-  if (on) readout.over = true;
   readoutShow(!!on && readout.over);
 };
 window.setReadoutOver = function (on) {
