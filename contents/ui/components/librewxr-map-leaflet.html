@@ -7338,13 +7338,20 @@ function readoutDraw() {
   if (fresh) { void el.offsetWidth; el.style.transition = ''; }
 }
 
+/** Ctrl held or not, told to the window through the console: it sets the
+    cross at once (Chromium changes its own only at the next mouse move) and
+    follows the pointer over the map. The key, not the box: with the pointer
+    off the map the box hides, but the window must still see it come back. */
+function readoutKey(on) {
+  if (readout.keyDown === on) return;
+  readout.keyDown = on;
+  console.log('[readout] ctrl:' + (on ? 1 : 0));
+}
+
 function readoutShow(on) {
   if (on === readout.shown) { if (on) readoutDraw(); return; }
   readout.shown = on;
   document.body.classList.toggle('lv-readout-on', on);   // the pointer becomes a cross
-  // Told to the window through the console: it sets the cross at once
-  // (Chromium changes its own only at the next mouse move).
-  console.log('[readout] ctrl:' + (on ? 1 : 0));
   if (!readout.el) {
     readout.el = document.createElement('div');
     readout.el.id = 'lv-readout';
@@ -7418,7 +7425,7 @@ document.addEventListener('keydown', function (e) {
   // the keys once clicked.
   if (e.key === 'Escape') console.log('[keys] escape');
   if (e.key !== 'Control' || e.repeat) return;
-  readout.keyDown = true;
+  readoutKey(true);
   readout.over = true;   // the widget says at once if the pointer is off the map
   readoutShow(true);
 });
@@ -7436,7 +7443,7 @@ window.readoutAt = function (x, y) {
 // apart whether the pointer is over the map it leaves uncovered: a hover
 // told late, after Ctrl went up, cannot show the box again.
 window.setReadout = function (on) {
-  readout.keyDown = !!on;
+  readoutKey(!!on);
   if (on) readout.over = true;
   readoutShow(!!on && readout.over);
 };
@@ -7446,13 +7453,13 @@ window.setReadoutOver = function (on) {
 };
 document.addEventListener('keyup', function (e) {
   if (e.key !== 'Control') return;
-  readout.keyDown = false;
+  readoutKey(false);
   readoutShow(false);
 });
 // Not while a key holds it: setting the cross, Qt tells the page the pointer
 // left, though the moves keep coming.
 document.addEventListener('mouseleave', function () { if (!readout.keyDown) readoutShow(false); });
-window.addEventListener('blur', function () { readout.keyDown = false; readoutShow(false); });
+window.addEventListener('blur', function () { readoutKey(false); readoutShow(false); });
 
 // Fade-in fallback when nothing calls fixViewport (the page opened on its own).
 setTimeout(function () { document.body.classList.add('lv-ready'); }, 1500);
