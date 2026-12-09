@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Weather Widget\n"
 "Report-Msgid-Bugs-To: https://github.com/pnedyalkov91/advanced-weather-widget/issues\n"
-"POT-Creation-Date: 2026-12-02 17:17+0200\n"
+"POT-Creation-Date: 2026-12-09 10:34+0200\n"
 "PO-Revision-Date: 2026-11-23 09:54+0800\n"
 "Last-Translator: Yo\n"
 "Language-Team: \n"
@@ -18,20 +18,20 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: contents/ui/DetailsView.qml:3682 contents/ui/DetailsView.qml:3684
+#: contents/ui/DetailsView.qml:3773 contents/ui/DetailsView.qml:3775
 msgid " until dawn"
 msgstr " 後日出"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:650
 #: contents/ui/components/weathermap/LayerPanel.qml:698
 #: contents/ui/components/weathermap/LayerPanel.qml:744
-#: contents/ui/config/tabs/ConfigRadarTab.qml:405
-#: contents/ui/config/tabs/ConfigRadarTab.qml:445
-#: contents/ui/config/tabs/ConfigRadarTab.qml:650
+#: contents/ui/config/tabs/ConfigRadarTab.qml:460
+#: contents/ui/config/tabs/ConfigRadarTab.qml:500
+#: contents/ui/config/tabs/ConfigRadarTab.qml:719
 msgid "%1 %"
 msgstr "%1 %"
 
-#: contents/ui/main.qml:2987
+#: contents/ui/main.qml:3049
 msgid "%1 %2"
 msgstr "%1 %2"
 
@@ -39,34 +39,49 @@ msgstr "%1 %2"
 msgid "%1 %2 / 3 h"
 msgstr "%1 %2 / 3 小時"
 
+#: contents/ui/config/tabs/ConfigRadarTab.qml:874
+msgctxt "@option:check continent and its number of webcams"
+msgid "%1 (%2)"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1431
+msgctxt "@option:check place of a webcam list and its number of cameras"
+msgid "%1 (%2)"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:896
+msgctxt "@option:check webcam source and its number of cameras"
+msgid "%1 (%2)"
+msgstr ""
+
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:209
 msgctxt "@item:inlistbox %1 is a language name written in that language"
 msgid "%1 (Default)"
 msgstr "%1（預設）"
 
-#: contents/ui/main.qml:2890
+#: contents/ui/main.qml:2912
 msgid "%1 - Today"
 msgstr "%1 - 今天"
 
-#: contents/ui/main.qml:3004
+#: contents/ui/main.qml:3066
 msgid "%1 - Tomorrow"
 msgstr "%1 - 明天"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:742
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1614
 msgctxt "size on disk"
 msgid "%1 GB"
 msgstr "%1 GB"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:743
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1615
 msgctxt "size on disk"
 msgid "%1 MB"
 msgstr "%1 MB"
 
-#: contents/ui/components/weathermap/TimeBar.qml:199
+#: contents/ui/components/weathermap/TimeBar.qml:216
 msgid "%1 ahead"
 msgstr "前進 %1"
 
-#: contents/ui/components/weathermap/TimeBar.qml:142
+#: contents/ui/components/weathermap/TimeBar.qml:202
 msgid "%1 back"
 msgstr "後退 %1"
 
@@ -76,28 +91,28 @@ msgid_plural "%1 days have no data yet"
 msgstr[0] "%1 天尚無資料"
 
 #: contents/ui/components/weathermap/DateBox.qml:46
-#: contents/ui/components/WeatherMapView.qml:889
-#: contents/ui/components/WeatherMapView.qml:900
+#: contents/ui/components/WeatherMapView.qml:953
+#: contents/ui/components/WeatherMapView.qml:964
 msgid "%1 h"
 msgstr "%1 小時"
 
-#: contents/ui/components/WeatherMapView.qml:889
+#: contents/ui/components/WeatherMapView.qml:953
 msgid "%1 h %2"
 msgstr "%1 小時 %2 分"
 
-#: contents/ui/main.qml:3157
+#: contents/ui/main.qml:3222
 msgid "%1 is ending"
 msgstr "%1趨緩"
 
-#: contents/ui/main.qml:3151
+#: contents/ui/main.qml:3216
 msgid "%1 is expected"
 msgstr "預計有%1"
 
-#: contents/ui/main.qml:3158
+#: contents/ui/main.qml:3223
 msgid "%1 is expected to end %2."
 msgstr "%1預計於%2結束。"
 
-#: contents/ui/main.qml:3152
+#: contents/ui/main.qml:3217
 msgid "%1 is possible %2."
 msgstr "%2可能有%1。"
 
@@ -106,12 +121,12 @@ msgctxt "distance of the Moon from the Earth's centre"
 msgid "%1 km"
 msgstr ""
 
-#: contents/ui/components/WeatherMapView.qml:889
-#: contents/ui/components/WeatherMapView.qml:900
+#: contents/ui/components/WeatherMapView.qml:953
+#: contents/ui/components/WeatherMapView.qml:964
 msgid "%1 min"
 msgstr "%1 分鐘"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:820
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1691
 msgctxt "cache space used, of its maximum size"
 msgid "%1 of %2"
 msgstr "%1 / %2"
@@ -130,7 +145,7 @@ msgid "%1 snowy day"
 msgid_plural "%1 snowy days"
 msgstr[0] "%1 個降雪日"
 
-#: contents/ui/main.qml:2876
+#: contents/ui/main.qml:2898
 msgid "%1 there will be %2 with a low of %3 and a high of %4."
 msgstr "%1天氣將為%2，低溫：%3，高溫：%4。"
 
@@ -139,7 +154,7 @@ msgid "%1 wet day"
 msgid_plural "%1 wet days"
 msgstr[0] "%1 個降水日"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:1033
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1904
 msgid "%1. Right-click to copy or paste it, drag it onto another level."
 msgstr "%1。點擊右鍵可複製或貼上此顏色，或將它拖曳到其他級距。"
 
@@ -147,7 +162,7 @@ msgstr "%1。點擊右鍵可複製或貼上此顏色，或將它拖曳到其他�
 msgid "%1. Right-click to copy or paste it."
 msgstr "%1。點擊右鍵可複製或貼上。"
 
-#: contents/ui/components/WeatherMapView.qml:1916
+#: contents/ui/components/WeatherMapView.qml:2169
 msgid "%1/%2 · %3 fps"
 msgstr "%1/%2 · %3 fps"
 
@@ -159,23 +174,23 @@ msgstr "%1：%2/%3"
 msgid "%1: options"
 msgstr "%1：選項"
 
-#: contents/ui/WeatherService.qml:1281
+#: contents/ui/WeatherService.qml:1359
 msgid "%1: request limit reached (HTTP %2) — trying again later"
 msgstr "%1：已達請求上限（HTTP %2），稍後重試"
 
-#: contents/ui/WeatherService.qml:1281
+#: contents/ui/WeatherService.qml:1359
 msgid "%1: the API key was rejected (HTTP %2)"
 msgstr "%1：API 金鑰遭拒（HTTP %2）"
 
-#: contents/ui/DetailsView.qml:4335
+#: contents/ui/DetailsView.qml:4426
 msgid "%1h"
 msgstr "%1 小時"
 
-#: contents/ui/DetailsView.qml:4336
+#: contents/ui/DetailsView.qml:4427
 msgid "%1h %2m"
 msgstr "%1 小時 %2 分"
 
-#: contents/ui/DetailsView.qml:4329 contents/ui/DetailsView.qml:4333
+#: contents/ui/DetailsView.qml:4420 contents/ui/DetailsView.qml:4424
 msgid "%1m"
 msgstr "%1 分"
 
@@ -183,6 +198,12 @@ msgstr "%1 分"
 msgctxt "@info %1 size %2 family"
 msgid "%1pt %2"
 msgstr "%1pt %2"
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1427
+msgctxt "@option:check folder of webcam lists"
+msgid "%2 (%1 list)"
+msgid_plural "%2 (%1 lists)"
+msgstr[0] ""
 
 #: contents/ui/js/spaceWeather.js:172 contents/ui/js/spaceWeather.js:186
 #: contents/ui/js/spaceWeather.js:198
@@ -205,26 +226,26 @@ msgstr "0 = 自動（每個標籤 120 px），若數值被截斷請增加。"
 msgid "0 = auto. Increase if items are cut off."
 msgstr "0 = 自動，若項目被截斷請增加。"
 
-#: contents/ui/components/WeatherMapView.qml:1034
+#: contents/ui/components/WeatherMapView.qml:1098
 msgid "0 h"
 msgstr "0 小時"
 
-#: contents/ui/main.qml:2067
+#: contents/ui/main.qml:2089
 msgid "1 Alert"
 msgstr "1 則警報"
 
-#: contents/ui/components/WeatherMapView.qml:1034
-#: contents/ui/components/WeatherMapView.qml:1035
+#: contents/ui/components/WeatherMapView.qml:1098
+#: contents/ui/components/WeatherMapView.qml:1099
 msgid "1 d"
 msgstr "1 天"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:82
-#: contents/ui/components/WeatherMapView.qml:680
+#: contents/ui/components/WeatherMapView.qml:744
 msgid "10 m"
 msgstr "10 公尺"
 
-#: contents/ui/components/WeatherMapView.qml:1034
-#: contents/ui/components/WeatherMapView.qml:1035
+#: contents/ui/components/WeatherMapView.qml:1098
+#: contents/ui/components/WeatherMapView.qml:1099
 msgid "12 h"
 msgstr "12 小時"
 
@@ -232,8 +253,8 @@ msgstr "12 小時"
 msgid "12 hours back to now, every hour."
 msgstr "過去 12 小時至現在，每小時一張。"
 
-#: contents/ui/components/WeatherMapView.qml:1034
-#: contents/ui/components/WeatherMapView.qml:1035
+#: contents/ui/components/WeatherMapView.qml:1098
+#: contents/ui/components/WeatherMapView.qml:1099
 msgid "2 d"
 msgstr "2 天"
 
@@ -245,8 +266,17 @@ msgstr "過去 2 小時至未來 1 小時，每 10 分鐘一張。設定較長�
 msgid "2 to 6 km: they often come before rain."
 msgstr "2 至 6 公里：常出現在降雨之前。"
 
-#: contents/ui/components/WeatherMapView.qml:1034
-#: contents/ui/components/WeatherMapView.qml:1035
+#: contents/ui/components/weathermap/TimeBar.qml:372
+msgctxt "@action:button large webcam picture, the pictures of the last 24 hours"
+msgid "24 h"
+msgstr ""
+
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:298
+msgid "256 px"
+msgstr "256 px"
+
+#: contents/ui/components/WeatherMapView.qml:1098
+#: contents/ui/components/WeatherMapView.qml:1099
 msgid "3 d"
 msgstr "3 天"
 
@@ -254,25 +284,34 @@ msgstr "3 天"
 msgid "3 hours. In the range of the satellite one hour, in that of the radar 10 minutes, while they are on: the button shows it. It stops on their first and last image."
 msgstr "預設每步 3 小時。開啟衛星或雷達時，在其涵蓋時段內分別為每步 1 小時與 10 分鐘，按鈕上會顯示步長。逐步切換會停在該圖層的第一張與最後一張影像。"
 
+#: contents/ui/components/weathermap/TimeBar.qml:380
+msgctxt "@action:button large webcam picture, one picture a day over 30 days"
+msgid "30 days"
+msgstr ""
+
 #: contents/ui/config/configAppearance.qml:272
 #: contents/ui/config/tabs/ConfigPanelTab.qml:419
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1433
-#: contents/ui/config/tabs/ConfigRadarTab.qml:703
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1575
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:292
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:615
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:643
 msgid "3D Oxygen (Bundled)"
 msgstr "3D Oxygen（內建）"
 
-#: contents/ui/components/WeatherMapView.qml:1035
+#: contents/ui/components/WeatherMapView.qml:1099
 msgid "4 d"
 msgstr "4 天"
 
-#: contents/ui/components/WeatherMapView.qml:1034
+#: contents/ui/components/WeatherMapView.qml:1098
 msgid "5 d"
 msgstr "5 天"
 
-#: contents/ui/components/WeatherMapView.qml:1035
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:302
+msgid "512 px"
+msgstr "512 px"
+
+#: contents/ui/components/WeatherMapView.qml:1099
 msgid "6 d"
 msgstr "6 天"
 
@@ -281,11 +320,11 @@ msgid "68°F"
 msgstr "68°F"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:83
-#: contents/ui/components/WeatherMapView.qml:680
+#: contents/ui/components/WeatherMapView.qml:744
 msgid "700 hPa"
 msgstr "700 hPa"
 
-#: contents/ui/components/WeatherMapView.qml:1034
+#: contents/ui/components/WeatherMapView.qml:1098
 msgid "8 d"
 msgstr "8 天"
 
@@ -294,15 +333,15 @@ msgctxt "@info label: text"
 msgid ": "
 msgstr "："
 
-#: contents/ui/main.qml:2556
+#: contents/ui/main.qml:2578
 msgid "<b>Effective:</b> %1"
 msgstr "<b>生效時間：</b>%1"
 
-#: contents/ui/main.qml:2553 contents/ui/main.qml:2644
+#: contents/ui/main.qml:2575 contents/ui/main.qml:2666
 msgid "<b>Headline:</b> %1"
 msgstr "<b>標題：</b>%1"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:220
+#: contents/ui/config/tabs/ConfigRadarTab.qml:227
 msgid ""
 "<b>Hybrid-GPU / NVIDIA PRIME + Wayland crash workaround</b><br/><br/>On some hybrid-GPU laptops running Wayland, the Radar tab's embedded browser view can crash the whole Plasma shell the moment it first paints, due to a driver-level conflict between the two GPUs. This option disables GPU-accelerated compositing inside that browser view to avoid it.<br/><br/>Only enable this if you're actually experiencing that crash - it costs some rendering performance on the radar map.<br/><br/><b>This needs a log out and back in to take effect</b>, since it has to be set before Plasma starts. It also applies to the whole session, so any other app that embeds a Chromium-based browser view will pick up the same setting. Turning it back off later needs the same log out/in to fully clear it too.\n"
 "        <br/><br/>If you enable this option, the following file will be created in: ~/.config/plasma-workspace/env/advanced-weather-widget-radar-gpu-workaround.sh"
@@ -310,24 +349,24 @@ msgstr ""
 "<b>混合 GPU / NVIDIA PRIME + Wayland 當機解決方案</b><br/><br/>在部分執行 Wayland 的混合 GPU 筆電上，由於兩張 GPU 之間存在驅動程式層級的衝突，雷達分頁內嵌的瀏覽器畫面在首次繪製時可能導致整個 Plasma shell 當機。此選項會停用該瀏覽器畫面內的 GPU 加速合成功能，以避免這個問題。<br/><br/>只有在您實際遇到這個當機問題時才建議開啟──這會犧牲雷達地圖的一些繪圖效能。<br/><br/><b>此設定需要登出再登入才會生效</b>，因為必須在 Plasma 啟動前就設定好。此設定也會套用到整個工作階段，因此任何其他內嵌 Chromium 瀏覽器畫面的應用程式，都會套用相同設定。之後若要關閉，同樣需要登出再登入才能完全清除。\n"
 "        <br/><br/>若啟用此選項，將會建立以下檔案：~/.config/plasma-workspace/env/advanced-weather-widget-radar-gpu-workaround.sh"
 
-#: contents/ui/main.qml:2559
+#: contents/ui/main.qml:2581
 msgid "<b>Instruction:</b> %1"
 msgstr "<b>說明：</b>%1"
 
-#: contents/ui/main.qml:2562 contents/ui/main.qml:2650
+#: contents/ui/main.qml:2584 contents/ui/main.qml:2672
 msgid "<b>Provider:</b> %1"
 msgstr "<b>資料來源：</b>%1"
 
-#: contents/ui/main.qml:2551 contents/ui/main.qml:2642
+#: contents/ui/main.qml:2573 contents/ui/main.qml:2664
 #, javascript-format
 msgid "<b>Severity:</b> %1%2"
 msgstr "<b>嚴重程度：</b>%1%2"
 
-#: contents/ui/main.qml:2647
+#: contents/ui/main.qml:2669
 msgid "<b>Starts:</b> %1"
 msgstr "<b>開始時間：</b>%1"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:1159
+#: contents/ui/config/tabs/ConfigRadarTab.qml:2030
 msgid "<b>Why OWM layers may not match RainViewer radar</b><br/><br/>OWM precipitation/cloud layers are <b>static model tiles</b> - they show a smoothed NWP (Numerical Weather Prediction) output, not actual radar returns. They represent where the model <i>thinks</i> it is raining based on interpolation between weather stations and model runs.<br/><br/>RainViewer uses <b>real weather radar composites</b> from radar stations - actual measured reflectivity updated every 2-10 minutes. This discrepancy is expected and known."
 msgstr "<b>為何 OWM 圖層可能與 RainViewer 雷達不符</b><br/><br/>OWM 降水/雲層圖層是<b>靜態模型磚</b>，顯示的是平滑化後的數值天氣預報（NWP）輸出，而非實際雷達回波。這些圖層呈現模型根據氣象站資料與模式計算後<i>推測</i>的降雨位置。<br/><br/>RainViewer 使用來自雷達站的<b>真實氣象雷達合成圖</b>，每 2 至 10 分鐘更新一次實際量測的反射率。此差異屬預期現象，為已知情況。"
 
@@ -347,11 +386,15 @@ msgstr "圖層會在其資料結束處停止。"
 msgid "A palette has 2 to 12 colors."
 msgstr "調色盤需有 2 至 12 種顏色。"
 
-#: contents/ui/DetailsView.qml:2290
+#: contents/ui/DetailsView.qml:2381
 msgid "A southward field (negative Bz) lets the solar wind couple with Earth's magnetic field."
 msgstr "磁場朝南（Bz 為負）時，太陽風能與地球磁場耦合。"
 
-#: contents/ui/config/configGeneral.qml:664
+#: contents/ui/config/tabs/ConfigRadarTab.qml:998
+msgid "A webcam of your own: the address of its picture (JPEG, PNG, WebP) or of its MJPEG stream, and where it is. A right click on the map adds one there too."
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:668
 msgid "AEMET - Spain only (Key Required)"
 msgstr "AEMET（僅限西班牙，需要金鑰）"
 
@@ -359,16 +402,16 @@ msgstr "AEMET（僅限西班牙，需要金鑰）"
 msgid "AEMET API Key:"
 msgstr "AEMET API 金鑰："
 
-#: contents/ui/config/configGeneral.qml:461
-#: contents/ui/config/configGeneral.qml:590
+#: contents/ui/config/configGeneral.qml:465
+#: contents/ui/config/configGeneral.qml:594
 msgid "AEMET error (code %1). Check your API key."
 msgstr "AEMET 錯誤（代碼 %1），請檢查您的 API 金鑰。"
 
-#: contents/ui/config/configGeneral.qml:429
+#: contents/ui/config/configGeneral.qml:433
 msgid "AEMET only covers Spain - this location has no coverage."
 msgstr "AEMET 僅涵蓋西班牙，此地點不在服務範圍內。"
 
-#: contents/ui/WeatherService.qml:1236
+#: contents/ui/WeatherService.qml:1314
 msgid "AEMET only covers Spain — choose another weather provider or a location in Spain."
 msgstr "AEMET 僅涵蓋西班牙 — 請選擇其他天氣資料來源，或西班牙境內的地點。"
 
@@ -376,19 +419,19 @@ msgstr "AEMET 僅涵蓋西班牙 — 請選擇其他天氣資料來源，或西�
 msgid "AEMET only covers locations in Spain - other locations show \"Failed\" rather than switching provider (it's intentionally left out of Adaptive Mode too, since it's the one provider here with its own request limit). There is a limit on the number of requests to the AEMET API per minute, so don't click the refresh button too many times, as you may hit the limit and have to wait at least 1 minute before making another request.A failed request retries automatically once.<br/><br/>Fields AEMET doesn't publish at all - pressure, visibility, snow cover, and a daily accumulated precipitation total - show as \"N/A\" here rather than a bug. UV is a daily figure only, not hour-by-hour, and wind can be missing for days further out where AEMET's own forecast confidence drops off.<br/><br/>Free key: <a href='https://opendata.aemet.es/centrodedescargas/altaUsuario'>opendata.aemet.es</a>. New keys expire 3 months after creation (AEMET's policy, changed July 2026) - you'll need to request a new one when that happens.<br/><br/>Please don't refresh too often, as AEMET has a request limit per minute. If you hit it, you'll have to wait at least 1 minute before making another request."
 msgstr "AEMET 僅涵蓋西班牙境內的地點，其他地點會顯示「失敗」，而不會切換至其他供應商（AEMET 也刻意不納入自適應模式，因為它是這裡唯一有自身請求限制的供應商）。AEMET API 每分鐘的請求次數有上限，請勿頻繁點擊重新整理按鈕，否則可能達到上限，須等待至少 1 分鐘才能再次請求。請求失敗時會自動重試一次。<br/><br/>AEMET 完全未提供的欄位（大氣壓力、能見度、積雪覆蓋及每日累積降水量）在此會顯示為「N/A」，並非程式錯誤。UV 僅提供每日數值，沒有逐時資料；較遠日期的風況也可能因 AEMET 本身預報可信度下降而缺漏。<br/><br/>免費金鑰：<a href='https://opendata.aemet.es/centrodedescargas/altaUsuario'>opendata.aemet.es</a>。新金鑰在建立 3 個月後到期（AEMET 自 2026 年 7 月起的政策），屆時需重新申請。<br/><br/>請勿過於頻繁重新整理，AEMET 每分鐘有請求次數限制。若達到上限，須等待至少 1 分鐘才能再次請求。"
 
-#: contents/ui/ForecastView.qml:1704
+#: contents/ui/ForecastView.qml:1707
 msgid "AEMET provides hourly forecasts for up to 48 hours. Daily forecast is still available for this date."
 msgstr "AEMET 僅提供最多 48 小時的逐時預報，此日期仍可查看每日預報。"
 
-#: contents/ui/WeatherService.qml:1263
+#: contents/ui/WeatherService.qml:1341
 msgid "AEMET: request failed - retrying automatically."
 msgstr "AEMET：請求失敗，正在自動重試。"
 
-#: contents/ui/WeatherService.qml:1260
+#: contents/ui/WeatherService.qml:1338
 msgid "AEMET: request limit reached - retrying automatically in a minute."
 msgstr "AEMET：已達請求上限，將於一分鐘後自動重試。"
 
-#: contents/ui/ForecastView.qml:1704
+#: contents/ui/ForecastView.qml:1707
 msgid "AEMET: request limit reached for the moment. This will retry automatically - please wait a minute."
 msgstr "AEMET：目前已達請求上限，將自動重試，請稍候一分鐘。"
 
@@ -397,15 +440,16 @@ msgid "AI-powered weather intelligence. API key required below."
 msgstr "AI 驅動的天氣智慧服務，請在下方填入 API 金鑰。"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:117
-#: contents/ui/components/WeatherMapView.qml:906
+#: contents/ui/components/WeatherMapView.qml:970
 msgid "AOD"
 msgstr "AOD"
 
-#: contents/ui/components/WeatherMapView.qml:1273
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:316
+#: contents/ui/components/WeatherMapView.qml:1337
 msgid "API error"
 msgstr "API 錯誤"
 
-#: contents/ui/config/configGeneral.qml:523
+#: contents/ui/config/configGeneral.qml:527
 msgid "API key is empty."
 msgstr "API 金鑰為空。"
 
@@ -417,21 +461,26 @@ msgstr "AQHI"
 msgid "AQI"
 msgstr "AQI"
 
-#: contents/ui/DetailsView.qml:2285 contents/ui/js/spaceWeather.js:176
+#: contents/ui/DetailsView.qml:2376 contents/ui/js/spaceWeather.js:176
 msgid "Active"
 msgstr "活躍"
 
-#: contents/ui/config/configGeneral.qml:221
+#: contents/ui/config/configGeneral.qml:225
 msgid "Active - GPU compositing is currently disabled for the radar map in this session."
 msgstr "已生效──此工作階段的雷達地圖 GPU 合成功能已停用。"
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:387
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:395
 msgid "Adaptive (Open-Meteo)"
 msgstr "自適應（Open-Meteo）"
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:104
 msgid "Adaptive (auto-fallback)"
 msgstr "自適應（自動備援）"
+
+#: contents/ui/components/WeatherMapView.qml:1350
+msgctxt "@action:button adds the webcam"
+msgid "Add"
+msgstr ""
 
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:497
 msgid "Add Location Manually"
@@ -441,15 +490,56 @@ msgstr "手動新增地點"
 msgid "Add a color"
 msgstr "新增顏色"
 
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1487
+msgid "Add a folder…"
+msgstr ""
+
 #: contents/ui/CompactView.qml:879 contents/ui/CompactView.qml:1206
 msgid "Add a location"
 msgstr "新增地點"
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1029
+msgid "Add a webcam"
+msgstr ""
+
+#: contents/ui/components/WeatherMapView.qml:1347
+msgctxt "@title form on the map"
+msgid "Add a webcam here"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:989
+msgid "Add a webcam…"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1481
+msgid "Add lists…"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1498
+msgid "Add the webcam lists of a folder"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1519
+msgid "Add webcam lists"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1490
+msgid "Adds every list of the folder and of its subfolders"
+msgstr ""
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:829
 msgid "Advanced (all tabs)"
 msgstr "進階（所有頁籤）"
 
-#: contents/ui/main.qml:2951
+#: contents/ui/config/tabs/ConfigRadarTab.qml:404
+msgid "Advanced Weather Widget 1.8.x compatibility mode"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:797
+msgid "Africa"
+msgstr ""
+
+#: contents/ui/main.qml:3013
 msgid "Afternoon"
 msgstr "下午"
 
@@ -457,11 +547,11 @@ msgstr "下午"
 msgid "Air %1"
 msgstr "氣溫 %1"
 
-#: contents/ui/config/configAppearance.qml:1922
-#: contents/ui/config/configAppearance.qml:2045
-#: contents/ui/config/configAppearance.qml:2168
-#: contents/ui/config/tabs/ConfigMiscTab.qml:688
-#: contents/ui/DetailsView.qml:833 contents/ui/SimpleView.qml:491
+#: contents/ui/config/configAppearance.qml:1958
+#: contents/ui/config/configAppearance.qml:2081
+#: contents/ui/config/configAppearance.qml:2204
+#: contents/ui/config/tabs/ConfigMiscTab.qml:737
+#: contents/ui/DetailsView.qml:841 contents/ui/SimpleView.qml:491
 msgid "Air Quality"
 msgstr "空氣品質"
 
@@ -469,13 +559,17 @@ msgstr "空氣品質"
 msgid "Air Quality Index"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:745
+#: contents/ui/config/tabs/ConfigMiscTab.qml:794
 msgid "Air Quality index standard:"
 msgstr "空氣品質指標標準："
 
 #: contents/ui/TooltipContent.qml:490
 msgid "Air Quality:"
 msgstr "空氣品質："
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:233
+msgid "Air pressure"
+msgstr ""
 
 #: contents/ui/components/weathermap/HelpPanel.qml:101
 msgid "Air pressure brought to sea level, in hPa. Blue and purple: lows (clouds, rain, wind). Orange and red: highs (settled weather, fog in winter)."
@@ -491,9 +585,9 @@ msgstr "空氣品質"
 msgid "Air quality (CAMS)"
 msgstr "空氣品質（CAMS）"
 
-#: contents/ui/config/configAppearance.qml:1923
-#: contents/ui/config/configAppearance.qml:2046
-#: contents/ui/config/configAppearance.qml:2169
+#: contents/ui/config/configAppearance.qml:1959
+#: contents/ui/config/configAppearance.qml:2082
+#: contents/ui/config/configAppearance.qml:2205
 msgid "Air quality index"
 msgstr "空氣品質指標"
 
@@ -542,7 +636,7 @@ msgid "Albanian"
 msgstr "阿爾巴尼亞語"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:696
-#: contents/ui/DetailsView.qml:1909 contents/ui/main.qml:1985
+#: contents/ui/DetailsView.qml:2000 contents/ui/main.qml:2007
 msgid "Alder"
 msgstr "榿木"
 
@@ -554,11 +648,12 @@ msgstr "警報語言"
 msgid "Alert sound:"
 msgstr "警報音效："
 
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:510
 #: contents/ui/components/weathermap/HelpPanel.qml:72
 #: contents/ui/components/weathermap/RadarMenu.qml:198
-#: contents/ui/config/configAppearance.qml:1943
-#: contents/ui/config/configAppearance.qml:2066
-#: contents/ui/config/configAppearance.qml:2189 contents/ui/DetailsView.qml:836
+#: contents/ui/config/configAppearance.qml:1979
+#: contents/ui/config/configAppearance.qml:2102
+#: contents/ui/config/configAppearance.qml:2225 contents/ui/DetailsView.qml:844
 #: contents/ui/SimpleView.qml:494
 msgid "Alerts"
 msgstr "警報"
@@ -591,7 +686,7 @@ msgstr "警報："
 msgid "All"
 msgstr "全部"
 
-#: contents/ui/DetailsView.qml:2977
+#: contents/ui/DetailsView.qml:3068
 msgid "All clear"
 msgstr "無警報"
 
@@ -604,6 +699,7 @@ msgid "All days start collapsed"
 msgstr "所有日期預設收折"
 
 #: contents/ui/config/configNotifications.qml:525
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1521
 msgid "All files (*)"
 msgstr "所有檔案 (*)"
 
@@ -615,11 +711,15 @@ msgstr "從今日逐時預報中移除已過去的時段"
 msgid "Already-passed hours for today stay in place, greyed out, instead of being removed"
 msgstr "今日已過去的時段保留並以灰色顯示，而不移除"
 
+#: contents/ui/config/tabs/ConfigMiscTab.qml:274
+msgid "Also changed by the < > arrows and dots of the Pressure card in Details, and remembered. Station pressure uses the altitude set in the location settings when the weather provider does not send it."
+msgstr ""
+
 #: contents/ui/config/configNotifications.qml:601
 msgid "Also notify about routine test alerts"
 msgstr "也通知例行測試警報"
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:365
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:373
 msgid "Alt: %1 %2"
 msgstr "高度：%1 %2"
 
@@ -655,21 +755,29 @@ msgstr "啟用列捲動動畫"
 msgid "Animate the scenes of the expanded cards"
 msgstr "展開的卡片會播放場景動畫"
 
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:489
+msgid "Animate the wind on the map (Open-Meteo)"
+msgstr "在地圖上以動畫顯示風場（Open-Meteo）"
+
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1633
 msgid "Animations:"
 msgstr "動畫："
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:943
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1814
 #: contents/ui/config/tabs/TempPaletteDialog.qml:86
 msgid "Another palette has this name."
 msgstr "已有其他調色盤使用此名稱。"
 
-#: contents/ui/config/configAppearance.qml:1867
+#: contents/ui/config/tabs/ConfigRadarTab.qml:799
+msgid "Antarctica"
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:1903
 msgid "Apparent (feels-like) temperature"
 msgstr "體感溫度"
 
-#: contents/ui/config/configAppearance.qml:1969
-#: contents/ui/config/configAppearance.qml:2106
+#: contents/ui/config/configAppearance.qml:2005
+#: contents/ui/config/configAppearance.qml:2142
 msgid "Apparent temperature"
 msgstr "體感溫度"
 
@@ -678,7 +786,7 @@ msgstr "體感溫度"
 msgid "Appearance"
 msgstr "外觀"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:467
+#: contents/ui/config/tabs/ConfigMiscTab.qml:516
 msgid "Applies everywhere: panel, tooltip, widget header, Details, Forecast, Radar and History. Where space is tight (forecast and history lists, alerts), \"Region default (long)\" is shown in its short form."
 msgstr "套用於所有位置：面板、提示、小工具標題、詳細資訊、預報、雷達與歷史。空間有限處（預報與歷史清單、警報）會以簡短形式顯示「地區預設（長格式）」。"
 
@@ -712,9 +820,17 @@ msgstr "阿拉伯語"
 msgid "Are you sure? This is your last saved location. If you remove it, the widget will no longer show weather information."
 msgstr "確定要刪除？這是您最後一個儲存的地點，刪除後小工具將不再顯示天氣資訊。"
 
-#: contents/ui/DetailsView.qml:3684
+#: contents/ui/DetailsView.qml:3775
 msgid "Around midnight - "
 msgstr "接近午夜 — "
+
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:469
+msgid "Arrows"
+msgstr "箭頭"
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:796
+msgid "Asia"
+msgstr ""
 
 #: contents/ui/components/weathermap/HelpPanel.qml:170
 msgid "At the bottom left of the map, small: the pictures loaded out of those of the range, and the pictures per second at most. Under them, the models: the global one, then the finer regional ones drawn over it in this view."
@@ -724,9 +840,9 @@ msgstr "地圖左下角的小字：已載入影像數 / 範圍內影像總數，
 msgid "Atmosphere rim"
 msgstr "大氣邊緣光"
 
-#: contents/ui/config/configAppearance.qml:1881
-#: contents/ui/config/configAppearance.qml:1983
-#: contents/ui/config/configAppearance.qml:2127
+#: contents/ui/config/configAppearance.qml:1917
+#: contents/ui/config/configAppearance.qml:2019
+#: contents/ui/config/configAppearance.qml:2163
 msgid "Atmospheric pressure"
 msgstr "大氣壓力"
 
@@ -735,7 +851,7 @@ msgid "Audio files (*.wav *.ogg *.oga *.mp3 *.flac)"
 msgstr "音訊檔案 (*.wav *.ogg *.oga *.mp3 *.flac)"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:805
-#: contents/ui/DetailsView.qml:2274
+#: contents/ui/DetailsView.qml:2365
 msgid "Aurora Visibility"
 msgstr "極光可見度"
 
@@ -756,6 +872,10 @@ msgstr "自動"
 msgid "Auto (detect on save)"
 msgstr "自動（儲存時偵測）"
 
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:294
+msgid "Auto (device)"
+msgstr "自動（依裝置）"
+
 #: contents/ui/config/configLocation.qml:1616
 msgid "Auto-detection first asks GeoClue2, the system location service, for your current position. If system location is unavailable, the widget estimates your location from your public IP address, which is usually less precise and only updates when detection runs again."
 msgstr "自動偵測會優先透過 GeoClue2（系統定位服務）取得您的目前位置。若系統定位不可用，將根據您的公開 IP 位址估算位置，通常精確度較低，且僅在再次執行偵測時才會更新。"
@@ -772,16 +892,17 @@ msgstr "自動偵測已更新座標。"
 msgid "Auto-open hourly forecast:"
 msgstr "自動展開逐時預報："
 
+#: contents/ui/components/MapBackgroundChoicesLegacy.qml:42
 #: contents/ui/components/MapBackgroundChoices.qml:42
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1342
 msgid "Automatic"
 msgstr "自動"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:757
+#: contents/ui/config/tabs/ConfigMiscTab.qml:806
 msgid "Automatic (based on location)"
 msgstr "自動（依地點）"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:784
+#: contents/ui/config/tabs/ConfigMiscTab.qml:833
 msgid "Automatic uses Pirate Weather's location-specific scale where available; other providers use US AQI globally, European CAQI in Europe, or Canadian AQHI in Canada."
 msgstr ""
 
@@ -795,7 +916,7 @@ msgstr "自動偵測位置"
 msgid "Available"
 msgstr "可用"
 
-#: contents/ui/config/configNotifications.qml:108 contents/ui/main.qml:2139
+#: contents/ui/config/configNotifications.qml:108 contents/ui/main.qml:2161
 msgid "Avalanche"
 msgstr "雪崩"
 
@@ -807,13 +928,13 @@ msgstr "平均"
 msgid "Avoid strenuous outdoor activities."
 msgstr "避免從事劇烈戶外活動。"
 
-#: contents/ui/config/configGeneral.qml:628
+#: contents/ui/config/configGeneral.qml:632
 msgid "BBC Weather (free)"
 msgstr "BBC Weather（免費）"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:104
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:486
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:284
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:292
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:318
 #: contents/ui/config/subpages/ConfigPanelSubPage.qml:84
 #: contents/ui/config/subpages/ConfigTooltipSubPage.qml:83
@@ -845,31 +966,47 @@ msgstr "徽章位置："
 msgid "Badge spacing:"
 msgstr "徽章間距："
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:483
+#: contents/ui/config/tabs/ConfigRadarTab.qml:545
 msgid "Balanced (10 to 20 fps)"
 msgstr "平衡（10 至 20 fps）"
+
+#: contents/ui/components/WeatherMapView.qml:2119
+msgid "Basic radar map: WebGL is not available"
+msgstr ""
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:76
 msgid "Basque"
 msgstr "巴斯克語"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:701
-#: contents/ui/DetailsView.qml:1911 contents/ui/main.qml:1988
+#: contents/ui/DetailsView.qml:2002 contents/ui/main.qml:2010
 msgid "Birch"
 msgstr "白樺"
 
-#: contents/ui/components/WeatherMapView.qml:928
+#: contents/ui/components/WeatherMapView.qml:992
 msgctxt "color"
 msgid "Black"
 msgstr "黑色"
 
-#: contents/ui/components/WeatherMapView.qml:928
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:277
+msgid "Black and White"
+msgstr "黑白"
+
+#: contents/ui/main.qml:3486
+msgid "Blowing dust or sand"
+msgstr ""
+
+#: contents/ui/main.qml:3502
+msgid "Blowing snow"
+msgstr ""
+
+#: contents/ui/components/WeatherMapView.qml:992
 msgctxt "color"
 msgid "Blue"
 msgstr "藍色"
 
-#: contents/ui/components/WeatherMapView.qml:657
-#: contents/ui/config/tabs/ConfigRadarTab.qml:86
+#: contents/ui/components/WeatherMapView.qml:721
+#: contents/ui/config/tabs/ConfigRadarTab.qml:93
 msgid "Blue-red"
 msgstr "藍紅"
 
@@ -881,7 +1018,7 @@ msgstr "面板下方模糊"
 msgid "Bosnian"
 msgstr "波士尼亞語"
 
-#: contents/ui/config/configAppearance.qml:1196
+#: contents/ui/config/configAppearance.qml:1229
 #: contents/ui/config/subpages/ConfigPanelSubPage.qml:532
 #: contents/ui/config/subpages/ConfigTooltipSubPage.qml:522
 msgid "Both  07:17 / 18:03"
@@ -907,12 +1044,16 @@ msgstr "左下"
 msgid "Bottom Right"
 msgstr "右下"
 
-#: contents/ui/config/configAppearance.qml:992
-#: contents/ui/config/configAppearance.qml:1144
-#: contents/ui/config/configAppearance.qml:1262
-#: contents/ui/config/configAppearance.qml:1305
-#: contents/ui/config/configAppearance.qml:1430
-#: contents/ui/config/configAppearance.qml:1473
+#: contents/ui/config/tabs/ConfigRadarTab.qml:779
+msgid "British Columbia roads (DriveBC)"
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:1025
+#: contents/ui/config/configAppearance.qml:1177
+#: contents/ui/config/configAppearance.qml:1295
+#: contents/ui/config/configAppearance.qml:1338
+#: contents/ui/config/configAppearance.qml:1463
+#: contents/ui/config/configAppearance.qml:1506
 #: contents/ui/config/configNotifications.qml:492
 msgid "Browse…"
 msgstr "瀏覽⋯"
@@ -927,7 +1068,7 @@ msgstr "實心圓點  •"
 msgid "Button guide"
 msgstr "按鈕說明"
 
-#: contents/ui/DetailsView.qml:2286
+#: contents/ui/DetailsView.qml:2377
 msgid "Bz (Magnetic Field)"
 msgstr "Bz（磁場）"
 
@@ -939,9 +1080,17 @@ msgstr "CAQI"
 msgid "CO"
 msgstr "CO"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:833
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1704
 msgid "Cache cleared."
 msgstr "快取已清除。"
+
+#: contents/ui/DetailsView.qml:1642
+msgid "Calculated from the sea-level pressure for your altitude (%1 m)."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:780
+msgid "California roads (Caltrans)"
+msgstr ""
 
 #: contents/ui/DetailsView.qml:622
 msgid "Calm"
@@ -951,13 +1100,14 @@ msgstr "無風"
 msgid "Canadian AQHI"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:725
-#: contents/ui/config/tabs/ConfigMiscTab.qml:769
+#: contents/ui/config/tabs/ConfigMiscTab.qml:774
+#: contents/ui/config/tabs/ConfigMiscTab.qml:818
 msgid "Canadian AQHI (1-10+)"
 msgstr "加拿大 AQHI（1-10+）"
 
+#: contents/ui/components/WeatherMapView.qml:1353
 #: contents/ui/config/configAppearance.qml:513
-#: contents/ui/config/configAppearance.qml:1041
+#: contents/ui/config/configAppearance.qml:1074
 #: contents/ui/config/configLocation.qml:1498
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:89
 #: contents/ui/config/subpages/ConfigPanelSubPage.qml:68
@@ -969,7 +1119,7 @@ msgstr "取消"
 msgid "Cancel rename"
 msgstr "取消重新命名"
 
-#: contents/ui/DetailsView.qml:1845
+#: contents/ui/DetailsView.qml:1936
 msgid "Carbon Monoxide (CO)"
 msgstr "一氧化碳（CO）"
 
@@ -993,7 +1143,7 @@ msgstr "加泰隆尼亞語"
 msgid "Celestial bodies"
 msgstr "天體"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:574
+#: contents/ui/config/tabs/ConfigMiscTab.qml:623
 msgid "Celsius (°C)"
 msgstr "攝氏（°C）"
 
@@ -1002,11 +1152,11 @@ msgstr "攝氏（°C）"
 msgid "Chance of precip."
 msgstr "降水機率"
 
-#: contents/ui/ForecastView.qml:1892
+#: contents/ui/ForecastView.qml:1895
 msgid "Chance of precipitation"
 msgstr "降水機率"
 
-#: contents/ui/DetailsView.qml:1580
+#: contents/ui/DetailsView.qml:1661
 msgid "Change over the last 3 hours, worked out from the readings the widget has collected. The open ring on the dial marks the pressure 3 hours ago."
 msgstr "過去 3 小時的變化，根據小工具收集的讀數計算。錶盤上的空心圓環標示 3 小時前的氣壓。"
 
@@ -1030,18 +1180,18 @@ msgstr "變更已暫存，點擊主套用按鈕以儲存。"
 msgid "Change…"
 msgstr "變更⋯"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:242
+#: contents/ui/config/tabs/ConfigRadarTab.qml:249
 msgid "Check Status"
 msgstr "檢查狀態"
 
-#: contents/ui/config/configGeneral.qml:352
+#: contents/ui/config/configGeneral.qml:356
 #: contents/ui/config/configLocation.qml:488
 msgid "Checking location availability…"
 msgstr "正在檢查位置可用性⋯"
 
-#: contents/ui/config/configGeneral.qml:300
-#: contents/ui/config/tabs/ConfigRadarTab.qml:242
-#: contents/ui/config/tabs/ConfigRadarTab.qml:820
+#: contents/ui/config/configGeneral.qml:304
+#: contents/ui/config/tabs/ConfigRadarTab.qml:249
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1691
 msgid "Checking…"
 msgstr "檢查中⋯"
 
@@ -1097,7 +1247,7 @@ msgstr "選擇圖表顏色"
 msgid "Choose the day"
 msgstr "選擇日期"
 
-#: contents/ui/config/configAppearance.qml:1888
+#: contents/ui/config/configAppearance.qml:1924
 msgid "City / location name"
 msgstr "城市/地點名稱"
 
@@ -1105,12 +1255,12 @@ msgstr "城市/地點名稱"
 msgid "City names"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:686
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1558
 msgid "Clean style"
 msgstr "簡潔樣式"
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:365
-#: contents/ui/DetailsView.qml:2997
+#: contents/ui/DetailsView.qml:3088
 msgid "Clear"
 msgstr "晴"
 
@@ -1122,21 +1272,21 @@ msgstr "晴（白天）"
 msgid "Clear (night)"
 msgstr "晴（夜晚）"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:824
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1695
 msgid "Clear Cache"
 msgstr "清除快取"
 
-#: contents/ui/main.qml:3405
+#: contents/ui/main.qml:3472
 msgid "Clear night"
 msgstr "晴夜"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:50
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:616
-#: contents/ui/main.qml:3405
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:618
+#: contents/ui/main.qml:3472
 msgid "Clear sky"
 msgstr "晴空"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:833
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1704
 msgid "Clearing…"
 msgstr "正在清除⋯"
 
@@ -1149,7 +1299,7 @@ msgstr "點擊"
 msgid "Click \"Test across providers\" to check if the coordinates are serviceable by each supported weather provider. Providers requiring an API key that is not configured will be skipped."
 msgstr "點擊「測試所有供應商」以檢查該座標是否受各支援天氣供應商服務。未設定 API 金鑰的供應商將被略過。"
 
-#: contents/ui/ForecastView.qml:1033
+#: contents/ui/ForecastView.qml:1036
 msgid "Click a day to show its hourly forecast. Double-click the graph to zoom in"
 msgstr "點擊某天可顯示其逐時預報。連點兩下圖表可放大"
 
@@ -1166,13 +1316,18 @@ msgstr "點擊地圖以選擇位置"
 msgid "Click to configure a location"
 msgstr "點擊以設定位置"
 
-#: contents/ui/ForecastView.qml:1604
+#: contents/ui/ForecastView.qml:1607
 msgid "Click to hide the hourly forecast"
 msgstr "點擊以隱藏逐時預報"
 
-#: contents/ui/ForecastView.qml:1604
+#: contents/ui/ForecastView.qml:1607
 msgid "Click to show the hourly forecast"
 msgstr "點擊以顯示逐時預報"
+
+#: contents/ui/components/weathermap/TimeBar.qml:433
+msgctxt "@info:tooltip closes the large webcam picture"
+msgid "Close"
+msgstr ""
 
 #: contents/ui/components/weathermap/LayerPanel.qml:535
 #: contents/ui/components/weathermap/LayerPanel.qml:975
@@ -1186,12 +1341,12 @@ msgstr "雲量"
 msgid "Clouds"
 msgstr "雲層"
 
-#: contents/ui/components/WeatherMapView.qml:1297
+#: contents/ui/components/WeatherMapView.qml:1374
 msgctxt "@label cloud cover at the map pointer"
 msgid "Clouds: %1"
 msgstr "雲量：%1"
 
-#: contents/ui/config/configNotifications.qml:100 contents/ui/main.qml:2131
+#: contents/ui/config/configNotifications.qml:100 contents/ui/main.qml:2153
 msgid "Coastal event"
 msgstr "沿海事件"
 
@@ -1261,18 +1416,22 @@ msgstr "精簡"
 msgid "Compass in forecast:"
 msgstr "預報中顯示指南針："
 
+#: contents/ui/config/tabs/ConfigRadarTab.qml:390
+msgid "Compatibility:"
+msgstr ""
+
 #: contents/ui/config/tabs/ConfigPanelTab.qml:218
 #: contents/ui/config/tabs/ConfigPanelTab.qml:243
 msgid "Compressed"
 msgstr "緊湊"
 
-#: contents/ui/config/configAppearance.qml:1837
-#: contents/ui/config/configAppearance.qml:2098 contents/ui/DetailsView.qml:829
+#: contents/ui/config/configAppearance.qml:1873
+#: contents/ui/config/configAppearance.qml:2134 contents/ui/DetailsView.qml:837
 #: contents/ui/SimpleView.qml:496
 msgid "Condition"
 msgstr "天氣狀況"
 
-#: contents/ui/config/configAppearance.qml:887
+#: contents/ui/config/configAppearance.qml:920
 msgid "Condition Icons"
 msgstr "天氣狀況圖示"
 
@@ -1284,7 +1443,7 @@ msgstr "天氣狀況："
 msgid "Configure display mode options"
 msgstr "設定顯示模式選項"
 
-#: contents/ui/config/configAppearance.qml:1083
+#: contents/ui/config/configAppearance.qml:1116
 msgid "Configure icon - %1"
 msgstr "設定圖示 — %1"
 
@@ -1318,15 +1477,16 @@ msgstr "確認重新命名"
 msgid "Confirm your location"
 msgstr "確認您的位置"
 
-#: contents/ui/components/WeatherMapView.qml:1274
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:317
+#: contents/ui/components/WeatherMapView.qml:1338
 msgid "Connection failed"
 msgstr "連線失敗"
 
-#: contents/ui/config/configGeneral.qml:611
+#: contents/ui/config/configGeneral.qml:615
 msgid "Connection failed (HTTP %1)."
 msgstr "連線失敗（HTTP %1）。"
 
-#: contents/ui/config/configGeneral.qml:604
+#: contents/ui/config/configGeneral.qml:608
 msgid "Connection successful! %1 key is valid."
 msgstr "連線成功！%1 金鑰有效。"
 
@@ -1342,7 +1502,7 @@ msgstr "涼爽"
 msgid "Coordinates"
 msgstr "座標"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:1089
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1960
 #: contents/ui/config/tabs/TempPaletteDialog.qml:191
 msgid "Copy color"
 msgstr "複製顏色"
@@ -1375,18 +1535,18 @@ msgstr "Ctrl + 連點兩下"
 msgid "Ctrl held over the map"
 msgstr "在地圖上按住 Ctrl"
 
-#: contents/ui/config/configAppearance.qml:1958
-#: contents/ui/config/configAppearance.qml:2081
-#: contents/ui/config/configAppearance.qml:2204
+#: contents/ui/config/configAppearance.qml:1994
+#: contents/ui/config/configAppearance.qml:2117
+#: contents/ui/config/configAppearance.qml:2240
 msgid "Current date and/or time"
 msgstr "目前日期及/或時間"
 
-#: contents/ui/config/configAppearance.qml:1895
+#: contents/ui/config/configAppearance.qml:1931
 msgid "Current moon phase"
 msgstr "目前月相"
 
-#: contents/ui/config/configAppearance.qml:1845
-#: contents/ui/config/configAppearance.qml:2092
+#: contents/ui/config/configAppearance.qml:1881
+#: contents/ui/config/configAppearance.qml:2128
 msgid "Current temperature"
 msgstr "目前溫度"
 
@@ -1394,7 +1554,7 @@ msgstr "目前溫度"
 msgid "Custom"
 msgstr "自訂"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:505
+#: contents/ui/config/tabs/ConfigMiscTab.qml:554
 msgid "Custom (set each unit manually)"
 msgstr "自訂（手動設定各單位）"
 
@@ -1402,7 +1562,7 @@ msgstr "自訂（手動設定各單位）"
 msgid "Custom Moon"
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:915
+#: contents/ui/config/configAppearance.qml:948
 msgid "Custom per-condition icons"
 msgstr "依天氣狀況自訂圖示"
 
@@ -1410,8 +1570,8 @@ msgstr "依天氣狀況自訂圖示"
 msgid "Custom range…"
 msgstr "自訂範圍⋯"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:281
-#: contents/ui/config/tabs/ConfigMiscTab.qml:365
+#: contents/ui/config/tabs/ConfigMiscTab.qml:330
+#: contents/ui/config/tabs/ConfigMiscTab.qml:414
 #: contents/ui/config/tabs/ConfigPanelTab.qml:427
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1035
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1178
@@ -1419,6 +1579,7 @@ msgstr "自訂範圍⋯"
 msgid "Custom…"
 msgstr "自訂⋯"
 
+#: contents/ui/components/MapBackgroundChoicesLegacy.qml:46
 #: contents/ui/components/MapBackgroundChoices.qml:48
 msgid "CyclOSM (cycling)"
 msgstr "CyclOSM（自行車）"
@@ -1443,6 +1604,7 @@ msgstr "每日版面配置："
 msgid "Dark Sky-compatible API with US alerts. API key required below."
 msgstr "相容 Dark Sky 的 API，含美國天氣警報，請在下方填入 API 金鑰。"
 
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:523
 #: contents/ui/components/weathermap/LayerPanel.qml:719
 msgid "Dark map"
 msgstr "深色地圖"
@@ -1463,9 +1625,9 @@ msgstr "可查詢 %1 至昨天的資料。"
 msgid "Date"
 msgstr "日期"
 
-#: contents/ui/config/configAppearance.qml:1957
-#: contents/ui/config/configAppearance.qml:2080
-#: contents/ui/config/configAppearance.qml:2203 contents/ui/DetailsView.qml:838
+#: contents/ui/config/configAppearance.qml:1993
+#: contents/ui/config/configAppearance.qml:2116
+#: contents/ui/config/configAppearance.qml:2239 contents/ui/DetailsView.qml:846
 #: contents/ui/SimpleView.qml:497
 msgid "Date / Time"
 msgstr "日期/時間"
@@ -1474,7 +1636,7 @@ msgstr "日期/時間"
 msgid "Date / Time options"
 msgstr "日期/時間選項"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:234
+#: contents/ui/config/tabs/ConfigMiscTab.qml:283
 msgid "Date and Time"
 msgstr "日期與時間"
 
@@ -1487,7 +1649,7 @@ msgstr "日期與時間"
 msgid "Date and time formats are set in Misc → Date and Time."
 msgstr "日期與時間格式可在「其他 → 日期與時間」中設定。"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:239
+#: contents/ui/config/tabs/ConfigMiscTab.qml:288
 msgid "Date format:"
 msgstr "日期格式："
 
@@ -1495,19 +1657,23 @@ msgstr "日期格式："
 msgid "Date/Time:"
 msgstr "日期/時間："
 
-#: contents/ui/DetailsView.qml:3680
+#: contents/ui/DetailsView.qml:3771
 msgid "Dawn approaching - "
 msgstr "黎明將至 — "
 
-#: contents/ui/DetailsView.qml:3660
+#: contents/ui/DetailsView.qml:3751
 msgid "Day"
 msgstr "白天"
 
-#: contents/ui/components/WeatherMapView.qml:1276
+#: contents/ui/components/WeatherMapView.qml:1340
 msgid "Day and night"
 msgstr "晝夜"
 
-#: contents/ui/DetailsView.qml:3688
+#: contents/ui/config/tabs/ConfigRadarTab.qml:426
+msgid "Day, Night and Globe"
+msgstr ""
+
+#: contents/ui/DetailsView.qml:3779
 msgid "Daylight over"
 msgstr "日照結束"
 
@@ -1515,11 +1681,11 @@ msgstr "日照結束"
 msgid "Days"
 msgstr "日期清單"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:794
+#: contents/ui/config/tabs/ConfigMiscTab.qml:843
 msgid "Debug"
 msgstr "除錯"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:798
+#: contents/ui/config/tabs/ConfigMiscTab.qml:847
 msgid "Debug mode:"
 msgstr "除錯模式："
 
@@ -1527,10 +1693,10 @@ msgstr "除錯模式："
 msgid "Deep"
 msgstr "深"
 
-#: contents/ui/components/WeatherMapView.qml:654
+#: contents/ui/components/WeatherMapView.qml:718
 #: contents/ui/config/tabs/ConfigPanelTab.qml:650
 #: contents/ui/config/tabs/ConfigPanelTab.qml:773
-#: contents/ui/config/tabs/ConfigRadarTab.qml:521
+#: contents/ui/config/tabs/ConfigRadarTab.qml:583
 msgid "Default"
 msgstr "預設"
 
@@ -1538,7 +1704,11 @@ msgstr "預設"
 msgid "Default (built-in siren)"
 msgstr "預設（內建警報聲）"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:1123
+#: contents/ui/config/tabs/ConfigMiscTab.qml:238
+msgid "Default air pressure level:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1994
 msgid "Default colors and limits"
 msgstr "預設顏色與級距"
 
@@ -1554,12 +1724,12 @@ msgstr "預設順序"
 msgid "Default tab:"
 msgstr "預設頁籤："
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:547
-#: contents/ui/config/tabs/ConfigRadarTab.qml:618
+#: contents/ui/config/tabs/ConfigRadarTab.qml:609
+#: contents/ui/config/tabs/ConfigRadarTab.qml:687
 msgid "Delete"
 msgstr "刪除"
 
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:630
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:638
 msgid "Dense drizzle"
 msgstr "濃毛雨"
 
@@ -1567,12 +1737,12 @@ msgstr "濃毛雨"
 msgid "Density"
 msgstr "密度"
 
-#: contents/ui/DetailsView.qml:2619 contents/ui/DetailsView.qml:2621
+#: contents/ui/DetailsView.qml:2710 contents/ui/DetailsView.qml:2712
 #: contents/ui/SimpleView.qml:215 contents/ui/SimpleView.qml:217
 msgid "Description"
 msgstr "說明"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:812
+#: contents/ui/config/tabs/ConfigMiscTab.qml:861
 msgid "Detailed log output is on"
 msgstr "已開啟詳細記錄輸出"
 
@@ -1597,7 +1767,7 @@ msgstr "詳細資訊項目："
 msgid "Details layout:"
 msgstr "詳細資訊版面配置："
 
-#: contents/ui/main.qml:1015
+#: contents/ui/main.qml:1034
 msgid "Detect / change location"
 msgstr "偵測/變更位置"
 
@@ -1613,7 +1783,7 @@ msgstr "偵測位置"
 msgid "Detecting…"
 msgstr "偵測中⋯"
 
-#: contents/ui/config/configAppearance.qml:2003 contents/ui/DetailsView.qml:826
+#: contents/ui/config/configAppearance.qml:2039 contents/ui/DetailsView.qml:834
 #: contents/ui/SimpleView.qml:486
 msgid "Dew Point"
 msgstr "露點"
@@ -1622,11 +1792,11 @@ msgstr "露點"
 #: contents/ui/components/weathermap/LayerPanel.qml:536
 #: contents/ui/components/weathermap/LayerPanel.qml:1047
 #: contents/ui/components/weathermap/LoadBox.qml:37
-#: contents/ui/components/WeatherMapView.qml:1303
+#: contents/ui/components/WeatherMapView.qml:1380
 msgid "Dew point"
 msgstr "露點"
 
-#: contents/ui/config/configAppearance.qml:2004
+#: contents/ui/config/configAppearance.qml:2040
 msgid "Dew point temperature"
 msgstr "露點溫度"
 
@@ -1657,7 +1827,7 @@ msgstr "已停用"
 msgid "Discard"
 msgstr "捨棄"
 
-#: contents/ui/main.qml:1176
+#: contents/ui/main.qml:1195
 msgid "Dismiss"
 msgstr "關閉"
 
@@ -1665,8 +1835,8 @@ msgstr "關閉"
 msgid "Display"
 msgstr "顯示"
 
-#: contents/ui/config/configAppearance.qml:1181
-#: contents/ui/config/configAppearance.qml:1337
+#: contents/ui/config/configAppearance.qml:1214
+#: contents/ui/config/configAppearance.qml:1370
 #: contents/ui/config/tabs/ConfigPanelTab.qml:124
 #: contents/ui/config/tabs/ConfigPanelTab.qml:161
 msgid "Display mode:"
@@ -1676,9 +1846,13 @@ msgstr "顯示模式："
 msgid "Displaying °C and °F together"
 msgstr "同時顯示 °C 與 °F"
 
-#: contents/ui/config/configAppearance.qml:1930
-#: contents/ui/config/configAppearance.qml:2053
-#: contents/ui/config/configAppearance.qml:2176
+#: contents/ui/main.qml:3494
+msgid "Distant precipitation"
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:1966
+#: contents/ui/config/configAppearance.qml:2089
+#: contents/ui/config/configAppearance.qml:2212
 msgid "Dominant pollen type and index"
 msgstr "主要花粉類型及指數"
 
@@ -1695,7 +1869,7 @@ msgstr "連點兩下：雷達時間範圍"
 msgid "Double-click: satellite range"
 msgstr "連點兩下：衛星時間範圍"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:175
+#: contents/ui/config/tabs/ConfigRadarTab.qml:182
 msgid "Download the forecast layers in the background"
 msgstr "在背景下載預報圖層"
 
@@ -1716,8 +1890,12 @@ msgstr "拖曳以重新排列顯示的項目"
 msgid "Drag to reorder the graphs, or use the edit button to change a color"
 msgstr "拖曳以重新排列圖表，或使用編輯按鈕變更顏色"
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:60
-#: contents/ui/main.qml:3419
+#: contents/ui/main.qml:3500
+msgid "Drifting snow"
+msgstr ""
+
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:66
+#: contents/ui/main.qml:3512
 msgid "Drizzle"
 msgstr "毛雨"
 
@@ -1725,7 +1903,7 @@ msgstr "毛雨"
 msgid "Dry"
 msgstr "乾燥"
 
-#: contents/ui/components/WeatherMapView.qml:1296
+#: contents/ui/components/WeatherMapView.qml:1373
 msgctxt "@label no precipitation at that place"
 msgid "Dry"
 msgstr "無降水"
@@ -1735,21 +1913,29 @@ msgid "Dual temperature"
 msgstr "雙溫度"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:116
-#: contents/ui/components/WeatherMapView.qml:906
-#: contents/ui/components/WeatherMapView.qml:1304
+#: contents/ui/components/WeatherMapView.qml:970
+#: contents/ui/components/WeatherMapView.qml:1381
 msgid "Dust"
 msgstr "沙塵"
+
+#: contents/ui/main.qml:3484
+msgid "Dust haze"
+msgstr ""
+
+#: contents/ui/main.qml:3488
+msgid "Dust or sandstorm"
+msgstr ""
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:70
 msgid "Dutch"
 msgstr "荷蘭語"
 
-#: contents/ui/components/WeatherMapView.qml:1283
+#: contents/ui/components/WeatherMapView.qml:1360
 #: contents/ui/HistoryView.qml:191
 msgid "E"
 msgstr "東"
 
-#: contents/ui/main.qml:2526
+#: contents/ui/main.qml:2548
 msgctxt "Alert severity"
 msgid "EXTREME"
 msgstr "極端"
@@ -1762,11 +1948,11 @@ msgstr "每個 QWeather 專案都有獨特的 API 主機位址，請至 console.
 msgid "Each alert is shown only once, without Dismiss and Postpone buttons."
 msgstr "每則警報僅顯示一次，且不含「關閉」與「延後」按鈕。"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:947
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1818
 msgid "Each level must go higher than the one before."
 msgstr "每個級距都必須高於前一個。"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:185
+#: contents/ui/config/tabs/ConfigRadarTab.qml:192
 msgid "Each new forecast run is downloaded as it comes out, so the map opens without waiting. Useful on a slow connection; it downloads even if you never open the map, so leave it off on a metered one."
 msgstr "每次有新的預報模型結果發布就會立即下載，讓地圖開啟時不必等待。適合網路較慢時使用；即使您從未開啟地圖也會下載，因此使用計量付費網路時請保持關閉。"
 
@@ -1778,13 +1964,17 @@ msgstr "每種通知類型可獨立啟用，並可個別設定每日觸發時間
 msgid "Each temperature must be higher than the one before."
 msgstr "每個溫度都必須高於前一個。"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:479
+#: contents/ui/config/tabs/ConfigRadarTab.qml:541
 msgid "Economy (8 to 10 fps)"
 msgstr "省電（8 至 10 fps）"
 
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:497
 msgid "Edit Saved Location"
 msgstr "編輯已儲存的地點"
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1029
+msgid "Edit a webcam"
+msgstr ""
 
 #: contents/ui/config/configLocation.qml:1991
 msgid "Edit location details"
@@ -1794,20 +1984,24 @@ msgstr "編輯地點詳細資訊"
 msgid "Edit temperature palette"
 msgstr "編輯溫度調色盤"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:958
+#: contents/ui/config/tabs/ConfigRadarTab.qml:965
+msgid "Edit this webcam"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1829
 msgid "Edit wind palette"
 msgstr "編輯風速調色盤"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:541
-#: contents/ui/config/tabs/ConfigRadarTab.qml:604
+#: contents/ui/config/tabs/ConfigRadarTab.qml:603
+#: contents/ui/config/tabs/ConfigRadarTab.qml:673
 msgid "Edit…"
 msgstr "編輯⋯"
 
-#: contents/ui/DetailsView.qml:2624 contents/ui/SimpleView.qml:220
+#: contents/ui/DetailsView.qml:2715 contents/ui/SimpleView.qml:220
 msgid "Effective"
 msgstr "生效時間"
 
-#: contents/ui/RadarView.qml:269
+#: contents/ui/RadarView.qml:321
 msgid "Embedded radar paused"
 msgstr "內嵌雷達已暫停"
 
@@ -1845,7 +2039,8 @@ msgid "Enabled"
 msgstr "已啟用"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:159
-#: contents/ui/components/weathermap/TimeBar.qml:206
+#: contents/ui/components/weathermap/TimeBar.qml:223
+#: contents/ui/components/weathermap/TimeBar.qml:302
 msgctxt "@info keyboard key"
 msgid "End"
 msgstr "End"
@@ -1854,7 +2049,12 @@ msgstr "End"
 msgid "End date"
 msgstr "結束日期"
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:406
+#: contents/ui/components/WeatherMapView.qml:1352
+msgctxt "@info:tooltip on a webcam's picture"
+msgid "Enlarge"
+msgstr ""
+
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:414
 msgid "Enter Location"
 msgstr "輸入位置"
 
@@ -1918,16 +2118,20 @@ msgstr "錯誤（代碼 %1）"
 msgid "Esc"
 msgstr "Esc"
 
+#: contents/ui/config/tabs/ConfigRadarTab.qml:793
+msgid "Europe"
+msgstr ""
+
 #: contents/ui/js/airQuality.js:163
 msgid "European CAQI"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:713
-#: contents/ui/config/tabs/ConfigMiscTab.qml:765
+#: contents/ui/config/tabs/ConfigMiscTab.qml:762
+#: contents/ui/config/tabs/ConfigMiscTab.qml:814
 msgid "European CAQI (0-100+)"
 msgstr "歐洲 CAQI（0-100+）"
 
-#: contents/ui/DetailsView.qml:3682
+#: contents/ui/DetailsView.qml:3773
 msgid "Evening - "
 msgstr "傍晚 — "
 
@@ -1960,13 +2164,13 @@ msgstr "擴展小工具以填滿面板空間"
 msgid "Expanded cards height:"
 msgstr "展開卡片高度："
 
-#: contents/ui/DetailsView.qml:2626 contents/ui/SimpleView.qml:222
+#: contents/ui/DetailsView.qml:2717 contents/ui/SimpleView.qml:222
 msgid "Expires"
 msgstr "到期"
 
 #: contents/ui/DetailsView.qml:592 contents/ui/js/airQuality.js:122
 #: contents/ui/js/spaceWeather.js:173 contents/ui/js/spaceWeather.js:187
-#: contents/ui/main.qml:1940
+#: contents/ui/main.qml:1962
 msgid "Extreme"
 msgstr "極端"
 
@@ -1986,19 +2190,19 @@ msgstr "極差"
 msgid "FOSS Public Alert Server"
 msgstr "FOSS Public Alert Server"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:578
+#: contents/ui/config/tabs/ConfigMiscTab.qml:627
 msgid "Fahrenheit (°F)"
 msgstr "華氏（°F）"
 
-#: contents/ui/WeatherService.qml:1305
+#: contents/ui/WeatherService.qml:1383
 msgid "Failed to load weather providers"
 msgstr "無法載入天氣資料來源"
 
-#: contents/ui/WeatherService.qml:1290
+#: contents/ui/WeatherService.qml:1368
 msgid "Failed: %1"
 msgstr "失敗：%1"
 
-#: contents/ui/WeatherService.qml:1287
+#: contents/ui/WeatherService.qml:1365
 msgid "Failed: %1 — retrying…"
 msgstr "失敗：%1 — 正在重試⋯"
 
@@ -2022,9 +2226,9 @@ msgstr "緩慢下降"
 msgid "Falling very rapidly"
 msgstr "急遽下降"
 
-#: contents/ui/config/configAppearance.qml:1866
-#: contents/ui/config/configAppearance.qml:1968
-#: contents/ui/config/configAppearance.qml:2105 contents/ui/DetailsView.qml:821
+#: contents/ui/config/configAppearance.qml:1902
+#: contents/ui/config/configAppearance.qml:2004
+#: contents/ui/config/configAppearance.qml:2141 contents/ui/DetailsView.qml:829
 #: contents/ui/SimpleView.qml:483
 msgid "Feels Like"
 msgstr "體感"
@@ -2057,7 +2261,11 @@ msgstr "尋找"
 msgid "Finnish"
 msgstr "芬蘭語"
 
-#: contents/ui/main.qml:3671
+#: contents/ui/config/tabs/ConfigRadarTab.qml:772
+msgid "Finnish roads (Digitraffic)"
+msgstr ""
+
+#: contents/ui/main.qml:3819
 msgid "First Quarter"
 msgstr "上弦月"
 
@@ -2066,34 +2274,35 @@ msgid "First day of week:"
 msgstr "每週第一天："
 
 #: contents/ui/components/weathermap/HelpPanel.qml:155
-#: contents/ui/components/weathermap/TimeBar.qml:135
+#: contents/ui/components/weathermap/TimeBar.qml:195
+#: contents/ui/components/weathermap/TimeBar.qml:271
 msgid "First picture"
 msgstr "第一張影像"
 
-#: contents/ui/DetailsView.qml:2308
+#: contents/ui/DetailsView.qml:2399
 msgid "Flare Warning"
 msgstr "閃焰警告"
 
 #: contents/ui/config/configAppearance.qml:270
 #: contents/ui/config/tabs/ConfigPanelTab.qml:415
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1429
-#: contents/ui/config/tabs/ConfigRadarTab.qml:703
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1575
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:288
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:611
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:639
 msgid "Flat Color (Bundled)"
 msgstr "純色（內建）"
 
-#: contents/ui/config/configNotifications.qml:116 contents/ui/main.qml:2147
+#: contents/ui/config/configNotifications.qml:116 contents/ui/main.qml:2169
 msgid "Flood"
 msgstr "洪水"
 
 #: contents/ui/config/configAppearance.qml:712
 #: contents/ui/config/configNotifications.qml:88
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:58
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:624
-#: contents/ui/DetailsView.qml:576 contents/ui/main.qml:2119
-#: contents/ui/main.qml:3413
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:64
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:632
+#: contents/ui/DetailsView.qml:576 contents/ui/main.qml:2141
+#: contents/ui/main.qml:3506
 msgid "Fog"
 msgstr "霧"
 
@@ -2122,7 +2331,8 @@ msgstr "字型大小："
 msgid "Footer:"
 msgstr "頁尾："
 
-#: contents/ui/components/WeatherMapView.qml:1266
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:309
+#: contents/ui/components/WeatherMapView.qml:1330
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:732
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:766
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1037
@@ -2143,7 +2353,7 @@ msgstr "預報版面配置："
 msgid "Forecast:"
 msgstr "預報："
 
-#: contents/ui/config/configNotifications.qml:104 contents/ui/main.qml:2135
+#: contents/ui/config/configNotifications.qml:104 contents/ui/main.qml:2157
 msgid "Forest fire"
 msgstr "森林火災"
 
@@ -2154,6 +2364,10 @@ msgstr "格式"
 #: contents/ui/components/weathermap/HelpPanel.qml:73
 msgid "Format and Tiles"
 msgstr "格式與圖磚"
+
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:564
+msgid "Format:"
+msgstr "格式："
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:207
 msgid "Free BBC Weather service (data from the Met Office). No API key needed."
@@ -2171,11 +2385,11 @@ msgstr "免費且開放原始碼，無需 API 金鑰，推薦使用。"
 msgid "Freezing"
 msgstr "嚴寒"
 
-#: contents/ui/components/WeatherMapView.qml:904
-#: contents/ui/components/WeatherMapView.qml:1294
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:62
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:632
-#: contents/ui/main.qml:3425
+#: contents/ui/components/WeatherMapView.qml:968
+#: contents/ui/components/WeatherMapView.qml:1371
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:68
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:640
+#: contents/ui/main.qml:3518
 msgid "Freezing drizzle"
 msgstr "凍毛雨"
 
@@ -2187,11 +2401,11 @@ msgstr "凍毛雨（白天）"
 msgid "Freezing drizzle (night)"
 msgstr "凍毛雨（夜晚）"
 
-#: contents/ui/components/WeatherMapView.qml:904
-#: contents/ui/components/WeatherMapView.qml:1293
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:66
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:640
-#: contents/ui/main.qml:3435
+#: contents/ui/components/WeatherMapView.qml:968
+#: contents/ui/components/WeatherMapView.qml:1370
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:72
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:648
+#: contents/ui/main.qml:3528
 msgid "Freezing rain"
 msgstr "凍雨"
 
@@ -2219,13 +2433,22 @@ msgstr "星期五"
 msgid "Full"
 msgstr "完整"
 
-#: contents/ui/main.qml:3675
+#: contents/ui/main.qml:3823
 msgid "Full Moon"
 msgstr "滿月"
+
+#: contents/ui/components/weathermap/TimeBar.qml:426
+msgctxt "@info:tooltip large webcam picture, shows the map in full screen"
+msgid "Full screen"
+msgstr ""
 
 #: contents/ui/components/weathermap/LayerPanel.qml:499
 msgid "Full screen (F11)"
 msgstr "全螢幕（F11）"
+
+#: contents/ui/main.qml:3498
+msgid "Funnel cloud or tornado"
+msgstr ""
 
 #: contents/ui/config/configLocation.qml:1632
 msgid "GPS / GeoClue2 unavailable (install qt6-qtlocation for best accuracy). Using IP-based detection."
@@ -2254,15 +2477,15 @@ msgid "GeoClue2 unavailable, trying system location…"
 msgstr "GeoClue2 無法使用，嘗試系統位置⋯"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:790
-#: contents/ui/DetailsView.qml:2244
+#: contents/ui/DetailsView.qml:2335
 msgid "Geomagnetic Storm"
 msgstr "地磁風暴"
 
-#: contents/ui/config/configNotifications.qml:771 contents/ui/main.qml:3294
+#: contents/ui/config/configNotifications.qml:771 contents/ui/main.qml:3359
 msgid "Geomagnetic activity"
 msgstr "地磁活動"
 
-#: contents/ui/main.qml:3290
+#: contents/ui/main.qml:3355
 msgid "Geomagnetic activity is expected to be %1 (Kp %2)"
 msgstr "地磁活動預計為 %1（Kp %2）"
 
@@ -2270,16 +2493,16 @@ msgstr "地磁活動預計為 %1（Kp %2）"
 msgid "German"
 msgstr "德語"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:940
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1811
 #: contents/ui/config/tabs/TempPaletteDialog.qml:86
 msgid "Give the palette a name."
 msgstr "請為調色盤命名。"
 
-#: contents/ui/components/WeatherMapView.qml:1275
+#: contents/ui/components/WeatherMapView.qml:1339
 msgid "Globe"
 msgstr "地球儀"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:420
+#: contents/ui/config/tabs/ConfigRadarTab.qml:475
 msgid "Globe glow:"
 msgstr "地球光暈："
 
@@ -2287,7 +2510,7 @@ msgstr "地球光暈："
 msgid "Glow intensity:"
 msgstr "光暈強度："
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:453
+#: contents/ui/config/tabs/ConfigRadarTab.qml:508
 msgid "Glow of the atmosphere around the globe (globe button on the map). Lower it if the day side looks washed out."
 msgstr "地球周圍的大氣光暈（地圖上的地球按鈕）。若日間側看起來過白，請調低此值。"
 
@@ -2308,7 +2531,7 @@ msgid "Graphs style:"
 msgstr "圖表樣式："
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:706
-#: contents/ui/DetailsView.qml:1913 contents/ui/main.qml:1991
+#: contents/ui/DetailsView.qml:2004 contents/ui/main.qml:2013
 msgid "Grass"
 msgstr "禾草"
 
@@ -2316,7 +2539,7 @@ msgstr "禾草"
 msgid "Greek"
 msgstr "希臘語"
 
-#: contents/ui/components/WeatherMapView.qml:928
+#: contents/ui/components/WeatherMapView.qml:992
 msgctxt "color"
 msgid "Green"
 msgstr "綠色"
@@ -2337,6 +2560,10 @@ msgstr "陣風"
 msgid "H and L at the centers, followed from one picture to the next."
 msgstr "高壓 H 與低壓 L 標示於中心位置，並逐張影像追蹤其移動。"
 
+#: contents/ui/main.qml:3568
+msgid "Hail showers"
+msgstr ""
+
 #: contents/ui/components/weathermap/LayerPanel.qml:589
 msgid "Half"
 msgstr "一半"
@@ -2345,11 +2572,17 @@ msgstr "一半"
 msgid "Hazardous"
 msgstr "危害"
 
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:60
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:628
+#: contents/ui/main.qml:3482
+msgid "Haze"
+msgstr ""
+
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1269
 msgid "Header:"
 msgstr "標頭："
 
-#: contents/ui/DetailsView.qml:2616 contents/ui/SimpleView.qml:212
+#: contents/ui/DetailsView.qml:2707 contents/ui/SimpleView.qml:212
 msgid "Headline"
 msgstr "標題"
 
@@ -2367,32 +2600,40 @@ msgstr "緊急狀況健康警告：所有人都更可能受到影響。"
 msgid "Heavy"
 msgstr "大量"
 
-#: contents/ui/main.qml:3421
+#: contents/ui/main.qml:3504
+msgid "Heavy blowing snow"
+msgstr ""
+
+#: contents/ui/main.qml:3514
 msgid "Heavy drizzle"
 msgstr "大毛雨"
 
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:638
-#: contents/ui/main.qml:3431
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:646
+#: contents/ui/main.qml:3524
 msgid "Heavy rain"
 msgstr "大雨"
 
-#: contents/ui/main.qml:3449
+#: contents/ui/main.qml:3552
 msgid "Heavy showers"
 msgstr "大陣雨"
 
-#: contents/ui/main.qml:3441
+#: contents/ui/main.qml:3538
 msgid "Heavy snow"
 msgstr "大雪"
 
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:658
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:668
 msgid "Heavy snow showers"
 msgstr "大陣雪"
 
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:646
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:654
 msgid "Heavy snowfall"
 msgstr "大降雪"
 
-#: contents/ui/main.qml:3459
+#: contents/ui/main.qml:3572
+msgid "Heavy thunderstorm"
+msgstr ""
+
+#: contents/ui/main.qml:3578
 msgid "Heavy thunderstorm with hail"
 msgstr "夾雹大雷雨"
 
@@ -2419,23 +2660,35 @@ msgstr "在詳細資訊中隱藏"
 msgid "Hide prefix icon"
 msgstr "隱藏前綴圖示"
 
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1400
+msgid "Hide the lists"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1400
+msgid "Hide the places"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:867
+msgid "Hide the sources"
+msgstr ""
+
 #: contents/ui/DetailsView.qml:596 contents/ui/DetailsView.qml:721
 #: contents/ui/js/airQuality.js:149 contents/ui/js/pollen.js:45
 #: contents/ui/js/spaceWeather.js:188 contents/ui/js/spaceWeather.js:200
-#: contents/ui/main.qml:1937 contents/ui/main.qml:1979
+#: contents/ui/main.qml:1959 contents/ui/main.qml:2001
 msgid "High"
 msgstr "高"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:98
-#: contents/ui/components/WeatherMapView.qml:905
-#: contents/ui/components/WeatherMapView.qml:1299
+#: contents/ui/components/WeatherMapView.qml:969
+#: contents/ui/components/WeatherMapView.qml:1376
 msgctxt "@item cloud level"
 msgid "High"
 msgstr "高"
 
 #: contents/ui/components/HistoryChartGraphs.qml:104
 #: contents/ui/components/HistoryChartKQC.qml:77
-#: contents/ui/ForecastView.qml:1097 contents/ui/SimpleView.qml:901
+#: contents/ui/ForecastView.qml:1100 contents/ui/SimpleView.qml:903
 msgctxt "@label chart legend"
 msgid "High"
 msgstr "高"
@@ -2457,9 +2710,13 @@ msgstr "高風險"
 msgid "High precision forecast provider. API key required below."
 msgstr "高精度天氣預報供應商，請在下方填入 API 金鑰。"
 
-#: contents/ui/config/configNotifications.qml:92 contents/ui/main.qml:2123
+#: contents/ui/config/configNotifications.qml:92 contents/ui/main.qml:2145
 msgid "High temperature"
 msgstr "高溫"
+
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:642
+msgid "Highlight snow and wintry precipitation with a distinct color"
+msgstr "以不同顏色標示降雪及冬季降水"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:107
 #: contents/ui/components/weathermap/LayerPanel.qml:1032
@@ -2486,7 +2743,8 @@ msgid "History:"
 msgstr "歷史："
 
 #: contents/ui/components/weathermap/HelpPanel.qml:155
-#: contents/ui/components/weathermap/TimeBar.qml:135
+#: contents/ui/components/weathermap/TimeBar.qml:195
+#: contents/ui/components/weathermap/TimeBar.qml:271
 msgctxt "@info keyboard key"
 msgid "Home"
 msgstr "Home"
@@ -2497,6 +2755,10 @@ msgstr "Home / End"
 
 #: contents/ui/js/airQuality.js:166
 msgid "Hong Kong AQHI"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:781
+msgid "Hong Kong roads (Transport Department)"
 msgstr ""
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:210
@@ -2511,7 +2773,7 @@ msgstr "炎熱"
 msgid "Hourly Forecast Settings"
 msgstr "逐時預報設定"
 
-#: contents/ui/ForecastView.qml:1659
+#: contents/ui/ForecastView.qml:1662
 msgid "Hourly forecast for %1"
 msgstr "%1 的逐時預報"
 
@@ -2523,7 +2785,7 @@ msgstr "逐時圖表順序："
 msgid "Hourly layout:"
 msgstr "逐時版面："
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:413
+#: contents/ui/config/tabs/ConfigRadarTab.qml:468
 msgid "How dark the deep night is on the radar map when day and night are shown (button on the map)."
 msgstr "顯示晝夜時（地圖上的按鈕），雷達地圖上深夜區域的暗度。"
 
@@ -2543,6 +2805,7 @@ msgstr "列捲動以顯示下一個項目的頻率"
 msgid "How to read the weather maps"
 msgstr "如何判讀天氣地圖"
 
+#: contents/ui/components/MapBackgroundChoicesLegacy.qml:45
 #: contents/ui/components/MapBackgroundChoices.qml:46
 msgid "Humanitarian (HOT)"
 msgstr "Humanitarian (HOT)"
@@ -2552,10 +2815,10 @@ msgid "Humid"
 msgstr "潮濕"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:109
-#: contents/ui/components/WeatherMapView.qml:1302
-#: contents/ui/config/configAppearance.qml:1873
-#: contents/ui/config/configAppearance.qml:1975
-#: contents/ui/config/configAppearance.qml:2119 contents/ui/DetailsView.qml:822
+#: contents/ui/components/WeatherMapView.qml:1379
+#: contents/ui/config/configAppearance.qml:1909
+#: contents/ui/config/configAppearance.qml:2011
+#: contents/ui/config/configAppearance.qml:2155 contents/ui/DetailsView.qml:830
 #: contents/ui/HistoryView.qml:303 contents/ui/HistoryView.qml:345
 #: contents/ui/SimpleView.qml:484
 msgid "Humidity"
@@ -2569,6 +2832,10 @@ msgstr "濕度："
 msgid "Hungarian"
 msgstr "匈牙利語"
 
+#: contents/ui/config/tabs/ConfigRadarTab.qml:776
+msgid "Hungarian roads (Útinform)"
+msgstr ""
+
 #: contents/ui/DetailsView.qml:646
 msgid "Hurricane"
 msgstr "颶風"
@@ -2577,10 +2844,29 @@ msgstr "颶風"
 msgid "IP geolocation"
 msgstr "IP 地理定位"
 
-#: contents/ui/components/WeatherMapView.qml:904
-#: contents/ui/components/WeatherMapView.qml:1295
+#: contents/ui/main.qml:3542
+msgid "Ice crystals"
+msgstr ""
+
+#: contents/ui/components/WeatherMapView.qml:968
+#: contents/ui/components/WeatherMapView.qml:1372
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:78
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:658
+#: contents/ui/main.qml:3546
 msgid "Ice pellets"
 msgstr "冰珠"
+
+#: contents/ui/config/configAppearance.qml:784
+msgid "Ice pellets (day)"
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:789
+msgid "Ice pellets (night)"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:777
+msgid "Icelandic roads (Vegagerðin)"
+msgstr ""
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:265
 msgid "Icon and temperature"
@@ -2602,7 +2888,7 @@ msgstr "僅顯示圖示"
 msgid "Icon size:"
 msgstr "圖示大小："
 
-#: contents/ui/config/configAppearance.qml:904
+#: contents/ui/config/configAppearance.qml:937
 msgid "Icon source:"
 msgstr "圖示來源："
 
@@ -2612,7 +2898,7 @@ msgstr "圖示來源："
 msgid "Icon theme:"
 msgstr "圖示主題："
 
-#: contents/ui/config/configAppearance.qml:1122
+#: contents/ui/config/configAppearance.qml:1155
 msgid "Icon:"
 msgstr "圖示："
 
@@ -2633,7 +2919,7 @@ msgstr "若資訊正確，請套用；否則請手動選擇您的位置。"
 msgid "If you have just registered a new OpenWeatherMap API key, it might take up to 2 hours for it to become active. Please try again later if it doesn't work immediately."
 msgstr "若您剛申請了新的 OpenWeatherMap API 金鑰，可能需要最多 2 小時才會生效。若立即使用無效，請稍後再試。"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:497
+#: contents/ui/config/tabs/ConfigMiscTab.qml:546
 msgid "Imperial (°F, mph, inHg, in)"
 msgstr "英制（°F、mph、inHg、in）"
 
@@ -2641,12 +2927,16 @@ msgstr "英制（°F、mph、inHg、in）"
 msgid "In a vertical panel, long item labels may be truncated. Consider using \"Simple\" mode, increasing the panel width, or reducing the font size."
 msgstr "在垂直面板中，較長的項目標籤可能被截斷。建議改用「簡易」模式、增加面板寬度或縮小字型大小。"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:804
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1675
 msgctxt "the cache size in force until Plasma restarts"
 msgid "In force until then: %1."
 msgstr "Plasma 重新啟動前仍使用：%1。"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:678
+#: contents/ui/config/tabs/ConfigRadarTab.qml:421
+msgid "In this mode the map has the radar, satellite, wind, storm cell and alert layers of version 1.8.x. The forecast layers, the globe and the other settings of the newer map are not available, so their settings are hidden."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:727
 msgid ""
 "Individual dropdowns are editable only in Custom mode.\n"
 "Other presets set units automatically."
@@ -2654,7 +2944,7 @@ msgstr ""
 "各下拉選單只能在「自訂」模式下個別編輯。\n"
 "其他預設模式會自動設定單位。"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:556
+#: contents/ui/config/tabs/ConfigMiscTab.qml:605
 msgid "Individual units"
 msgstr "個別單位"
 
@@ -2678,7 +2968,7 @@ msgstr ""
 "\n"
 "您仍可搜尋位置或手動輸入座標。自動偵測將改用 IP 備援繼續運作，但精確度可能較低，且不會隨移動即時更新。"
 
-#: contents/ui/RadarView.qml:360
+#: contents/ui/RadarView.qml:412
 msgid ""
 "Install it for your distribution:\n"
 "- Fedora / RHEL: qt6-qtwebengine\n"
@@ -2690,7 +2980,7 @@ msgstr ""
 "- openSUSE / Arch: qt6-webengine\n"
 "- Debian / Kubuntu / KDE Neon: qml6-module-qtwebengine"
 
-#: contents/ui/DetailsView.qml:2628 contents/ui/SimpleView.qml:224
+#: contents/ui/DetailsView.qml:2719 contents/ui/SimpleView.qml:224
 msgid "Instruction"
 msgstr "說明"
 
@@ -2706,7 +2996,7 @@ msgstr "間隔："
 msgid "Invalid API key (HTTP %1)"
 msgstr "API 金鑰無效（HTTP %1）"
 
-#: contents/ui/config/configGeneral.qml:608
+#: contents/ui/config/configGeneral.qml:612
 msgid "Invalid API key. Please check and try again."
 msgstr "API 金鑰無效，請確認後重試。"
 
@@ -2714,12 +3004,12 @@ msgstr "API 金鑰無效，請確認後重試。"
 msgid "Invalid response"
 msgstr "無效的回應"
 
-#: contents/ui/config/configGeneral.qml:466
-#: contents/ui/config/configGeneral.qml:595
+#: contents/ui/config/configGeneral.qml:470
+#: contents/ui/config/configGeneral.qml:599
 msgid "Invalid response from AEMET."
 msgstr "AEMET 回應無效。"
 
-#: contents/ui/config/configGeneral.qml:582
+#: contents/ui/config/configGeneral.qml:586
 msgid "Invalid response from QWeather."
 msgstr "QWeather 回應無效。"
 
@@ -2735,7 +3025,7 @@ msgstr "愛爾蘭語"
 #: contents/ui/components/weathermap/LayerPanel.qml:536
 #: contents/ui/components/weathermap/LayerPanel.qml:996
 #: contents/ui/components/weathermap/LoadBox.qml:37
-#: contents/ui/components/WeatherMapView.qml:1277
+#: contents/ui/components/WeatherMapView.qml:1354
 msgid "Isobars"
 msgstr "等壓線"
 
@@ -2761,7 +3051,7 @@ msgstr "項目順序："
 
 #: contents/ui/config/configAppearance.qml:276
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1441
-#: contents/ui/config/tabs/ConfigRadarTab.qml:703
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1575
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:603
 msgid "KDE Icon Theme"
 msgstr "KDE 圖示主題"
@@ -2780,11 +3070,11 @@ msgstr "KDE 圖示主題（彩色）"
 msgid "KDE Icon Theme (Symbolic)"
 msgstr "KDE 圖示主題（符號）"
 
-#: contents/ui/RadarView.qml:279
+#: contents/ui/RadarView.qml:331
 msgid "KDE Plasma was started with MangoHud injected into it. The overlay can crash the whole desktop shell when the web-based radar starts, so the radar was not loaded."
 msgstr "KDE Plasma 啟動時被注入了 MangoHud。網頁式雷達啟動時，此疊加層可能導致整個桌面 shell 當掉，因此未載入雷達。"
 
-#: contents/ui/config/configAppearance.qml:910
+#: contents/ui/config/configAppearance.qml:943
 msgid "KDE System Icons (automatic, follows weather code)"
 msgstr "KDE 系統圖示（自動，依天氣代碼）"
 
@@ -2824,16 +3114,16 @@ msgstr "按鍵"
 msgid "Kinds shown"
 msgstr "顯示的類型"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:619
+#: contents/ui/config/tabs/ConfigMiscTab.qml:668
 msgid "Knots (kn)"
 msgstr "節（kn）"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:795
-#: contents/ui/DetailsView.qml:2253
+#: contents/ui/DetailsView.qml:2344
 msgid "Kp Index"
 msgstr "Kp 指數"
 
-#: contents/ui/ForecastView.qml:694 contents/ui/SimpleView.qml:784
+#: contents/ui/ForecastView.qml:697 contents/ui/SimpleView.qml:786
 msgid "Kp index (G scale)"
 msgstr "Kp 指數（G 等級）"
 
@@ -2848,7 +3138,7 @@ msgstr "Kp 指數/G"
 msgid "Large"
 msgstr "較大"
 
-#: contents/ui/components/WeatherMapView.qml:926
+#: contents/ui/components/WeatherMapView.qml:990
 msgctxt "text size"
 msgid "Large"
 msgstr "大"
@@ -2865,7 +3155,7 @@ msgstr "過去 7 天"
 msgid "Last 90 days"
 msgstr "過去 90 天"
 
-#: contents/ui/main.qml:3679
+#: contents/ui/main.qml:3827
 msgid "Last Quarter"
 msgstr "下弦月"
 
@@ -2874,7 +3164,8 @@ msgid "Last month"
 msgstr "上個月"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:159
-#: contents/ui/components/weathermap/TimeBar.qml:206
+#: contents/ui/components/weathermap/TimeBar.qml:223
+#: contents/ui/components/weathermap/TimeBar.qml:302
 msgid "Last picture"
 msgstr "最後一張影像"
 
@@ -2882,13 +3173,17 @@ msgstr "最後一張影像"
 msgid "Lat:"
 msgstr "緯度："
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:361
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:369
 msgid "Lat: %1°"
 msgstr "緯度：%1°"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:361
 msgid "Latitude"
 msgstr "緯度"
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1075
+msgid "Latitude, longitude:"
+msgstr ""
 
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:543
 msgid "Latitude:"
@@ -2908,11 +3203,16 @@ msgstr "版面配置"
 msgid "Layout type:"
 msgstr "版面類型："
 
+#: contents/ui/components/weathermap/TimeBar.qml:426
+msgctxt "@info:tooltip large webcam picture"
+msgid "Leave full screen"
+msgstr ""
+
 #: contents/ui/components/weathermap/LayerPanel.qml:499
 msgid "Leave full screen (F11 or Esc)"
 msgstr "離開全螢幕（F11 或 Esc）"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:373
+#: contents/ui/config/tabs/ConfigRadarTab.qml:380
 msgid "Leave this empty to use the public server. Set it to your own address if you run a self-hosted LibreWXR instance."
 msgstr "留空以使用公用伺服器。若您自行架設 LibreWXR 執行個體，請填入其位址。"
 
@@ -2921,11 +3221,11 @@ msgid "Levels shown"
 msgstr "顯示的雲層"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:300
-#: contents/ui/config/tabs/ConfigRadarTab.qml:315
+#: contents/ui/config/tabs/ConfigRadarTab.qml:322
 msgid "LibreWXR"
 msgstr "LibreWXR"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:347
+#: contents/ui/config/tabs/ConfigRadarTab.qml:354
 msgid "LibreWXR server:"
 msgstr "LibreWXR 伺服器："
 
@@ -2943,20 +3243,24 @@ msgstr "軟風"
 msgid "Light breeze"
 msgstr "輕風"
 
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:626
-#: contents/ui/main.qml:3417
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:634
+#: contents/ui/main.qml:3510
 msgid "Light drizzle"
 msgstr "輕毛雨"
 
-#: contents/ui/main.qml:3423
+#: contents/ui/main.qml:3516
 msgid "Light freezing drizzle"
 msgstr "輕凍毛雨"
 
-#: contents/ui/main.qml:3433
+#: contents/ui/main.qml:3526
 msgid "Light freezing rain"
 msgstr "輕凍雨"
 
-#: contents/ui/main.qml:3427
+#: contents/ui/main.qml:3566
+msgid "Light hail showers"
+msgstr ""
+
+#: contents/ui/main.qml:3520
 msgid "Light rain"
 msgstr "小雨"
 
@@ -2968,11 +3272,19 @@ msgstr "小雨/毛雨（白天）"
 msgid "Light rain / Drizzle (night)"
 msgstr "小雨/毛雨（夜晚）"
 
-#: contents/ui/main.qml:3445
+#: contents/ui/main.qml:3530
+msgid "Light rain and snow"
+msgstr ""
+
+#: contents/ui/main.qml:3554
+msgid "Light rain and snow showers"
+msgstr ""
+
+#: contents/ui/main.qml:3548
 msgid "Light showers"
 msgstr "小陣雨"
 
-#: contents/ui/main.qml:3437
+#: contents/ui/main.qml:3534
 msgid "Light snow"
 msgstr "小雪"
 
@@ -2984,7 +3296,11 @@ msgstr "小雪（白天）"
 msgid "Light snow (night)"
 msgstr "小雪（夜晚）"
 
-#: contents/ui/main.qml:3451
+#: contents/ui/main.qml:3562
+msgid "Light snow pellet showers"
+msgstr ""
+
+#: contents/ui/main.qml:3558
 msgid "Light snow showers"
 msgstr "小陣雪"
 
@@ -2992,6 +3308,10 @@ msgstr "小陣雪"
 #: contents/ui/components/weathermap/RadarMenu.qml:195
 msgid "Lightning"
 msgstr "閃電"
+
+#: contents/ui/main.qml:3492
+msgid "Lightning, no thunder"
+msgstr ""
 
 #: contents/ui/components/weathermap/HelpPanel.qml:103
 #: contents/ui/components/weathermap/LayerPanel.qml:999
@@ -3006,31 +3326,41 @@ msgstr "行數："
 msgid "List"
 msgstr "清單"
 
-#: contents/ui/RadarView.qml:301
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1534
+msgid "Lists of your own, in the format of the widget's list (JSON, gzipped or not). They stay on your computer. <a href='%1'>How to make one</a>"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:778
+msgid "Lithuanian roads (eismoinfo)"
+msgstr ""
+
+#: contents/ui/RadarView.qml:353
 msgid "Load embedded radar anyway"
 msgstr "仍要載入內嵌雷達"
 
-#: contents/ui/DetailsView.qml:1088
+#: contents/ui/DetailsView.qml:1096
 msgid "Loading details…"
 msgstr "載入詳細資訊中⋯"
 
-#: contents/ui/ForecastView.qml:943
+#: contents/ui/ForecastView.qml:946
 msgid "Loading forecast…"
 msgstr "載入預報中⋯"
 
-#: contents/ui/components/WeatherMapView.qml:1269
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:312
+#: contents/ui/components/WeatherMapView.qml:1333
 msgid "Loading frames"
 msgstr "載入影格中"
 
-#: contents/ui/components/WeatherMapView.qml:1268
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:311
+#: contents/ui/components/WeatherMapView.qml:1332
 msgid "Loading frame…"
 msgstr "載入影格中⋯"
 
-#: contents/ui/ForecastView.qml:1704
+#: contents/ui/ForecastView.qml:1707
 msgid "Loading hourly data…"
 msgstr "載入逐時資料中⋯"
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:541
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:549
 msgid "Loading locations…"
 msgstr "載入位置中⋯"
 
@@ -3038,11 +3368,13 @@ msgstr "載入位置中⋯"
 msgid "Loading of the layers"
 msgstr "圖層載入狀態"
 
-#: contents/ui/RadarView.qml:235
+#: contents/ui/RadarView.qml:287
 msgid "Loading radar…"
 msgstr "載入雷達中⋯"
 
-#: contents/ui/components/WeatherMapView.qml:1267
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:310
+#: contents/ui/components/weathermap/TimeBar.qml:366
+#: contents/ui/components/WeatherMapView.qml:1331
 msgid "Loading…"
 msgstr "載入中⋯"
 
@@ -3050,12 +3382,12 @@ msgstr "載入中⋯"
 msgid "Location"
 msgstr "位置"
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:516
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:524
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:97
 msgid "Location '%1' is already in your saved list. You can apply the selected location, but it will not be saved again."
 msgstr "「%1」已在您的儲存清單中，您可套用此位置，但不會重複儲存。"
 
-#: contents/ui/config/configAppearance.qml:1887
+#: contents/ui/config/configAppearance.qml:1923
 msgid "Location Name"
 msgstr "地點名稱"
 
@@ -3068,14 +3400,14 @@ msgstr "位置已自動偵測。"
 msgid "Location detection is depending on system configuration and permissions."
 msgstr "位置偵測取決於系統設定與權限。"
 
-#: contents/ui/config/configGeneral.qml:473
-#: contents/ui/config/configGeneral.qml:482
+#: contents/ui/config/configGeneral.qml:477
+#: contents/ui/config/configGeneral.qml:486
 #: contents/ui/config/configLocation.qml:545
 msgid "Location is available on %1."
 msgstr "位置在 %1 上可用。"
 
-#: contents/ui/config/configGeneral.qml:476
-#: contents/ui/config/configGeneral.qml:485
+#: contents/ui/config/configGeneral.qml:480
+#: contents/ui/config/configGeneral.qml:489
 #: contents/ui/config/configLocation.qml:548
 msgid "Location is not available on %1 (HTTP %2). Try a different provider or location."
 msgstr "位置在 %1 上不可用（HTTP %2），請嘗試其他供應商或位置。"
@@ -3094,7 +3426,7 @@ msgstr "地點名稱："
 msgid "Location package notice"
 msgstr "位置套件通知"
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:574
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:582
 msgid "Location search by %1 · Map data © %2"
 msgstr "地點搜尋由 %1 提供 · 地圖資料 © %2"
 
@@ -3102,16 +3434,16 @@ msgstr "地點搜尋由 %1 提供 · 地圖資料 © %2"
 msgid "Location staged. Click the main Apply button to save."
 msgstr "位置已暫存，點擊主套用按鈕以儲存。"
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:342
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:350
 msgid "Location:"
 msgstr "位置："
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:224
-#: contents/ui/config/tabs/ConfigRadarTab.qml:282
+#: contents/ui/config/tabs/ConfigRadarTab.qml:231
+#: contents/ui/config/tabs/ConfigRadarTab.qml:289
 msgid "Log Out Now…"
 msgstr "立即登出⋯"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:827
+#: contents/ui/config/tabs/ConfigMiscTab.qml:876
 msgid ""
 "Logs every API request (address without keys, HTTP status, time taken, size, what came back), the provider fallback chain, caches, timers and how long the widget needs to load everything. Every line starts with [Advanced Weather Widget - <component>].\n"
 "View it with: journalctl --user -f | grep \"Advanced Weather Widget\". \n"
@@ -3125,9 +3457,13 @@ msgstr ""
 msgid "Lon:"
 msgstr "經度："
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:362
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:370
 msgid "Lon: %1°"
 msgstr "經度：%1°"
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:774
+msgid "London roads (TfL)"
+msgstr ""
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:373
 msgid "Longitude"
@@ -3145,31 +3481,31 @@ msgstr "查詢位置中⋯"
 msgid "Loop (L)"
 msgstr "循環（L）"
 
-#: contents/ui/components/weathermap/TimeBar.qml:236
+#: contents/ui/components/weathermap/TimeBar.qml:253
 msgid "Loop: off, stops at the end"
 msgstr "循環：關閉，播放到結尾即停止"
 
-#: contents/ui/components/weathermap/TimeBar.qml:236
+#: contents/ui/components/weathermap/TimeBar.qml:253
 msgid "Loop: on"
 msgstr "循環：開啟"
 
 #: contents/ui/DetailsView.qml:594 contents/ui/DetailsView.qml:719
 #: contents/ui/js/airQuality.js:147 contents/ui/js/pollen.js:43
 #: contents/ui/js/spaceWeather.js:190 contents/ui/js/spaceWeather.js:202
-#: contents/ui/main.qml:1933 contents/ui/main.qml:1975
+#: contents/ui/main.qml:1955 contents/ui/main.qml:1997
 msgid "Low"
 msgstr "低"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:96
-#: contents/ui/components/WeatherMapView.qml:905
-#: contents/ui/components/WeatherMapView.qml:1301
+#: contents/ui/components/WeatherMapView.qml:969
+#: contents/ui/components/WeatherMapView.qml:1378
 msgctxt "@item cloud level"
 msgid "Low"
 msgstr "低"
 
 #: contents/ui/components/HistoryChartGraphs.qml:114
 #: contents/ui/components/HistoryChartKQC.qml:87
-#: contents/ui/ForecastView.qml:1102 contents/ui/SimpleView.qml:906
+#: contents/ui/ForecastView.qml:1105 contents/ui/SimpleView.qml:908
 msgctxt "@label chart legend"
 msgid "Low"
 msgstr "低"
@@ -3183,7 +3519,7 @@ msgstr "最低溫"
 msgid "Low Risk"
 msgstr "低風險"
 
-#: contents/ui/config/configNotifications.qml:96 contents/ui/main.qml:2127
+#: contents/ui/config/configNotifications.qml:96 contents/ui/main.qml:2149
 msgid "Low temperature"
 msgstr "低溫"
 
@@ -3191,17 +3527,17 @@ msgstr "低溫"
 msgid "Luxembourgish"
 msgstr "盧森堡語"
 
-#: contents/ui/main.qml:2539
+#: contents/ui/main.qml:2561
 msgctxt "Alert severity"
 msgid "MINIMAL"
 msgstr "極輕微"
 
-#: contents/ui/main.qml:2535
+#: contents/ui/main.qml:2557
 msgctxt "Alert severity"
 msgid "MINOR"
 msgstr "輕微"
 
-#: contents/ui/main.qml:2532
+#: contents/ui/main.qml:2554
 msgctxt "Alert severity"
 msgid "MODERATE"
 msgstr "中度"
@@ -3223,8 +3559,8 @@ msgid "Main icon style:"
 msgstr "主圖示樣式："
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:52
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:618
-#: contents/ui/main.qml:3407
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:620
+#: contents/ui/main.qml:3474
 msgid "Mainly clear"
 msgstr "大致晴朗"
 
@@ -3257,23 +3593,27 @@ msgstr "馬爾他語"
 msgid "Manual"
 msgstr "手動"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:771
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1639
 msgid "Map Cache"
 msgstr "地圖快取"
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1540
+msgid "Map Display"
+msgstr ""
 
 #: contents/ui/components/RadarWebEngineView.qml:180
 msgid "Map background"
 msgstr "地圖底圖"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:676
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1548
 msgid "Map controls:"
 msgstr "地圖控制項："
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:693
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1565
 msgid "Map icon theme:"
 msgstr "地圖圖示主題："
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:798
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1669
 msgid "Map tiles already seen stay on disk, so they are not downloaded a second time. A new size applies the next time Plasma starts."
 msgstr "已看過的地圖圖磚會保留在磁碟上，不會重複下載。新的大小會在下次啟動 Plasma 時生效。"
 
@@ -3285,7 +3625,7 @@ msgstr "海洋與天氣資料供應商，請在下方填入 API 金鑰。"
 msgid "Marks under the line"
 msgstr "時間軸下方的標記"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:775
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1646
 msgid "Maximum size:"
 msgstr "大小上限："
 
@@ -3299,7 +3639,7 @@ msgstr "平均"
 msgid "Mean temperature"
 msgstr "平均氣溫"
 
-#: contents/ui/components/WeatherMapView.qml:926
+#: contents/ui/components/WeatherMapView.qml:990
 msgctxt "text size"
 msgid "Medium"
 msgstr "中"
@@ -3315,20 +3655,20 @@ msgstr "MeteoAlarm＋NOAA NWS（原生）"
 #: contents/ui/config/configAppearance.qml:274
 #: contents/ui/config/tabs/ConfigPanelTab.qml:423
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1437
-#: contents/ui/config/tabs/ConfigRadarTab.qml:703
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1575
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:296
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:619
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:647
 msgid "Meteocons (Bundled)"
 msgstr "Meteocons（內建）"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:493
+#: contents/ui/config/tabs/ConfigMiscTab.qml:542
 msgid "Metric (°C, km/h, hPa, mm)"
 msgstr "公制（°C、km/h、hPa、mm）"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:97
-#: contents/ui/components/WeatherMapView.qml:905
-#: contents/ui/components/WeatherMapView.qml:1300
+#: contents/ui/components/WeatherMapView.qml:969
+#: contents/ui/components/WeatherMapView.qml:1377
 msgctxt "@item cloud level"
 msgid "Mid"
 msgstr "中層"
@@ -3349,7 +3689,7 @@ msgstr "最小高度："
 msgid "Minimum width:"
 msgstr "最小寬度："
 
-#: contents/ui/DetailsView.qml:2308
+#: contents/ui/DetailsView.qml:2399
 msgid "Minor"
 msgstr "輕微"
 
@@ -3357,9 +3697,15 @@ msgstr "輕微"
 msgid "Minor geomagnetic storm."
 msgstr "輕度地磁風暴。"
 
-#: contents/ui/config/configAppearance.qml:2517
+#: contents/ui/config/configAppearance.qml:2553
 msgid "Misc"
 msgstr "其他"
+
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:62
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:630
+#: contents/ui/main.qml:3490
+msgid "Mist"
+msgstr ""
 
 #: contents/ui/components/RadarWebEngineView.qml:889
 msgid "Mod"
@@ -3373,8 +3719,8 @@ msgstr "模式："
 #: contents/ui/DetailsView.qml:580 contents/ui/js/airQuality.js:119
 #: contents/ui/js/airQuality.js:130 contents/ui/js/airQuality.js:148
 #: contents/ui/js/pollen.js:44 contents/ui/js/spaceWeather.js:189
-#: contents/ui/js/spaceWeather.js:201 contents/ui/main.qml:1935
-#: contents/ui/main.qml:1977
+#: contents/ui/js/spaceWeather.js:201 contents/ui/main.qml:1957
+#: contents/ui/main.qml:1999
 msgid "Moderate"
 msgstr "中度"
 
@@ -3386,7 +3732,7 @@ msgstr "中度風險"
 msgid "Moderate breeze"
 msgstr "和風"
 
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:628
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:636
 msgid "Moderate drizzle"
 msgstr "中等毛雨"
 
@@ -3394,15 +3740,15 @@ msgstr "中等毛雨"
 msgid "Moderate geomagnetic storm."
 msgstr "中度地磁風暴。"
 
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:636
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:644
 msgid "Moderate rain"
 msgstr "中雨"
 
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:652
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:662
 msgid "Moderate rain showers"
 msgstr "中等陣雨"
 
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:644
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:652
 msgid "Moderate snowfall"
 msgstr "中等降雪"
 
@@ -3410,11 +3756,11 @@ msgstr "中等降雪"
 msgid "Monday"
 msgstr "星期一"
 
-#: contents/ui/DetailsView.qml:828
+#: contents/ui/DetailsView.qml:836
 msgid "Moon"
 msgstr "月亮"
 
-#: contents/ui/config/configAppearance.qml:1894
+#: contents/ui/config/configAppearance.qml:1930
 msgid "Moon Phase"
 msgstr "月相"
 
@@ -3426,8 +3772,8 @@ msgstr ""
 msgid "Moon mode:"
 msgstr "月亮模式："
 
-#: contents/ui/config/configAppearance.qml:2017
-#: contents/ui/config/configAppearance.qml:2140
+#: contents/ui/config/configAppearance.qml:2053
+#: contents/ui/config/configAppearance.qml:2176
 msgid "Moon phase and moonrise/moonset"
 msgstr "月相與月出/月落"
 
@@ -3436,7 +3782,7 @@ msgstr "月相與月出/月落"
 msgid "Moon phase mode:"
 msgstr "月相模式："
 
-#: contents/ui/config/configAppearance.qml:1360
+#: contents/ui/config/configAppearance.qml:1393
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:531
 #: contents/ui/config/subpages/ConfigPanelSubPage.qml:580
 #: contents/ui/config/subpages/ConfigTooltipSubPage.qml:574
@@ -3449,8 +3795,8 @@ msgstr "僅顯示月相"
 msgid "Moon phase options"
 msgstr "月相選項"
 
-#: contents/ui/config/configAppearance.qml:2018
-#: contents/ui/config/configAppearance.qml:2141
+#: contents/ui/config/configAppearance.qml:2054
+#: contents/ui/config/configAppearance.qml:2177
 msgid "Moon phase, moonrise & moonset"
 msgstr "月相、月出及月落"
 
@@ -3463,30 +3809,30 @@ msgstr ""
 msgid "Moon:"
 msgstr "月亮："
 
-#: contents/ui/DetailsView.qml:3897 contents/ui/DetailsView.qml:3902
-#: contents/ui/DetailsView.qml:4220 contents/ui/DetailsView.qml:4225
+#: contents/ui/DetailsView.qml:3988 contents/ui/DetailsView.qml:3993
+#: contents/ui/DetailsView.qml:4311 contents/ui/DetailsView.qml:4316
 msgid "Moonrise"
 msgstr "月出"
 
-#: contents/ui/config/configAppearance.qml:1364
+#: contents/ui/config/configAppearance.qml:1397
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:535
 #: contents/ui/config/subpages/ConfigPanelSubPage.qml:584
 #: contents/ui/config/subpages/ConfigTooltipSubPage.qml:578
 msgid "Moonrise & moonset only"
 msgstr "僅顯示月出與月落"
 
-#: contents/ui/config/configAppearance.qml:1411
+#: contents/ui/config/configAppearance.qml:1444
 msgid "Moonrise icon:"
 msgstr "月出圖示："
 
-#: contents/ui/config/configAppearance.qml:1368
+#: contents/ui/config/configAppearance.qml:1401
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:539
 #: contents/ui/config/subpages/ConfigPanelSubPage.qml:592
 #: contents/ui/config/subpages/ConfigTooltipSubPage.qml:586
 msgid "Moonrise only"
 msgstr "僅顯示月出"
 
-#: contents/ui/DetailsView.qml:3895 contents/ui/DetailsView.qml:4218
+#: contents/ui/DetailsView.qml:3986 contents/ui/DetailsView.qml:4309
 msgid "Moonrise/Moonset"
 msgstr "月出/月落"
 
@@ -3496,16 +3842,16 @@ msgstr "月出/月落"
 msgid "Moonrise:"
 msgstr "月出："
 
-#: contents/ui/DetailsView.qml:3899 contents/ui/DetailsView.qml:3902
-#: contents/ui/DetailsView.qml:4222 contents/ui/DetailsView.qml:4225
+#: contents/ui/DetailsView.qml:3990 contents/ui/DetailsView.qml:3993
+#: contents/ui/DetailsView.qml:4313 contents/ui/DetailsView.qml:4316
 msgid "Moonset"
 msgstr "月落"
 
-#: contents/ui/config/configAppearance.qml:1454
+#: contents/ui/config/configAppearance.qml:1487
 msgid "Moonset icon:"
 msgstr "月落圖示："
 
-#: contents/ui/config/configAppearance.qml:1372
+#: contents/ui/config/configAppearance.qml:1405
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:543
 #: contents/ui/config/subpages/ConfigPanelSubPage.qml:596
 #: contents/ui/config/subpages/ConfigTooltipSubPage.qml:590
@@ -3518,7 +3864,7 @@ msgstr "僅顯示月落"
 msgid "Moonset:"
 msgstr "月落："
 
-#: contents/ui/main.qml:2944
+#: contents/ui/main.qml:3006
 msgid "Morning"
 msgstr "上午"
 
@@ -3532,7 +3878,7 @@ msgid "Mouse wheel"
 msgstr "滑鼠滾輪"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:711
-#: contents/ui/DetailsView.qml:1915 contents/ui/main.qml:1994
+#: contents/ui/DetailsView.qml:2006 contents/ui/main.qml:2016
 msgid "Mugwort"
 msgstr "艾草"
 
@@ -3540,32 +3886,36 @@ msgstr "艾草"
 msgid "Multiple lines (tall panel)"
 msgstr "多行（高面板）"
 
-#: contents/ui/components/WeatherMapView.qml:657
-#: contents/ui/config/tabs/ConfigRadarTab.qml:86
+#: contents/ui/components/WeatherMapView.qml:721
+#: contents/ui/config/tabs/ConfigRadarTab.qml:93
 msgid "Muted"
 msgstr "柔和"
 
-#: contents/ui/components/WeatherMapView.qml:1281
+#: contents/ui/config/tabs/ConfigRadarTab.qml:916
+msgid "My webcams:"
+msgstr ""
+
+#: contents/ui/components/WeatherMapView.qml:1358
 #: contents/ui/HistoryView.qml:191
 msgid "N"
 msgstr "北"
 
-#: contents/ui/ForecastView.qml:2606 contents/ui/ForecastView.qml:3294
-#: contents/ui/main.qml:1829 contents/ui/main.qml:1862
-#: contents/ui/main.qml:1877 contents/ui/main.qml:1887
-#: contents/ui/main.qml:1897 contents/ui/main.qml:1928
-#: contents/ui/main.qml:2021
+#: contents/ui/ForecastView.qml:2609 contents/ui/ForecastView.qml:3297
+#: contents/ui/main.qml:1848 contents/ui/main.qml:1883
+#: contents/ui/main.qml:1899 contents/ui/main.qml:1909
+#: contents/ui/main.qml:1919 contents/ui/main.qml:1950
+#: contents/ui/main.qml:2043
 msgid "N/A"
 msgstr "N/A"
 
-#: contents/ui/components/WeatherMapView.qml:1282
+#: contents/ui/components/WeatherMapView.qml:1359
 #: contents/ui/HistoryView.qml:191
 msgid "NE"
 msgstr "東北"
 
-#: contents/ui/config/configAppearance.qml:1937
-#: contents/ui/config/configAppearance.qml:2060
-#: contents/ui/config/configAppearance.qml:2183
+#: contents/ui/config/configAppearance.qml:1973
+#: contents/ui/config/configAppearance.qml:2096
+#: contents/ui/config/configAppearance.qml:2219
 msgid "NOAA Kp index and geomagnetic activity"
 msgstr "NOAA Kp 指數與地磁活動"
 
@@ -3573,10 +3923,19 @@ msgstr "NOAA Kp 指數與地磁活動"
 msgid "NO₂"
 msgstr "NO₂"
 
-#: contents/ui/components/WeatherMapView.qml:1288
+#: contents/ui/components/WeatherMapView.qml:1365
 #: contents/ui/HistoryView.qml:191
 msgid "NW"
 msgstr "西北"
+
+#: contents/ui/components/WeatherMapView.qml:1348
+msgctxt "@info:placeholder"
+msgid "Name"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1059
+msgid "Name:"
+msgstr ""
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:209
 msgid "Native language of the alert (Default)"
@@ -3602,7 +3961,7 @@ msgstr "負間距會讓面板項目比原本的間隔更靠近，可能導致圖
 msgid "Network error"
 msgstr "網路錯誤"
 
-#: contents/ui/main.qml:3667
+#: contents/ui/main.qml:3815
 msgid "New Moon"
 msgstr "新月"
 
@@ -3610,12 +3969,12 @@ msgstr "新月"
 msgid "New temperature palette"
 msgstr "新增溫度調色盤"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:958
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1829
 msgid "New wind palette"
 msgstr "新增風速調色盤"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:536
-#: contents/ui/config/tabs/ConfigRadarTab.qml:594
+#: contents/ui/config/tabs/ConfigRadarTab.qml:598
+#: contents/ui/config/tabs/ConfigRadarTab.qml:663
 msgid "New…"
 msgstr "新增⋯"
 
@@ -3627,11 +3986,16 @@ msgstr "下一天"
 msgid "Next period"
 msgstr "下一段期間"
 
-#: contents/ui/DetailsView.qml:3657
+#: contents/ui/components/weathermap/TimeBar.qml:294
+msgctxt "@info:tooltip large webcam picture, goes on one picture in time"
+msgid "Next picture"
+msgstr ""
+
+#: contents/ui/DetailsView.qml:3748
 msgid "Night"
 msgstr "夜晚"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:380
+#: contents/ui/config/tabs/ConfigRadarTab.qml:435
 msgid "Night darkness:"
 msgstr "夜間暗度："
 
@@ -3643,7 +4007,7 @@ msgstr "夜間燈光"
 msgid "Night lights density"
 msgstr "夜間燈光密度"
 
-#: contents/ui/DetailsView.qml:1839
+#: contents/ui/DetailsView.qml:1930
 msgid "Nitrogen Dioxide (NO₂)"
 msgstr "二氧化氮（NO₂）"
 
@@ -3651,11 +4015,16 @@ msgstr "二氧化氮（NO₂）"
 msgid "No"
 msgstr "否"
 
-#: contents/ui/DetailsView.qml:2975
+#: contents/ui/DetailsView.qml:3066
 msgid "No active alerts"
 msgstr "目前無有效警報"
 
-#: contents/ui/components/WeatherMapView.qml:1270
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1248
+msgid "No country"
+msgstr ""
+
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:313
+#: contents/ui/components/WeatherMapView.qml:1334
 msgid "No data"
 msgstr "無資料"
 
@@ -3667,11 +4036,11 @@ msgstr "此期間尚無資料。最近幾天的資料最多可能需要約五天
 msgid "No data yet"
 msgstr "尚無資料"
 
-#: contents/ui/DetailsView.qml:1088
+#: contents/ui/DetailsView.qml:1096
 msgid "No details data"
 msgstr "無詳細資訊資料"
 
-#: contents/ui/ForecastView.qml:943
+#: contents/ui/ForecastView.qml:946
 msgid "No forecast data"
 msgstr "無預報資料"
 
@@ -3679,12 +4048,12 @@ msgstr "無預報資料"
 msgid "No geomagnetic storm activity."
 msgstr "無地磁風暴活動。"
 
-#: contents/ui/ForecastView.qml:2555 contents/ui/ForecastView.qml:2559
-#: contents/ui/ForecastView.qml:3268 contents/ui/ForecastView.qml:3272
+#: contents/ui/ForecastView.qml:2558 contents/ui/ForecastView.qml:2562
+#: contents/ui/ForecastView.qml:3271 contents/ui/ForecastView.qml:3275
 msgid "No info"
 msgstr "無資料"
 
-#: contents/ui/ForecastView.qml:1426
+#: contents/ui/ForecastView.qml:1429
 msgid "No information"
 msgstr "無資料"
 
@@ -3692,11 +4061,22 @@ msgstr "無資料"
 msgid "No location set"
 msgstr "未設定位置"
 
-#: contents/ui/components/WeatherMapView.qml:1271
+#: contents/ui/components/WeatherMapView.qml:1344
+msgctxt "@info the webcam's picture did not load"
+msgid "No picture right now"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1259
+msgid "No places in this list"
+msgstr ""
+
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:314
+#: contents/ui/components/WeatherMapView.qml:1335
 msgid "No radar data"
 msgstr "無雷達資料"
 
-#: contents/ui/components/WeatherMapView.qml:1272
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:315
+#: contents/ui/components/WeatherMapView.qml:1336
 msgid "No satellite data"
 msgstr "無衛星資料"
 
@@ -3708,21 +4088,25 @@ msgstr "尚無儲存的地點，儲存目前位置以便快速切換地點。"
 msgid "No snow"
 msgstr "無積雪"
 
-#: contents/ui/DetailsView.qml:2979
+#: contents/ui/RadarView.qml:220
+msgid "No video drivers found: WebGL is not available on this system. The Weather Maps are shown in the 1.8.x compatibility mode (radar, satellite, wind, storm cells and alerts). Install the drivers of your video card to get the full map."
+msgstr ""
+
+#: contents/ui/DetailsView.qml:3070
 msgid "No warnings in effect"
 msgstr "目前無生效中的警報"
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:541
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:549
 msgid "No weather stations found for '%1'"
 msgstr "未找到「%1」的氣象站"
 
 #: contents/ui/components/RadarWebEngineView.qml:187
 #: contents/ui/components/RadarWebEngineView.qml:889
 #: contents/ui/components/weathermap/LayerPanel.qml:750
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:342
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:350
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1170
 #: contents/ui/DetailsView.qml:586 contents/ui/js/spaceWeather.js:203
-#: contents/ui/main.qml:2065 contents/ui/main.qml:2067
+#: contents/ui/main.qml:2087 contents/ui/main.qml:2089
 msgid "None"
 msgstr "無"
 
@@ -3734,15 +4118,20 @@ msgstr "未選取"
 msgid "Normal"
 msgstr "正常"
 
-#: contents/ui/components/WeatherMapView.qml:924
+#: contents/ui/components/WeatherMapView.qml:988
 msgctxt "isobar lines"
 msgid "Normal"
 msgstr "一般"
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:794
+msgid "North America"
+msgstr ""
 
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:374
 msgid "Not available (HTTP %1)"
 msgstr "無法使用（HTTP %1）"
 
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:534
 #: contents/ui/components/weathermap/LayerPanel.qml:727
 msgid "Not available: the selected base map already has a fixed light or dark style."
 msgstr "無法使用：所選底圖本身已固定為淺色或深色樣式。"
@@ -3787,7 +4176,7 @@ msgstr "今日地磁活動預報通知"
 msgid "Notify with tomorrow's forecast"
 msgstr "明日天氣預報通知"
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:392
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:400
 #, javascript-format
 msgid "Now: %1%2"
 msgstr "目前：%1%2"
@@ -3796,9 +4185,13 @@ msgstr "目前：%1%2"
 msgid "Number of item rows visible at once. Resize the panel height in KDE settings to match."
 msgstr "一次可見的項目列數，請在 KDE 設定中調整面板高度以配合。"
 
-#: contents/ui/config/configAppearance.qml:1033
+#: contents/ui/config/configAppearance.qml:1066
 msgid "OK"
 msgstr "確定"
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:798
+msgid "Oceania"
+msgstr ""
 
 #: contents/ui/components/weathermap/LayerPanel.qml:650
 msgctxt "atmosphere rim at 0"
@@ -3810,19 +4203,19 @@ msgctxt "night lights at 0"
 msgid "Off"
 msgstr "關閉"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:812
+#: contents/ui/config/tabs/ConfigMiscTab.qml:861
 msgid "Off (warnings and errors are always logged)"
 msgstr "關閉（警告與錯誤一律會記錄）"
 
-#: contents/ui/config/configGeneral.qml:207
+#: contents/ui/config/configGeneral.qml:211
 msgid "Off - the workaround script has been removed, so it won't load on your next login. This session already started with GPU compositing disabled though, and your system isn't systemd-managed, so there's no way to clear that live - it stays disabled (including anything you open freshly in this session) until you log out and back in."
 msgstr "已關閉──解決方案指令碼已移除，下次登入時不會再載入。不過此工作階段啟動時已停用 GPU 合成，且您的系統並非由 systemd 管理，因此無法即時清除該設定──在登出再登入之前都會維持停用（包括在此工作階段中新開啟的任何程式）。"
 
-#: contents/ui/config/configGeneral.qml:209
+#: contents/ui/config/configGeneral.qml:213
 msgid "Off - the workaround script has been removed, so it won't load on your next login. This session already started with GPU compositing disabled though, so it stays that way (and anything already open, like a terminal, keeps showing the old value) until you log out and back in."
 msgstr "已關閉──解決方案指令碼已移除，下次登入時不會再載入。不過此工作階段啟動時已停用 GPU 合成，因此在登出再登入之前都會維持此狀態（已開啟的程式，例如終端機，也會繼續顯示舊值）。"
 
-#: contents/ui/config/configGeneral.qml:205
+#: contents/ui/config/configGeneral.qml:209
 msgid "Off - the workaround script has been removed, so it won't load on your next login. Your system uses systemd, so anything launched fresh from here on may already reflect the cleared value - but anything already open (like a terminal you still have up) keeps showing the old one regardless, and a full log out and back in is the only guaranteed way to clear it everywhere."
 msgstr "已關閉──解決方案指令碼已移除，下次登入時不會再載入。您的系統使用 systemd，因此之後新啟動的程式可能已套用清除後的值；但已開啟的程式（例如仍開著的終端機）無論如何都會繼續顯示舊值，唯有完整登出再登入才能確保全面清除。"
 
@@ -3835,7 +4228,7 @@ msgid "Official Spanish meteorological agency - Spain locations only! API key re
 msgstr "西班牙官方氣象機構，僅限西班牙地點！請在下方填入 API 金鑰。"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:716
-#: contents/ui/DetailsView.qml:1917 contents/ui/main.qml:1997
+#: contents/ui/DetailsView.qml:2008 contents/ui/main.qml:2019
 msgid "Olive"
 msgstr "橄欖"
 
@@ -3846,6 +4239,11 @@ msgstr "單一精簡圖表；指向某一天即可查看其他所有細節"
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:102
 msgid "One compact graph; point at an hour to see all the other details"
 msgstr "單一精簡圖表；指向某一小時即可查看其他所有細節"
+
+#: contents/ui/components/weathermap/TimeBar.qml:382
+msgctxt "@info:tooltip"
+msgid "One picture a day, the last 30 days"
+msgstr ""
 
 #: contents/ui/components/weathermap/HelpPanel.qml:158
 msgid "One step ahead (→)"
@@ -3873,11 +4271,11 @@ msgid "Open"
 msgstr "展開時"
 
 #: contents/ui/config/configLocation.qml:1203
-#: contents/ui/config/configLocation.qml:1580 contents/ui/RadarView.qml:375
+#: contents/ui/config/configLocation.qml:1580 contents/ui/RadarView.qml:427
 msgid "Open install guide"
 msgstr "開啟安裝指南"
 
-#: contents/ui/RadarView.qml:294 contents/ui/RadarView.qml:382
+#: contents/ui/RadarView.qml:346 contents/ui/RadarView.qml:434
 msgid "Open radar in browser"
 msgstr "在瀏覽器中開啟雷達"
 
@@ -3885,7 +4283,12 @@ msgstr "在瀏覽器中開啟雷達"
 msgid "Open the layer column"
 msgstr "展開圖層欄"
 
-#: contents/ui/config/configGeneral.qml:620
+#: contents/ui/components/WeatherMapView.qml:1345
+msgctxt "@action:button opens the webcam's address in the browser"
+msgid "Open the source"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:624
 msgid "Open-Meteo (recommended, free)"
 msgstr "Open-Meteo（推薦，免費）"
 
@@ -3893,14 +4296,17 @@ msgstr "Open-Meteo（推薦，免費）"
 msgid "Open-Meteo is rate limiting requests. Please try again in a little while."
 msgstr "Open-Meteo 正在限制請求頻率。請稍後再試。"
 
+#: contents/ui/components/MapBackgroundChoicesLegacy.qml:51
 #: contents/ui/components/MapBackgroundChoices.qml:55
 msgid "OpenFreeMap Dark"
 msgstr "OpenFreeMap Dark"
 
+#: contents/ui/components/MapBackgroundChoicesLegacy.qml:50
 #: contents/ui/components/MapBackgroundChoices.qml:54
 msgid "OpenFreeMap Fiord (dark)"
 msgstr "OpenFreeMap Fiord（深色）"
 
+#: contents/ui/components/MapBackgroundChoicesLegacy.qml:49
 #: contents/ui/components/MapBackgroundChoices.qml:52
 msgid "OpenFreeMap Liberty (light)"
 msgstr "OpenFreeMap Liberty（淺色）"
@@ -3909,14 +4315,17 @@ msgstr "OpenFreeMap Liberty（淺色）"
 msgid "OpenFreeMap Liberty with relief"
 msgstr ""
 
+#: contents/ui/components/MapBackgroundChoicesLegacy.qml:48
 #: contents/ui/components/MapBackgroundChoices.qml:51
 msgid "OpenFreeMap Positron (light)"
 msgstr "OpenFreeMap Positron（淺色）"
 
+#: contents/ui/components/MapBackgroundChoicesLegacy.qml:44
 #: contents/ui/components/MapBackgroundChoices.qml:44
 msgid "OpenStreetMap (dark)"
 msgstr "OpenStreetMap（深色）"
 
+#: contents/ui/components/MapBackgroundChoicesLegacy.qml:43
 #: contents/ui/components/MapBackgroundChoices.qml:43
 msgid "OpenStreetMap (standard)"
 msgstr "OpenStreetMap（標準）"
@@ -3925,11 +4334,12 @@ msgstr "OpenStreetMap（標準）"
 msgid "OpenStreetMap Eclipse (dark)"
 msgstr ""
 
+#: contents/ui/components/MapBackgroundChoicesLegacy.qml:47
 #: contents/ui/components/MapBackgroundChoices.qml:49
 msgid "OpenTopoMap (topographic)"
 msgstr "OpenTopoMap（地形）"
 
-#: contents/ui/config/configGeneral.qml:632
+#: contents/ui/config/configGeneral.qml:636
 msgid "OpenWeatherMap (Key Required)"
 msgstr "OpenWeatherMap（需要金鑰）"
 
@@ -3945,6 +4355,11 @@ msgstr "自動展開今日逐時預報（或下一個可用日期）"
 msgid "Oppressive"
 msgstr "悶熱"
 
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1064
+msgid "Optional"
+msgstr ""
+
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:540
 #: contents/ui/components/weathermap/HelpPanel.qml:49
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:365
 #: contents/ui/config/subpages/ConfigPanelSubPage.qml:416
@@ -3959,7 +4374,7 @@ msgstr "選項：點擊右鍵"
 
 #: contents/ui/config/configNotifications.qml:371
 #: contents/ui/config/configNotifications.qml:422
-#: contents/ui/DetailsView.qml:2952
+#: contents/ui/DetailsView.qml:3043
 msgid "Orange"
 msgstr "橙色"
 
@@ -3967,7 +4382,7 @@ msgstr "橙色"
 msgid "Orange dot"
 msgstr "橘色圓點"
 
-#: contents/ui/DetailsView.qml:2960
+#: contents/ui/DetailsView.qml:3051
 msgid "Orange warning"
 msgstr "橙色警報"
 
@@ -3979,12 +4394,16 @@ msgstr "圖層順序"
 
 #: contents/ui/config/configAppearance.qml:706
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:56
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:622
-#: contents/ui/main.qml:3411
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:624
+#: contents/ui/main.qml:3478
 msgid "Overcast"
 msgstr "陰"
 
-#: contents/ui/DetailsView.qml:1841
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:505
+msgid "Overlay detected storm cells on the map"
+msgstr "在地圖上疊加偵測到的對流胞"
+
+#: contents/ui/DetailsView.qml:1932
 msgid "Ozone (O₃)"
 msgstr "臭氧（O₃）"
 
@@ -4004,12 +4423,16 @@ msgstr "PM2.5"
 msgid "Page Up / Page Down (or Ctrl + arrow)"
 msgstr "Page Up / Page Down（或 Ctrl + 方向鍵）"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:984
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1855
 #: contents/ui/config/tabs/TempPaletteDialog.qml:114
 msgid "Palette name"
 msgstr "調色盤名稱"
 
-#: contents/ui/config/configAppearance.qml:2505
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:445
+msgid "Palette:"
+msgstr "色彩配置："
+
+#: contents/ui/config/configAppearance.qml:2541
 #: contents/ui/config/tabs/ConfigMiscTab.qml:218
 msgid "Panel"
 msgstr "面板"
@@ -4050,17 +4473,17 @@ msgstr "面板 › 多行版面 › 主圖示樣式"
 msgid "Panel › Simple layout › Weather icon style"
 msgstr "面板 › 簡易版面 › 天氣圖示樣式"
 
-#: contents/ui/DetailsView.qml:1837
+#: contents/ui/DetailsView.qml:1928
 msgid "Particulate Matter (PM10)"
 msgstr "懸浮微粒（PM10）"
 
-#: contents/ui/DetailsView.qml:1835
+#: contents/ui/DetailsView.qml:1926
 msgid "Particulate Matter (PM2.5)"
 msgstr "細懸浮微粒（PM2.5）"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:54
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:620
-#: contents/ui/main.qml:3409 contents/ui/main.qml:3461
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:622
+#: contents/ui/main.qml:3476 contents/ui/main.qml:3580
 msgid "Partly cloudy"
 msgstr "多雲"
 
@@ -4072,7 +4495,7 @@ msgstr "多雲（白天）"
 msgid "Partly cloudy (night)"
 msgstr "多雲（夜晚）"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:1094
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1965
 #: contents/ui/config/tabs/TempPaletteDialog.qml:196
 msgid "Paste color"
 msgstr "貼上顏色"
@@ -4080,6 +4503,11 @@ msgstr "貼上顏色"
 #: contents/ui/components/RadarWebEngineView.qml:184
 msgid "Pause"
 msgstr "暫停"
+
+#: contents/ui/components/weathermap/TimeBar.qml:287
+msgctxt "@info:tooltip large webcam picture"
+msgid "Pause"
+msgstr ""
 
 #: contents/ui/DetailsView.qml:736
 msgid "Peak %1"
@@ -4089,14 +4517,14 @@ msgstr "峰值 %1"
 msgid "Per alert type:"
 msgstr "依警報類型："
 
-#: contents/ui/config/configAppearance.qml:1348
+#: contents/ui/config/configAppearance.qml:1381
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:519
 #: contents/ui/config/subpages/ConfigPanelSubPage.qml:572
 #: contents/ui/config/subpages/ConfigTooltipSubPage.qml:566
 msgid "Phase + moonrise & moonset"
 msgstr "月相＋月出與月落"
 
-#: contents/ui/config/configAppearance.qml:1352
+#: contents/ui/config/configAppearance.qml:1385
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:523
 #: contents/ui/config/subpages/ConfigPanelSubPage.qml:576
 #: contents/ui/config/subpages/ConfigTooltipSubPage.qml:570
@@ -4107,7 +4535,16 @@ msgstr "月相＋即將月出/月落"
 msgid "Pick an exact spot on the map for a more local forecast, such as your neighborhood block or a specific landmark."
 msgstr "在地圖上選取精確位置以獲得更在地的預報，例如您所在的街區或特定地標。"
 
-#: contents/ui/components/WeatherMapView.qml:1920
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1067
+msgid "Picture or stream:"
+msgstr ""
+
+#: contents/ui/components/WeatherMapView.qml:1349
+msgctxt "@info:placeholder"
+msgid "Picture, stream or page address"
+msgstr ""
+
+#: contents/ui/components/WeatherMapView.qml:2173
 msgid "Pictures loaded / pictures in the range<br>Pictures per second at most, set in the settings of the column"
 msgstr "已載入影像數 / 範圍內影像數<br>每秒最多影像數，可於圖層欄設定中調整"
 
@@ -4119,7 +4556,7 @@ msgstr "每秒影像數"
 msgid "Pipe  |"
 msgstr "直線  |"
 
-#: contents/ui/config/configGeneral.qml:640
+#: contents/ui/config/configGeneral.qml:644
 msgid "Pirate Weather (Key Required)"
 msgstr "Pirate Weather（需要金鑰）"
 
@@ -4127,11 +4564,11 @@ msgstr "Pirate Weather（需要金鑰）"
 msgid "Pirate Weather API Key:"
 msgstr "Pirate Weather API 金鑰："
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:736
+#: contents/ui/config/tabs/ConfigMiscTab.qml:785
 msgid "Pirate Weather returns one native index per request, so each enabled standard needs its own air-quality request. The live endpoint may also need a dev-endpoint fallback. Other providers can return multiple standards together."
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:686
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1558
 msgid "Plasma theme"
 msgstr "Plasma 主題"
 
@@ -4139,11 +4576,16 @@ msgstr "Plasma 主題"
 msgid "Play"
 msgstr "播放"
 
+#: contents/ui/components/weathermap/TimeBar.qml:287
+msgctxt "@info:tooltip large webcam picture, plays the past pictures one after the other"
+msgid "Play"
+msgstr ""
+
 #: contents/ui/components/weathermap/HelpPanel.qml:157
 msgid "Play or pause"
 msgstr "播放或暫停"
 
-#: contents/ui/components/weathermap/TimeBar.qml:191
+#: contents/ui/components/weathermap/TimeBar.qml:210
 msgid "Play or pause (Space)"
 msgstr "播放或暫停（空白鍵）"
 
@@ -4151,18 +4593,18 @@ msgstr "播放或暫停（空白鍵）"
 msgid "Plays a sound alongside the notification for alerts of that severity. A switch greyed out here means that severity is turned off above, so it never notifies - with or without sound. By default only Red and Purple play a sound."
 msgstr "針對該嚴重程度的警報，在通知時一併播放音效。此處呈灰色的開關，表示該嚴重程度已在上方關閉，因此不會發出通知（無論有無音效）。預設僅紅色與紫色會播放音效。"
 
-#: contents/ui/SimpleView.qml:946
+#: contents/ui/SimpleView.qml:948
 msgid "Point at a day to see its details. Double-click the graph, or hold Ctrl and scroll the mouse wheel, to zoom in."
 msgstr "指向某一天即可查看詳細資料。連點兩下圖表，或按住 Ctrl 並捲動滑鼠滾輪，即可放大。"
 
-#: contents/ui/config/configAppearance.qml:1929
-#: contents/ui/config/configAppearance.qml:2052
-#: contents/ui/config/configAppearance.qml:2175 contents/ui/DetailsView.qml:834
+#: contents/ui/config/configAppearance.qml:1965
+#: contents/ui/config/configAppearance.qml:2088
+#: contents/ui/config/configAppearance.qml:2211 contents/ui/DetailsView.qml:842
 #: contents/ui/SimpleView.qml:492
 msgid "Pollen"
 msgstr "花粉"
 
-#: contents/ui/DetailsView.qml:2092
+#: contents/ui/DetailsView.qml:2183
 msgid "Pollen data not available for this location."
 msgstr "此地點無花粉資料。"
 
@@ -4182,7 +4624,7 @@ msgstr "污染物"
 msgid "Poor"
 msgstr "差"
 
-#: contents/ui/main.qml:1185
+#: contents/ui/main.qml:1204
 msgid "Postpone"
 msgstr "延後"
 
@@ -4202,17 +4644,17 @@ msgstr "降水總量："
 #: contents/ui/components/weathermap/HelpPanel.qml:92
 #: contents/ui/components/weathermap/LayerPanel.qml:535
 #: contents/ui/components/weathermap/LoadBox.qml:36
-#: contents/ui/config/configAppearance.qml:1901
-#: contents/ui/config/configAppearance.qml:2024
-#: contents/ui/config/configAppearance.qml:2147 contents/ui/DetailsView.qml:830
+#: contents/ui/config/configAppearance.qml:1937
+#: contents/ui/config/configAppearance.qml:2060
+#: contents/ui/config/configAppearance.qml:2183 contents/ui/DetailsView.qml:838
 #: contents/ui/HistoryView.qml:261 contents/ui/SimpleView.qml:488
-#: contents/ui/SimpleView.qml:910
+#: contents/ui/SimpleView.qml:912
 msgid "Precipitation"
 msgstr "降水量"
 
 #: contents/ui/components/HistoryChartGraphs.qml:118
 #: contents/ui/components/HistoryChartKQC.qml:91
-#: contents/ui/ForecastView.qml:1892
+#: contents/ui/ForecastView.qml:1895
 msgctxt "@label chart legend"
 msgid "Precipitation"
 msgstr "降水量"
@@ -4221,9 +4663,9 @@ msgstr "降水量"
 msgid "Precipitation (rain, snow)"
 msgstr "降水（雨、雪）"
 
-#: contents/ui/config/configAppearance.qml:1908
-#: contents/ui/config/configAppearance.qml:2031
-#: contents/ui/config/configAppearance.qml:2154 contents/ui/DetailsView.qml:831
+#: contents/ui/config/configAppearance.qml:1944
+#: contents/ui/config/configAppearance.qml:2067
+#: contents/ui/config/configAppearance.qml:2190 contents/ui/DetailsView.qml:839
 msgid "Precipitation Sum"
 msgstr "降水總量"
 
@@ -4231,13 +4673,13 @@ msgstr "降水總量"
 msgid "Precipitation hours"
 msgstr "降水時數"
 
-#: contents/ui/config/configAppearance.qml:1902
-#: contents/ui/config/configAppearance.qml:2025
-#: contents/ui/config/configAppearance.qml:2148
+#: contents/ui/config/configAppearance.qml:1938
+#: contents/ui/config/configAppearance.qml:2061
+#: contents/ui/config/configAppearance.qml:2184
 msgid "Precipitation rate (mm/h)"
 msgstr "降水率（mm/h）"
 
-#: contents/ui/ForecastView.qml:725
+#: contents/ui/ForecastView.qml:728
 msgid "Precipitation sum"
 msgstr "降水總量"
 
@@ -4249,7 +4691,7 @@ msgstr "降水量："
 msgid "Prefix style:"
 msgstr "前綴樣式："
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:159
+#: contents/ui/config/tabs/ConfigRadarTab.qml:166
 msgid "Prepare the radar in advance"
 msgstr "預先準備雷達"
 
@@ -4261,28 +4703,28 @@ msgstr "預先準備小工具："
 #: contents/ui/components/weathermap/HelpPanel.qml:100
 #: contents/ui/components/weathermap/LayerPanel.qml:536
 #: contents/ui/components/weathermap/LoadBox.qml:37
-#: contents/ui/config/configAppearance.qml:1880
-#: contents/ui/config/configAppearance.qml:1982
-#: contents/ui/config/configAppearance.qml:2126
+#: contents/ui/config/configAppearance.qml:1916
+#: contents/ui/config/configAppearance.qml:2018
+#: contents/ui/config/configAppearance.qml:2162
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2029
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2235
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2446
-#: contents/ui/DetailsView.qml:823 contents/ui/ForecastView.qml:683
+#: contents/ui/DetailsView.qml:831 contents/ui/ForecastView.qml:683
 #: contents/ui/HistoryView.qml:310 contents/ui/HistoryView.qml:347
 #: contents/ui/SimpleView.qml:485 contents/ui/SimpleView.qml:775
 msgid "Pressure"
 msgstr "氣壓"
 
-#: contents/ui/DetailsView.qml:1579
+#: contents/ui/DetailsView.qml:1660
 msgid "Pressure tendency"
 msgstr "氣壓趨勢"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:635
+#: contents/ui/config/tabs/ConfigMiscTab.qml:684
 #: contents/ui/TooltipContent.qml:463
 msgid "Pressure:"
 msgstr "氣壓："
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:447
+#: contents/ui/config/tabs/ConfigMiscTab.qml:496
 msgid "Preview:"
 msgstr "預覽："
 
@@ -4298,11 +4740,16 @@ msgstr "上一天"
 msgid "Previous period"
 msgstr "上一段期間"
 
+#: contents/ui/components/weathermap/TimeBar.qml:279
+msgctxt "@info:tooltip large webcam picture, goes back one picture in time"
+msgid "Previous picture"
+msgstr ""
+
 #: contents/ui/config/tabs/ConfigMiscTab.qml:171
 msgid "Primary unit shown first (e.g. °C / °F)"
 msgstr "主要單位顯示在前（例如 °C / °F）"
 
-#: contents/ui/config/configGeneral.qml:684 contents/ui/DetailsView.qml:2630
+#: contents/ui/config/configGeneral.qml:688 contents/ui/DetailsView.qml:2721
 #: contents/ui/SimpleView.qml:226
 msgid "Provider"
 msgstr "供應商"
@@ -4327,11 +4774,11 @@ msgid "Provider website:"
 msgstr "供應商網站："
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:128
-#: contents/ui/DetailsView.qml:2338
+#: contents/ui/DetailsView.qml:2429
 msgid "Provider:"
 msgstr "供應商："
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:388
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:396
 msgid "Provider: %1"
 msgstr "供應商：%1"
 
@@ -4352,7 +4799,7 @@ msgstr ""
 msgid "Purple"
 msgstr "紫色"
 
-#: contents/ui/config/configGeneral.qml:660
+#: contents/ui/config/configGeneral.qml:664
 msgid "QWeather (Key Required)"
 msgstr "QWeather（需要金鑰）"
 
@@ -4364,11 +4811,11 @@ msgstr "QWeather API 主機："
 msgid "QWeather API Key:"
 msgstr "QWeather API 金鑰："
 
-#: contents/ui/config/configGeneral.qml:577
+#: contents/ui/config/configGeneral.qml:581
 msgid "QWeather error (code %1). Check your API key."
 msgstr "QWeather 錯誤（代碼 %1），請檢查您的 API 金鑰。"
 
-#: contents/ui/ForecastView.qml:1704
+#: contents/ui/ForecastView.qml:1707
 msgid "QWeather provides hourly forecasts for up to 168 hours (7 days). Daily forecast is still available for this date."
 msgstr "QWeather 提供最長 168 小時（7 天）的逐時預報。此日期仍可查看每日預報。"
 
@@ -4376,7 +4823,7 @@ msgstr "QWeather 提供最長 168 小時（7 天）的逐時預報。此日期�
 msgid "QtLocation and QtPositioning are not installed"
 msgstr "未安裝 QtLocation 和 QtPositioning"
 
-#: contents/ui/RadarView.qml:335
+#: contents/ui/RadarView.qml:387
 msgid "QtWebEngine is not installed"
 msgstr "未安裝 QtWebEngine"
 
@@ -4384,38 +4831,43 @@ msgstr "未安裝 QtWebEngine"
 msgid "Quarter"
 msgstr "四分之一"
 
-#: contents/ui/DetailsView.qml:2285 contents/ui/DetailsView.qml:2308
+#: contents/ui/DetailsView.qml:2376 contents/ui/DetailsView.qml:2399
 #: contents/ui/js/spaceWeather.js:178
 msgid "Quiet"
 msgstr "平靜"
 
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:261
 #: contents/ui/components/RadarWebEngineView.qml:155
 #: contents/ui/components/weathermap/HelpPanel.qml:64
 #: contents/ui/components/weathermap/LayerPanel.qml:534
 #: contents/ui/components/weathermap/LayerPanel.qml:837
 #: contents/ui/components/weathermap/LoadBox.qml:35
 #: contents/ui/components/weathermap/TimeLine.qml:185
-#: contents/ui/components/WeatherMapView.qml:1033
-#: contents/ui/config/configGeneral.qml:689
+#: contents/ui/components/WeatherMapView.qml:1097
+#: contents/ui/config/configGeneral.qml:693
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:735
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1041
 #: contents/ui/FullView.qml:147
 msgid "Radar"
 msgstr "雷達"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:138
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:271
+msgid "Radar + Satellite"
+msgstr "雷達＋衛星"
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:145
 msgid "Radar Settings"
 msgstr "雷達設定"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:300
+#: contents/ui/config/tabs/ConfigRadarTab.qml:307
 msgid "Radar provider:"
 msgstr "雷達供應商："
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:340
+#: contents/ui/config/tabs/ConfigRadarTab.qml:347
 msgid "Radar provider: <a href='https://librewxr.net/'>LibreWXR</a><br/><br/>LibreWXR is a free, open-source weather radar API. It combines real radar composites from NOAA, Canadian, and European sources with a global model fallback, and provides the past 2 hours of radar data plus a short nowcast. It also offers a free satellite (infrared) layer.<br/><br/>Layer mode, radar color scheme, and motion arrows are selected directly in the Radar tab. The map follows your Plasma light/dark theme automatically."
 msgstr "雷達資料來源：<a href='https://librewxr.net/'>LibreWXR</a><br/><br/>LibreWXR 是一款免費、開源的天氣雷達 API。它整合 NOAA、加拿大及歐洲的真實雷達合成資料，並以全球模式作為備援，提供過去 2 小時的雷達資料及短期即時預報，同時也提供免費的衛星（紅外線）圖層。<br/><br/>圖層模式、雷達色彩配置與移動箭頭可直接在「雷達」分頁中選擇。地圖會自動跟隨您的 Plasma 淺色/深色主題。"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:330
+#: contents/ui/config/tabs/ConfigRadarTab.qml:337
 msgid "Radar provider: <a href='https://www.rainviewer.com/'>Rain Viewer</a><br/><br/>The widget uses the free RainViewer API, which provides the past 2 hours of weather radar data in 10-minute intervals. Radar forecast is not supported.<br/><br/>Rain Viewer does not guarantee the availability of radar data. They do not conclude contracts with owners of this data. The reason is that the owners can ask them to remove their data from Rain Viewer, change the format, or stop sharing the data. They are trying to keep radar data for as long as possible, but sometimes the owners just stop providing the images."
 msgstr "雷達資料來源：<a href='https://www.rainviewer.com/'>Rain Viewer</a><br/><br/>本小工具使用免費的 RainViewer API，提供過去 2 小時、每 10 分鐘間隔的氣象雷達資料。不支援雷達預報。<br/><br/>Rain Viewer 不保證雷達資料的可用性。他們不與資料擁有者簽訂合約，原因是擁有者可能隨時要求移除資料、更改格式或停止共享。他們會盡力維持雷達資料的持續供應，但有時擁有者會直接停止提供影像。"
 
@@ -4424,17 +4876,17 @@ msgid "Radar:"
 msgstr "雷達："
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:721
-#: contents/ui/DetailsView.qml:1919 contents/ui/main.qml:2000
+#: contents/ui/DetailsView.qml:2010 contents/ui/main.qml:2022
 msgid "Ragweed"
 msgstr "豚草"
 
 #: contents/ui/components/RadarWebEngineView.qml:156
-#: contents/ui/components/WeatherMapView.qml:904
-#: contents/ui/components/WeatherMapView.qml:1289
+#: contents/ui/components/WeatherMapView.qml:968
+#: contents/ui/components/WeatherMapView.qml:1366
 #: contents/ui/config/configNotifications.qml:112
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:64
-#: contents/ui/HistoryView.qml:331 contents/ui/main.qml:2143
-#: contents/ui/main.qml:3094 contents/ui/main.qml:3429
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:70
+#: contents/ui/HistoryView.qml:331 contents/ui/main.qml:2165
+#: contents/ui/main.qml:3159 contents/ui/main.qml:3522
 msgid "Rain"
 msgstr "雨"
 
@@ -4446,16 +4898,20 @@ msgstr "雨（白天）"
 msgid "Rain (night)"
 msgstr "雨（夜晚）"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:311
+#: contents/ui/config/tabs/ConfigRadarTab.qml:318
 msgid "Rain Viewer"
 msgstr "Rain Viewer"
 
-#: contents/ui/components/WeatherMapView.qml:904
-#: contents/ui/components/WeatherMapView.qml:1292
+#: contents/ui/components/WeatherMapView.qml:968
+#: contents/ui/components/WeatherMapView.qml:1369 contents/ui/main.qml:3532
 msgid "Rain and snow"
 msgstr "雨夾雪"
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:72
+#: contents/ui/main.qml:3556
+msgid "Rain and snow showers"
+msgstr ""
+
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:80
 msgid "Rain showers"
 msgstr "陣雨"
 
@@ -4479,6 +4935,10 @@ msgstr "範圍限制為 %1 天：若所選範圍較長，結束日期會自動�
 msgid "Read-only while Adaptive mode is on - turn it off above to choose a specific provider."
 msgstr "自適應模式開啟時為唯讀，請在上方關閉後再選擇特定供應商。"
 
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1209
+msgid "Reading the list…"
+msgstr ""
+
 #: contents/ui/components/weathermap/LayerPanel.qml:686
 msgctxt "Moon drawn at its real size"
 msgid "Real"
@@ -4498,16 +4958,16 @@ msgstr "建議值 — 例如 560"
 
 #: contents/ui/config/configNotifications.qml:376
 #: contents/ui/config/configNotifications.qml:429
-#: contents/ui/DetailsView.qml:2952
+#: contents/ui/DetailsView.qml:3043
 msgid "Red"
 msgstr "紅色"
 
-#: contents/ui/components/WeatherMapView.qml:928
+#: contents/ui/components/WeatherMapView.qml:992
 msgctxt "color"
 msgid "Red"
 msgstr "紅色"
 
-#: contents/ui/DetailsView.qml:2962
+#: contents/ui/DetailsView.qml:3053
 msgid "Red warning"
 msgstr "紅色警報"
 
@@ -4517,7 +4977,7 @@ msgstr "請減少或改期進行劇烈戶外活動，尤其是出現症狀時。
 
 #: contents/ui/config/configLocation.qml:1635
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1305
-#: contents/ui/FullView.qml:644 contents/ui/main.qml:1021
+#: contents/ui/FullView.qml:644 contents/ui/main.qml:1040
 msgid "Refresh"
 msgstr "重新整理"
 
@@ -4525,15 +4985,15 @@ msgstr "重新整理"
 msgid "Refresh weather automatically"
 msgstr "自動更新天氣"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:345
+#: contents/ui/config/tabs/ConfigMiscTab.qml:394
 msgid "Region default"
 msgstr "地區預設"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:253
+#: contents/ui/config/tabs/ConfigMiscTab.qml:302
 msgid "Region default (long)"
 msgstr "地區預設（長格式）"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:257
+#: contents/ui/config/tabs/ConfigMiscTab.qml:306
 msgid "Region default (short)"
 msgstr "地區預設（短格式）"
 
@@ -4550,8 +5010,8 @@ msgstr "區域模型"
 msgid "Relative humidity"
 msgstr "相對濕度"
 
-#: contents/ui/config/configAppearance.qml:1976
-#: contents/ui/config/configAppearance.qml:2120
+#: contents/ui/config/configAppearance.qml:2012
+#: contents/ui/config/configAppearance.qml:2156
 msgid "Relative humidity %"
 msgstr "相對濕度 %"
 
@@ -4559,13 +5019,18 @@ msgstr "相對濕度 %"
 msgid "Relative humidity at 2 m: how close the air is to being saturated. Brown: dry (under 30 %, fire risk). Sand and green: usual. Blue: near 100 % (fog, low clouds, rain). It goes up at night and down in the afternoon even when the air keeps the same water. For the water itself, see the dew point."
 msgstr "2 公尺高度的相對濕度：空氣接近飽和的程度。棕色：乾燥（低於 30 %，有火災風險）。沙色與綠色：一般。藍色：接近 100 %（霧、低雲、降雨）。即使空氣中的水氣含量不變，濕度也會在夜間升高、午後降低。若要看水氣本身，請參考露點。"
 
-#: contents/ui/config/configAppearance.qml:1874
+#: contents/ui/config/configAppearance.qml:1910
 msgid "Relative humidity percentage"
 msgstr "相對濕度百分比"
 
 #: contents/ui/config/tabs/TempPaletteDialog.qml:220
 msgid "Remove"
 msgstr "移除"
+
+#: contents/ui/components/WeatherMapView.qml:1346
+msgctxt "@action:button removes the user's webcam"
+msgid "Remove"
+msgstr ""
 
 #: contents/ui/config/configLocation.qml:1446
 msgid "Remove last location?"
@@ -4574,6 +5039,18 @@ msgstr "移除最後一個地點？"
 #: contents/ui/config/configLocation.qml:2009
 msgid "Remove saved location"
 msgstr "移除已儲存的地點"
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1469
+msgid "Remove these lists"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1469
+msgid "Remove this list"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:974
+msgid "Remove this webcam"
+msgstr ""
 
 #: contents/ui/config/configLocation.qml:1978
 msgid "Rename location"
@@ -4591,11 +5068,11 @@ msgstr "透過 GeoClue2 請求位置⋯"
 msgid "Requesting location… (%1)"
 msgstr "請求位置中⋯（%1）"
 
-#: contents/ui/config/configAppearance.qml:1002
-#: contents/ui/config/configAppearance.qml:1274
-#: contents/ui/config/configAppearance.qml:1317
-#: contents/ui/config/configAppearance.qml:1442
-#: contents/ui/config/configAppearance.qml:1485
+#: contents/ui/config/configAppearance.qml:1035
+#: contents/ui/config/configAppearance.qml:1307
+#: contents/ui/config/configAppearance.qml:1350
+#: contents/ui/config/configAppearance.qml:1475
+#: contents/ui/config/configAppearance.qml:1518
 #: contents/ui/config/configNotifications.qml:506
 #: contents/ui/config/tabs/ConfigPanelTab.qml:660
 #: contents/ui/config/tabs/ConfigPanelTab.qml:782
@@ -4603,11 +5080,11 @@ msgstr "請求位置中⋯（%1）"
 msgid "Reset"
 msgstr "重設"
 
-#: contents/ui/config/configAppearance.qml:1019
+#: contents/ui/config/configAppearance.qml:1052
 msgid "Reset All to Defaults"
 msgstr "全部重設為預設值"
 
-#: contents/ui/config/configAppearance.qml:1160
+#: contents/ui/config/configAppearance.qml:1193
 msgid "Reset to default"
 msgstr "重設為預設值"
 
@@ -4615,18 +5092,22 @@ msgstr "重設為預設值"
 msgid "Resolution while playing"
 msgstr "播放時的解析度"
 
-#: contents/ui/ForecastView.qml:1060 contents/ui/ForecastView.qml:1061
-#: contents/ui/ForecastView.qml:1835 contents/ui/ForecastView.qml:1836
+#: contents/ui/ForecastView.qml:1063 contents/ui/ForecastView.qml:1064
+#: contents/ui/ForecastView.qml:1838 contents/ui/ForecastView.qml:1839
 #: contents/ui/HistoryView.qml:977 contents/ui/HistoryView.qml:978
 msgid "Restore"
 msgstr "還原縮放"
+
+#: contents/ui/components/WeatherMapView.qml:2142
+msgid "Retry"
+msgstr ""
 
 #: contents/ui/components/weathermap/HelpPanel.qml:139
 #: contents/ui/components/weathermap/HelpPanel.qml:142
 msgid "Right click on the icon"
 msgstr "在圖示上點擊右鍵"
 
-#: contents/ui/main.qml:3415
+#: contents/ui/main.qml:3508
 msgid "Rime fog"
 msgstr "霧淞"
 
@@ -4662,17 +5143,17 @@ msgstr "例行測試（例如「Required Weekly Test」）會被忽略：不顯�
 msgid "Routine tests (for example \"Required Weekly Test\") will show a notification, but never play an alert sound."
 msgstr "例行測試（例如「Required Weekly Test」）會顯示通知，但絕不播放警報音效。"
 
-#: contents/ui/components/WeatherMapView.qml:1285
+#: contents/ui/components/WeatherMapView.qml:1362
 #: contents/ui/HistoryView.qml:191
 msgid "S"
 msgstr "南"
 
-#: contents/ui/components/WeatherMapView.qml:1284
+#: contents/ui/components/WeatherMapView.qml:1361
 #: contents/ui/HistoryView.qml:191
 msgid "SE"
 msgstr "東南"
 
-#: contents/ui/main.qml:2529
+#: contents/ui/main.qml:2551
 msgctxt "Alert severity"
 msgid "SEVERE"
 msgstr "嚴重"
@@ -4681,18 +5162,19 @@ msgstr "嚴重"
 msgid "SO₂"
 msgstr "SO₂"
 
-#: contents/ui/components/WeatherMapView.qml:1286
+#: contents/ui/components/WeatherMapView.qml:1363
 #: contents/ui/HistoryView.qml:191
 msgid "SW"
 msgstr "西南"
 
 #: contents/ui/components/MapBackgroundChoices.qml:50
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:266
 #: contents/ui/components/weathermap/HelpPanel.qml:76
 #: contents/ui/components/weathermap/LayerPanel.qml:534
 #: contents/ui/components/weathermap/LayerPanel.qml:868
 #: contents/ui/components/weathermap/LoadBox.qml:35
 #: contents/ui/components/weathermap/TimeLine.qml:184
-#: contents/ui/components/WeatherMapView.qml:1033
+#: contents/ui/components/WeatherMapView.qml:1097
 msgid "Satellite"
 msgstr "衛星"
 
@@ -4704,7 +5186,7 @@ msgstr "星期六"
 msgid "Saved locations"
 msgstr "已儲存的地點"
 
-#: contents/ui/config/configGeneral.qml:224
+#: contents/ui/config/configGeneral.qml:228
 msgid "Saved, but not active yet - log out and back in for it to take effect."
 msgstr "已儲存但尚未生效──登出再登入即可套用。"
 
@@ -4720,16 +5202,24 @@ msgstr "捲動動畫："
 msgid "Scroll interval (sec):"
 msgstr "捲動間隔（秒）："
 
+#: contents/ui/DetailsView.qml:1620
+msgid "Sea level"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:254
+msgid "Sea level (as in weather reports)"
+msgstr ""
+
 #: contents/ui/components/weathermap/LayerPanel.qml:988
 msgid "Sea level pressure"
 msgstr "海平面氣壓"
 
 #: contents/ui/config/configLocation.qml:1681
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:290
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:298
 msgid "Search Location"
 msgstr "搜尋位置"
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:541
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:549
 msgid "Search a weather station to set your location"
 msgstr "搜尋氣象站以設定您的位置"
 
@@ -4865,7 +5355,11 @@ msgstr "在面板上顯示/隱藏前綴圖示"
 msgid "Show Today:"
 msgstr "顯示今天："
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:693
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:518
+msgid "Show WMO alerts on the map"
+msgstr "在地圖上顯示 WMO 警報"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:742
 msgid "Show air quality standards:"
 msgstr "顯示空氣品質標準："
 
@@ -4901,6 +5395,10 @@ msgstr "在逐時預報中顯示："
 msgid "Show in:"
 msgstr "顯示於："
 
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:476
+msgid "Show motion arrows on the map"
+msgstr "在地圖上顯示移動箭頭"
+
 #: contents/ui/components/RadarWebEngineView.qml:186
 msgid "Show my location"
 msgstr "顯示我的位置"
@@ -4935,6 +5433,26 @@ msgstr "在展開檢視中顯示太空天氣項目："
 msgid "Show temperature unit:"
 msgstr "顯示溫度單位："
 
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1400
+msgid "Show the lists"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1400
+msgid "Show the places"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:867
+msgid "Show the sources"
+msgstr ""
+
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:657
+msgid "Show the wind at about 3000 m (700 hPa), the flow that steers the rain, instead of the surface wind at 10 m"
+msgstr "顯示約 3000 公尺高空（700 hPa）引導降雨移動的氣流，而非 10 公尺高的地面風"
+
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:547
+msgid "Show tile options: smoothing, snow mask, format and tile size"
+msgstr "顯示圖磚選項：平滑化、降雪遮罩、格式及圖磚大小"
+
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:960
 msgid "Show update time and provider"
 msgstr "顯示更新時間與供應商"
@@ -4947,13 +5465,21 @@ msgstr "顯示/隱藏金鑰"
 msgid "Show:"
 msgstr "顯示："
 
-#: contents/ui/main.qml:3447
+#: contents/ui/main.qml:3550
 msgid "Showers"
 msgstr "陣雨"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:150
 msgid "Showing primary unit only"
 msgstr "僅顯示主要單位"
+
+#: contents/ui/DetailsView.qml:1635
+msgid "Showing sea-level pressure: the pressure reduced to sea level, as used in weather reports and forecasts."
+msgstr ""
+
+#: contents/ui/DetailsView.qml:1636
+msgid "Showing station pressure: the air pressure at your location's altitude, like a barometer on your wall would read. The dial and the Low / Normal / High label still follow the sea-level equivalent."
+msgstr ""
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:125
 msgid "Showing ° only"
@@ -4966,6 +5492,10 @@ msgstr "在數值後顯示 °C / °F"
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:148
 msgid "Shown"
 msgstr "已顯示"
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:413
+msgid "Shows the Weather Maps as they were in widget version 1.8.x. Turn it on if the map stays empty or does not load, for example because your internet provider or network blocks some of the sites the newer map uses."
+msgstr ""
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:833
 msgid "Simple"
@@ -5019,23 +5549,31 @@ msgstr "大小："
 msgid "Skipped - API key not configured"
 msgstr "已略過 — 未設定 API 金鑰"
 
+#: contents/ui/config/configAppearance.qml:795
+msgid "Sleet / rain and snow (day)"
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:800
+msgid "Sleet / rain and snow (night)"
+msgstr ""
+
 #: contents/ui/components/weathermap/HelpPanel.qml:137
 msgid "Slider"
 msgstr "滑桿"
 
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:634
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:642
 msgid "Slight rain"
 msgstr "微雨"
 
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:650
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:660
 msgid "Slight rain showers"
 msgstr "微陣雨"
 
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:656
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:666
 msgid "Slight snow showers"
 msgstr "微陣雪"
 
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:642
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:650
 msgid "Slight snowfall"
 msgstr "微量降雪"
 
@@ -5047,7 +5585,11 @@ msgstr "斯洛伐克語"
 msgid "Slovenian"
 msgstr "斯洛維尼亞語"
 
-#: contents/ui/components/WeatherMapView.qml:926
+#: contents/ui/config/tabs/ConfigRadarTab.qml:775
+msgid "Slovenian roads (promet.si)"
+msgstr ""
+
+#: contents/ui/components/WeatherMapView.qml:990
 msgctxt "text size"
 msgid "Small"
 msgstr "小"
@@ -5056,15 +5598,26 @@ msgstr "小"
 msgid "Small circle  ⚬"
 msgstr "小圓圈  ⚬"
 
-#: contents/ui/components/WeatherMapView.qml:663
-#: contents/ui/config/tabs/ConfigRadarTab.qml:668
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:58
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:626
+#: contents/ui/main.qml:3480
+msgid "Smoke"
+msgstr ""
+
+#: contents/ui/components/WeatherMapView.qml:727
+#: contents/ui/config/tabs/ConfigRadarTab.qml:737
 msgid "Smooth"
 msgstr "連續漸層"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:487
+#: contents/ui/config/tabs/ConfigRadarTab.qml:549
 msgid "Smooth (20 to 30 fps)"
 msgstr "流暢（20 至 30 fps）"
 
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:628
+msgid "Smooth radar tile edges"
+msgstr "平滑化雷達圖磚邊緣"
+
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:620
 #: contents/ui/components/weathermap/HelpPanel.qml:68
 #: contents/ui/components/weathermap/RadarMenu.qml:194
 msgid "Smoothing"
@@ -5072,11 +5625,11 @@ msgstr "平滑化"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:67
 #: contents/ui/components/weathermap/RadarMenu.qml:193
-#: contents/ui/components/WeatherMapView.qml:904
-#: contents/ui/components/WeatherMapView.qml:1290
+#: contents/ui/components/WeatherMapView.qml:968
+#: contents/ui/components/WeatherMapView.qml:1367
 #: contents/ui/config/configNotifications.qml:731
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:68
-#: contents/ui/main.qml:3439
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:74
+#: contents/ui/main.qml:3536
 msgid "Snow"
 msgstr "雪"
 
@@ -5088,9 +5641,9 @@ msgstr "雪（白天）"
 msgid "Snow (night)"
 msgstr "雪（夜晚）"
 
-#: contents/ui/config/configAppearance.qml:1950
-#: contents/ui/config/configAppearance.qml:2073
-#: contents/ui/config/configAppearance.qml:2196 contents/ui/DetailsView.qml:837
+#: contents/ui/config/configAppearance.qml:1986
+#: contents/ui/config/configAppearance.qml:2109
+#: contents/ui/config/configAppearance.qml:2232 contents/ui/DetailsView.qml:845
 #: contents/ui/SimpleView.qml:495
 msgid "Snow Cover"
 msgstr "積雪覆蓋"
@@ -5099,40 +5652,52 @@ msgstr "積雪覆蓋"
 msgid "Snow Cover:"
 msgstr "積雪覆蓋："
 
-#: contents/ui/config/configAppearance.qml:1951
-#: contents/ui/config/configAppearance.qml:2074
-#: contents/ui/config/configAppearance.qml:2197
+#: contents/ui/main.qml:3544
+msgid "Snow crystals"
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:1987
+#: contents/ui/config/configAppearance.qml:2110
+#: contents/ui/config/configAppearance.qml:2233
 msgid "Snow depth (cm/in)"
 msgstr "積雪深度（公分/英吋）"
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:70
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:648
-#: contents/ui/main.qml:3443
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:76
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:656
+#: contents/ui/main.qml:3540
 msgid "Snow grains"
 msgstr "雪粒"
 
-#: contents/ui/main.qml:3188
+#: contents/ui/main.qml:3253
 msgid "Snow is ending"
 msgstr "降雪趨緩"
 
-#: contents/ui/main.qml:3183
+#: contents/ui/main.qml:3248
 msgid "Snow is expected"
 msgstr "預計降雪"
 
-#: contents/ui/main.qml:3189
+#: contents/ui/main.qml:3254
 msgid "Snow is expected to end %1."
 msgstr "降雪預計於%1結束。"
 
-#: contents/ui/main.qml:3184
+#: contents/ui/main.qml:3249
 msgid "Snow is possible %1."
 msgstr "%1可能降雪。"
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:74
-#: contents/ui/main.qml:3453
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:634
+msgid "Snow mask"
+msgstr "降雪遮罩"
+
+#: contents/ui/main.qml:3564
+msgid "Snow pellet showers"
+msgstr ""
+
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:82
+#: contents/ui/main.qml:3560
 msgid "Snow showers"
 msgstr "陣雪"
 
-#: contents/ui/config/configNotifications.qml:80 contents/ui/main.qml:2111
+#: contents/ui/config/configNotifications.qml:80 contents/ui/main.qml:2133
 msgid "Snow/Ice"
 msgstr "降雪/結冰"
 
@@ -5141,7 +5706,7 @@ msgid "Snowfall"
 msgstr "降雪量"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:800
-#: contents/ui/DetailsView.qml:2263
+#: contents/ui/DetailsView.qml:2354
 msgid "Solar Wind"
 msgstr "太陽風"
 
@@ -5149,14 +5714,18 @@ msgstr "太陽風"
 msgid "Sounds:"
 msgstr "音效："
 
+#: contents/ui/config/tabs/ConfigRadarTab.qml:795
+msgid "South America"
+msgstr ""
+
 #: contents/ui/components/weathermap/HelpPanel.qml:157
 #: contents/ui/components/weathermap/HelpPanel.qml:172
 msgid "Space"
 msgstr "太空"
 
-#: contents/ui/config/configAppearance.qml:1936
-#: contents/ui/config/configAppearance.qml:2059
-#: contents/ui/config/configAppearance.qml:2182 contents/ui/DetailsView.qml:835
+#: contents/ui/config/configAppearance.qml:1972
+#: contents/ui/config/configAppearance.qml:2095
+#: contents/ui/config/configAppearance.qml:2218 contents/ui/DetailsView.qml:843
 #: contents/ui/SimpleView.qml:493
 msgid "Space Weather"
 msgstr "太空天氣"
@@ -5173,6 +5742,10 @@ msgstr "太空天氣選項"
 msgid "Spanish"
 msgstr "西班牙語"
 
+#: contents/ui/config/tabs/ConfigRadarTab.qml:773
+msgid "Spanish roads (DGT)"
+msgstr ""
+
 #: contents/ui/components/weathermap/HelpPanel.qml:150
 msgid "Speed"
 msgstr "速度"
@@ -5180,6 +5753,10 @@ msgstr "速度"
 #: contents/ui/components/weathermap/LayerPanel.qml:1186
 msgid "Speed x%1"
 msgstr "速度 x%1"
+
+#: contents/ui/main.qml:3496
+msgid "Squalls"
+msgstr ""
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1993
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2151
@@ -5198,6 +5775,14 @@ msgstr "開始日期"
 msgid "Static scenes"
 msgstr "靜態場景"
 
+#: contents/ui/DetailsView.qml:1620
+msgid "Station"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:258
+msgid "Station (at your altitude, like a wall barometer)"
+msgstr ""
+
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1888
 msgid "Stats items:"
 msgstr "統計標籤："
@@ -5212,12 +5797,13 @@ msgstr "穩定"
 msgid "Storm"
 msgstr "風暴"
 
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:494
 #: contents/ui/components/weathermap/HelpPanel.qml:70
 #: contents/ui/components/weathermap/RadarMenu.qml:196
 msgid "Storm cells"
 msgstr "對流胞"
 
-#: contents/ui/config/configGeneral.qml:652
+#: contents/ui/config/configGeneral.qml:656
 msgid "StormGlass (Key Required)"
 msgstr "StormGlass（需要金鑰）"
 
@@ -5245,6 +5831,14 @@ msgstr "烈風"
 msgid "Strong geomagnetic storm."
 msgstr "強烈地磁風暴。"
 
+#: contents/ui/config/configAppearance.qml:806
+msgid "Strong wind / squalls (day)"
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:811
+msgid "Strong wind / squalls (night)"
+msgstr ""
+
 #: contents/ui/HistoryView.qml:289
 msgid "Strongest gust"
 msgstr "最強陣風"
@@ -5253,12 +5847,12 @@ msgstr "最強陣風"
 msgid "Strongest wind"
 msgstr "最強風速"
 
-#: contents/ui/DetailsView.qml:1843
+#: contents/ui/DetailsView.qml:1934
 msgid "Sulfur Dioxide (SO₂)"
 msgstr "二氧化硫（SO₂）"
 
-#: contents/ui/config/configAppearance.qml:1997
-#: contents/ui/config/configAppearance.qml:2134
+#: contents/ui/config/configAppearance.qml:2033
+#: contents/ui/config/configAppearance.qml:2170
 msgid "Sun rise & set times"
 msgstr "日出與日落時間"
 
@@ -5278,9 +5872,9 @@ msgstr "日出日落選項"
 msgid "Sunday"
 msgstr "星期日"
 
-#: contents/ui/DetailsView.qml:3430 contents/ui/DetailsView.qml:3434
-#: contents/ui/DetailsView.qml:3774 contents/ui/DetailsView.qml:3778
-#: contents/ui/ForecastView.qml:2381 contents/ui/HistoryView.qml:349
+#: contents/ui/DetailsView.qml:3521 contents/ui/DetailsView.qml:3525
+#: contents/ui/DetailsView.qml:3865 contents/ui/DetailsView.qml:3869
+#: contents/ui/ForecastView.qml:2384 contents/ui/HistoryView.qml:349
 msgid "Sunrise"
 msgstr "日出"
 
@@ -5288,11 +5882,11 @@ msgstr "日出"
 msgid "Sunrise / Sunset:"
 msgstr "日出/日落："
 
-#: contents/ui/config/configAppearance.qml:1852
+#: contents/ui/config/configAppearance.qml:1888
 msgid "Sunrise and sunset times"
 msgstr "日出與日落時間"
 
-#: contents/ui/config/configAppearance.qml:1243
+#: contents/ui/config/configAppearance.qml:1276
 msgid "Sunrise icon:"
 msgstr "日出圖示："
 
@@ -5300,15 +5894,15 @@ msgstr "日出圖示："
 msgid "Sunrise only"
 msgstr "僅顯示日出"
 
-#: contents/ui/config/configAppearance.qml:1200
+#: contents/ui/config/configAppearance.qml:1233
 #: contents/ui/config/subpages/ConfigPanelSubPage.qml:536
 #: contents/ui/config/subpages/ConfigTooltipSubPage.qml:530
 msgid "Sunrise only  07:17"
 msgstr "僅日出  07:17"
 
-#: contents/ui/config/configAppearance.qml:1851
-#: contents/ui/config/configAppearance.qml:1996
-#: contents/ui/config/configAppearance.qml:2133 contents/ui/DetailsView.qml:825
+#: contents/ui/config/configAppearance.qml:1887
+#: contents/ui/config/configAppearance.qml:2032
+#: contents/ui/config/configAppearance.qml:2169 contents/ui/DetailsView.qml:833
 msgid "Sunrise/Sunset"
 msgstr "日出/日落"
 
@@ -5321,13 +5915,13 @@ msgstr "日出/日落標記："
 msgid "Sunrise:"
 msgstr "日出："
 
-#: contents/ui/DetailsView.qml:3432 contents/ui/DetailsView.qml:3434
-#: contents/ui/DetailsView.qml:3776 contents/ui/DetailsView.qml:3778
+#: contents/ui/DetailsView.qml:3523 contents/ui/DetailsView.qml:3525
+#: contents/ui/DetailsView.qml:3867 contents/ui/DetailsView.qml:3869
 #: contents/ui/HistoryView.qml:351
 msgid "Sunset"
 msgstr "日落"
 
-#: contents/ui/config/configAppearance.qml:1286
+#: contents/ui/config/configAppearance.qml:1319
 msgid "Sunset icon:"
 msgstr "日落圖示："
 
@@ -5335,7 +5929,7 @@ msgstr "日落圖示："
 msgid "Sunset only"
 msgstr "僅顯示日落"
 
-#: contents/ui/config/configAppearance.qml:1204
+#: contents/ui/config/configAppearance.qml:1237
 #: contents/ui/config/subpages/ConfigPanelSubPage.qml:540
 #: contents/ui/config/subpages/ConfigTooltipSubPage.qml:534
 msgid "Sunset only   18:03"
@@ -5358,6 +5952,7 @@ msgstr "交換順序："
 msgid "Swedish"
 msgstr "瑞典語"
 
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:534
 #: contents/ui/components/weathermap/LayerPanel.qml:727
 msgid "Switch between the light and dark map style. Until first toggled, the map follows the Plasma theme."
 msgstr "切換地圖的淺色與深色樣式。在首次切換之前，地圖會跟隨 Plasma 主題。"
@@ -5367,18 +5962,18 @@ msgstr "切換地圖的淺色與深色樣式。在首次切換之前，地圖會
 msgid "Switch location"
 msgstr "切換位置"
 
-#: contents/ui/FullView.qml:622 contents/ui/main.qml:1028
+#: contents/ui/FullView.qml:622 contents/ui/main.qml:1047
 msgid "Switch to advanced view"
 msgstr ""
 
-#: contents/ui/FullView.qml:622 contents/ui/main.qml:1028
+#: contents/ui/FullView.qml:622 contents/ui/main.qml:1047
 msgid "Switch to simple view"
 msgstr ""
 
 #: contents/ui/config/configAppearance.qml:268
 #: contents/ui/config/tabs/ConfigPanelTab.qml:411
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1425
-#: contents/ui/config/tabs/ConfigRadarTab.qml:703
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1575
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:284
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:607
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:635
@@ -5397,7 +5992,7 @@ msgstr "系統匣徽章背景顏色"
 msgid "System location unavailable, trying IP geolocation…"
 msgstr "系統位置無法使用，嘗試 IP 地理定位⋯"
 
-#: contents/ui/config/configAppearance.qml:2505
+#: contents/ui/config/configAppearance.qml:2541
 msgid "System tray"
 msgstr "系統匣"
 
@@ -5434,10 +6029,11 @@ msgstr "分頁位置："
 #: contents/ui/components/weathermap/LayerPanel.qml:535
 #: contents/ui/components/weathermap/LayerPanel.qml:935
 #: contents/ui/components/weathermap/LoadBox.qml:36
-#: contents/ui/config/configAppearance.qml:1844
-#: contents/ui/config/configAppearance.qml:2091
+#: contents/ui/config/configAppearance.qml:1880
+#: contents/ui/config/configAppearance.qml:2127
+#: contents/ui/config/tabs/ConfigRadarTab.qml:620
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2420
-#: contents/ui/ForecastView.qml:1878
+#: contents/ui/ForecastView.qml:1881
 msgid "Temperature"
 msgstr "溫度"
 
@@ -5453,7 +6049,7 @@ msgstr "溫度與降水機率"
 msgid "Temperature badge"
 msgstr "溫度徽章"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:656
+#: contents/ui/config/tabs/ConfigRadarTab.qml:725
 msgid "Temperature bands:"
 msgstr "溫度色帶："
 
@@ -5486,11 +6082,11 @@ msgstr "最低/最高溫度"
 msgid "Temperature only"
 msgstr "僅顯示溫度"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:630
+#: contents/ui/config/tabs/ConfigRadarTab.qml:699
 msgid "Temperature opacity:"
 msgstr "溫度不透明度："
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:560
+#: contents/ui/config/tabs/ConfigRadarTab.qml:629
 msgid "Temperature palette:"
 msgstr "溫度調色盤："
 
@@ -5498,12 +6094,12 @@ msgstr "溫度調色盤："
 msgid "Temperature shadow:"
 msgstr "溫度陰影："
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:561
+#: contents/ui/config/tabs/ConfigMiscTab.qml:610
 #: contents/ui/TooltipContent.qml:425
 msgid "Temperature:"
 msgstr "溫度："
 
-#: contents/ui/DetailsView.qml:1577
+#: contents/ui/DetailsView.qml:1658
 msgid "Tendency: collecting data"
 msgstr "趨勢：正在收集資料"
 
@@ -5519,7 +6115,7 @@ msgstr "測試 API 金鑰"
 msgid "Test across providers"
 msgstr "測試所有供應商"
 
-#: contents/ui/config/configGeneral.qml:527
+#: contents/ui/config/configGeneral.qml:531
 msgid "Testing connection…"
 msgstr "測試連線中⋯"
 
@@ -5544,31 +6140,40 @@ msgstr "CAMS 預報。顏色依據歐洲空氣品質指數：青色為良好、�
 msgid "The Details, Forecast and History tabs are built in the background after startup and stay built when the widget is closed, so it opens at once. This uses more memory for the whole session, and the History tab loads its data at startup."
 msgstr "「詳細資訊」、「預報」與「歷史」分頁會在啟動後於背景建構，並在小工具關閉後保持建構狀態，因此開啟時能立即顯示。這會讓整個工作階段多使用一些記憶體，且「歷史」分頁會在啟動時載入資料。"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:500
+#: contents/ui/config/tabs/ConfigRadarTab.qml:562
 msgid "The Radar tab can animate the wind as moving particles (switch it on there). The wind data comes from <a href='https://open-meteo.com/'>Open-Meteo</a>, independently of the LibreWXR server. This sets the frame rate: lower it on a slow computer, raise it if strong winds look jerky."
 msgstr "雷達分頁可將風場以移動粒子的動畫呈現（請在該處開啟）。風場資料來自 <a href='https://open-meteo.com/'>Open-Meteo</a>，與 LibreWXR 伺服器無關。此處設定影格率：電腦效能較差時可調低，強風動畫不順暢時可調高。"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:168
+#: contents/ui/config/tabs/ConfigRadarTab.qml:175
 msgid "The Radar tab opens at once on the most recent radar image, and the animation plays at once. It uses about 200 MB more memory: leave it off on a computer with little memory."
 msgstr "「雷達」分頁會立即開啟並顯示最新的雷達影像，動畫也會立即播放。這會多使用約 200 MB 記憶體：記憶體不多的電腦請保持關閉。"
 
-#: contents/ui/RadarView.qml:345
+#: contents/ui/RadarView.qml:397
 msgid "The Radar tab requires the QtWebEngine package, which is not installed on this system."
 msgstr "雷達頁籤需要 QtWebEngine 套件，但此系統尚未安裝。"
+
+#: contents/ui/components/WeatherMapView.qml:1351
+msgctxt "@info"
+msgid "The address must start with http:// or https://"
+msgstr ""
 
 #: contents/ui/config/configLocation.qml:379
 msgid "The auto-detected location is already in your saved list."
 msgstr "自動偵測到的位置已在您的儲存清單中。"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:842
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1713
 msgid "The cache is full: the oldest images make room for the new ones. If the map downloads areas it has already shown again, choose a larger size."
 msgstr "快取已滿：最舊的影像會被新影像取代。若地圖重複下載已顯示過的區域，請選擇較大的大小。"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:833
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1704
 msgid "The cache will be cleared the next time the map opens."
 msgstr "快取將在下次開啟地圖時清除。"
 
-#: contents/ui/ForecastView.qml:1128 contents/ui/ForecastView.qml:1916
+#: contents/ui/config/tabs/ConfigRadarTab.qml:909
+msgid "The cameras shown by the webcams button on the map. Your own cameras are always shown."
+msgstr ""
+
+#: contents/ui/ForecastView.qml:1131 contents/ui/ForecastView.qml:1919
 #: contents/ui/HistoryView.qml:1026
 msgid "The chart needs the Qt Graphs or the KDE Quick Charts QML module."
 msgstr "圖表需要 Qt Graphs 或 KDE Quick Charts QML 模組。"
@@ -5577,7 +6182,7 @@ msgstr "圖表需要 Qt Graphs 或 KDE Quick Charts QML 模組。"
 msgid "The colored layers share the map, one at a time: temperature, pressure, humidity, dew point, air quality. The column lists the layers as they are stacked on the map, the top one first; the order is set with the button left of the settings. The wind always goes over the others."
 msgstr "彩色圖層共用同一張地圖，一次只顯示一個：溫度、氣壓、濕度、露點、空氣品質。欄中依圖層在地圖上的堆疊順序由上而下列出；順序可用設定左側的按鈕調整。風永遠疊在其他圖層之上。"
 
-#: contents/ui/config/configAppearance.qml:929
+#: contents/ui/config/configAppearance.qml:962
 msgid "The condition icon will automatically reflect the current weather using your KDE system icon theme. No customisation is needed."
 msgstr "天氣狀況圖示將自動使用您的 KDE 系統圖示主題反映目前天氣，無需自訂。"
 
@@ -5585,7 +6190,7 @@ msgstr "天氣狀況圖示將自動使用您的 KDE 系統圖示主題反映目�
 msgid "The geomagnetic (Kp/G) forecast is only available up to 3 days ahead"
 msgstr "地磁（Kp/G）預報最多提供未來 3 天的資料"
 
-#: contents/ui/components/WeatherMapView.qml:1950
+#: contents/ui/components/WeatherMapView.qml:2203
 msgid "The global model, then the finer regional<br>ones drawn over it in this view"
 msgstr "全球模型，再於此視野中<br>疊上更精細的區域模型"
 
@@ -5596,6 +6201,11 @@ msgstr "來自 LibreWXR 的雲層紅外線影像：雲頂越冷，雲越高、�
 #: contents/ui/components/weathermap/HelpPanel.qml:108
 msgid "The isobars join the points of equal pressure. The wind blows almost along them, counterclockwise around a low in the northern hemisphere. The closer they are, the stronger the wind."
 msgstr "等壓線連接氣壓相同的各點。風幾乎沿著等壓線吹，在北半球繞低壓逆時針旋轉。等壓線越密，風越強。"
+
+#: contents/ui/components/weathermap/TimeBar.qml:374
+msgctxt "@info:tooltip"
+msgid "The last 24 hours"
+msgstr ""
 
 #: contents/ui/components/weathermap/HelpPanel.qml:132
 msgid "The layer column"
@@ -5613,17 +6223,25 @@ msgstr "線條隨風流動，顏色代表風速（設定中的風速調色盤）
 msgid "The map could not be loaded. Check your internet connection."
 msgstr "無法載入地圖。請檢查網路連線。"
 
+#: contents/ui/components/WeatherMapView.qml:2138
+msgid "The map did not load"
+msgstr ""
+
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:471
 msgid "The map needs QtWebEngine, which is not installed. You can still search for a location above."
 msgstr "地圖需要 QtWebEngine，但尚未安裝。您仍可在上方搜尋地點。"
 
-#: contents/ui/components/WeatherMapView.qml:1891
-msgid "The map page needs WebGL, which this graphics setup does not offer."
-msgstr "地圖頁面需要 WebGL，但目前的圖形環境不支援。"
+#: contents/ui/components/WeatherMapView.qml:2090
+msgid "The map page did not start its animation. Reload the map, or check the graphics setup."
+msgstr ""
 
 #: contents/ui/config/configLocation.qml:1186
 msgid "The map picker requires the QtLocation and QtPositioning packages, which are not installed on this system."
 msgstr "地圖選取器需要 QtLocation 和 QtPositioning 套件，但此系統尚未安裝。"
+
+#: contents/ui/components/WeatherMapView.qml:2139
+msgid "The map servers did not answer. Check the connection, then try again."
+msgstr ""
 
 #: contents/ui/components/weathermap/HelpPanel.qml:186
 msgid "The same keys in every language. They work while the Weather Map tab is shown."
@@ -5641,7 +6259,11 @@ msgstr "其左緣的細長按鈕可開啟或收合此欄。欄在地圖上方展
 msgid "The two clocks: how far back and how far ahead"
 msgstr "兩個時鐘：向過去多遠、向未來多遠"
 
-#: contents/ui/components/WeatherMapView.qml:1890
+#: contents/ui/DetailsView.qml:1638
+msgid "The value comes straight from the weather provider."
+msgstr ""
+
+#: contents/ui/components/WeatherMapView.qml:2089
 msgid "The weather maps cannot play here"
 msgstr "此處無法播放天氣地圖"
 
@@ -5649,7 +6271,7 @@ msgstr "此處無法播放天氣地圖"
 msgid "The whiter, the more of the sky is covered. With the three levels ticked you see the model's total cover, without counting twice the clouds over each other."
 msgstr "越白代表天空被雲覆蓋得越多。勾選三個層次時，會顯示模型的總雲量，不會重複計算上下重疊的雲。"
 
-#: contents/ui/DetailsView.qml:1580
+#: contents/ui/DetailsView.qml:1661
 msgid "The widget collects pressure readings as it updates; about an hour of readings is needed to work out the trend."
 msgstr "小工具會在更新時蒐集氣壓讀數；約需一小時的讀數才能算出趨勢。"
 
@@ -5657,11 +6279,11 @@ msgstr "小工具會在更新時蒐集氣壓讀數；約需一小時的讀數才
 msgid "The wind is drawn over the map, so over every layer wherever it is in this list: its place here orders the column of the tab only."
 msgstr "風繪製於地圖之上，因此無論它在此清單中的位置為何，都會覆蓋所有圖層：它在此處的位置只決定分頁中欄的排列順序。"
 
-#: contents/ui/config/configGeneral.qml:227
+#: contents/ui/config/configGeneral.qml:231
 msgid "The workaround script wasn't found on disk. Try toggling the option off and on again."
 msgstr "找不到解決方案的指令碼檔案，請嘗試將選項關閉後再重新開啟。"
 
-#: contents/ui/components/WeatherMapView.qml:928
+#: contents/ui/components/WeatherMapView.qml:992
 msgctxt "color"
 msgid "Theme"
 msgstr "跟隨主題"
@@ -5674,20 +6296,30 @@ msgstr "主題預設"
 msgid "There are no saved locations yet. Save a location on the Location page to choose its alert language."
 msgstr "尚無已儲存的地點。請在「位置」頁面儲存地點後，再選擇其警報語言。"
 
-#: contents/ui/config/configAppearance.qml:2553
-#: contents/ui/config/configAppearance.qml:2594
+#: contents/ui/config/configAppearance.qml:2589
+#: contents/ui/config/configAppearance.qml:2630
 msgid "These settings only apply when the widget is placed in a panel or the system tray - they have no effect on the desktop."
 msgstr "這些設定僅在小工具放置於面板或系統匣時套用，對桌面上的小工具無效。"
 
-#: contents/ui/components/WeatherMapView.qml:924
+#: contents/ui/components/WeatherMapView.qml:988
 msgctxt "isobar lines"
 msgid "Thick"
 msgstr "粗"
 
-#: contents/ui/components/WeatherMapView.qml:924
+#: contents/ui/components/WeatherMapView.qml:988
 msgctxt "isobar lines"
 msgid "Thin"
 msgstr "細"
+
+#: contents/ui/components/WeatherMapView.qml:2128
+msgid "This graphics setup does not offer WebGL (a GPU driver may be missing), so the plain radar is shown. The layers, the forecast animation and the time bar need WebGL. Click to hide this note."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1283
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1286
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1322
+msgid "This list cannot be read"
+msgstr ""
 
 #: contents/ui/config/configLocation.qml:190
 msgid "This location is already in your saved list."
@@ -5702,45 +6334,53 @@ msgid "This year"
 msgstr "今年"
 
 #: contents/ui/config/configNotifications.qml:84
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:76
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:660
-#: contents/ui/main.qml:2115 contents/ui/main.qml:3455
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:84
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:670
+#: contents/ui/main.qml:2137 contents/ui/main.qml:3570
 msgid "Thunderstorm"
 msgstr "雷雨"
 
-#: contents/ui/config/configAppearance.qml:784
+#: contents/ui/config/configAppearance.qml:817
 msgid "Thunderstorm (day)"
 msgstr "雷雨（白天）"
 
-#: contents/ui/config/configAppearance.qml:789
+#: contents/ui/config/configAppearance.qml:822
 msgid "Thunderstorm (night)"
 msgstr "雷雨（夜晚）"
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:78
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:662
-#: contents/ui/main.qml:3457
+#: contents/ui/main.qml:3574
+msgid "Thunderstorm with dust storm"
+msgstr ""
+
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:86
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:672
+#: contents/ui/main.qml:3576
 msgid "Thunderstorm with hail"
 msgstr "夾雹雷雨"
 
-#: contents/ui/config/configAppearance.qml:795
+#: contents/ui/config/configAppearance.qml:828
 msgid "Thunderstorm with hail (day)"
 msgstr "夾雹雷雨（白天）"
 
-#: contents/ui/config/configAppearance.qml:800
+#: contents/ui/config/configAppearance.qml:833
 msgid "Thunderstorm with hail (night)"
 msgstr "夾雹雷雨（夜晚）"
 
-#: contents/ui/config/configAppearance.qml:806
+#: contents/ui/config/configAppearance.qml:839
 msgid "Thunderstorm, heavy hail (day)"
 msgstr "夾雹大雷雨（白天）"
 
-#: contents/ui/config/configAppearance.qml:811
+#: contents/ui/config/configAppearance.qml:844
 msgid "Thunderstorm, heavy hail (night)"
 msgstr "夾雹大雷雨（夜晚）"
 
-#: contents/ui/main.qml:3094
+#: contents/ui/main.qml:3159
 msgid "Thunderstorms"
 msgstr "雷雨"
+
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:592
+msgid "Tile size:"
+msgstr "圖磚大小："
 
 #: contents/ui/components/weathermap/RadarMenu.qml:202
 msgid "Tiles"
@@ -5751,7 +6391,7 @@ msgstr "圖磚"
 msgid "Time"
 msgstr "時間"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:331
+#: contents/ui/config/tabs/ConfigMiscTab.qml:380
 msgid "Time format:"
 msgstr "時間格式："
 
@@ -5772,24 +6412,24 @@ msgstr "逾時"
 msgid "Timezone:"
 msgstr "時區："
 
-#: contents/ui/ForecastView.qml:1033 contents/ui/ForecastView.qml:1808
+#: contents/ui/ForecastView.qml:1036 contents/ui/ForecastView.qml:1811
 #: contents/ui/HistoryView.qml:945
 msgid "Tip: double-click the graph, or hold Ctrl and scroll the mouse wheel, to zoom in"
 msgstr "提示：連點兩下圖表，或按住 Ctrl 並捲動滑鼠滾輪，即可放大"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:1150
+#: contents/ui/config/tabs/ConfigRadarTab.qml:2021
 msgid "To unlock additional map layers (Rain, Clouds, Temperature, Wind, Pressure): disable Adaptive mode from the 'Provider' tab, select OpenWeatherMap as your weather provider, and enter your API key above. When you are ready, you can enable Adaptive mode again."
 msgstr "若要解鎖其他地圖圖層（雨量、雲層、溫度、風速、氣壓）：請在「供應商」分頁停用自適應模式，選擇 OpenWeatherMap 作為天氣供應商，並在上方填入 API 金鑰。完成後可再次啟用自適應模式。"
 
-#: contents/ui/ForecastView.qml:997 contents/ui/ForecastView.qml:1288
-#: contents/ui/ForecastView.qml:1653 contents/ui/main.qml:2889
-#: contents/ui/SimpleView.qml:861 contents/ui/SimpleView.qml:1038
+#: contents/ui/ForecastView.qml:1000 contents/ui/ForecastView.qml:1291
+#: contents/ui/ForecastView.qml:1656 contents/ui/main.qml:2911
+#: contents/ui/SimpleView.qml:863 contents/ui/SimpleView.qml:1040
 msgid "Today"
 msgstr "今天"
 
-#: contents/ui/config/configAppearance.qml:1909
-#: contents/ui/config/configAppearance.qml:2032
-#: contents/ui/config/configAppearance.qml:2155
+#: contents/ui/config/configAppearance.qml:1945
+#: contents/ui/config/configAppearance.qml:2068
+#: contents/ui/config/configAppearance.qml:2191
 msgid "Today's total precipitation (mm/in)"
 msgstr "今日累積降水量（mm/英吋）"
 
@@ -5797,7 +6437,7 @@ msgstr "今日累積降水量（mm/英吋）"
 msgid "Today's weather"
 msgstr "今日天氣"
 
-#: contents/ui/main.qml:3003
+#: contents/ui/main.qml:3065
 msgid "Tomorrow"
 msgstr "明天"
 
@@ -5805,7 +6445,7 @@ msgstr "明天"
 msgid "Tomorrow forecast"
 msgstr "明日預報"
 
-#: contents/ui/config/configGeneral.qml:648
+#: contents/ui/config/configGeneral.qml:652
 msgid "Tomorrow.io (Key Required)"
 msgstr "Tomorrow.io（需要金鑰）"
 
@@ -5813,11 +6453,11 @@ msgstr "Tomorrow.io（需要金鑰）"
 msgid "Tomorrow.io API Key:"
 msgstr "Tomorrow.io API 金鑰："
 
-#: contents/ui/main.qml:2958
+#: contents/ui/main.qml:3020
 msgid "Tonight"
 msgstr "今晚"
 
-#: contents/ui/config/configAppearance.qml:2513
+#: contents/ui/config/configAppearance.qml:2549
 #: contents/ui/config/tabs/ConfigMiscTab.qml:223
 msgid "Tooltip"
 msgstr "提示"
@@ -5870,7 +6510,7 @@ msgstr "左上"
 msgid "Top Right"
 msgstr "右上"
 
-#: contents/ui/components/WeatherMapView.qml:1298
+#: contents/ui/components/WeatherMapView.qml:1375
 msgctxt "@label total cloud cover"
 msgid "Total"
 msgstr "總雲量"
@@ -5897,7 +6537,7 @@ msgstr "重試"
 msgid "Turkish"
 msgstr "土耳其語"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:784
+#: contents/ui/config/tabs/ConfigMiscTab.qml:833
 msgid "Turn off all three switches above to pick a single standard here instead."
 msgstr "關閉上方全部三個開關，即可改在此處選擇單一標準。"
 
@@ -5905,7 +6545,7 @@ msgstr "關閉上方全部三個開關，即可改在此處選擇單一標準。
 msgid "UK DAQI"
 msgstr ""
 
-#: contents/ui/main.qml:2537
+#: contents/ui/main.qml:2559
 msgctxt "Alert severity"
 msgid "UNKNOWN"
 msgstr "未知"
@@ -5914,8 +6554,8 @@ msgstr "未知"
 msgid "US AQI"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:701
-#: contents/ui/config/tabs/ConfigMiscTab.qml:761
+#: contents/ui/config/tabs/ConfigMiscTab.qml:750
+#: contents/ui/config/tabs/ConfigMiscTab.qml:810
 msgid "US AQI (0-500)"
 msgstr "美國 AQI（0-500）"
 
@@ -5924,13 +6564,13 @@ msgid "USG"
 msgstr "敏感族群不健康"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:118
-#: contents/ui/components/WeatherMapView.qml:906
+#: contents/ui/components/WeatherMapView.qml:970
 msgid "UV"
 msgstr "UV"
 
-#: contents/ui/config/configAppearance.qml:1915
-#: contents/ui/config/configAppearance.qml:2038
-#: contents/ui/config/configAppearance.qml:2161 contents/ui/DetailsView.qml:832
+#: contents/ui/config/configAppearance.qml:1951
+#: contents/ui/config/configAppearance.qml:2074
+#: contents/ui/config/configAppearance.qml:2197 contents/ui/DetailsView.qml:840
 #: contents/ui/SimpleView.qml:490
 msgid "UV Index"
 msgstr "紫外線指數"
@@ -5943,18 +6583,18 @@ msgstr "紫外線指數："
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2039
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2247
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2458
-#: contents/ui/ForecastView.qml:713 contents/ui/main.qml:3244
-#: contents/ui/SimpleView.qml:796
+#: contents/ui/ForecastView.qml:716 contents/ui/main.qml:3309
+#: contents/ui/SimpleView.qml:798
 msgid "UV index"
 msgstr "紫外線指數"
 
-#: contents/ui/main.qml:3240
+#: contents/ui/main.qml:3305
 msgid "UV index will be %1 (%2)"
 msgstr "紫外線指數將達 %1（%2）"
 
-#: contents/ui/config/configAppearance.qml:1916
-#: contents/ui/config/configAppearance.qml:2039
-#: contents/ui/config/configAppearance.qml:2162
+#: contents/ui/config/configAppearance.qml:1952
+#: contents/ui/config/configAppearance.qml:2075
+#: contents/ui/config/configAppearance.qml:2198
 msgid "Ultraviolet index"
 msgstr "紫外線指數"
 
@@ -5971,16 +6611,16 @@ msgstr "不健康"
 msgid "Unhealthy for Sensitive Groups"
 msgstr "對敏感族群不健康"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:482
+#: contents/ui/config/tabs/ConfigMiscTab.qml:531
 msgid "Unit preset:"
 msgstr "單位預設："
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:477
+#: contents/ui/config/tabs/ConfigMiscTab.qml:526
 msgid "Units"
 msgstr "單位"
 
 #: contents/ui/config/configLocation.qml:1878
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:663
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:673
 #: contents/ui/FullView.qml:554
 msgid "Unknown"
 msgstr "未知"
@@ -5988,6 +6628,10 @@ msgstr "未知"
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:507
 msgid "Unknown location"
 msgstr "未知位置"
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1214
+msgid "Unknown place"
+msgstr ""
 
 #: contents/ui/FullView.qml:577
 msgid "Unpin widget"
@@ -5997,7 +6641,7 @@ msgstr "取消釘選小工具"
 msgid "Unsettled"
 msgstr "不穩定"
 
-#: contents/ui/DetailsView.qml:2573
+#: contents/ui/DetailsView.qml:2664
 msgid "Until"
 msgstr "直到"
 
@@ -6005,39 +6649,39 @@ msgstr "直到"
 msgid "Upcoming (auto)"
 msgstr "即將（自動）"
 
-#: contents/ui/config/configAppearance.qml:1192
+#: contents/ui/config/configAppearance.qml:1225
 #: contents/ui/config/subpages/ConfigPanelSubPage.qml:528
 #: contents/ui/config/subpages/ConfigTooltipSubPage.qml:526
 msgid "Upcoming (next sunrise or sunset)"
 msgstr "即將（下一次日出或日落）"
 
-#: contents/ui/config/configAppearance.qml:1356
+#: contents/ui/config/configAppearance.qml:1389
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:527
 #: contents/ui/config/subpages/ConfigPanelSubPage.qml:588
 #: contents/ui/config/subpages/ConfigTooltipSubPage.qml:582
 msgid "Upcoming rise/set only"
 msgstr "僅顯示即將的升降"
 
-#: contents/ui/main.qml:2657
+#: contents/ui/main.qml:2679
 msgid "Upcoming: %1"
 msgstr "即將生效：%1"
 
-#: contents/ui/WeatherService.qml:1111
+#: contents/ui/WeatherService.qml:1189
 msgid "Updated %1 day ago"
 msgid_plural "Updated %1 days ago"
 msgstr[0] "%1 天前更新"
 
-#: contents/ui/WeatherService.qml:1109
+#: contents/ui/WeatherService.qml:1187
 msgid "Updated %1 hour ago"
 msgid_plural "Updated %1 hours ago"
 msgstr[0] "%1 小時前更新"
 
-#: contents/ui/WeatherService.qml:1106
+#: contents/ui/WeatherService.qml:1184
 msgid "Updated %1 minute ago"
 msgid_plural "Updated %1 minutes ago"
 msgstr[0] "%1 分鐘前更新"
 
-#: contents/ui/WeatherService.qml:1104
+#: contents/ui/WeatherService.qml:1182
 msgid "Updated just now"
 msgstr "剛剛更新"
 
@@ -6045,11 +6689,11 @@ msgstr "剛剛更新"
 msgid "Updating…"
 msgstr "更新中⋯"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:406
+#: contents/ui/config/tabs/ConfigMiscTab.qml:455
 msgid "Use 24-hour format:"
 msgstr "使用 24 小時制："
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:501
+#: contents/ui/config/tabs/ConfigMiscTab.qml:550
 msgid "Use KDE locale settings"
 msgstr "使用 KDE 語系設定"
 
@@ -6065,6 +6709,10 @@ msgstr "使用地區預設"
 msgid "Use the alert's native language"
 msgstr "使用警報的原始語言"
 
+#: contents/ui/DetailsView.qml:1661
+msgid "Use the arrows or the dots below to switch between sea-level and station pressure."
+msgstr ""
+
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:463
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:570
 msgid "Use the built-in color"
@@ -6074,7 +6722,7 @@ msgstr "使用內建顏色"
 msgid "Use the built-in colors"
 msgstr "使用內建顏色"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:809
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1680
 msgid "Used:"
 msgstr "已使用："
 
@@ -6116,8 +6764,8 @@ msgstr ""
 msgid "Vertical"
 msgstr "垂直"
 
-#: contents/ui/js/pollen.js:46 contents/ui/main.qml:1939
-#: contents/ui/main.qml:1981
+#: contents/ui/js/pollen.js:46 contents/ui/main.qml:1961
+#: contents/ui/main.qml:2003
 msgid "Very High"
 msgstr "非常高"
 
@@ -6149,7 +6797,7 @@ msgstr "非常潮濕"
 msgid "Vietnam AQI"
 msgstr ""
 
-#: contents/ui/config/subpages/ConfigMapSubPage.qml:654
+#: contents/ui/config/subpages/ConfigMapSubPage.qml:664
 msgid "Violent rain showers"
 msgstr "劇烈陣雨"
 
@@ -6157,16 +6805,16 @@ msgstr "劇烈陣雨"
 msgid "Violent storm"
 msgstr "暴風"
 
-#: contents/ui/config/configAppearance.qml:2010
+#: contents/ui/config/configAppearance.qml:2046
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2044
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2259
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2470
-#: contents/ui/DetailsView.qml:827 contents/ui/ForecastView.qml:737
-#: contents/ui/SimpleView.qml:487 contents/ui/SimpleView.qml:805
+#: contents/ui/DetailsView.qml:835 contents/ui/ForecastView.qml:740
+#: contents/ui/SimpleView.qml:487 contents/ui/SimpleView.qml:807
 msgid "Visibility"
 msgstr "能見度"
 
-#: contents/ui/config/configAppearance.qml:2011
+#: contents/ui/config/configAppearance.qml:2047
 msgid "Visibility distance"
 msgstr "能見距離"
 
@@ -6178,7 +6826,7 @@ msgstr "能見度："
 msgid "Visible tabs:"
 msgstr "可見頁籤："
 
-#: contents/ui/config/configGeneral.qml:644
+#: contents/ui/config/configGeneral.qml:648
 msgid "Visual Crossing (Key Required)"
 msgstr "Visual Crossing（需要金鑰）"
 
@@ -6186,21 +6834,21 @@ msgstr "Visual Crossing（需要金鑰）"
 msgid "Visual Crossing API Key:"
 msgstr "Visual Crossing API 金鑰："
 
-#: contents/ui/components/WeatherMapView.qml:657
-#: contents/ui/config/tabs/ConfigRadarTab.qml:86
+#: contents/ui/components/WeatherMapView.qml:721
+#: contents/ui/config/tabs/ConfigRadarTab.qml:93
 msgid "Vivid"
 msgstr "鮮豔"
 
-#: contents/ui/components/WeatherMapView.qml:1287
+#: contents/ui/components/WeatherMapView.qml:1364
 #: contents/ui/HistoryView.qml:191
 msgid "W"
 msgstr "西"
 
-#: contents/ui/main.qml:3681
+#: contents/ui/main.qml:3829
 msgid "Waning Crescent"
 msgstr "殘月"
 
-#: contents/ui/main.qml:3677
+#: contents/ui/main.qml:3825
 msgid "Waning Gibbous"
 msgstr "虧凸月"
 
@@ -6212,15 +6860,15 @@ msgstr "溫暖"
 msgid "Warmest day"
 msgstr "最熱的一天"
 
-#: contents/ui/DetailsView.qml:2964
+#: contents/ui/DetailsView.qml:3055
 msgid "Warning"
 msgstr "警報"
 
-#: contents/ui/main.qml:3669
+#: contents/ui/main.qml:3817
 msgid "Waxing Crescent"
 msgstr "眉月"
 
-#: contents/ui/main.qml:3673
+#: contents/ui/main.qml:3821
 msgid "Waxing Gibbous"
 msgstr "盈凸月"
 
@@ -6232,7 +6880,7 @@ msgstr "已偵測到您的座標：<b>%1°、%2°</b>。"
 msgid "We detected your location as: <b>%1</b>."
 msgstr "已偵測到您的位置為：<b>%1</b>。"
 
-#: contents/ui/config/configGeneral.qml:693
+#: contents/ui/config/configGeneral.qml:697
 msgid "Weather Alerts"
 msgstr "天氣警報"
 
@@ -6240,15 +6888,15 @@ msgstr "天氣警報"
 msgid "Weather Alerts Provider"
 msgstr "天氣警報供應商"
 
-#: contents/ui/components/WeatherMapView.qml:1602
+#: contents/ui/components/WeatherMapView.qml:1748
 msgid "Weather Map"
 msgstr "天氣地圖"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:703
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1575
 msgid "Weather Map (Bundled)"
 msgstr "天氣地圖（內建）"
 
-#: contents/ui/config/configGeneral.qml:689
+#: contents/ui/config/configGeneral.qml:693
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:735 contents/ui/FullView.qml:147
 msgid "Weather Maps"
 msgstr "天氣地圖"
@@ -6257,7 +6905,7 @@ msgstr "天氣地圖"
 msgid "Weather Maps / Radar"
 msgstr "天氣地圖 / 雷達"
 
-#: contents/ui/config/configGeneral.qml:726
+#: contents/ui/config/configGeneral.qml:730
 msgid "Weather Maps / Radar is turned off, so these settings are read-only. Turn it on in Appearance › Widget › General › Visible tabs."
 msgstr "天氣地圖 / 雷達已關閉，因此這些設定為唯讀。請於「外觀 › 小工具 › 一般 › 可見頁籤」中開啟。"
 
@@ -6269,18 +6917,18 @@ msgstr "天氣供應商"
 msgid "Weather Widget"
 msgstr "天氣小工具"
 
-#: contents/ui/main.qml:2553 contents/ui/main.qml:2644
+#: contents/ui/main.qml:2575 contents/ui/main.qml:2666
 msgid "Weather alert"
 msgstr "天氣警報"
 
-#: contents/ui/config/configAppearance.qml:1944
-#: contents/ui/config/configAppearance.qml:2067
-#: contents/ui/config/configAppearance.qml:2190
+#: contents/ui/config/configAppearance.qml:1980
+#: contents/ui/config/configAppearance.qml:2103
+#: contents/ui/config/configAppearance.qml:2226
 #: contents/ui/config/configNotifications.qml:342
 msgid "Weather alerts"
 msgstr "天氣警報"
 
-#: contents/ui/config/configAppearance.qml:2099
+#: contents/ui/config/configAppearance.qml:2135
 msgid "Weather condition text"
 msgstr "天氣狀況文字"
 
@@ -6288,7 +6936,7 @@ msgstr "天氣狀況文字"
 msgid "Weather history is unavailable (HTTP %1)."
 msgstr "無法取得歷史天氣資料（HTTP %1）。"
 
-#: contents/ui/config/configAppearance.qml:1838
+#: contents/ui/config/configAppearance.qml:1874
 msgid "Weather icon + condition text"
 msgstr "天氣圖示＋狀況文字"
 
@@ -6304,7 +6952,7 @@ msgstr "天氣圖示主題："
 msgid "Weather maps"
 msgstr "天氣地圖"
 
-#: contents/ui/WeatherService.qml:1176
+#: contents/ui/WeatherService.qml:1254
 msgid "Weather provider:"
 msgstr "天氣供應商："
 
@@ -6328,7 +6976,7 @@ msgstr ""
 "\n"
 "關閉某等級即可停止接收該嚴重程度的警報通知。"
 
-#: contents/ui/config/configGeneral.qml:636
+#: contents/ui/config/configGeneral.qml:640
 msgid "WeatherAPI.com (Key Required)"
 msgstr "WeatherAPI.com（需要金鑰）"
 
@@ -6336,7 +6984,7 @@ msgstr "WeatherAPI.com（需要金鑰）"
 msgid "WeatherAPI.com API Key:"
 msgstr "WeatherAPI.com API 金鑰："
 
-#: contents/ui/config/configGeneral.qml:656
+#: contents/ui/config/configGeneral.qml:660
 msgid "Weatherbit (Key Required)"
 msgstr "Weatherbit（需要金鑰）"
 
@@ -6348,7 +6996,33 @@ msgstr "Weatherbit API 金鑰："
 msgid "WebP or PNG, 256 or 512 px. The satellite follows them too."
 msgstr "WebP 或 PNG，256 或 512 px。衛星圖層也會套用相同設定。"
 
-#: contents/ui/DetailsView.qml:2632 contents/ui/SimpleView.qml:228
+#: contents/ui/components/WeatherMapView.qml:1343
+msgctxt "@title a webcam without a name"
+msgid "Webcam"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1521
+msgid "Webcam lists (*.json *.json.gz *.gz *.tgz)"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1090
+msgid "Webcam lists:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:756
+msgid "Webcam sources:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:744
+msgid "Webcams"
+msgstr ""
+
+#: contents/ui/components/WeatherMapView.qml:1341
+msgctxt "@info:tooltip map button"
+msgid "Webcams"
+msgstr ""
+
+#: contents/ui/DetailsView.qml:2723 contents/ui/SimpleView.qml:228
 msgid "Website"
 msgstr "網站"
 
@@ -6356,8 +7030,8 @@ msgstr "網站"
 msgid "Welsh"
 msgstr "威爾斯語"
 
-#: contents/ui/components/WeatherMapView.qml:904
-#: contents/ui/components/WeatherMapView.qml:1291
+#: contents/ui/components/WeatherMapView.qml:968
+#: contents/ui/components/WeatherMapView.qml:1368
 msgid "Wet snow"
 msgstr "濕雪"
 
@@ -6377,12 +7051,12 @@ msgstr "來自 LibreWXR 的天氣雷達所見降水。現在之後為 LibreWXR �
 msgid "Wheel"
 msgstr "齒輪"
 
-#: contents/ui/components/WeatherMapView.qml:928
+#: contents/ui/components/WeatherMapView.qml:992
 msgctxt "color"
 msgid "White"
 msgstr "白色"
 
-#: contents/ui/config/configAppearance.qml:2509
+#: contents/ui/config/configAppearance.qml:2545
 #: contents/ui/config/tabs/ConfigMiscTab.qml:213
 msgid "Widget"
 msgstr "小工具"
@@ -6417,20 +7091,21 @@ msgstr "色帶寬度"
 #: contents/ui/components/weathermap/LayerPanel.qml:534
 #: contents/ui/components/weathermap/LayerPanel.qml:880
 #: contents/ui/components/weathermap/LoadBox.qml:35
-#: contents/ui/config/configAppearance.qml:1858
-#: contents/ui/config/configAppearance.qml:1989
-#: contents/ui/config/configAppearance.qml:2112
+#: contents/ui/config/configAppearance.qml:1894
+#: contents/ui/config/configAppearance.qml:2025
+#: contents/ui/config/configAppearance.qml:2148
 #: contents/ui/config/configNotifications.qml:76
+#: contents/ui/config/tabs/ConfigRadarTab.qml:513
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2024
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2229
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2440
-#: contents/ui/DetailsView.qml:824 contents/ui/ForecastView.qml:666
-#: contents/ui/HistoryView.qml:337 contents/ui/main.qml:2107
+#: contents/ui/DetailsView.qml:832 contents/ui/ForecastView.qml:666
+#: contents/ui/HistoryView.qml:337 contents/ui/main.qml:2129
 #: contents/ui/SimpleView.qml:762
 msgid "Wind"
 msgstr "風"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:462
+#: contents/ui/config/tabs/ConfigRadarTab.qml:524
 msgid "Wind animation:"
 msgstr "風場動畫："
 
@@ -6439,25 +7114,25 @@ msgstr "風場動畫："
 msgid "Wind arrows"
 msgstr "風向箭頭"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:1011
-#: contents/ui/config/tabs/ConfigRadarTab.qml:1020
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1882
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1891
 msgid "Wind color"
 msgstr "風速顏色"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:507
+#: contents/ui/config/tabs/ConfigRadarTab.qml:569
 msgid "Wind palette:"
 msgstr "風速調色盤："
 
-#: contents/ui/config/configAppearance.qml:1990
-#: contents/ui/config/configAppearance.qml:2113
+#: contents/ui/config/configAppearance.qml:2026
+#: contents/ui/config/configAppearance.qml:2149
 msgid "Wind speed + direction"
 msgstr "風速＋風向"
 
-#: contents/ui/config/configAppearance.qml:1859
+#: contents/ui/config/configAppearance.qml:1895
 msgid "Wind speed and direction"
 msgstr "風速與風向"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:594
+#: contents/ui/config/tabs/ConfigMiscTab.qml:643
 msgid "Wind speed:"
 msgstr "風速："
 
@@ -6465,7 +7140,15 @@ msgstr "風速："
 msgid "Wind:"
 msgstr "風："
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:201
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:481
+msgid "Winds"
+msgstr "風場"
+
+#: contents/ui/components/RadarWebEngineViewLibreWXR.qml:648
+msgid "Winds aloft"
+msgstr "高空風"
+
+#: contents/ui/config/tabs/ConfigRadarTab.qml:208
 msgid "Workaround radar map crashes on hybrid-GPU systems (EXPERIMENTAL)"
 msgstr "解決混合 GPU 系統的雷達地圖當機問題（實驗性）"
 
@@ -6474,22 +7157,22 @@ msgid "Wrap to next line"
 msgstr "折行"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:815
-#: contents/ui/DetailsView.qml:2309
+#: contents/ui/DetailsView.qml:2400
 msgid "X-ray Flare Class"
 msgstr "X 射線閃焰等級"
 
 #: contents/ui/config/configNotifications.qml:366
 #: contents/ui/config/configNotifications.qml:415
-#: contents/ui/DetailsView.qml:2952
+#: contents/ui/DetailsView.qml:3043
 msgid "Yellow"
 msgstr "黃色"
 
-#: contents/ui/components/WeatherMapView.qml:928
+#: contents/ui/components/WeatherMapView.qml:992
 msgctxt "color"
 msgid "Yellow"
 msgstr "黃色"
 
-#: contents/ui/DetailsView.qml:2958
+#: contents/ui/DetailsView.qml:3049
 msgid "Yellow warning"
 msgstr "黃色警報"
 
@@ -6505,8 +7188,8 @@ msgstr "是，移除"
 msgid "Yesterday"
 msgstr "昨天"
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:326
-#: contents/ui/config/tabs/ConfigMiscTab.qml:442
+#: contents/ui/config/tabs/ConfigMiscTab.qml:375
+#: contents/ui/config/tabs/ConfigMiscTab.qml:491
 msgid "You can see date/time format reference at: <a href=\"https://doc.qt.io/qt-6/qml-qtqml-qt.html#formatDateTime-method\">Qt documentation</a>"
 msgstr "您可在以下位置查閱日期/時間格式參考：<a href=\\\"https://doc.qt.io/qt-6/qml-qtqml-qt.html#formatDateTime-method\\\">Qt 文件</a>"
 
@@ -6514,22 +7197,26 @@ msgstr "您可在以下位置查閱日期/時間格式參考：<a href=\\\"https
 msgid "You selected <b>%1</b>. Apply it to every icon theme setting where it is available?"
 msgstr "您選擇了 <b>%1</b>，是否套用到所有支援此主題的圖示主題設定？"
 
+#: contents/ui/DetailsView.qml:1641
+msgid "Your altitude is not set (0 m), so it is the same as the sea-level pressure. Set the altitude in the location settings."
+msgstr ""
+
 #: contents/ui/components/LocationMapPickerView.qml:55
-#: contents/ui/components/WeatherMapView.qml:1278
-#: contents/ui/ForecastView.qml:1052 contents/ui/ForecastView.qml:1827
+#: contents/ui/components/WeatherMapView.qml:1355
+#: contents/ui/ForecastView.qml:1055 contents/ui/ForecastView.qml:1830
 #: contents/ui/HistoryView.qml:969
 msgid "Zoom in"
 msgstr "放大"
 
-#: contents/ui/ForecastView.qml:1051 contents/ui/ForecastView.qml:1826
+#: contents/ui/ForecastView.qml:1054 contents/ui/ForecastView.qml:1829
 #: contents/ui/HistoryView.qml:968
 msgid "Zoom in (or double-click the graph, or hold Ctrl and scroll the mouse wheel)"
 msgstr "放大（或連點兩下圖表，或按住 Ctrl 並捲動滑鼠滾輪）"
 
 #: contents/ui/components/LocationMapPickerView.qml:55
-#: contents/ui/components/WeatherMapView.qml:1279
-#: contents/ui/ForecastView.qml:1042 contents/ui/ForecastView.qml:1043
-#: contents/ui/ForecastView.qml:1817 contents/ui/ForecastView.qml:1818
+#: contents/ui/components/WeatherMapView.qml:1356
+#: contents/ui/ForecastView.qml:1045 contents/ui/ForecastView.qml:1046
+#: contents/ui/ForecastView.qml:1820 contents/ui/ForecastView.qml:1821
 #: contents/ui/HistoryView.qml:959 contents/ui/HistoryView.qml:960
 msgid "Zoom out"
 msgstr "縮小"
@@ -6538,13 +7225,17 @@ msgstr "縮小"
 msgid "a click or a drag shows the picture under the pointer, and pauses."
 msgstr "點擊或拖曳即可顯示指標下方的影像，並暫停播放。"
 
-#: contents/ui/main.qml:3208
+#: contents/ui/main.qml:3273
 msgid "a decrease from yesterday"
 msgstr "較昨日減少"
 
-#: contents/ui/main.qml:2936
+#: contents/ui/main.qml:2998
 msgid "a few clouds"
 msgstr "少雲"
+
+#: contents/ui/main.qml:2948
+msgid "a funnel cloud or tornado"
+msgstr ""
 
 #: contents/ui/components/weathermap/HelpPanel.qml:166
 msgid "a picture straight from a forecast file."
@@ -6553,6 +7244,10 @@ msgstr "直接來自預報檔案的影像。"
 #: contents/ui/components/weathermap/HelpPanel.qml:167
 msgid "a picture worked out between two files."
 msgstr "由兩個檔案之間推算而得的影像。"
+
+#: contents/ui/main.qml:2944
+msgid "a thunderstorm with dust storm"
+msgstr ""
 
 #: contents/ui/components/weathermap/HelpPanel.qml:83
 msgid "about 3000 m: the flow that carries the clouds and the rain, stronger and smoother. Only the global model is drawn: the regional models hold the 10 m wind only."
@@ -6566,7 +7261,7 @@ msgstr "約回溯 7 天至未來 5 天。再往後 CAMS 預報即停止，影像
 msgid "about 7 days back to 6 days ahead."
 msgstr "過去約 7 天至未來 6 天。"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:1101
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1972
 msgid "above %1 %2"
 msgstr "高於 %1 %2"
 
@@ -6578,7 +7273,7 @@ msgstr "6 公里以上：薄薄的冰晶雲幕，陽光仍可穿透。"
 msgid "already set"
 msgstr "已設定"
 
-#: contents/ui/main.qml:3206
+#: contents/ui/main.qml:3271
 msgid "an increase from yesterday"
 msgstr "較昨日增加"
 
@@ -6600,7 +7295,11 @@ msgstr "平均"
 msgid "back to now."
 msgstr "回到現在。"
 
-#: contents/ui/main.qml:2937
+#: contents/ui/main.qml:2958
+msgid "blowing snow"
+msgstr ""
+
+#: contents/ui/main.qml:2999
 msgid "clear skies"
 msgstr "晴空"
 
@@ -6608,23 +7307,39 @@ msgstr "晴空"
 msgid "closes this panel, then leaves full screen."
 msgstr "關閉此面板；再按一次則離開全螢幕。"
 
-#: contents/ui/main.qml:2934
+#: contents/ui/main.qml:2996
 msgid "cloudy skies"
 msgstr "多雲"
 
-#: contents/ui/main.qml:2026
+#: contents/ui/main.qml:2048
 msgid "cm"
 msgstr "公分"
 
-#: contents/ui/main.qml:2928
+#: contents/ui/main.qml:2968
+msgid "distant precipitation"
+msgstr ""
+
+#: contents/ui/main.qml:2960
+msgid "drifting snow"
+msgstr ""
+
+#: contents/ui/main.qml:2984
 msgid "drizzle"
 msgstr "毛毛雨"
+
+#: contents/ui/main.qml:2978
+msgid "dust haze"
+msgstr ""
+
+#: contents/ui/main.qml:2980
+msgid "dust or sand storms"
+msgstr ""
 
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:535
 msgid "e.g. Sofia, Bulgaria"
 msgstr "例如：保加利亞索非亞"
 
-#: contents/ui/main.qml:3221 contents/ui/main.qml:3271
+#: contents/ui/main.qml:3286 contents/ui/main.qml:3336
 msgid "extreme"
 msgstr "極端"
 
@@ -6632,19 +7347,19 @@ msgstr "極端"
 msgid "feet"
 msgstr "英尺"
 
-#: contents/ui/main.qml:2930
+#: contents/ui/main.qml:2992
 msgid "fog"
 msgstr "霧"
 
-#: contents/ui/main.qml:2924
+#: contents/ui/main.qml:2970
 msgid "freezing rain"
 msgstr "凍雨"
 
-#: contents/ui/main.qml:2479
+#: contents/ui/main.qml:2501
 msgid "from %1"
 msgstr "自 %1 起"
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:364
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:372
 msgid "ft"
 msgstr "英尺"
 
@@ -6652,7 +7367,7 @@ msgstr "英尺"
 msgid "full screen on or off."
 msgstr "開啟或關閉全螢幕。"
 
-#: contents/ui/DetailsView.qml:1967 contents/ui/DetailsView.qml:2053
+#: contents/ui/DetailsView.qml:2058 contents/ui/DetailsView.qml:2144
 msgid "grains/m³"
 msgstr "粒/立方公尺"
 
@@ -6661,11 +7376,19 @@ msgid "h"
 msgstr "小時"
 
 #: contents/ui/components/RadarWebEngineView.qml:902
-#: contents/ui/config/tabs/ConfigMiscTab.qml:648 contents/ui/js/weather.js:595
+#: contents/ui/config/tabs/ConfigMiscTab.qml:697 contents/ui/js/weather.js:758
 msgid "hPa"
 msgstr "百帕"
 
-#: contents/ui/main.qml:3218
+#: contents/ui/main.qml:2976
+msgid "hail"
+msgstr ""
+
+#: contents/ui/main.qml:2988
+msgid "haze"
+msgstr ""
+
+#: contents/ui/main.qml:3283
 msgid "high"
 msgstr "高"
 
@@ -6681,20 +7404,28 @@ msgstr "每個色帶涵蓋的度數。"
 msgid "how the rain moves now. They are the same on every picture: they are not the wind of the time shown."
 msgstr "雨目前的移動方式。每張影像都相同：並非所示時間的風。"
 
-#: contents/ui/main.qml:1891 contents/ui/main.qml:2025
+#: contents/ui/main.qml:2962
+msgid "ice crystals"
+msgstr ""
+
+#: contents/ui/main.qml:2972
+msgid "ice pellets"
+msgstr ""
+
+#: contents/ui/main.qml:1913 contents/ui/main.qml:2047
 msgid "in"
 msgstr "英寸"
 
-#: contents/ui/main.qml:3100
+#: contents/ui/main.qml:3165
 msgid "in the next few hours"
 msgstr "未來數小時內"
 
-#: contents/ui/components/RadarWebEngineView.qml:890 contents/ui/main.qml:1881
+#: contents/ui/components/RadarWebEngineView.qml:890 contents/ui/main.qml:1903
 msgid "in/h"
 msgstr "英寸/小時"
 
 #: contents/ui/components/RadarWebEngineView.qml:900
-#: contents/ui/config/tabs/ConfigMiscTab.qml:656 contents/ui/js/weather.js:594
+#: contents/ui/config/tabs/ConfigMiscTab.qml:705 contents/ui/js/weather.js:757
 msgid "inHg"
 msgstr "英寸汞柱"
 
@@ -6710,50 +7441,54 @@ msgstr "同樣開啟其選項。"
 msgid "its options, at the left of the icon."
 msgstr "其選項，位於圖示左側。"
 
-#: contents/ui/main.qml:1902 contents/ui/SimpleView.qml:519
+#: contents/ui/main.qml:1924 contents/ui/SimpleView.qml:519
 #: contents/ui/TooltipContent.qml:469
 msgid "km"
 msgstr "公里"
 
 #: contents/ui/components/RadarWebEngineView.qml:895
-#: contents/ui/components/WeatherMapView.qml:131
-#: contents/ui/components/WeatherMapView.qml:135
-#: contents/ui/config/tabs/ConfigMiscTab.qml:607 contents/ui/js/weather.js:588
+#: contents/ui/components/WeatherMapView.qml:163
+#: contents/ui/components/WeatherMapView.qml:167
+#: contents/ui/config/tabs/ConfigMiscTab.qml:656 contents/ui/js/weather.js:751
 msgid "km/h"
 msgstr "公里/小時"
 
-#: contents/ui/DetailsView.qml:2261
+#: contents/ui/DetailsView.qml:2352
 msgid "km/s"
 msgstr "公里/秒"
 
 #: contents/ui/components/RadarWebEngineView.qml:896
-#: contents/ui/components/WeatherMapView.qml:133 contents/ui/js/weather.js:587
+#: contents/ui/components/WeatherMapView.qml:165 contents/ui/js/weather.js:750
 msgid "kn"
 msgstr "節"
 
-#: contents/ui/DetailsView.qml:3688
+#: contents/ui/DetailsView.qml:3779
 msgid "left"
 msgstr "後日落"
+
+#: contents/ui/main.qml:2946
+msgid "lightning"
+msgstr ""
 
 #: contents/ui/components/weathermap/HelpPanel.qml:169
 msgid "lists the days of the range. The mouse wheel over the date goes to the next or previous day."
 msgstr "列出範圍內的每一天。在日期上滾動滑鼠滾輪可切換至下一天或上一天。"
 
-#: contents/ui/main.qml:3214
+#: contents/ui/main.qml:3279
 msgid "low"
 msgstr "低"
 
-#: contents/ui/config/subpages/ConfigLocationSubPage.qml:364
+#: contents/ui/config/subpages/ConfigLocationSubPage.qml:372
 msgid "m"
 msgstr "公尺"
 
 #: contents/ui/components/RadarWebEngineView.qml:897
-#: contents/ui/components/WeatherMapView.qml:132
-#: contents/ui/config/tabs/ConfigMiscTab.qml:615 contents/ui/js/weather.js:586
+#: contents/ui/components/WeatherMapView.qml:164
+#: contents/ui/config/tabs/ConfigMiscTab.qml:664 contents/ui/js/weather.js:749
 msgid "m/s"
 msgstr "公尺/秒"
 
-#: contents/ui/config/configGeneral.qml:624
+#: contents/ui/config/configGeneral.qml:628
 msgid "met.no (free)"
 msgstr "met.no（免費）"
 
@@ -6765,11 +7500,11 @@ msgstr "公尺"
 msgid "mg/m³"
 msgstr "毫克/立方公尺"
 
-#: contents/ui/main.qml:1901
+#: contents/ui/main.qml:1923
 msgid "mi"
 msgstr "英里"
 
-#: contents/ui/main.qml:3263
+#: contents/ui/main.qml:3328
 msgid "minor"
 msgstr "輕微"
 
@@ -6778,26 +7513,30 @@ msgstr "輕微"
 msgid "minutes"
 msgstr "分鐘"
 
-#: contents/ui/main.qml:1892
+#: contents/ui/main.qml:2990
+msgid "mist"
+msgstr ""
+
+#: contents/ui/main.qml:1914
 msgid "mm"
 msgstr "公釐"
 
-#: contents/ui/components/RadarWebEngineView.qml:890 contents/ui/main.qml:1882
+#: contents/ui/components/RadarWebEngineView.qml:890 contents/ui/main.qml:1904
 msgid "mm/h"
 msgstr "公釐/小時"
 
 #: contents/ui/components/RadarWebEngineView.qml:901
-#: contents/ui/config/tabs/ConfigMiscTab.qml:652 contents/ui/js/weather.js:593
+#: contents/ui/config/tabs/ConfigMiscTab.qml:701 contents/ui/js/weather.js:756
 msgid "mmHg"
 msgstr "毫米汞柱"
 
-#: contents/ui/main.qml:3216 contents/ui/main.qml:3265
+#: contents/ui/main.qml:3281 contents/ui/main.qml:3330
 msgid "moderate"
 msgstr "中度"
 
 #: contents/ui/components/RadarWebEngineView.qml:894
-#: contents/ui/components/WeatherMapView.qml:134
-#: contents/ui/config/tabs/ConfigMiscTab.qml:611 contents/ui/js/weather.js:585
+#: contents/ui/components/WeatherMapView.qml:166
+#: contents/ui/config/tabs/ConfigMiscTab.qml:660 contents/ui/js/weather.js:748
 msgid "mph"
 msgstr "英里/小時"
 
@@ -6833,7 +7572,7 @@ msgstr "如同時間列上的按鈕，後退或前進一步。"
 msgid "opens the list of choices. It also gives the range of the radar or of the satellite, which stays when another layer is switched on."
 msgstr "開啟選項清單。清單中也提供雷達或衛星的時間範圍，開啟其他圖層時此範圍會保留。"
 
-#: contents/ui/main.qml:2932
+#: contents/ui/main.qml:2994
 msgid "overcast skies"
 msgstr "陰天"
 
@@ -6855,17 +7594,30 @@ msgstr "px 高度"
 msgid "px width"
 msgstr "px 寬度"
 
-#: contents/ui/main.qml:3261
+#: contents/ui/main.qml:3326
 msgid "quiet"
 msgstr "平靜"
 
-#: contents/ui/main.qml:2926
+#: contents/ui/main.qml:2982
 msgid "rain"
 msgstr "雨"
+
+#: contents/ui/main.qml:2956
+msgid "rain and snow"
+msgstr ""
+
+#: contents/ui/main.qml:2954
+msgid "rain and snow showers"
+msgstr ""
 
 #: contents/ui/components/weathermap/HelpPanel.qml:93
 msgid "rain, snow, wet snow, rain and snow, freezing rain, freezing drizzle, ice pellets."
 msgstr "雨、雪、濕雪、雨夾雪、凍雨、凍毛毛雨、冰珠。"
+
+#: contents/ui/components/WeatherMapView.qml:1342
+msgctxt "@info:tooltip map button, after Webcams"
+msgid "right click on the map to add one"
+msgstr ""
 
 #: contents/ui/components/weathermap/HelpPanel.qml:144
 msgid "scrolls the column."
@@ -6875,15 +7627,15 @@ msgstr "捲動圖層欄。"
 msgid "selected here"
 msgstr "於此處選取"
 
-#: contents/ui/main.qml:3269
+#: contents/ui/main.qml:3334
 msgid "severe"
 msgstr "嚴重"
 
-#: contents/ui/main.qml:2922
+#: contents/ui/main.qml:2966
 msgid "showers"
 msgstr "陣雨"
 
-#: contents/ui/main.qml:2914
+#: contents/ui/main.qml:2940
 msgid "showers and thunderstorms"
 msgstr "雷陣雨"
 
@@ -6892,11 +7644,15 @@ msgctxt "@info a layer of the map is shown now"
 msgid "shown"
 msgstr "顯示中"
 
-#: contents/ui/main.qml:3209
+#: contents/ui/main.qml:3274
 msgid "similar to yesterday"
 msgstr "與昨日相近"
 
-#: contents/ui/main.qml:2920
+#: contents/ui/main.qml:2986
+msgid "smoke"
+msgstr ""
+
+#: contents/ui/main.qml:2964
 msgid "snow"
 msgstr "雪"
 
@@ -6904,7 +7660,11 @@ msgstr "雪"
 msgid "snow in colors of its own."
 msgstr "降雪以專屬顏色呈現。"
 
-#: contents/ui/main.qml:2918
+#: contents/ui/main.qml:2974
+msgid "snow pellet showers"
+msgstr ""
+
+#: contents/ui/main.qml:2952
 msgid "snow showers"
 msgstr "陣雪"
 
@@ -6912,7 +7672,11 @@ msgstr "陣雪"
 msgid "softens the edges of the rain."
 msgstr "柔化降雨的邊緣。"
 
-#: contents/ui/main.qml:3267
+#: contents/ui/main.qml:2950
+msgid "squalls"
+msgstr ""
+
+#: contents/ui/main.qml:3332
 msgid "strong"
 msgstr "強烈"
 
@@ -7049,19 +7813,19 @@ msgstr "您實際感受到的風，受地形影響。"
 msgid "thin, normal or thick."
 msgstr "細、一般或粗。"
 
-#: contents/ui/main.qml:3105
+#: contents/ui/main.qml:3170
 msgid "this afternoon"
 msgstr "今日下午"
 
-#: contents/ui/main.qml:3103
+#: contents/ui/main.qml:3168
 msgid "this morning"
 msgstr "今日上午"
 
-#: contents/ui/main.qml:2916
+#: contents/ui/main.qml:2942
 msgid "thunderstorms"
 msgstr "雷雨"
 
-#: contents/ui/main.qml:3106
+#: contents/ui/main.qml:3171
 msgid "tonight"
 msgstr "今晚"
 
@@ -7069,19 +7833,19 @@ msgstr "今晚"
 msgid "under about 2 km: grey days, fog, drizzle."
 msgstr "約 2 公里以下：陰天、霧、毛毛雨。"
 
-#: contents/ui/main.qml:2481
+#: contents/ui/main.qml:2503
 msgid "until %1"
 msgstr "至 %1"
 
-#: contents/ui/DetailsView.qml:3685
+#: contents/ui/DetailsView.qml:3776
 msgid "until dawn"
 msgstr "後日出"
 
-#: contents/ui/config/tabs/ConfigRadarTab.qml:1101
+#: contents/ui/config/tabs/ConfigRadarTab.qml:1972
 msgid "up to"
 msgstr "至"
 
-#: contents/ui/main.qml:3220
+#: contents/ui/main.qml:3285
 msgid "very high"
 msgstr "非常高"
 
@@ -7089,8 +7853,8 @@ msgstr "非常高"
 msgid "will be changed"
 msgstr "將變更"
 
-#: contents/ui/main.qml:2489 contents/ui/main.qml:2887
-#: contents/ui/main.qml:3001
+#: contents/ui/main.qml:2511 contents/ui/main.qml:2909
+#: contents/ui/main.qml:3063
 msgid "your location"
 msgstr "您的位置"
 
@@ -7121,6 +7885,9 @@ msgctxt "night lights density, as a multiple"
 msgid "×%1"
 msgstr "×%1"
 
+#~ msgid "The map page needs WebGL, which this graphics setup does not offer."
+#~ msgstr "地圖頁面需要 WebGL，但目前的圖形環境不支援。"
+
 #~ msgid "Automatic uses US AQI worldwide, switching to European CAQI or Canadian AQHI based on your location's country."
 #~ msgstr "自動模式在全球使用美國 AQI，並依地點所在國家切換為歐洲 CAQI 或加拿大 AQHI。"
 
@@ -7139,29 +7906,11 @@ msgstr "×%1"
 #~ msgid "24h"
 #~ msgstr "24h"
 
-#~ msgid "256 px"
-#~ msgstr "256 px"
-
-#~ msgid "512 px"
-#~ msgstr "512 px"
-
 #~ msgid "All tabs"
 #~ msgstr "所有頁籤"
 
-#~ msgid "Animate the wind on the map (Open-Meteo)"
-#~ msgstr "在地圖上以動畫顯示風場（Open-Meteo）"
-
-#~ msgid "Arrows"
-#~ msgstr "箭頭"
-
-#~ msgid "Auto (device)"
-#~ msgstr "自動（依裝置）"
-
 #~ msgid "Behavior"
 #~ msgstr "行為"
-
-#~ msgid "Black and White"
-#~ msgstr "黑白"
 
 #~ msgid "Date and time in header:"
 #~ msgstr "標題顯示日期與時間："
@@ -7175,26 +7924,14 @@ msgstr "×%1"
 #~ msgid "Forecast only"
 #~ msgstr "僅顯示預報"
 
-#~ msgid "Format:"
-#~ msgstr "格式："
-
 #~ msgid "Future alerts"
 #~ msgstr "未來警報"
-
-#~ msgid "Highlight snow and wintry precipitation with a distinct color"
-#~ msgstr "以不同顏色標示降雪及冬季降水"
 
 #~ msgid "Keep the radar loaded in the background"
 #~ msgstr "在背景保持雷達已載入"
 
 #~ msgid "Kp index/G forecast:"
 #~ msgstr "Kp 指數/G 等級預報："
-
-#~ msgid "Overlay detected storm cells on the map"
-#~ msgstr "在地圖上疊加偵測到的對流胞"
-
-#~ msgid "Palette:"
-#~ msgstr "色彩配置："
 
 #~ msgid "Particle width:"
 #~ msgstr "粒子寬度："
@@ -7208,47 +7945,17 @@ msgstr "×%1"
 #~ msgid "Pressure forecast:"
 #~ msgstr "氣壓預報："
 
-#~ msgid "Radar + Satellite"
-#~ msgstr "雷達＋衛星"
-
 #~ msgid "Radar only"
 #~ msgstr "僅顯示雷達"
 
 #~ msgid "Show Radar tab in widget"
 #~ msgstr "在小工具中顯示雷達頁籤"
 
-#~ msgid "Show WMO alerts on the map"
-#~ msgstr "在地圖上顯示 WMO 警報"
-
-#~ msgid "Show motion arrows on the map"
-#~ msgstr "在地圖上顯示移動箭頭"
-
-#~ msgid "Show the wind at about 3000 m (700 hPa), the flow that steers the rain, instead of the surface wind at 10 m"
-#~ msgstr "顯示約 3000 公尺高空（700 hPa）引導降雨移動的氣流，而非 10 公尺高的地面風"
-
-#~ msgid "Show tile options: smoothing, snow mask, format and tile size"
-#~ msgstr "顯示圖磚選項：平滑化、降雪遮罩、格式及圖磚大小"
-
-#~ msgid "Smooth radar tile edges"
-#~ msgstr "平滑化雷達圖磚邊緣"
-
-#~ msgid "Snow mask"
-#~ msgstr "降雪遮罩"
-
 #~ msgid "The radar map is prepared in the background after login and stays ready while the popup is closed, so the Radar tab opens at once. It uses more memory and starts QtWebEngine with Plasma."
 #~ msgstr "雷達地圖會在登入後於背景準備，並在彈出視窗關閉時保持就緒，因此雷達分頁可立即開啟。這會佔用較多記憶體，並隨 Plasma 一起啟動 QtWebEngine。"
 
-#~ msgid "Tile size:"
-#~ msgstr "圖磚大小："
-
 #~ msgid "UV index forecast:"
 #~ msgstr "紫外線指數預報："
-
-#~ msgid "Winds"
-#~ msgstr "風場"
-
-#~ msgid "Winds aloft"
-#~ msgstr "高空風"
 
 #~ msgid "You may need to increase the widget's width to see all the selected information"
 #~ msgstr "您可能需要增加小工具的寬度，以顯示所有已選取的資訊"

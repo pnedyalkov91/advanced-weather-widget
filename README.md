@@ -310,7 +310,7 @@ You can check the current translation coverage in translation-status.md.
 Thank you to everyone who contributed translations to this project ❤️
 
 - **German** - [HolySoap](https://github.com/HolySoap) and [TomfromBerlin](https://github.com/TomfromBerlin)
-- **Brazilian Portuguese** - [PauloAlbqrq](https://github.com/PauloAlbqrq)
+- **Brazilian Portuguese** - [PauloAlbqrq](https://github.com/PauloAlbqrq) and [glha](https://github.com/glha) 
 - **Dutch** - Heimen Stoffels (<vistausss@fastmail.com>)
 - **Russian** - [Dmaliog](https://github.com/dmaliog), [PhvntxmX](https://github.com/PhvntxmX), and  **[Katze-942](https://github.com/Katze-942)**
 - **French** - [LAZER-TY](https://github.com/LAZER-TY) and [rcspam](https://github.com/rcspam)
