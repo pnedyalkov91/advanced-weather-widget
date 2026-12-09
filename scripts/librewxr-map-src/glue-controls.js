@@ -1539,6 +1539,74 @@ var readoutLines = [];
     line(track, latLng) gives its html, '' for none. */
 function addReadout(track, line) { readoutLines.push({ track: track, line: line }); }
 
+// --- The radar under the pointer ---
+// The radar comes in pictures, not values: the tile under the pointer is
+// asked again in LibreWXR's Raw scheme (color 255), each pixel the echo
+// itself, (dBZ + 32) x 2, with no smoothing so no pixel is a blend. The
+// shown tile, most often already in the cache, gives the icon its color.
+// Rain and snow share the Raw value: the rate is the Marshall-Palmer one.
+var READOUT_RADAR = '<svg viewBox="0 0 16 16" width="20" height="20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">' +
+  '<path d="M3.8 12.2a6 6 0 0 1 0-8.4M12.2 3.8a6 6 0 0 1 0 8.4M6 10a2.8 2.8 0 0 1 0-4M10 6a2.8 2.8 0 0 1 0 4"/></g>' +
+  '<circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg>';
+var radarTiles = { map: new Map(), max: 24 };
+
+/** The pixels of a tile, decoded once: { w, h, data } when loaded, null
+    while it loads or when it failed. A new one draws the readout again. */
+function radarTilePixels(url) {
+  var t = radarTiles.map.get(url);
+  if (t) return t.px;
+  t = { px: null };
+  radarTiles.map.set(url, t);
+  if (radarTiles.map.size > radarTiles.max) radarTiles.map.delete(radarTiles.map.keys().next().value);
+  var img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = function () {
+    try {
+      var c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      var g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0);
+      t.px = { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data };
+      if (readout.shown) readoutDraw();
+    } catch (e) { console.warn('[readout] radar tile unreadable: ' + e); }
+  };
+  img.onerror = function () { console.warn('[readout] radar tile failed: ' + url); };
+  img.src = url;
+  return null;
+}
+
+/** The RGBA at lat/lng in tile template `tpl` at zoom z, null until loaded. */
+function radarPixelAt(tpl, z, ll) {
+  var n = Math.pow(2, z), s = Math.sin(ll.lat * Math.PI / 180);
+  var fx = ((ll.lng + 180) / 360 % 1 + 1) % 1 * n;
+  var fy = (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n;
+  var tx = Math.floor(fx), ty = Math.max(0, Math.min(n - 1, Math.floor(fy)));
+  var px = radarTilePixels(tpl.replace('{z}', z).replace('{x}', tx).replace('{y}', ty));
+  if (!px) return null;
+  var x = Math.min(px.w - 1, Math.floor((fx - tx) * px.w)), y = Math.min(px.h - 1, Math.floor((fy - ty) * px.h));
+  var i = (y * px.w + x) * 4;
+  return [px.data[i], px.data[i + 1], px.data[i + 2], px.data[i + 3]];
+}
+
+/** The readout's radar line at ll, '' when no radar or no echo there. */
+function radarReadout(ll) {
+  var f = _widgetAdapter.shownRadarFrame && _widgetAdapter.shownRadarFrame();
+  // Only LibreWXR's tiles know the Raw scheme.
+  if (!f || !/\/v2\/radar\//.test(f.url)) return '';
+  var raw = f.url.replace(/\/\d+\/(\d)_(\d)\.(png|webp)(\?.*)?$/, '/255/0_$2.png');
+  if (raw === f.url) return '';
+  var m = _widgetAdapter.getMap();
+  // The level the map itself asks for, so the shown tile is in the cache.
+  var z = Math.max(0, Math.min(f.maxZoom || 7, Math.floor(m.getZoom() - (f.tileSize === 512 ? 1 : 0))));
+  var v = radarPixelAt(raw, z, ll);
+  if (!v || !v[3] || !v[0]) return '';
+  var dbz = v[0] / 2 - 32, rate = Math.pow(Math.pow(10, dbz / 10) / 200, 1 / 1.6);
+  var shown = radarPixelAt(f.url, z, ll);
+  var color = shown && shown[3] ? 'rgb(' + shown[0] + ',' + shown[1] + ',' + shown[2] + ')' : 'currentColor';
+  return readoutRow(READOUT_RADAR, color, localNumber(dbz, 0) + ' dBZ · ' +
+    localNumber(rate, rate < 10 ? 1 : 0) + ' mm/h');
+}
+
 /** The lines of the box at the pointer, '' where nothing is drawn. */
 function readoutHtml() {
   var ll = readoutPoint();
@@ -1563,6 +1631,7 @@ function readoutHtml() {
       '<span>' + localNumber(tempUnit === 'F' ? t * 9 / 5 + 32 : t, 1) + ' \u00b0' + tempUnit + '</span>');
   }
   var html = lines.map(function (l) { return '<div class="lv-readout-row">' + l + '</div>'; }).join('');
+  html += radarReadout(ll);
   readoutLines.forEach(function (r) {
     var t = r.track();
     if (t && t.layer.grid) html += r.line(t, ll) || '';
