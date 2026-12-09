@@ -1688,18 +1688,24 @@ function readoutDraw() {
   var css = getComputedStyle(document.documentElement);
   var right = window.innerWidth - (parseFloat(css.getPropertyValue('--aww-inset')) || 0) - 4;
   var bottom = window.innerHeight - (parseFloat(css.getPropertyValue('--aww-bottom')) || 0) - 4;
-  var w = el.offsetWidth, h = el.offsetHeight, x = readout.x, y = readout.y;
+  // One size while Ctrl is held: the box grows to its widest and tallest
+  // text and never shrinks, so on the left or above the pointer its far
+  // edge stays put while the animation changes the text.
+  if (fresh) {
+    readout.left = false; readout.up = false; readout.w = 0; readout.h = 0;
+    el.style.minWidth = el.style.minHeight = '';
+  }
+  readout.w = Math.max(readout.w, el.offsetWidth);
+  readout.h = Math.max(readout.h, el.offsetHeight);
+  el.style.minWidth = readout.w + 'px';
+  el.style.minHeight = readout.h + 'px';
+  var w = readout.w, h = readout.h, x = readout.x, y = readout.y;
   // The side is kept: it turns when the box would go under, and comes back
-  // only once it fits again with room to spare, for the widest box drawn
-  // since Ctrl went down. The text changing while the animation plays does
-  // not make it turn to and fro.
-  if (fresh) { readout.left = false; readout.up = false; readout.w = 0; readout.h = 0; }
-  readout.w = Math.max(readout.w, w);
-  readout.h = Math.max(readout.h, h);
+  // only once it fits again with room to spare.
   if (!readout.left && x + 14 + w > right) readout.left = true;
-  else if (readout.left && x + 14 + readout.w + 40 <= right) readout.left = false;
+  else if (readout.left && x + 14 + w + 40 <= right) readout.left = false;
   if (!readout.up && y + 14 + h > bottom) readout.up = true;
-  else if (readout.up && y + 14 + readout.h + 40 <= bottom) readout.up = false;
+  else if (readout.up && y + 14 + h + 40 <= bottom) readout.up = false;
   var dx = readout.left ? -14 - w : 14, dy = readout.up ? -14 - h : 14;
   dx = Math.max(4 - x, Math.min(right - w - x, dx));
   dy = Math.max(4 - y, Math.min(bottom - h - y, dy));

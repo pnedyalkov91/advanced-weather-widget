@@ -371,7 +371,7 @@
 
 /* Readout under the pointer while Ctrl is held (glue-controls.js). */
 #lv-readout {
-  position: fixed; z-index: 20; pointer-events: none; display: none;
+  position: fixed; z-index: 20; pointer-events: none; display: none; box-sizing: border-box;
   padding: 6px 10px; border-radius: 8px; white-space: nowrap;
   font: 15px var(--font-ui, sans-serif); line-height: 1.5;
   background: rgba(41, 49, 37, 0.9); color: #eee;   /* #293125, as the time shown over the map */
