@@ -514,7 +514,7 @@ Item {
     }
     property real creditsLiftShown: creditsLift
     Behavior on creditsLiftShown { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-    onCtrlDownChanged: if (ctrlDown && !mapHover.hovered) call("setReadout", false)
+    onCtrlDownChanged: if (ctrlDown && !mapHover.hovered) call("setReadoutOver", false)
     // None while a page loads (its pictures are not known yet).
     readonly property int count: animState ? frameTimes.length : 0
     readonly property int readyCount: animState ? frameReady.filter(function (r) { return r; }).length : 0
@@ -1810,8 +1810,7 @@ Item {
         Keys.onPressed: function (event) {
             if (event.key === Qt.Key_Control && !event.isAutoRepeat) {
                 radarRoot.ctrlDown = true;
-                if (mapHover.hovered)
-                    radarRoot.call("setReadout", true);
+                radarRoot.call("setReadout", true);
             }
         }
         Keys.onReleased: function (event) {
@@ -2254,7 +2253,7 @@ Item {
                     anchors.bottomMargin: timeBar.height
                     HoverHandler {
                         id: mapHover
-                        onHoveredChanged: if (radarRoot.ctrlDown) radarRoot.call("setReadout", hovered)
+                        onHoveredChanged: if (radarRoot.ctrlDown) radarRoot.call("setReadoutOver", hovered)
                     }
                     HoverHandler {
                         enabled: radarRoot.ctrlDown

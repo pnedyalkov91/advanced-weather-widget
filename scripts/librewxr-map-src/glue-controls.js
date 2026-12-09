@@ -1485,7 +1485,7 @@ window.animSetOpacity = function (id, pct) {
 var windUnit = WIND_UNIT;
 var windUnitLabel = tr('windUnitLabel', { kmh: 'km/h', ms: 'm/s', kn: 'kn', mph: 'mph' }[WIND_UNIT]);
 var COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].map(function (d) { return tr('dir' + d, d); });
-var readout = { el: null, html: '', left: false, up: false, w: 0, h: 0, x: 0, y: 0, known: false, shown: false, timer: null, keyDown: false };
+var readout = { el: null, html: '', over: true, left: false, up: false, w: 0, h: 0, x: 0, y: 0, known: false, shown: false, timer: null, keyDown: false };
 
 /** The wind unit chosen in the widget and its translated label. */
 window.setWindUnit = function (u, label) {
@@ -1745,7 +1745,7 @@ document.addEventListener('mousemove', function (e) {
   readout.known = true;
   // A move without Ctrl only ends it when no key holds it: Qt sends moves
   // of its own, without the modifiers, when the window changes the cursor.
-  readoutShow(e.ctrlKey || readout.keyDown);
+  readoutShow((e.ctrlKey || readout.keyDown) && readout.over);
 });
 // The animation's keys, told to the widget: once the map has the keyboard
 // (clicked, or given it when the popup opens), the widget's own shortcuts
@@ -1798,6 +1798,7 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') console.log('[keys] escape');
   if (e.key !== 'Control' || e.repeat) return;
   readout.keyDown = true;
+  readout.over = true;   // the widget says at once if the pointer is off the map
   readoutShow(true);
 });
 // Ctrl seen by QML while the keyboard is on its side (the page then gets no
@@ -1810,9 +1811,17 @@ window.readoutAt = function (x, y) {
   readout.known = true;
   if (readout.shown) readoutDraw();
 };
+// Only the keyboard says whether Ctrl is held. The widget's hover says
+// apart whether the pointer is over the map it leaves uncovered: a hover
+// told late, after Ctrl went up, cannot show the box again.
 window.setReadout = function (on) {
   readout.keyDown = !!on;
-  readoutShow(!!on);
+  if (on) readout.over = true;
+  readoutShow(!!on && readout.over);
+};
+window.setReadoutOver = function (on) {
+  readout.over = !!on;
+  readoutShow(readout.keyDown && readout.over);
 };
 document.addEventListener('keyup', function (e) {
   if (e.key !== 'Control') return;
