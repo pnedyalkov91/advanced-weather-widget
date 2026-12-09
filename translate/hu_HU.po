@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Advanced Weather Widget\n"
 "Report-Msgid-Bugs-To: https://github.com/pnedyalkov91/advanced-weather-widget/issues\n"
 "POT-Creation-Date: 2026-12-09 10:34+0200\n"
-"PO-Revision-Date: 2026-12-03 17:04+0100\n"
+"PO-Revision-Date: 2026-12-09 12:05+0100\n"
 "Last-Translator: summoner <summoner@disroot.org>\n"
 "Language-Team: Hungarian <>\n"
 "Language: hu_HU\n"
@@ -42,17 +42,17 @@ msgstr "%1 %2 / 3 ó"
 #: contents/ui/config/tabs/ConfigRadarTab.qml:874
 msgctxt "@option:check continent and its number of webcams"
 msgid "%1 (%2)"
-msgstr ""
+msgstr "%1 (%2)"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1431
 msgctxt "@option:check place of a webcam list and its number of cameras"
 msgid "%1 (%2)"
-msgstr ""
+msgstr "%1 (%2)"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:896
 msgctxt "@option:check webcam source and its number of cameras"
 msgid "%1 (%2)"
-msgstr ""
+msgstr "%1 (%2)"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:209
 msgctxt "@item:inlistbox %1 is a language name written in that language"
@@ -206,8 +206,8 @@ msgstr "%1 pt %2"
 msgctxt "@option:check folder of webcam lists"
 msgid "%2 (%1 list)"
 msgid_plural "%2 (%1 lists)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%2 (%1 lista)"
+msgstr[1] "%2 (%1 lista)"
 
 #: contents/ui/js/spaceWeather.js:172 contents/ui/js/spaceWeather.js:186
 #: contents/ui/js/spaceWeather.js:198
@@ -273,7 +273,7 @@ msgstr "2 - 6 km: gyakran eső előtt jelennek meg."
 #: contents/ui/components/weathermap/TimeBar.qml:372
 msgctxt "@action:button large webcam picture, the pictures of the last 24 hours"
 msgid "24 h"
-msgstr ""
+msgstr "24 óra"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:298
 msgid "256 px"
@@ -291,7 +291,7 @@ msgstr "3 óra. A műhold tartományában egy óra, a radaréban 10 perc, amíg 
 #: contents/ui/components/weathermap/TimeBar.qml:380
 msgctxt "@action:button large webcam picture, one picture a day over 30 days"
 msgid "30 days"
-msgstr ""
+msgstr "30 nap"
 
 #: contents/ui/config/configAppearance.qml:272
 #: contents/ui/config/tabs/ConfigPanelTab.qml:419
@@ -396,7 +396,7 @@ msgstr "A dél felé irányuló tér (negatív Bz) lehetővé teszi a napszél k
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:998
 msgid "A webcam of your own: the address of its picture (JPEG, PNG, WebP) or of its MJPEG stream, and where it is. A right click on the map adds one there too."
-msgstr ""
+msgstr "Egy saját webkamera: a képének (JPEG, PNG, WebP) vagy az MJPEG-adatfolyamának a címe, valamint a helye. A térképre kattintva jobb gombbal ott is felvehet egyet."
 
 #: contents/ui/config/configGeneral.qml:668
 msgid "AEMET - Spain only (Key Required)"
@@ -484,7 +484,7 @@ msgstr "Adaptív (automatikus visszaállítás)"
 #: contents/ui/components/WeatherMapView.qml:1350
 msgctxt "@action:button adds the webcam"
 msgid "Add"
-msgstr ""
+msgstr "Hozzáadás"
 
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:497
 msgid "Add Location Manually"
@@ -496,7 +496,7 @@ msgstr "Szín hozzáadása"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1487
 msgid "Add a folder…"
-msgstr ""
+msgstr "Mappa hozzáadása…"
 
 #: contents/ui/CompactView.qml:879 contents/ui/CompactView.qml:1206
 msgid "Add a location"
@@ -504,32 +504,32 @@ msgstr "Hely hozzáadása"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1029
 msgid "Add a webcam"
-msgstr ""
+msgstr "Webkamera hozzáadása"
 
 #: contents/ui/components/WeatherMapView.qml:1347
 msgctxt "@title form on the map"
 msgid "Add a webcam here"
-msgstr ""
+msgstr "Webkamera hozzáadása itt"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:989
 msgid "Add a webcam…"
-msgstr ""
+msgstr "Webkamera hozzáadása…"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1481
 msgid "Add lists…"
-msgstr ""
+msgstr "Listák hozzáadása…"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1498
 msgid "Add the webcam lists of a folder"
-msgstr ""
+msgstr "Egy mappa webkamera-listáinak hozzáadása"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1519
 msgid "Add webcam lists"
-msgstr ""
+msgstr "Webkamera-listák hozzáadása"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1490
 msgid "Adds every list of the folder and of its subfolders"
-msgstr ""
+msgstr "Hozzáadja a mappa és az almappái minden listáját"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:829
 msgid "Advanced (all tabs)"
@@ -537,11 +537,11 @@ msgstr "Speciális (minden lap)"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:404
 msgid "Advanced Weather Widget 1.8.x compatibility mode"
-msgstr ""
+msgstr "Advanced Weather Widget 1.8.x kompatibilitási mód"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:797
 msgid "Africa"
-msgstr ""
+msgstr "Afrika"
 
 #: contents/ui/main.qml:3013
 msgid "Afternoon"
@@ -573,7 +573,7 @@ msgstr "Levegőminőség:"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:233
 msgid "Air pressure"
-msgstr ""
+msgstr "Légnyomás"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:101
 msgid "Air pressure brought to sea level, in hPa. Blue and purple: lows (clouds, rain, wind). Orange and red: highs (settled weather, fog in winter)."
@@ -717,7 +717,7 @@ msgstr "Elrejtés helyett szürkítve maradjanak a helyükön a mai, de már elm
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:274
 msgid "Also changed by the < > arrows and dots of the Pressure card in Details, and remembered. Station pressure uses the altitude set in the location settings when the weather provider does not send it."
-msgstr ""
+msgstr "A „Részletek” menüben a „Légnyomás” kártyán található < > nyilak és pontok segítségével is módosítható, a beállítás pedig megmarad. Ha az időjárás-szolgáltató nem küldi el az adatot, a rendszer a helybeállításoknál megadott tengerszint feletti magasságot használja az állomás légnyomásának meghatározásához."
 
 #: contents/ui/config/configNotifications.qml:601
 msgid "Also notify about routine test alerts"
@@ -774,7 +774,7 @@ msgstr "Már létezik másik paletta ezzel a névvel."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:799
 msgid "Antarctica"
-msgstr ""
+msgstr "Antarktisz"
 
 #: contents/ui/config/configAppearance.qml:1903
 msgid "Apparent (feels-like) temperature"
@@ -834,7 +834,7 @@ msgstr "Szélirány-nyilak"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:796
 msgid "Asia"
-msgstr ""
+msgstr "Ázsia"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:170
 msgid "At the bottom left of the map, small: the pictures loaded out of those of the range, and the pictures per second at most. Under them, the models: the global one, then the finer regional ones drawn over it in this view."
@@ -976,7 +976,7 @@ msgstr "Kiegyensúlyozott (10 - 20 fps)"
 
 #: contents/ui/components/WeatherMapView.qml:2119
 msgid "Basic radar map: WebGL is not available"
-msgstr ""
+msgstr "Alap radartérkép: a WebGL nem érhető el"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:76
 msgid "Basque"
@@ -998,11 +998,11 @@ msgstr "Fekete-fehér"
 
 #: contents/ui/main.qml:3486
 msgid "Blowing dust or sand"
-msgstr ""
+msgstr "Felkavart por vagy homok"
 
 #: contents/ui/main.qml:3502
 msgid "Blowing snow"
-msgstr ""
+msgstr "Hófúvás"
 
 #: contents/ui/components/WeatherMapView.qml:992
 msgctxt "color"
@@ -1050,7 +1050,7 @@ msgstr "Jobbra lent"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:779
 msgid "British Columbia roads (DriveBC)"
-msgstr ""
+msgstr "Brit Columbia útjai (DriveBC)"
 
 #: contents/ui/config/configAppearance.qml:1025
 #: contents/ui/config/configAppearance.qml:1177
@@ -1090,11 +1090,11 @@ msgstr "Gyorsítótár törölve."
 
 #: contents/ui/DetailsView.qml:1642
 msgid "Calculated from the sea-level pressure for your altitude (%1 m)."
-msgstr ""
+msgstr "A tengerszinti légnyomásból számítva az Ön magasságára (%1 m)."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:780
 msgid "California roads (Caltrans)"
-msgstr ""
+msgstr "Kalifornia útjai (Caltrans)"
 
 #: contents/ui/DetailsView.qml:622
 msgid "Calm"
@@ -1331,7 +1331,7 @@ msgstr "Kattintson az óránkénti előrejelzés megjelenítéséhez"
 #: contents/ui/components/weathermap/TimeBar.qml:433
 msgctxt "@info:tooltip closes the large webcam picture"
 msgid "Close"
-msgstr ""
+msgstr "Bezárás"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:535
 #: contents/ui/components/weathermap/LayerPanel.qml:975
@@ -1422,7 +1422,7 @@ msgstr "Iránytű az előrejelzésben:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:390
 msgid "Compatibility:"
-msgstr ""
+msgstr "Kompatibilitás:"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:218
 #: contents/ui/config/tabs/ConfigPanelTab.qml:243
@@ -1675,7 +1675,7 @@ msgstr "Nappal és éjszaka"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:426
 msgid "Day, Night and Globe"
-msgstr ""
+msgstr "Nappal, éjszaka és glóbusz"
 
 #: contents/ui/DetailsView.qml:3779
 msgid "Daylight over"
@@ -1710,7 +1710,7 @@ msgstr "Alapértelmezés (beépített sziréna)"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:238
 msgid "Default air pressure level:"
-msgstr ""
+msgstr "Alapértelmezett légnyomásszint:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1994
 msgid "Default colors and limits"
@@ -1852,7 +1852,7 @@ msgstr "°C és °F együttes megjelenítése"
 
 #: contents/ui/main.qml:3494
 msgid "Distant precipitation"
-msgstr ""
+msgstr "Távoli csapadék"
 
 #: contents/ui/config/configAppearance.qml:1966
 #: contents/ui/config/configAppearance.qml:2089
@@ -1896,7 +1896,7 @@ msgstr "Húzza a grafikonok átrendezéséhez, vagy használja a szerkesztés go
 
 #: contents/ui/main.qml:3500
 msgid "Drifting snow"
-msgstr ""
+msgstr "Hóátfúvás"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:66
 #: contents/ui/main.qml:3512
@@ -1924,11 +1924,11 @@ msgstr "Por"
 
 #: contents/ui/main.qml:3484
 msgid "Dust haze"
-msgstr ""
+msgstr "Porpára"
 
 #: contents/ui/main.qml:3488
 msgid "Dust or sandstorm"
-msgstr ""
+msgstr "Por- vagy homokvihar"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:70
 msgid "Dutch"
@@ -1978,7 +1978,7 @@ msgstr "Mentett hely szerkesztése"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1029
 msgid "Edit a webcam"
-msgstr ""
+msgstr "Webkamera szerkesztése"
 
 #: contents/ui/config/configLocation.qml:1991
 msgid "Edit location details"
@@ -1990,7 +1990,7 @@ msgstr "Hőmérsékleti paletta szerkesztése"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:965
 msgid "Edit this webcam"
-msgstr ""
+msgstr "Webkamera szerkesztése"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1829
 msgid "Edit wind palette"
@@ -2056,7 +2056,7 @@ msgstr "Befejező dátum"
 #: contents/ui/components/WeatherMapView.qml:1352
 msgctxt "@info:tooltip on a webcam's picture"
 msgid "Enlarge"
-msgstr ""
+msgstr "Nagyítás"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:414
 msgid "Enter Location"
@@ -2124,7 +2124,7 @@ msgstr "Esc"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:793
 msgid "Europe"
-msgstr ""
+msgstr "Európa"
 
 #: contents/ui/js/airQuality.js:163
 msgid "European CAQI"
@@ -2267,7 +2267,7 @@ msgstr "Finn"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:772
 msgid "Finnish roads (Digitraffic)"
-msgstr ""
+msgstr "Finnország útjai (Digitraffic)"
 
 #: contents/ui/main.qml:3819
 msgid "First Quarter"
@@ -2444,7 +2444,7 @@ msgstr "Telihold"
 #: contents/ui/components/weathermap/TimeBar.qml:426
 msgctxt "@info:tooltip large webcam picture, shows the map in full screen"
 msgid "Full screen"
-msgstr ""
+msgstr "Teljes képernyő"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:499
 msgid "Full screen (F11)"
@@ -2452,7 +2452,7 @@ msgstr "Teljes képernyő (F11)"
 
 #: contents/ui/main.qml:3498
 msgid "Funnel cloud or tornado"
-msgstr ""
+msgstr "Tölcsérfelhő vagy tornádó"
 
 #: contents/ui/config/configLocation.qml:1632
 msgid "GPS / GeoClue2 unavailable (install qt6-qtlocation for best accuracy). Using IP-based detection."
@@ -2566,7 +2566,7 @@ msgstr "M (magas nyomás) és A (alacsony nyomás) a középpontokban, képről 
 
 #: contents/ui/main.qml:3568
 msgid "Hail showers"
-msgstr ""
+msgstr "Jégeső-záporok"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:589
 msgid "Half"
@@ -2580,7 +2580,7 @@ msgstr "Veszélyes"
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:628
 #: contents/ui/main.qml:3482
 msgid "Haze"
-msgstr ""
+msgstr "Pára"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1269
 msgid "Header:"
@@ -2606,7 +2606,7 @@ msgstr "Heves"
 
 #: contents/ui/main.qml:3504
 msgid "Heavy blowing snow"
-msgstr ""
+msgstr "Erős hófúvás"
 
 #: contents/ui/main.qml:3514
 msgid "Heavy drizzle"
@@ -2635,7 +2635,7 @@ msgstr "Heves hóesés"
 
 #: contents/ui/main.qml:3572
 msgid "Heavy thunderstorm"
-msgstr ""
+msgstr "Erős zivatar"
 
 #: contents/ui/main.qml:3578
 msgid "Heavy thunderstorm with hail"
@@ -2666,15 +2666,15 @@ msgstr "Előtagikon elrejtése"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1400
 msgid "Hide the lists"
-msgstr ""
+msgstr "Listák elrejtése"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1400
 msgid "Hide the places"
-msgstr ""
+msgstr "Helyek elrejtése"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:867
 msgid "Hide the sources"
-msgstr ""
+msgstr "Források elrejtése"
 
 #: contents/ui/DetailsView.qml:596 contents/ui/DetailsView.qml:721
 #: contents/ui/js/airQuality.js:149 contents/ui/js/pollen.js:45
@@ -2763,7 +2763,7 @@ msgstr "Hong Kong AQHI"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:781
 msgid "Hong Kong roads (Transport Department)"
-msgstr ""
+msgstr "Hongkong útjai (Transport Department)"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:210
 msgid "Horizontal"
@@ -2838,7 +2838,7 @@ msgstr "Magyar"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:776
 msgid "Hungarian roads (Útinform)"
-msgstr ""
+msgstr "Magyarország útjai (Útinform)"
 
 #: contents/ui/DetailsView.qml:646
 msgid "Hurricane"
@@ -2850,7 +2850,7 @@ msgstr "IP-cím-alapú helymeghatározás"
 
 #: contents/ui/main.qml:3542
 msgid "Ice crystals"
-msgstr ""
+msgstr "Jégkristályok"
 
 #: contents/ui/components/WeatherMapView.qml:968
 #: contents/ui/components/WeatherMapView.qml:1372
@@ -2862,15 +2862,15 @@ msgstr "Jégszemek"
 
 #: contents/ui/config/configAppearance.qml:784
 msgid "Ice pellets (day)"
-msgstr ""
+msgstr "Jégszemek (nappal)"
 
 #: contents/ui/config/configAppearance.qml:789
 msgid "Ice pellets (night)"
-msgstr ""
+msgstr "Jégszemek (éjszaka)"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:777
 msgid "Icelandic roads (Vegagerðin)"
-msgstr ""
+msgstr "Izland útjai (Vegagerðin)"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:265
 msgid "Icon and temperature"
@@ -2938,7 +2938,7 @@ msgstr "Eddig érvényes: %1."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:421
 msgid "In this mode the map has the radar, satellite, wind, storm cell and alert layers of version 1.8.x. The forecast layers, the globe and the other settings of the newer map are not available, so their settings are hidden."
-msgstr ""
+msgstr "Ebben a módban a térképen az 1.8.x verzió radar-, műhold-, szél-, zivatarcella- és riasztási rétegek érhetők el. Az előrejelzési rétegek, a glóbusz és az újabb térkép egyéb beállításai nem elérhetők, ezért a beállításaik rejtve maradnak."
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:727
 msgid ""
@@ -3187,7 +3187,7 @@ msgstr "Szélesség"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1075
 msgid "Latitude, longitude:"
-msgstr ""
+msgstr "Szélesség, hosszúság:"
 
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:543
 msgid "Latitude:"
@@ -3210,7 +3210,7 @@ msgstr "Elrendezés típusa:"
 #: contents/ui/components/weathermap/TimeBar.qml:426
 msgctxt "@info:tooltip large webcam picture"
 msgid "Leave full screen"
-msgstr ""
+msgstr "Teljes képernyő elhagyása"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:499
 msgid "Leave full screen (F11 or Esc)"
@@ -3262,7 +3262,7 @@ msgstr "Gyenge ónos eső"
 
 #: contents/ui/main.qml:3566
 msgid "Light hail showers"
-msgstr ""
+msgstr "Gyenge jégeső-záporok"
 
 #: contents/ui/main.qml:3520
 msgid "Light rain"
@@ -3278,11 +3278,11 @@ msgstr "Gyenge eső vagy szitálás (éjszaka)"
 
 #: contents/ui/main.qml:3530
 msgid "Light rain and snow"
-msgstr ""
+msgstr "Gyenge eső és havazás"
 
 #: contents/ui/main.qml:3554
 msgid "Light rain and snow showers"
-msgstr ""
+msgstr "Gyenge eső- és hózáporok"
 
 #: contents/ui/main.qml:3548
 msgid "Light showers"
@@ -3302,7 +3302,7 @@ msgstr "Gyenge havazás (éjszaka)"
 
 #: contents/ui/main.qml:3562
 msgid "Light snow pellet showers"
-msgstr ""
+msgstr "Gyenge hódara-záporok"
 
 #: contents/ui/main.qml:3558
 msgid "Light snow showers"
@@ -3315,7 +3315,7 @@ msgstr "Villámlás"
 
 #: contents/ui/main.qml:3492
 msgid "Lightning, no thunder"
-msgstr ""
+msgstr "Villámlás, mennydörgés nélkül"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:103
 #: contents/ui/components/weathermap/LayerPanel.qml:999
@@ -3332,11 +3332,11 @@ msgstr "Lista"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1534
 msgid "Lists of your own, in the format of the widget's list (JSON, gzipped or not). They stay on your computer. <a href='%1'>How to make one</a>"
-msgstr ""
+msgstr "Saját listák a kisalkalmazás listaformátumában (JSON, tömörített gzip vagy tömörítetlen). A számítógépén maradnak. <a href='%1'>Útmutató lista készítéséhez.</a>"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:778
 msgid "Lithuanian roads (eismoinfo)"
-msgstr ""
+msgstr "Litvánia útjai (eismoinfo)"
 
 #: contents/ui/RadarView.qml:353
 msgid "Load embedded radar anyway"
@@ -3467,7 +3467,7 @@ msgstr "Hossz.: %1°"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:774
 msgid "London roads (TfL)"
-msgstr ""
+msgstr "London útjai (TfL)"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:373
 msgid "Longitude"
@@ -3603,7 +3603,7 @@ msgstr "Térképgyorsítótár"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1540
 msgid "Map Display"
-msgstr ""
+msgstr "Térkép megjelenítése"
 
 #: contents/ui/components/RadarWebEngineView.qml:180
 msgid "Map background"
@@ -3709,7 +3709,7 @@ msgstr "Egyéb"
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:630
 #: contents/ui/main.qml:3490
 msgid "Mist"
-msgstr ""
+msgstr "Ködös pára"
 
 #: contents/ui/components/RadarWebEngineView.qml:889
 msgid "Mod"
@@ -3897,7 +3897,7 @@ msgstr "Tompított"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:916
 msgid "My webcams:"
-msgstr ""
+msgstr "Saját webkamerák:"
 
 #: contents/ui/components/WeatherMapView.qml:1358
 #: contents/ui/HistoryView.qml:191
@@ -3935,11 +3935,11 @@ msgstr "ÉNy"
 #: contents/ui/components/WeatherMapView.qml:1348
 msgctxt "@info:placeholder"
 msgid "Name"
-msgstr ""
+msgstr "Név"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1059
 msgid "Name:"
-msgstr ""
+msgstr "Név:"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:209
 msgid "Native language of the alert (Default)"
@@ -3993,7 +3993,7 @@ msgstr "Következő időszak"
 #: contents/ui/components/weathermap/TimeBar.qml:294
 msgctxt "@info:tooltip large webcam picture, goes on one picture in time"
 msgid "Next picture"
-msgstr ""
+msgstr "Következő kép"
 
 #: contents/ui/DetailsView.qml:3748
 msgid "Night"
@@ -4025,7 +4025,7 @@ msgstr "Nincs aktív riasztás"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1248
 msgid "No country"
-msgstr ""
+msgstr "Nincs ország"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:313
 #: contents/ui/components/WeatherMapView.qml:1334
@@ -4068,11 +4068,11 @@ msgstr "Nincs hely beállítva"
 #: contents/ui/components/WeatherMapView.qml:1344
 msgctxt "@info the webcam's picture did not load"
 msgid "No picture right now"
-msgstr ""
+msgstr "Jelenleg nincs kép"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1259
 msgid "No places in this list"
-msgstr ""
+msgstr "Nincsenek helyek ebben a listában"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:314
 #: contents/ui/components/WeatherMapView.qml:1335
@@ -4094,7 +4094,7 @@ msgstr "Nincs hó"
 
 #: contents/ui/RadarView.qml:220
 msgid "No video drivers found: WebGL is not available on this system. The Weather Maps are shown in the 1.8.x compatibility mode (radar, satellite, wind, storm cells and alerts). Install the drivers of your video card to get the full map."
-msgstr ""
+msgstr "Nem találhatók videóillesztők: a WebGL nem érhető el ezen a rendszeren. Az Időjárás-térképek az 1.8.x kompatibilitási módban jelennek meg (radar, műhold, szél, zivatarcellák és riasztások). A teljes térképhez telepítse a videokártya illesztőprogramjait."
 
 #: contents/ui/DetailsView.qml:3070
 msgid "No warnings in effect"
@@ -4129,7 +4129,7 @@ msgstr "Normál"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:794
 msgid "North America"
-msgstr ""
+msgstr "Észak-Amerika"
 
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:374
 msgid "Not available (HTTP %1)"
@@ -4195,7 +4195,7 @@ msgstr "OK"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:798
 msgid "Oceania"
-msgstr ""
+msgstr "Óceánia"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:650
 msgctxt "atmosphere rim at 0"
@@ -4247,7 +4247,7 @@ msgstr "Egyetlen kompakt grafikon; vigye a mutatót egy órára az összes több
 #: contents/ui/components/weathermap/TimeBar.qml:382
 msgctxt "@info:tooltip"
 msgid "One picture a day, the last 30 days"
-msgstr ""
+msgstr "Naponta egy kép, az elmúlt 30 napban"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:158
 msgid "One step ahead (→)"
@@ -4290,7 +4290,7 @@ msgstr "Rétegoszlop megnyitása"
 #: contents/ui/components/WeatherMapView.qml:1345
 msgctxt "@action:button opens the webcam's address in the browser"
 msgid "Open the source"
-msgstr ""
+msgstr "Forrás megnyitása"
 
 #: contents/ui/config/configGeneral.qml:624
 msgid "Open-Meteo (recommended, free)"
@@ -4361,7 +4361,7 @@ msgstr "Nyomasztó"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1064
 msgid "Optional"
-msgstr ""
+msgstr "Nem kötelező"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:540
 #: contents/ui/components/weathermap/HelpPanel.qml:49
@@ -4511,7 +4511,7 @@ msgstr "Szüneteltetés"
 #: contents/ui/components/weathermap/TimeBar.qml:287
 msgctxt "@info:tooltip large webcam picture"
 msgid "Pause"
-msgstr ""
+msgstr "Szüneteltetés"
 
 #: contents/ui/DetailsView.qml:736
 msgid "Peak %1"
@@ -4541,12 +4541,12 @@ msgstr "Válasszon ki egy pontot a térképen a helyi előrejelzéshez, példáu
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1067
 msgid "Picture or stream:"
-msgstr ""
+msgstr "Kép vagy adatfolyam:"
 
 #: contents/ui/components/WeatherMapView.qml:1349
 msgctxt "@info:placeholder"
 msgid "Picture, stream or page address"
-msgstr ""
+msgstr "Kép-, adatfolyam- vagy oldalcm"
 
 #: contents/ui/components/WeatherMapView.qml:2173
 msgid "Pictures loaded / pictures in the range<br>Pictures per second at most, set in the settings of the column"
@@ -4583,7 +4583,7 @@ msgstr "Lejátszás"
 #: contents/ui/components/weathermap/TimeBar.qml:287
 msgctxt "@info:tooltip large webcam picture, plays the past pictures one after the other"
 msgid "Play"
-msgstr ""
+msgstr "Lejátszás"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:157
 msgid "Play or pause"
@@ -4747,7 +4747,7 @@ msgstr "Előző időszak"
 #: contents/ui/components/weathermap/TimeBar.qml:279
 msgctxt "@info:tooltip large webcam picture, goes back one picture in time"
 msgid "Previous picture"
-msgstr ""
+msgstr "Előző kép"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:171
 msgid "Primary unit shown first (e.g. °C / °F)"
@@ -4913,7 +4913,7 @@ msgstr "Eső és hó"
 
 #: contents/ui/main.qml:3556
 msgid "Rain and snow showers"
-msgstr ""
+msgstr "Eső- és hózáporok"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:80
 msgid "Rain showers"
@@ -4941,7 +4941,7 @@ msgstr "Az adaptív mód bekapcsolt állapotában csak olvasható – konkrét s
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1209
 msgid "Reading the list…"
-msgstr ""
+msgstr "Lista beolvasása…"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:686
 msgctxt "Moon drawn at its real size"
@@ -5034,7 +5034,7 @@ msgstr "Eltávolítás"
 #: contents/ui/components/WeatherMapView.qml:1346
 msgctxt "@action:button removes the user's webcam"
 msgid "Remove"
-msgstr ""
+msgstr "Eltávolítás"
 
 #: contents/ui/config/configLocation.qml:1446
 msgid "Remove last location?"
@@ -5046,15 +5046,15 @@ msgstr "Mentett hely eltávolítása"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1469
 msgid "Remove these lists"
-msgstr ""
+msgstr "Ezen listák eltávolítása"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1469
 msgid "Remove this list"
-msgstr ""
+msgstr "Lista eltávolítása"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:974
 msgid "Remove this webcam"
-msgstr ""
+msgstr "Webkamera eltávolítása"
 
 #: contents/ui/config/configLocation.qml:1978
 msgid "Rename location"
@@ -5104,7 +5104,7 @@ msgstr "Visszaállítás"
 
 #: contents/ui/components/WeatherMapView.qml:2142
 msgid "Retry"
-msgstr ""
+msgstr "Újrapróbálás"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:139
 #: contents/ui/components/weathermap/HelpPanel.qml:142
@@ -5208,11 +5208,11 @@ msgstr "Görgetés időköze (mp-ben)"
 
 #: contents/ui/DetailsView.qml:1620
 msgid "Sea level"
-msgstr ""
+msgstr "Tengerszint"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:254
 msgid "Sea level (as in weather reports)"
-msgstr ""
+msgstr "Tengerszint (mint az időjárás-jelentésekben)"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:988
 msgid "Sea level pressure"
@@ -5439,15 +5439,15 @@ msgstr "Hőmérséklet mértékegységének megjelenítése:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1400
 msgid "Show the lists"
-msgstr ""
+msgstr "Listák megjelenítése"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1400
 msgid "Show the places"
-msgstr ""
+msgstr "Helyek megjelenítése"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:867
 msgid "Show the sources"
-msgstr ""
+msgstr "Források megjelenítése"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:657
 msgid "Show the wind at about 3000 m (700 hPa), the flow that steers the rain, instead of the surface wind at 10 m"
@@ -5479,11 +5479,11 @@ msgstr "Csak az elsődleges mértékegység megjelenítése"
 
 #: contents/ui/DetailsView.qml:1635
 msgid "Showing sea-level pressure: the pressure reduced to sea level, as used in weather reports and forecasts."
-msgstr ""
+msgstr "Tengerszintre átszámított légnyomás megjelenítése, az időjárás-jelentésekben és előrejelzésekben használt módon."
 
 #: contents/ui/DetailsView.qml:1636
 msgid "Showing station pressure: the air pressure at your location's altitude, like a barometer on your wall would read. The dial and the Low / Normal / High label still follow the sea-level equivalent."
-msgstr ""
+msgstr "Állomás légnyomásának megjelenítése: a légnyomás az Ön tartózkodási helyének magasságában, ahogyan egy fali barométer mutatná. A mutató és az Alacsony / Normál / Magas felirat továbbra is a tengerszinti egyenértéket követi."
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:125
 msgid "Showing ° only"
@@ -5499,7 +5499,7 @@ msgstr "Megjelenítve"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:413
 msgid "Shows the Weather Maps as they were in widget version 1.8.x. Turn it on if the map stays empty or does not load, for example because your internet provider or network blocks some of the sites the newer map uses."
-msgstr ""
+msgstr "Úgy jeleníti meg az Időjárás-térképeket, ahogyan a kisalkalmazás 1.8.x verziójában voltak. Kapcsolja be, ha a térkép üres marad vagy nem tölt be, például azért, mert az internetszolgáltatója vagy a hálózata blokkol néhány olyan webhelyet, amelyet az újabb térkép használ."
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:833
 msgid "Simple"
@@ -5555,11 +5555,11 @@ msgstr "Kihagyva - Az API-kulcs nincs konfigurálva"
 
 #: contents/ui/config/configAppearance.qml:795
 msgid "Sleet / rain and snow (day)"
-msgstr ""
+msgstr "Havas eső / eső és havazás (nappal)"
 
 #: contents/ui/config/configAppearance.qml:800
 msgid "Sleet / rain and snow (night)"
-msgstr ""
+msgstr "Havas eső / eső és havazás (éjszaka)"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:137
 msgid "Slider"
@@ -5591,7 +5591,7 @@ msgstr "Szlovén"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:775
 msgid "Slovenian roads (promet.si)"
-msgstr ""
+msgstr "Szlovénia útjai (promet.si)"
 
 #: contents/ui/components/WeatherMapView.qml:990
 msgctxt "text size"
@@ -5606,7 +5606,7 @@ msgstr "Kis kör  ⚬"
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:626
 #: contents/ui/main.qml:3480
 msgid "Smoke"
-msgstr ""
+msgstr "Füst"
 
 #: contents/ui/components/WeatherMapView.qml:727
 #: contents/ui/config/tabs/ConfigRadarTab.qml:737
@@ -5658,7 +5658,7 @@ msgstr "Hótakaró:"
 
 #: contents/ui/main.qml:3544
 msgid "Snow crystals"
-msgstr ""
+msgstr "Hókristályok"
 
 #: contents/ui/config/configAppearance.qml:1987
 #: contents/ui/config/configAppearance.qml:2110
@@ -5694,7 +5694,7 @@ msgstr "Hómaszk"
 
 #: contents/ui/main.qml:3564
 msgid "Snow pellet showers"
-msgstr ""
+msgstr "Hódara-záporok"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:82
 #: contents/ui/main.qml:3560
@@ -5720,7 +5720,7 @@ msgstr "Hangok:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:795
 msgid "South America"
-msgstr ""
+msgstr "Dél-Amerika"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:157
 #: contents/ui/components/weathermap/HelpPanel.qml:172
@@ -5748,7 +5748,7 @@ msgstr "Spanyol"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:773
 msgid "Spanish roads (DGT)"
-msgstr ""
+msgstr "Spanyolország útjai (DGT)"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:150
 msgid "Speed"
@@ -5760,7 +5760,7 @@ msgstr "Sebesség: %1×"
 
 #: contents/ui/main.qml:3496
 msgid "Squalls"
-msgstr ""
+msgstr "Zivatarlökések"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1993
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2151
@@ -5781,11 +5781,11 @@ msgstr "Statikus jelenetek"
 
 #: contents/ui/DetailsView.qml:1620
 msgid "Station"
-msgstr ""
+msgstr "Állomás"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:258
 msgid "Station (at your altitude, like a wall barometer)"
-msgstr ""
+msgstr "Állomás (az Ön magasságában, mint egy fali barométer)"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1888
 msgid "Stats items:"
@@ -5837,11 +5837,11 @@ msgstr "Erős geomágneses vihar."
 
 #: contents/ui/config/configAppearance.qml:806
 msgid "Strong wind / squalls (day)"
-msgstr ""
+msgstr "Erős szél / széllökések (nappal)"
 
 #: contents/ui/config/configAppearance.qml:811
 msgid "Strong wind / squalls (night)"
-msgstr ""
+msgstr "Erős szél / széllökések (éjszaka)"
 
 #: contents/ui/HistoryView.qml:289
 msgid "Strongest gust"
@@ -6159,7 +6159,7 @@ msgstr "A Radarlaphoz szükséges a QtWebEngine csomag, amely nincs telepítve e
 #: contents/ui/components/WeatherMapView.qml:1351
 msgctxt "@info"
 msgid "The address must start with http:// or https://"
-msgstr ""
+msgstr "A címnek http:// vagy https:// előtaggal kell kezdődnie"
 
 #: contents/ui/config/configLocation.qml:379
 msgid "The auto-detected location is already in your saved list."
@@ -6175,7 +6175,7 @@ msgstr "A gyorsítótár a térkép következő megnyitásakor törlődik."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:909
 msgid "The cameras shown by the webcams button on the map. Your own cameras are always shown."
-msgstr ""
+msgstr "A térképen a webkamerák gombra kattintva megjelenő kamerák. Az Ön saját kamerái mindig megjelennek."
 
 #: contents/ui/ForecastView.qml:1131 contents/ui/ForecastView.qml:1919
 #: contents/ui/HistoryView.qml:1026
@@ -6209,7 +6209,7 @@ msgstr "Az izobárok az azonos légnyomású pontokat kötik össze. A szél szi
 #: contents/ui/components/weathermap/TimeBar.qml:374
 msgctxt "@info:tooltip"
 msgid "The last 24 hours"
-msgstr ""
+msgstr "Az elmúlt 24 óra"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:132
 msgid "The layer column"
@@ -6229,7 +6229,7 @@ msgstr "A térképet nem sikerült betölteni. Ellenőrizze az internetkapcsolat
 
 #: contents/ui/components/WeatherMapView.qml:2138
 msgid "The map did not load"
-msgstr ""
+msgstr "A térkép nem töltött be"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:471
 msgid "The map needs QtWebEngine, which is not installed. You can still search for a location above."
@@ -6237,7 +6237,7 @@ msgstr "A térképhez szükséges a QtWebEngine, amely nincs telepítve. A helye
 
 #: contents/ui/components/WeatherMapView.qml:2090
 msgid "The map page did not start its animation. Reload the map, or check the graphics setup."
-msgstr ""
+msgstr "A térképoldal nem indította el az animációt. Töltse újra a térképet, vagy ellenőrizze a grafikus beállításokat."
 
 #: contents/ui/config/configLocation.qml:1186
 msgid "The map picker requires the QtLocation and QtPositioning packages, which are not installed on this system."
@@ -6245,7 +6245,7 @@ msgstr "A térképválasztóhoz szükségesek a QtLocation és QtPositioning cso
 
 #: contents/ui/components/WeatherMapView.qml:2139
 msgid "The map servers did not answer. Check the connection, then try again."
-msgstr ""
+msgstr "A térképkiszolgálók nem válaszoltak. Ellenőrizze az internetkapcsolatot, majd próbálja újra."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:186
 msgid "The same keys in every language. They work while the Weather Map tab is shown."
@@ -6265,7 +6265,7 @@ msgstr "A két óra: mennyire vissza és mennyire előre"
 
 #: contents/ui/DetailsView.qml:1638
 msgid "The value comes straight from the weather provider."
-msgstr ""
+msgstr "Az érték közvetlenül az időjárás-szolgáltatótól származik."
 
 #: contents/ui/components/WeatherMapView.qml:2089
 msgid "The weather maps cannot play here"
@@ -6317,13 +6317,13 @@ msgstr "Vékony"
 
 #: contents/ui/components/WeatherMapView.qml:2128
 msgid "This graphics setup does not offer WebGL (a GPU driver may be missing), so the plain radar is shown. The layers, the forecast animation and the time bar need WebGL. Click to hide this note."
-msgstr ""
+msgstr "Ez a grafikus beállítás nem támogatja a WebGL-t (előfordulhat, hogy hiányzik egy GPU-illesztőprogram), ezért az egyszerű radar jelenik meg. A rétegekhez, az előrejelzés-animációhoz és az idősorhoz WebGL szükséges. Kattintson a megjegyzés elrejtéséhez."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1283
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1286
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1322
 msgid "This list cannot be read"
-msgstr ""
+msgstr "Ez a lista nem olvasható be"
 
 #: contents/ui/config/configLocation.qml:190
 msgid "This location is already in your saved list."
@@ -6354,7 +6354,7 @@ msgstr "Zivatar (éjszaka)"
 
 #: contents/ui/main.qml:3574
 msgid "Thunderstorm with dust storm"
-msgstr ""
+msgstr "Zivatar porviharral"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:86
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:672
@@ -6635,7 +6635,7 @@ msgstr "Ismeretlen hely"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1214
 msgid "Unknown place"
-msgstr ""
+msgstr "Ismeretlen hely"
 
 #: contents/ui/FullView.qml:577
 msgid "Unpin widget"
@@ -6718,7 +6718,7 @@ msgstr "Riasztás eredeti nyelvének használata"
 
 #: contents/ui/DetailsView.qml:1661
 msgid "Use the arrows or the dots below to switch between sea-level and station pressure."
-msgstr ""
+msgstr "Az alábbi nyilakkal vagy pontokkal válthat a tengerszinti és az állomási légnyomás között."
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:463
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:570
@@ -7006,28 +7006,28 @@ msgstr "WebP vagy PNG, 256 vagy 512 képpont. A műhold is ezeket követi."
 #: contents/ui/components/WeatherMapView.qml:1343
 msgctxt "@title a webcam without a name"
 msgid "Webcam"
-msgstr ""
+msgstr "Webkamera"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1521
 msgid "Webcam lists (*.json *.json.gz *.gz *.tgz)"
-msgstr ""
+msgstr "Webkamera-listák (*.json *.json.gz *.gz *.tgz)"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1090
 msgid "Webcam lists:"
-msgstr ""
+msgstr "Webkamera-listák:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:756
 msgid "Webcam sources:"
-msgstr ""
+msgstr "Webkamera-források:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:744
 msgid "Webcams"
-msgstr ""
+msgstr "Webkamerák"
 
 #: contents/ui/components/WeatherMapView.qml:1341
 msgctxt "@info:tooltip map button"
 msgid "Webcams"
-msgstr ""
+msgstr "Webkamerák"
 
 #: contents/ui/DetailsView.qml:2723 contents/ui/SimpleView.qml:228
 msgid "Website"
@@ -7206,7 +7206,7 @@ msgstr "A(z) <b>%1</b> beállítást választotta. Alkalmazza ezt minden olyan i
 
 #: contents/ui/DetailsView.qml:1641
 msgid "Your altitude is not set (0 m), so it is the same as the sea-level pressure. Set the altitude in the location settings."
-msgstr ""
+msgstr "Nincs beállítva magasság (0 m), ezért megegyezik a tengerszinti légnyomással. Állítsa be a magasságot a helybeállításokban."
 
 #: contents/ui/components/LocationMapPickerView.qml:55
 #: contents/ui/components/WeatherMapView.qml:1355
@@ -7242,7 +7242,7 @@ msgstr "kevés felhő"
 
 #: contents/ui/main.qml:2948
 msgid "a funnel cloud or tornado"
-msgstr ""
+msgstr "tölcsérfelhő vagy tornádó"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:166
 msgid "a picture straight from a forecast file."
@@ -7254,7 +7254,7 @@ msgstr "két fájl között kiszámított kép."
 
 #: contents/ui/main.qml:2944
 msgid "a thunderstorm with dust storm"
-msgstr ""
+msgstr "porviharral kísért zivatar"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:83
 msgid "about 3000 m: the flow that carries the clouds and the rain, stronger and smoother. Only the global model is drawn: the regional models hold the 10 m wind only."
@@ -7305,7 +7305,7 @@ msgstr "vissza a jelenhez."
 
 #: contents/ui/main.qml:2958
 msgid "blowing snow"
-msgstr ""
+msgstr "hófúvás"
 
 #: contents/ui/main.qml:2999
 msgid "clear skies"
@@ -7325,11 +7325,11 @@ msgstr "cm"
 
 #: contents/ui/main.qml:2968
 msgid "distant precipitation"
-msgstr ""
+msgstr "távoli csapadék"
 
 #: contents/ui/main.qml:2960
 msgid "drifting snow"
-msgstr ""
+msgstr "hóátfúvás"
 
 #: contents/ui/main.qml:2984
 msgid "drizzle"
@@ -7337,11 +7337,11 @@ msgstr "szitálás"
 
 #: contents/ui/main.qml:2978
 msgid "dust haze"
-msgstr ""
+msgstr "porpára"
 
 #: contents/ui/main.qml:2980
 msgid "dust or sand storms"
-msgstr ""
+msgstr "por- vagy homokviharok"
 
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:535
 msgid "e.g. Sofia, Bulgaria"
@@ -7390,11 +7390,11 @@ msgstr "hPa"
 
 #: contents/ui/main.qml:2976
 msgid "hail"
-msgstr ""
+msgstr "jégeső"
 
 #: contents/ui/main.qml:2988
 msgid "haze"
-msgstr ""
+msgstr "pára"
 
 #: contents/ui/main.qml:3283
 msgid "high"
@@ -7414,11 +7414,11 @@ msgstr "merre mozog most az eső. Minden képen azonosak: nem a megjelenített i
 
 #: contents/ui/main.qml:2962
 msgid "ice crystals"
-msgstr ""
+msgstr "jégkristályok"
 
 #: contents/ui/main.qml:2972
 msgid "ice pellets"
-msgstr ""
+msgstr "jégszemek"
 
 #: contents/ui/main.qml:1913 contents/ui/main.qml:2047
 msgid "in"
@@ -7476,7 +7476,7 @@ msgstr "van hátra"
 
 #: contents/ui/main.qml:2946
 msgid "lightning"
-msgstr ""
+msgstr "villámlás"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:169
 msgid "lists the days of the range. The mouse wheel over the date goes to the next or previous day."
@@ -7523,7 +7523,7 @@ msgstr "perc"
 
 #: contents/ui/main.qml:2990
 msgid "mist"
-msgstr ""
+msgstr "ködös pára"
 
 #: contents/ui/main.qml:1914
 msgid "mm"
@@ -7612,11 +7612,11 @@ msgstr "eső"
 
 #: contents/ui/main.qml:2956
 msgid "rain and snow"
-msgstr ""
+msgstr "eső és havazás"
 
 #: contents/ui/main.qml:2954
 msgid "rain and snow showers"
-msgstr ""
+msgstr "eső- és hózáporok"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:93
 msgid "rain, snow, wet snow, rain and snow, freezing rain, freezing drizzle, ice pellets."
@@ -7625,7 +7625,7 @@ msgstr "eső, hó, havas eső, eső és hó, ónos eső, ónos szitálás, jégs
 #: contents/ui/components/WeatherMapView.qml:1342
 msgctxt "@info:tooltip map button, after Webcams"
 msgid "right click on the map to add one"
-msgstr ""
+msgstr "kattintson jobb gombbal a térképen egy új hozzáadásához"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:144
 msgid "scrolls the column."
@@ -7658,7 +7658,7 @@ msgstr "hasonló a tegnapihoz"
 
 #: contents/ui/main.qml:2986
 msgid "smoke"
-msgstr ""
+msgstr "füst"
 
 #: contents/ui/main.qml:2964
 msgid "snow"
@@ -7670,7 +7670,7 @@ msgstr "hó saját színekkel."
 
 #: contents/ui/main.qml:2974
 msgid "snow pellet showers"
-msgstr ""
+msgstr "hódara-záporok"
 
 #: contents/ui/main.qml:2952
 msgid "snow showers"
@@ -7682,7 +7682,7 @@ msgstr "lágyítja az eső széleit."
 
 #: contents/ui/main.qml:2950
 msgid "squalls"
-msgstr ""
+msgstr "zivatarlökések"
 
 #: contents/ui/main.qml:3332
 msgid "strong"
