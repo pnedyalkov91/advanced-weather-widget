@@ -1541,10 +1541,11 @@ function addReadout(track, line) { readoutLines.push({ track: track, line: line 
 
 // --- The radar under the pointer ---
 // The radar comes in pictures, not values: the tile under the pointer is
-// asked again in LibreWXR's Raw scheme (color 255), each pixel the echo
-// itself, (dBZ + 32) x 2, with no smoothing so no pixel is a blend. The
-// shown tile, most often already in the cache, gives the icon its color.
-// Rain and snow share the Raw value: the rate is the Marshall-Palmer one.
+// asked again in LibreWXR's Black and White scheme (color 0), with no
+// smoothing so no pixel is a blend. Its gray is the echo itself, dBZ + 32,
+// for rain; with snow on, snow takes the upper half, 128 + dBZ + 32 (128
+// alone is no echo). The shown tile, most often already in the cache,
+// gives the icon its color.
 var READOUT_RADAR = '<svg viewBox="0 0 16 16" width="20" height="20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">' +
   '<path d="M3.8 12.2a6 6 0 0 1 0-8.4M12.2 3.8a6 6 0 0 1 0 8.4M6 10a2.8 2.8 0 0 1 0-4M10 6a2.8 2.8 0 0 1 0 4"/></g>' +
   '<circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg>';
@@ -1591,20 +1592,41 @@ function radarPixelAt(tpl, z, ll) {
 /** The readout's radar line at ll, '' when no radar or no echo there. */
 function radarReadout(ll) {
   var f = _widgetAdapter.shownRadarFrame && _widgetAdapter.shownRadarFrame();
-  // Only LibreWXR's tiles know the Raw scheme.
+  // Only LibreWXR's tiles are read this way.
   if (!f || !/\/v2\/radar\//.test(f.url)) return '';
-  var raw = f.url.replace(/\/\d+\/(\d)_(\d)\.(png|webp)(\?.*)?$/, '/255/0_$2.png');
-  if (raw === f.url) return '';
-  var m = _widgetAdapter.getMap();
+  var m = /\/\d+\/\d_(\d)\.(png|webp)(\?.*)?$/.exec(f.url);
+  if (!m) return '';
+  var snowOn = m[1] === '1', bw = f.url.slice(0, m.index) + '/0/0_' + m[1] + '.png';
   // The level the map itself asks for, so the shown tile is in the cache.
-  var z = Math.max(0, Math.min(f.maxZoom || 7, Math.floor(m.getZoom() - (f.tileSize === 512 ? 1 : 0))));
-  var v = radarPixelAt(raw, z, ll);
-  if (!v || !v[3] || !v[0]) return '';
-  var dbz = v[0] / 2 - 32, rate = Math.pow(Math.pow(10, dbz / 10) / 200, 1 / 1.6);
+  var z = Math.max(0, Math.min(f.maxZoom || 7, Math.floor(_widgetAdapter.getMap().getZoom() - (f.tileSize === 512 ? 1 : 0))));
+  var v = radarPixelAt(bw, z, ll);
+  if (!v || !v[3]) return '';
+  var snow = v[0] >= 128, k = snow ? v[0] - 128 : v[0];
+  if (!k) return '';
+  // Z = 200 R^1.6 for rain (Marshall-Palmer), Z = 2000 R^2 for snow, in
+  // water: the same mm/h as the precipitation layer.
+  var zz = Math.pow(10, (k - 32) / 10);
+  var rate = snow ? Math.sqrt(zz / 2000) : Math.pow(zz / 200, 1 / 1.6);
   var shown = radarPixelAt(f.url, z, ll);
   var color = shown && shown[3] ? 'rgb(' + shown[0] + ',' + shown[1] + ',' + shown[2] + ')' : 'currentColor';
-  return readoutRow(READOUT_RADAR, color, localNumber(dbz, 0) + ' dBZ · ' +
+  return readoutRow(READOUT_RADAR, color, radarIntensity(rate, snowOn ? (snow ? 'Snow' : 'Rain') : 'Precip') + ' · ' +
     localNumber(rate, rate < 10 ? 1 : 0) + ' mm/h');
+}
+
+/** The rate in words. Rain and unknown kind by the Met Office's bands;
+    snow, in water, light under 1 mm/h, heavy from 4. Without the snow
+    option the radar does not tell rain from snow: it says precipitation. */
+function radarIntensity(rate, kind) {
+  if (kind === 'Snow') {
+    if (rate < 1) return tr('radarSnowLight', 'Light snow');
+    if (rate < 4) return tr('radarSnowModerate', 'Moderate snow');
+    return tr('radarSnowHeavy', 'Heavy snow');
+  }
+  var en = kind === 'Rain' ? 'rain' : 'precipitation';
+  if (rate < 2.5) return tr('radar' + kind + 'Light', 'Light ' + en);
+  if (rate < 10) return tr('radar' + kind + 'Moderate', 'Moderate ' + en);
+  if (rate < 50) return tr('radar' + kind + 'Heavy', 'Heavy ' + en);
+  return tr('radar' + kind + 'Violent', 'Violent ' + en);
 }
 
 /** The lines of the box at the pointer, '' where nothing is drawn. */

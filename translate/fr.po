@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Weather Widget\n"
 "Report-Msgid-Bugs-To: https://github.com/pnedyalkov91/advanced-weather-widget/issues\n"
-"POT-Creation-Date: 2026-12-09 10:34+0200\n"
+"POT-Creation-Date: 2026-12-09 14:24+0100\n"
 "PO-Revision-Date: 2026-12-08 12:00+0100\n"
 "Last-Translator: rcspam\n"
 "Language-Team: French\n"
@@ -163,7 +163,7 @@ msgstr "%1. Clic droit pour la copier ou la coller, glissez-la sur un autre nive
 msgid "%1. Right-click to copy or paste it."
 msgstr "%1. Clic droit pour la copier ou la coller."
 
-#: contents/ui/components/WeatherMapView.qml:2169
+#: contents/ui/components/WeatherMapView.qml:2180
 msgid "%1/%2 · %3 fps"
 msgstr "%1/%2 · %3 im/s"
 
@@ -972,7 +972,7 @@ msgstr "Espacement du badge :"
 msgid "Balanced (10 to 20 fps)"
 msgstr "Équilibré (10 à 20 images/s)"
 
-#: contents/ui/components/WeatherMapView.qml:2119
+#: contents/ui/components/WeatherMapView.qml:2130
 msgid "Basic radar map: WebGL is not available"
 msgstr "Carte radar simple : WebGL n'est pas disponible"
 
@@ -1343,7 +1343,7 @@ msgstr "Nébulosité"
 msgid "Clouds"
 msgstr "Nuages"
 
-#: contents/ui/components/WeatherMapView.qml:1374
+#: contents/ui/components/WeatherMapView.qml:1385
 msgctxt "@label cloud cover at the map pointer"
 msgid "Clouds: %1"
 msgstr "Nuages: %1"
@@ -1794,7 +1794,7 @@ msgstr "Point de rosée"
 #: contents/ui/components/weathermap/LayerPanel.qml:536
 #: contents/ui/components/weathermap/LayerPanel.qml:1047
 #: contents/ui/components/weathermap/LoadBox.qml:37
-#: contents/ui/components/WeatherMapView.qml:1380
+#: contents/ui/components/WeatherMapView.qml:1391
 msgid "Dew point"
 msgstr "Point de rosée"
 
@@ -1916,7 +1916,7 @@ msgstr "Double température"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:116
 #: contents/ui/components/WeatherMapView.qml:970
-#: contents/ui/components/WeatherMapView.qml:1381
+#: contents/ui/components/WeatherMapView.qml:1392
 msgid "Dust"
 msgstr "Poussières"
 
@@ -2610,10 +2610,20 @@ msgstr ""
 msgid "Heavy drizzle"
 msgstr "Forte bruine"
 
+#: contents/ui/components/WeatherMapView.qml:1376
+msgctxt "@label radar echo at the map pointer, 10 to 50 mm/h, rain and snow not told apart"
+msgid "Heavy precipitation"
+msgstr "Précipitations fortes"
+
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:646
 #: contents/ui/main.qml:3524
 msgid "Heavy rain"
 msgstr "Forte pluie"
+
+#: contents/ui/components/WeatherMapView.qml:1380
+msgctxt "@label radar echo at the map pointer, 10 to 50 mm/h"
+msgid "Heavy rain"
+msgstr "Pluie forte"
 
 #: contents/ui/main.qml:3552
 msgid "Heavy showers"
@@ -2622,6 +2632,11 @@ msgstr "Fortes averses"
 #: contents/ui/main.qml:3538
 msgid "Heavy snow"
 msgstr "Fortes chutes de neige"
+
+#: contents/ui/components/WeatherMapView.qml:1384
+msgctxt "@label radar echo at the map pointer, over 4 mm/h of water"
+msgid "Heavy snow"
+msgstr "Neige forte"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:668
 msgid "Heavy snow showers"
@@ -2683,7 +2698,7 @@ msgstr "Élevé"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:98
 #: contents/ui/components/WeatherMapView.qml:969
-#: contents/ui/components/WeatherMapView.qml:1376
+#: contents/ui/components/WeatherMapView.qml:1387
 msgctxt "@item cloud level"
 msgid "High"
 msgstr "Hauts"
@@ -2817,7 +2832,7 @@ msgid "Humid"
 msgstr "Humide"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:109
-#: contents/ui/components/WeatherMapView.qml:1379
+#: contents/ui/components/WeatherMapView.qml:1390
 #: contents/ui/config/configAppearance.qml:1909
 #: contents/ui/config/configAppearance.qml:2011
 #: contents/ui/config/configAppearance.qml:2155 contents/ui/DetailsView.qml:830
@@ -3262,7 +3277,17 @@ msgstr "Légère pluie verglaçante"
 msgid "Light hail showers"
 msgstr ""
 
+#: contents/ui/components/WeatherMapView.qml:1374
+msgctxt "@label radar echo at the map pointer, under 2.5 mm/h, rain and snow not told apart"
+msgid "Light precipitation"
+msgstr "Précipitations faibles"
+
 #: contents/ui/main.qml:3520
+msgid "Light rain"
+msgstr "Pluie faible"
+
+#: contents/ui/components/WeatherMapView.qml:1378
+msgctxt "@label radar echo at the map pointer, under 2.5 mm/h"
 msgid "Light rain"
 msgstr "Pluie faible"
 
@@ -3287,6 +3312,11 @@ msgid "Light showers"
 msgstr "Averses faibles"
 
 #: contents/ui/main.qml:3534
+msgid "Light snow"
+msgstr "Neige faible"
+
+#: contents/ui/components/WeatherMapView.qml:1382
+msgctxt "@label radar echo at the map pointer, under 1 mm/h of water"
 msgid "Light snow"
 msgstr "Neige faible"
 
@@ -3500,7 +3530,7 @@ msgstr "Faible"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:96
 #: contents/ui/components/WeatherMapView.qml:969
-#: contents/ui/components/WeatherMapView.qml:1378
+#: contents/ui/components/WeatherMapView.qml:1389
 msgctxt "@item cloud level"
 msgid "Low"
 msgstr "Bas"
@@ -3670,7 +3700,7 @@ msgstr "Métrique (°C, km/h, hPa, mm)"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:97
 #: contents/ui/components/WeatherMapView.qml:969
-#: contents/ui/components/WeatherMapView.qml:1377
+#: contents/ui/components/WeatherMapView.qml:1388
 msgctxt "@item cloud level"
 msgid "Mid"
 msgstr "Moyens"
@@ -3742,13 +3772,28 @@ msgstr "Bruine modérée"
 msgid "Moderate geomagnetic storm."
 msgstr "Tempête géomagnétique modérée."
 
+#: contents/ui/components/WeatherMapView.qml:1375
+msgctxt "@label radar echo at the map pointer, 2.5 to 10 mm/h, rain and snow not told apart"
+msgid "Moderate precipitation"
+msgstr "Précipitations modérées"
+
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:644
+msgid "Moderate rain"
+msgstr "Pluie modérée"
+
+#: contents/ui/components/WeatherMapView.qml:1379
+msgctxt "@label radar echo at the map pointer, 2.5 to 10 mm/h"
 msgid "Moderate rain"
 msgstr "Pluie modérée"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:662
 msgid "Moderate rain showers"
 msgstr "Averses de pluie modérées"
+
+#: contents/ui/components/WeatherMapView.qml:1383
+msgctxt "@label radar echo at the map pointer, 1 to 4 mm/h of water"
+msgid "Moderate snow"
+msgstr "Neige modérée"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:652
 msgid "Moderate snowfall"
@@ -4546,7 +4591,7 @@ msgctxt "@info:placeholder"
 msgid "Picture, stream or page address"
 msgstr "Adresse de l'image, du flux ou de la page"
 
-#: contents/ui/components/WeatherMapView.qml:2173
+#: contents/ui/components/WeatherMapView.qml:2184
 msgid "Pictures loaded / pictures in the range<br>Pictures per second at most, set in the settings of the column"
 msgstr "Images chargées / images de la plage<br>Images par seconde au plus, à régler dans les réglages de la colonne"
 
@@ -5100,7 +5145,7 @@ msgstr "Résolution en lecture"
 msgid "Restore"
 msgstr "Restaurer"
 
-#: contents/ui/components/WeatherMapView.qml:2142
+#: contents/ui/components/WeatherMapView.qml:2153
 msgid "Retry"
 msgstr "Réessayer"
 
@@ -6192,7 +6237,7 @@ msgstr "L'icône de condition reflétera automatiquement la météo actuelle en 
 msgid "The geomagnetic (Kp/G) forecast is only available up to 3 days ahead"
 msgstr "Les prévisions géomagnétiques (Kp/G) ne sont disponibles que jusqu'à 3 jours à l'avance"
 
-#: contents/ui/components/WeatherMapView.qml:2203
+#: contents/ui/components/WeatherMapView.qml:2214
 msgid "The global model, then the finer regional<br>ones drawn over it in this view"
 msgstr "Le modèle global, puis les modèles régionaux<br>plus fins dessinés par-dessus dans cette vue"
 
@@ -6225,7 +6270,7 @@ msgstr "Les lignes suivent le vent, leur couleur donne la vitesse (palette de ve
 msgid "The map could not be loaded. Check your internet connection."
 msgstr "Impossible de charger la carte. Vérifiez votre connexion Internet."
 
-#: contents/ui/components/WeatherMapView.qml:2138
+#: contents/ui/components/WeatherMapView.qml:2149
 msgid "The map did not load"
 msgstr "La carte ne s'est pas chargée"
 
@@ -6233,7 +6278,7 @@ msgstr "La carte ne s'est pas chargée"
 msgid "The map needs QtWebEngine, which is not installed. You can still search for a location above."
 msgstr "La carte nécessite QtWebEngine, qui n'est pas installé. Vous pouvez toujours rechercher une localisation ci-dessus."
 
-#: contents/ui/components/WeatherMapView.qml:2090
+#: contents/ui/components/WeatherMapView.qml:2101
 msgid "The map page did not start its animation. Reload the map, or check the graphics setup."
 msgstr "La page de la carte n'a pas lancé son animation. Rechargez la carte ou vérifiez la configuration graphique."
 
@@ -6241,7 +6286,7 @@ msgstr "La page de la carte n'a pas lancé son animation. Rechargez la carte ou 
 msgid "The map picker requires the QtLocation and QtPositioning packages, which are not installed on this system."
 msgstr "Le sélecteur de carte nécessite les paquets QtLocation et QtPositioning, qui ne sont pas installés sur ce système."
 
-#: contents/ui/components/WeatherMapView.qml:2139
+#: contents/ui/components/WeatherMapView.qml:2150
 msgid "The map servers did not answer. Check the connection, then try again."
 msgstr "Les serveurs de la carte n'ont pas répondu. Vérifiez la connexion, puis réessayez."
 
@@ -6265,7 +6310,7 @@ msgstr "Les deux horloges : jusqu'où en arrière et en avant"
 msgid "The value comes straight from the weather provider."
 msgstr ""
 
-#: contents/ui/components/WeatherMapView.qml:2089
+#: contents/ui/components/WeatherMapView.qml:2100
 msgid "The weather maps cannot play here"
 msgstr "Les cartes météo ne peuvent pas s'animer ici"
 
@@ -6313,7 +6358,7 @@ msgctxt "isobar lines"
 msgid "Thin"
 msgstr "Fines"
 
-#: contents/ui/components/WeatherMapView.qml:2128
+#: contents/ui/components/WeatherMapView.qml:2139
 msgid "This graphics setup does not offer WebGL (a GPU driver may be missing), so the plain radar is shown. The layers, the forecast animation and the time bar need WebGL. Click to hide this note."
 msgstr "Cette configuration graphique ne propose pas WebGL (il manque peut-être un pilote GPU) : seul le radar simple est affiché. Les calques, l'animation des prévisions et la frise ont besoin de WebGL. Cliquez pour masquer cette note."
 
@@ -6512,7 +6557,7 @@ msgstr "Haut gauche"
 msgid "Top Right"
 msgstr "Haut droite"
 
-#: contents/ui/components/WeatherMapView.qml:1375
+#: contents/ui/components/WeatherMapView.qml:1386
 msgctxt "@label total cloud cover"
 msgid "Total"
 msgstr "Total"
@@ -6802,6 +6847,16 @@ msgstr "Très humide"
 msgid "Vietnam AQI"
 msgstr "AQI vietnamien"
 
+#: contents/ui/components/WeatherMapView.qml:1377
+msgctxt "@label radar echo at the map pointer, over 50 mm/h, rain and snow not told apart"
+msgid "Violent precipitation"
+msgstr "Précipitations violentes"
+
+#: contents/ui/components/WeatherMapView.qml:1381
+msgctxt "@label radar echo at the map pointer, over 50 mm/h"
+msgid "Violent rain"
+msgstr "Pluie violente"
+
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:664
 msgid "Violent rain showers"
 msgstr "Averses de pluie violentes"
@@ -6893,7 +6948,7 @@ msgstr "Alertes météo"
 msgid "Weather Alerts Provider"
 msgstr "Fournisseur d'alertes météo"
 
-#: contents/ui/components/WeatherMapView.qml:1748
+#: contents/ui/components/WeatherMapView.qml:1759
 msgid "Weather Map"
 msgstr "Carte météo"
 
