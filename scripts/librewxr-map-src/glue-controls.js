@@ -1679,13 +1679,25 @@ function readoutDraw() {
   if (!html) { el.style.display = 'none'; return; }
   // Only the text changes: the box stays as it is while the animation plays.
   if (html !== readout.html) { el.innerHTML = html; readout.html = html; }
+  var fresh = el.style.display !== 'block';
   el.style.display = 'block';
-  // Below right of the pointer, kept inside the window.
-  var left = readout.x + 14, top = readout.y + 14;
-  if (left + el.offsetWidth > window.innerWidth - 4) left = readout.x - 14 - el.offsetWidth;
-  if (top + el.offsetHeight > window.innerHeight - 4) top = readout.y - 14 - el.offsetHeight;
-  el.style.left = Math.max(4, left) + 'px';
-  el.style.top = Math.max(4, top) + 'px';
+  // Below right of the pointer, on the other side before the widget's layer
+  // column or time bar would cover it. The box sits at the pointer and its
+  // side is a transform: it follows the pointer at once and glides when it
+  // changes side.
+  var css = getComputedStyle(document.documentElement);
+  var right = window.innerWidth - (parseFloat(css.getPropertyValue('--aww-inset')) || 0) - 4;
+  var bottom = window.innerHeight - (parseFloat(css.getPropertyValue('--aww-bottom')) || 0) - 4;
+  var w = el.offsetWidth, h = el.offsetHeight, x = readout.x, y = readout.y;
+  var dx = x + 14 + w > right ? -14 - w : 14, dy = y + 14 + h > bottom ? -14 - h : 14;
+  dx = Math.max(4 - x, Math.min(right - w - x, dx));
+  dy = Math.max(4 - y, Math.min(bottom - h - y, dy));
+  // Shown again: straight to its place, no glide from where it was last.
+  if (fresh) el.style.transition = 'none';
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  el.style.transform = 'translate(' + Math.round(dx) + 'px,' + Math.round(dy) + 'px)';
+  if (fresh) { void el.offsetWidth; el.style.transition = ''; }
 }
 
 function readoutShow(on) {
