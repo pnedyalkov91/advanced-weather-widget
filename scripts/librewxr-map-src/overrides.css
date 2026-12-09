@@ -375,7 +375,7 @@
   padding: 6px 10px; border-radius: 8px; white-space: nowrap;
   font: 15px var(--font-ui, sans-serif); line-height: 1.5;
   background: rgba(41, 49, 37, 0.9); color: #eee;   /* #293125, as the time shown over the map */
-  left: 0; top: 0; transition: transform 0.22s cubic-bezier(0.25, 0.8, 0.3, 1);   /* glides when it changes side */
+  left: 0; top: 0; transition: transform 0.4s cubic-bezier(0.45, 0, 0.2, 1);   /* glides when it changes side */
 }
 body[data-theme="light"] #lv-readout { background: rgba(255, 255, 255, 0.92); color: #222; }
 #lv-readout .lv-readout-row { display: flex; align-items: center; gap: 6px; }

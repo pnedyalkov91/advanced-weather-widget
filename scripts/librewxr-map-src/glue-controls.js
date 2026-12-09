@@ -1485,7 +1485,7 @@ window.animSetOpacity = function (id, pct) {
 var windUnit = WIND_UNIT;
 var windUnitLabel = tr('windUnitLabel', { kmh: 'km/h', ms: 'm/s', kn: 'kn', mph: 'mph' }[WIND_UNIT]);
 var COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].map(function (d) { return tr('dir' + d, d); });
-var readout = { el: null, html: '', x: 0, y: 0, known: false, shown: false, timer: null, keyDown: false };
+var readout = { el: null, html: '', left: false, up: false, w: 0, h: 0, x: 0, y: 0, known: false, shown: false, timer: null, keyDown: false };
 
 /** The wind unit chosen in the widget and its translated label. */
 window.setWindUnit = function (u, label) {
@@ -1689,7 +1689,18 @@ function readoutDraw() {
   var right = window.innerWidth - (parseFloat(css.getPropertyValue('--aww-inset')) || 0) - 4;
   var bottom = window.innerHeight - (parseFloat(css.getPropertyValue('--aww-bottom')) || 0) - 4;
   var w = el.offsetWidth, h = el.offsetHeight, x = readout.x, y = readout.y;
-  var dx = x + 14 + w > right ? -14 - w : 14, dy = y + 14 + h > bottom ? -14 - h : 14;
+  // The side is kept: it turns when the box would go under, and comes back
+  // only once it fits again with room to spare, for the widest box drawn
+  // since Ctrl went down. The text changing while the animation plays does
+  // not make it turn to and fro.
+  if (fresh) { readout.left = false; readout.up = false; readout.w = 0; readout.h = 0; }
+  readout.w = Math.max(readout.w, w);
+  readout.h = Math.max(readout.h, h);
+  if (!readout.left && x + 14 + w > right) readout.left = true;
+  else if (readout.left && x + 14 + readout.w + 40 <= right) readout.left = false;
+  if (!readout.up && y + 14 + h > bottom) readout.up = true;
+  else if (readout.up && y + 14 + readout.h + 40 <= bottom) readout.up = false;
+  var dx = readout.left ? -14 - w : 14, dy = readout.up ? -14 - h : 14;
   dx = Math.max(4 - x, Math.min(right - w - x, dx));
   dy = Math.max(4 - y, Math.min(bottom - h - y, dy));
   // Shown again: straight to its place, no glide from where it was last.
