@@ -270,12 +270,64 @@ function windDirectionCompassStem(deg) {
     return stems[Math.round(d / 45) % 8];
 }
 
+// ── WMO code table 4677 (present weather, ww 00-99) ─────────────────────────
+
+/**
+ * The widget has its own text and icons for these WMO 4677 codes. Open-Meteo
+ * only ever returns a subset, but other providers (Pirate Weather, OpenWeather,
+ * WeatherAPI.com, ...) map to the rest.
+ *
+ * Every other ww code (00-99) is folded onto the nearest of these by
+ * wmoCanonicalCode(), so ANY WMO code displays a sensible text and icon.
+ * Every consumer (text, KDE icon, bundled SVG, custom-icon key, panel glyph,
+ * notifications) calls wmoCanonicalCode() first and then only has to know the
+ * codes in this list.
+ */
+var WMO_NATIVE_CODES = [
+    0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 13, 14, 18, 19,
+    36, 38, 39, 45, 48,
+    51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 68, 69,
+    71, 73, 75, 76, 77, 78, 79,
+    80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90,
+    95, 96, 97, 98, 99
+];
+
+var _WMO_ALIASES = {
+    8: 7,                                   // dust/sand whirls          -> blowing dust or sand
+    11: 45, 12: 45,                         // shallow fog               -> fog
+    15: 14, 16: 14,                         // precipitation in the distance / near the station
+    17: 95,                                 // thunder heard, no precip  -> thunderstorm
+    // 20-29: "during the preceding hour, not at the time of observation"
+    20: 51, 21: 61, 22: 71, 23: 68, 24: 66, 25: 80, 26: 85, 27: 89, 28: 45, 29: 95,
+    30: 9, 31: 9, 32: 9, 33: 9, 34: 9, 35: 9, // slight/severe duststorm or sandstorm
+    37: 36,                                 // heavy drifting snow       -> drifting snow
+    40: 45, 41: 45, 42: 45, 43: 45, 44: 45, 46: 45, 47: 45, // fog variants (sky visible/invisible, thinning/thickening)
+    49: 48,                                 // fog depositing rime, sky invisible
+    50: 51, 52: 53, 54: 55,                 // intermittent drizzle      -> continuous drizzle of same intensity
+    58: 61, 59: 63,                         // drizzle and rain          -> rain
+    60: 61, 62: 63, 64: 65,                 // intermittent rain         -> continuous rain of same intensity
+    70: 71, 72: 73, 74: 75,                 // intermittent snowfall     -> continuous snowfall of same intensity
+    91: 61, 92: 63,                         // rain now, thunder in the preceding hour
+    93: 71, 94: 73                          // snow/hail now, thunder in the preceding hour
+};
+
+/**
+ * Folds any WMO 4677 code onto a code the widget has text and icons for
+ * (see WMO_NATIVE_CODES). Values that are not WMO codes (-1 = unknown, NaN,
+ * out of range) are returned unchanged so existing "unknown" handling works.
+ */
+function wmoCanonicalCode(code) {
+    var c = Number(code);
+    if (!isFinite(c) || c < 0 || c > 99 || Math.floor(c) !== c) return code;
+    return _WMO_ALIASES.hasOwnProperty(c) ? _WMO_ALIASES[c] : c;
+}
+
 // ── Plasma/Breeze theme icon names ──────────────────────────────────────────
 
 /**
  * Returns a KDE icon name for a WMO weather code.
  *
- * Maps every Open-Meteo WMO code to the best matching icon from the
+ * Maps every WMO 4677 code (00-99) to the best matching icon from the
  * Breeze icon theme, using proper day/night variants wherever they exist.
  *
  * symbolic: when true, appends "-symbolic" so the active icon theme
@@ -284,8 +336,9 @@ function windDirectionCompassStem(deg) {
 function weatherCodeToIcon(code, night, symbolic) {
     var n = (night !== undefined) ? night : false;
     var s = (symbolic === true) ? "-symbolic" : "";
-    var d = n ? "night" : "day";  
+    var d = n ? "night" : "day";
 
+    code = wmoCanonicalCode(code);
     if (code < 0)   return "weather-none-available";
 
     // 0 - Clear sky
@@ -304,9 +357,32 @@ function weatherCodeToIcon(code, night, symbolic) {
     if (code === 3)
         return "weather-many-clouds" + s;
 
+    // 4 - Smoke, 5 - Haze, 10 - Mist (WMO table 4677; not Open-Meteo outputs,
+    // but reported by several other providers). Breeze has no dedicated icons
+    // for them, so they share the fog icon; only the text differs.
     // 45, 48 - Fog / rime fog
-    if (code === 45 || code === 48)
+    // 6 - Dust, 7 - Blowing dust or sand, 9 - Dust/sandstorm: Breeze has no dust
+    // or sand icon; they reduce visibility like fog, so they share the fog icon.
+    if (code === 4 || code === 5 || code === 6 || code === 7 || code === 9 ||
+            code === 10 || code === 45 || code === 48)
         return "weather-fog" + s;
+
+    // 13 - Lightning, no thunder heard / 97 - Heavy thunderstorm
+    if (code === 13 || code === 97)
+        return "weather-storm-" + d + s;
+
+    // 14 - Precipitation in sight, not (or not yet) reaching the station
+    if (code === 14)
+        return "weather-showers-scattered-" + d + s;
+
+    // 18 - Squalls (sudden strong wind)
+    if (code === 18)
+        return (n ? "weather-clouds-wind-night" : "weather-clouds-wind") + s;
+
+    // 19 - Funnel cloud(s) / tornado; 98 - thunderstorm with dust/sandstorm.
+    // Breeze has no tornado icon, so use the storm icon.
+    if (code === 19 || code === 98)
+        return "weather-storm" + s;
 
     // 51, 53, 55 - Drizzle
     if (code === 51 || code === 53 || code === 55)
@@ -324,17 +400,34 @@ function weatherCodeToIcon(code, night, symbolic) {
     if (code === 66 || code === 67)
         return "weather-freezing-rain" + s;
 
+    // 68, 69 - Rain (or drizzle) and snow mixed; 83, 84 - rain and snow showers
+    if (code === 68 || code === 69 || code === 83 || code === 84)
+        return "weather-snow-rain" + s;
+
     // 71, 73, 75 - Snow fall
     if (code === 71)
         return "weather-snow-scattered" + s;
     if (code === 73 || code === 75)
-        return "weather-snow" + s; 
+        return "weather-snow" + s;
 
-    // 77 - Snow grains
-    if (code === 77)
+    // 36 - Drifting snow, 38 - Blowing snow, 39 - Heavy blowing snow
+    if (code === 36)
+        return "weather-snow-scattered" + s;
+    if (code === 38 || code === 39)
+        return "weather-snow" + s;
+
+    // 76 - Diamond dust, 77 - Snow grains, 78 - Ice crystals
+    if (code === 76 || code === 77 || code === 78)
         return "weather-snow-scattered" + s;
 
-    // 80, 81, 82 - Rain showers 
+    // 79 - Ice pellets (WMO table 4677; not an Open-Meteo output, but used by
+    // providers such as Pirate Weather, Tomorrow.io and WeatherAPI.com).
+    // Breeze has no dedicated ice-pellet icon; weather-hail is the closest match.
+    // 87, 88 - Snow pellet / small hail showers, 89, 90 - Hail showers (no thunder)
+    if (code === 79 || (code >= 87 && code <= 90))
+        return "weather-hail" + s;
+
+    // 80, 81, 82 - Rain showers
     if (code === 80 || code === 81 || code === 82)
         return "weather-showers-" + d + s; // Sun/Moon + cloud + rain drops
 
@@ -357,10 +450,27 @@ function weatherCodeToIcon(code, night, symbolic) {
 
 /** Converts an OpenWeather condition code to WMO weather code */
 function openWeatherCodeToWmo(code) {
+    if (code === 202 || code === 212) return 97;  // thunderstorm with heavy rain / heavy thunderstorm
     if (code >= 200 && code < 300) return 95;
     if (code >= 300 && code < 600) return 63;
+    // Snow group: sleet and "rain and snow" are mixed precipitation (WMO 68/69, 83/84)
+    if (code === 611)              return 69;  // sleet
+    if (code === 612)              return 83;  // light shower sleet
+    if (code === 613)              return 84;  // shower sleet
+    if (code === 615)              return 68;  // light rain and snow
+    if (code === 616)              return 69;  // rain and snow
     if (code >= 600 && code < 700) return 73;
-    if (code >= 700 && code < 800) return 45;
+    // Atmosphere group (7xx)
+    if (code === 701)              return 10;  // mist
+    if (code === 711)              return 4;   // smoke
+    if (code === 721)              return 5;   // haze
+    if (code === 731)              return 7;   // sand/dust whirls
+    if (code === 751)              return 7;   // sand
+    if (code === 761)              return 6;   // dust
+    if (code === 762)              return 4;   // volcanic ash (WMO 04 covers volcanic ash)
+    if (code === 771)              return 18;  // squalls
+    if (code === 781)              return 19;  // tornado (funnel cloud)
+    if (code >= 700 && code < 800) return 45;  // fog
     if (code === 800)              return 0;
     if (code === 801 || code === 802) return 2;
     if (code === 803 || code === 804) return 3;
@@ -370,8 +480,13 @@ function openWeatherCodeToWmo(code) {
 /** Converts a met.no symbol_code string to WMO weather code */
 function metNoSymbolToWmo(s) {
     if (!s) return 2;
-    if (s.indexOf("thunder") >= 0)                          return 95;
-    if (s.indexOf("snow") >= 0 || s.indexOf("sleet") >= 0) return 73;
+    if (s.indexOf("thunder") >= 0)                          return s.indexOf("heavy") >= 0 ? 97 : 95;
+    if (s.indexOf("sleet") >= 0) {                          // rain and snow mixed
+        var sleetLight = s.indexOf("light") >= 0;
+        if (s.indexOf("showers") >= 0)                      return sleetLight ? 83 : 84;
+        return sleetLight ? 68 : 69;
+    }
+    if (s.indexOf("snow") >= 0)                             return 73;
     if (s.indexOf("rain") >= 0 || s.indexOf("drizzle") >= 0) return 63;
     if (s.indexOf("fog") >= 0)                              return 45;
     if (s.indexOf("clearsky") >= 0)                         return 0;
@@ -381,14 +496,58 @@ function metNoSymbolToWmo(s) {
 
 /** Converts a WeatherAPI.com condition code to WMO weather code */
 function weatherApiCodeToWmo(code) {
-    if (code >= 1273)                                          return 95;
-    if (code >= 1114 && code <= 1237)                          return 73;
-    if ((code >= 1063 && code <= 1201) || (code >= 1240 && code <= 1246)) return 63;
-    if (code === 1000)                                         return 0;
-    if (code === 1003)                                         return 2;
-    if (code === 1006 || code === 1009)                        return 3;
-    if (code === 1030 || code === 1135 || code === 1147)       return 45;
-    return 2;
+    // https://www.weatherapi.com/docs/weather_conditions.json
+    switch (Number(code)) {
+        case 1000: return 0;                       // Sunny / Clear
+        case 1003: return 2;                       // Partly cloudy
+        case 1006:                                 // Cloudy
+        case 1009: return 3;                       // Overcast
+        case 1030: return 10;                      // Mist
+        case 1135: return 45;                      // Fog
+        case 1147: return 48;                      // Freezing fog (fog depositing rime)
+        case 1063: return 61;                      // Patchy rain possible
+        case 1066: return 71;                      // Patchy snow possible
+        case 1069: return 68;                      // Patchy sleet possible (rain and snow mixed)
+        case 1072: return 56;                      // Patchy freezing drizzle possible
+        case 1087: return 95;                      // Thundery outbreaks possible
+        case 1114: return 38;                      // Blowing snow
+        case 1117: return 39;                      // Blizzard (heavy blowing snow)
+        case 1150:                                 // Patchy light drizzle
+        case 1153: return 51;                      // Light drizzle
+        case 1168: return 56;                      // Freezing drizzle
+        case 1171: return 57;                      // Heavy freezing drizzle
+        case 1180:                                 // Patchy light rain
+        case 1183: return 61;                      // Light rain
+        case 1186:                                 // Moderate rain at times
+        case 1189: return 63;                      // Moderate rain
+        case 1192:                                 // Heavy rain at times
+        case 1195: return 65;                      // Heavy rain
+        case 1198: return 66;                      // Light freezing rain
+        case 1201: return 67;                      // Moderate or heavy freezing rain
+        case 1204: return 68;                      // Light sleet (rain and snow mixed)
+        case 1207: return 69;                      // Moderate or heavy sleet
+        case 1210:                                 // Patchy light snow
+        case 1213: return 71;                      // Light snow
+        case 1216:                                 // Patchy moderate snow
+        case 1219: return 73;                      // Moderate snow
+        case 1222:                                 // Patchy heavy snow
+        case 1225: return 75;                      // Heavy snow
+        case 1237: return 79;                      // Ice pellets
+        case 1240: return 80;                      // Light rain shower
+        case 1243: return 81;                      // Moderate or heavy rain shower
+        case 1246: return 82;                      // Torrential rain shower
+        case 1249: return 83;                      // Light sleet showers (rain and snow showers)
+        case 1252: return 84;                      // Moderate or heavy sleet showers
+        case 1255: return 85;                      // Light snow showers
+        case 1258: return 86;                      // Moderate or heavy snow showers
+        case 1261:                                 // Light showers of ice pellets
+        case 1264: return 79;                      // Moderate or heavy showers of ice pellets
+        case 1273:                                 // Patchy light rain with thunder
+        case 1276:                                 // Moderate or heavy rain with thunder
+        case 1279:                                 // Patchy light snow with thunder
+        case 1282: return 95;                      // Moderate or heavy snow with thunder
+        default:   return 2;
+    }
 }
 
 /** Converts a Pirate Weather / Dark Sky icon string to WMO weather code */
@@ -408,7 +567,7 @@ function pirateWeatherIconToWmo(icon) {
         case "snow":
             return 73;
         case "sleet":
-            return 66;
+            return 79;  // Dark Sky "sleet" = ice pellets
         case "wind":
             return 2;
         case "fog":
@@ -436,6 +595,7 @@ function bbcWeatherTypeToWmo(code) {
         case 3:  // Sunny intervals (day)
             return 2;
         case 5:  // Mist
+            return 10;
         case 6:  // Fog
             return 45;
         case 7:  // Light cloud
@@ -453,12 +613,14 @@ function bbcWeatherTypeToWmo(code) {
             return 63;
         case 16: // Sleet shower (night)
         case 17: // Sleet shower (day)
+            return 83;  // rain and snow showers (Met Office sleet = rain and snow mixed)
         case 18: // Sleet
-            return 66;
+            return 69;  // rain and snow mixed
         case 19: // Hail shower (night)
         case 20: // Hail shower (day)
+            return 89;  // hail showers
         case 21: // Hail
-            return 77;
+            return 90;
         case 22: // Light snow shower (night)
         case 23: // Light snow shower (day)
         case 24: // Light snow
@@ -510,8 +672,8 @@ function aemetSkyToWmo(code) {
         case "16": return 3;   // Cubierto (overcast)
         case "17": return 2;   // Nubes altas (high clouds)
         case "81": return 45;  // Niebla (fog)
-        case "82": return 45;  // Bruma (mist)
-        case "83": return 45;  // Calima (haze) - closest available bucket
+        case "82": return 10;  // Bruma (mist)
+        case "83": return 6;   // Calima (dust haze: dust in suspension)
         default: break;
     }
     // Remaining families are "<cloud state><precip type>" 2-digit codes in
@@ -556,8 +718,9 @@ function formatTemp(celsius, unit, round, showUnit) {
 /** True for WMO weather codes whose icon implies some form of precipitation
  *  (drizzle/rain/showers, snow, thunderstorm). */
 function isPrecipCode(code) {
-    return (code >= 51 && code <= 67) || (code >= 71 && code <= 86) ||
-        code === 95 || code === 96 || code === 99;
+    var c = wmoCanonicalCode(code);
+    return (c >= 51 && c <= 69) || (c >= 71 && c <= 90) ||
+        c === 95 || c === 96 || c === 97 || c === 98 || c === 99;
 }
 
 /**
@@ -623,6 +786,23 @@ function formatPressureValue(hpa, unit) {
     if (unit === "mmHg") return (hpa * 0.750062).toFixed(0);
     if (unit === "inHg") return (hpa * 0.02953).toFixed(2);
     return String(Math.round(hpa));
+}
+
+/**
+ * Ratio between the pressure at a place's own altitude (station / "ground level" pressure, what a
+ * wall barometer reads) and the same pressure reduced to sea level (what weather reports use):
+ * station = seaLevel * ratio. Standard barometric formula with the air temperature; the ratio does
+ * not depend on the pressure itself, so it also scales forecast and history values.
+ * 1 at 0 m (or for an unusable altitude); above 1 below sea level.
+ * @param {number} altM   Altitude in metres
+ * @param {number} tempC  Air temperature in °C (15 when unknown)
+ */
+function stationPressureRatio(altM, tempC) {
+    if (!isFinite(altM) || altM === 0 || Math.abs(altM) > 5000)
+        return 1;
+    var k = 0.0065 * altM;
+    var t = isFinite(tempC) ? tempC : 15;
+    return Math.pow(1 - k / (t + k + 273.15), 5.257);
 }
 
 /** Returns the English unit-label key for the given pressure unit; wrap in i18n(). */

@@ -178,6 +178,7 @@ function fetchCurrent(service, W, chain, idx) {
             windKmh:         !isNaN(ws) ? ws * 3.6 : NaN,
             windDirection:   _val(c.windDirection),
             pressureHpa:     seaLevelPressure,
+            pressureStationHpa: rawPressure,   // the model's own surface pressure = ground level
             dewPointC:       _val(c.dewPointTemperature),
             visibilityKm:    _val(c.visibility),
             precipMmh:       precip,

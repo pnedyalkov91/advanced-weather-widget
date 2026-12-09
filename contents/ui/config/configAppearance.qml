@@ -778,6 +778,39 @@ KCM.AbstractKCM {
                 label: i18n("Snow (night)"),
                 defaultIcon: "weather-snow-night"
             },
+            // ── Ice pellets ──
+            {
+                key: "condition-ice-pellets-day",
+                label: i18n("Ice pellets (day)"),
+                defaultIcon: "weather-hail"
+            },
+            {
+                key: "condition-ice-pellets-night",
+                label: i18n("Ice pellets (night)"),
+                defaultIcon: "weather-hail"
+            },
+            // ── Sleet / rain and snow mixed ──
+            {
+                key: "condition-sleet-day",
+                label: i18n("Sleet / rain and snow (day)"),
+                defaultIcon: "weather-snow-rain"
+            },
+            {
+                key: "condition-sleet-night",
+                label: i18n("Sleet / rain and snow (night)"),
+                defaultIcon: "weather-snow-rain"
+            },
+            // ── Wind ──
+            {
+                key: "condition-wind-day",
+                label: i18n("Strong wind / squalls (day)"),
+                defaultIcon: "weather-clouds-wind"
+            },
+            {
+                key: "condition-wind-night",
+                label: i18n("Strong wind / squalls (night)"),
+                defaultIcon: "weather-clouds-wind-night"
+            },
             // ── Thunderstorm ──
             {
                 key: "condition-storm-day",
@@ -1693,6 +1726,9 @@ KCM.AbstractKCM {
     property bool cfg_dualTempInPanel: true
     property bool cfg_dualTempInTooltip: true
     property bool cfg_dualTempSwapOrder: false
+
+    // ── Air pressure level: "sea" (sea level) | "station" (ground level) ──
+    property string cfg_pressureMode: "sea"
 
     // ── Units config aliases (Issue #8) ──────────────────────────────────
     property string cfg_unitsMode: "metric"

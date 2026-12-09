@@ -739,6 +739,14 @@ Item {
     }
     property int _currentAlertIndex: 0
 
+    /** Pressure card pages: 0 = sea level, 1 = station (ground level). The page is the persisted
+     *  setting Plasmoid.configuration.pressureMode (also set in Settings -> Appearance -> Misc), so
+     *  the collapsed arrows, the expanded dots and the settings all show and change the same thing,
+     *  and the choice is kept across restarts. */
+    function _setPressureStationMode(on) {
+        Plasmoid.configuration.pressureMode = on ? "station" : "sea";
+    }
+
     readonly property int regularCardHeight: Plasmoid.configuration.widgetCardsHeightAuto ? 30 : (Plasmoid.configuration.widgetCardsHeight || 30)
 
     // ── Resolved icons base URL ───────────────────────────────────────────
@@ -1489,10 +1497,13 @@ Item {
                                     anchors.fill: parent
                                     clip: true
 
-                                    // Collapsed header
+                                    // Collapsed header: label, then  < level  value >  (like the Alerts header -
+                                    // the arrows flip between sea-level and station pressure), then the expand chevron
                                     RowLayout {
                                         id: pressureHeader
                                         visible: !card._isArcExpanded
+                                        // above the click area below, so the arrows get their own clicks
+                                        z: 1
                                         anchors.top: parent.top
                                         anchors.left: parent.left
                                         anchors.right: parent.right
@@ -1518,6 +1529,33 @@ Item {
                                         Item {
                                             Layout.fillWidth: true
                                         }
+
+                                        // Left arrow: back to sea level (dimmed on the first page)
+                                        Item {
+                                            implicitWidth: 16
+                                            implicitHeight: 16
+                                            Layout.alignment: Qt.AlignVCenter
+                                            opacity: pressureCard.stationMode ? 0.75 : 0.20
+                                            Kirigami.Icon {
+                                                anchors.fill: parent
+                                                source: "arrow-left"
+                                            }
+                                            MouseArea {
+                                                anchors.fill: parent
+                                                anchors.margins: -3
+                                                cursorShape: Qt.PointingHandCursor
+                                                enabled: pressureCard.stationMode
+                                                onClicked: root._setPressureStationMode(false)
+                                            }
+                                        }
+                                        // which level the value is for
+                                        Label {
+                                            text: pressureCard.modeName
+                                            color: root.themeTextColor
+                                            opacity: 0.55
+                                            font: root.weatherRoot ? root.weatherRoot.wf(10, false) : Qt.font({})
+                                            Layout.alignment: Qt.AlignVCenter
+                                        }
                                         Label {
                                             text: root.weatherRoot ? root.weatherRoot.pressureValue(root.weatherRoot.pressureHpa) : "--"
                                             color: root.valueColor
@@ -1526,6 +1564,25 @@ Item {
                                             })
                                             Layout.alignment: Qt.AlignVCenter
                                         }
+                                        // Right arrow: on to station pressure (dimmed on the last page)
+                                        Item {
+                                            implicitWidth: 16
+                                            implicitHeight: 16
+                                            Layout.alignment: Qt.AlignVCenter
+                                            opacity: pressureCard.stationMode ? 0.20 : 0.75
+                                            Kirigami.Icon {
+                                                anchors.fill: parent
+                                                source: "arrow-right"
+                                            }
+                                            MouseArea {
+                                                anchors.fill: parent
+                                                anchors.margins: -3
+                                                cursorShape: Qt.PointingHandCursor
+                                                enabled: !pressureCard.stationMode
+                                                onClicked: root._setPressureStationMode(true)
+                                            }
+                                        }
+
                                         Kirigami.Icon {
                                             source: "arrow-down"
                                             implicitWidth: 14
@@ -1553,12 +1610,36 @@ Item {
                                             dir: 0
                                         })
                                     readonly property real prevHpa: (tend.ok && !isNaN(hpa)) ? hpa - tend.d3 : NaN
+                                    // Two pages: sea level or station / ground level. The page is the persisted setting
+                                    // Plasmoid.configuration.pressureMode (see root._setPressureStationMode), so it is
+                                    // kept across restarts. The dial itself (position, colours, Low / Normal / High)
+                                    // always works on the sea-level pressure so it means the same at any altitude; on
+                                    // the station page the numbers shown - value, scale labels, tendency - are scaled
+                                    // to the station level.
+                                    readonly property bool stationMode: root.weatherRoot ? root.weatherRoot.pressureStationMode : false
+                                    readonly property string modeName: stationMode ? i18n("Station") : i18n("Sea level")
+                                    readonly property real pScale: (stationMode && root.weatherRoot) ? root.weatherRoot.pressureStationRatio : 1
                                     // Tick labels in the display unit (hPa / inHg / mmHg ...)
                                     readonly property var tickLabels: {
                                         var out = [];
                                         for (var i = 0; i < BarometerGauge.TICKS.length; i++)
-                                            out.push(W.formatPressureValue(BarometerGauge.TICKS[i], pressureCard.pUnit));
+                                            out.push(W.formatPressureValue(BarometerGauge.TICKS[i] * pressureCard.pScale, pressureCard.pUnit));
                                         return out;
+                                    }
+                                    // What the info tooltip says about the selected mode
+                                    readonly property string modeInfo: {
+                                        var wr = root.weatherRoot;
+                                        if (!wr)
+                                            return "";
+                                        if (!pressureCard.stationMode)
+                                            return i18n("Showing sea-level pressure: the pressure reduced to sea level, as used in weather reports and forecasts.");
+                                        var s = i18n("Showing station pressure: the air pressure at your location's altitude, like a barometer on your wall would read. The dial and the Low / Normal / High label still follow the sea-level equivalent.");
+                                        if (wr.pressureStationIsNative)
+                                            return s + "<br><br>" + i18n("The value comes straight from the weather provider.");
+                                        var alt = Math.round(Plasmoid.configuration.altitude);
+                                        if (alt === 0)
+                                            return s + "<br><br>" + i18n("Your altitude is not set (0 m), so it is the same as the sea-level pressure. Set the altitude in the location settings.");
+                                        return s + "<br><br>" + i18n("Calculated from the sea-level pressure for your altitude (%1 m).", alt);
                                     }
 
                                     // Expanded: barometer dial + overlay + collapse button
@@ -1566,7 +1647,7 @@ Item {
                                         visible: card._isArcExpanded
                                         anchors.fill: parent
                                         weatherRoot: root.weatherRoot
-                                        title: root.labelFor("pressure")
+                                        title: root.labelFor("pressure") + " (" + pressureCard.modeName + ")"
                                         iconInfo: root.showIconFor("pressure") ? root.resolveIcon("pressure") : null
                                         iconSize: root.iconSize
                                         iconColor: root.iconColorFor(pressureCard.pinfo.color)
@@ -1574,12 +1655,22 @@ Item {
                                         valueColor: root.valueColor
                                         bandText: root._pressureBandText(pressureCard.pinfo.key)
                                         bandColor: pressureCard.pinfo.color
-                                        subText: pressureCard.tend.ok ? (root._tendencyText(pressureCard.tendInfo.key) + " \u00B7 " + root._pressureDeltaText(pressureCard.tend.d3, pressureCard.pUnit)) : i18n("Tendency: collecting data")
+                                        subText: pressureCard.tend.ok ? (root._tendencyText(pressureCard.tendInfo.key) + " \u00B7 " + root._pressureDeltaText(pressureCard.tend.d3 * pressureCard.pScale, pressureCard.pUnit)) : i18n("Tendency: collecting data")
                                         subColor: pressureCard.tend.ok ? BarometerGauge.tendencyColor(pressureCard.tendInfo.dir, root.isDark) : root.themeTextColor
                                         infoTitle: i18n("Pressure tendency")
-                                        infoText: pressureCard.tend.ok ? i18n("Change over the last 3 hours, worked out from the readings the widget has collected. The open ring on the dial marks the pressure 3 hours ago.") : i18n("The widget collects pressure readings as it updates; about an hour of readings is needed to work out the trend.")
-                                        infoWidth: 280
-                                        paintKey: pressureCard.hpa + "|" + pressureCard.prevHpa + "|" + pressureCard.pUnit + "|" + root.isDark + "|" + root.themeTextColor
+                                        infoText: (pressureCard.tend.ok ? i18n("Change over the last 3 hours, worked out from the readings the widget has collected. The open ring on the dial marks the pressure 3 hours ago.") : i18n("The widget collects pressure readings as it updates; about an hour of readings is needed to work out the trend.")) + (pressureCard.modeInfo.length > 0 ? "<br><br>" + pressureCard.modeInfo + "<br><br>" + i18n("Use the arrows or the dots below to switch between sea-level and station pressure.") : "")
+                                        infoWidth: 300
+                                        // the info icon sits right after the value
+                                        infoNextToValue: true
+                                        // two pages (sea level / station), switched with < > or the dots
+                                        pageCount: 2
+                                        pageIndex: pressureCard.stationMode ? 1 : 0
+                                        onPreviousRequested: root._setPressureStationMode(false)
+                                        onNextRequested: root._setPressureStationMode(true)
+                                        onPageSelected: function (i) {
+                                            root._setPressureStationMode(i === 1);
+                                        }
+                                        paintKey: pressureCard.hpa + "|" + pressureCard.prevHpa + "|" + pressureCard.pUnit + "|" + pressureCard.pScale + "|" + root.isDark + "|" + root.themeTextColor
                                         onDraw: function (ctx, w, h) {
                                             BarometerGauge.draw(ctx, w, h, {
                                                 v: pressureCard.hpa,

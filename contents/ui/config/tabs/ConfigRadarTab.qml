@@ -25,9 +25,11 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import QtQuick.Dialogs as QtDialogs
+import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.plasmoid
 import "../../js/configUtils.js" as ConfigUtils
 import "../../js/weather.js" as W
+import "../../components/vendor/webcams-sources.js" as CamSources
 
 GridLayout {
     id: radarTab
@@ -45,6 +47,11 @@ GridLayout {
 
     /** Reference to the root KCM (configGeneral) for cfg_* properties, functions and state */
     required property var configRoot
+
+    /** The LibreWXR provider with the newer map. In LibreWXR 1.8.x compatibility mode
+        the map of widget version 1.8.x is shown, so the settings only the newer map
+        reads are hidden. */
+    readonly property bool newMapSettings: configRoot.cfg_radarProvider === "librewxr" && !configRoot.cfg_librewxrCompat182
 
     /** The default wind palette (the Beaufort scale grouped), upper bounds in
         m/s as the map page has them; the last level is open. */
@@ -170,7 +177,7 @@ GridLayout {
 
         WrappingSwitch {
             objectName: "weatherMapPrepareLayersSwitch"
-            visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+            visible: radarTab.newMapSettings
             enabled: radarTab.configRoot.cfg_radarKeepLoaded
             text: i18n("Download the forecast layers in the background")
             checked: radarTab.configRoot.cfg_weatherMapPrepareLayers
@@ -179,7 +186,7 @@ GridLayout {
 
         Label {
             Layout.fillWidth: true
-            visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+            visible: radarTab.newMapSettings
             wrapMode: Text.WordWrap
             opacity: 0.7
             text: i18n("Each new forecast run is downloaded as it comes out, so the map opens without waiting. Useful on a slow connection; it downloads even if you never open the map, so leave it off on a metered one.")
@@ -374,10 +381,13 @@ GridLayout {
         }
     }
 
-    // How dark the night gets on the map at its deepest, when day and night
-    // are shown (the button on the map switches them).
+    // LibreWXR 1.8.x compatibility mode: the Weather Maps as they were in
+    // widget version 1.8.x. The newer map reads more files from more hosts
+    // (vector base maps, the wind files, MapLibre from unpkg.com...); on a
+    // network where one of them is blocked it stays empty, while the 1.8.x map,
+    // which needs fewer, keeps working.
     Label {
-        text: i18n("Night darkness:")
+        text: i18n("Compatibility:")
         visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
@@ -388,6 +398,51 @@ GridLayout {
         Layout.fillWidth: true
         spacing: 8
         visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+
+        WrappingSwitch {
+            objectName: "librewxrCompat182Switch"
+            text: i18n("Advanced Weather Widget 1.8.x compatibility mode")
+            checked: radarTab.configRoot.cfg_librewxrCompat182
+            onToggled: radarTab.configRoot.cfg_librewxrCompat182 = checked
+        }
+
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+            text: i18n("Shows the Weather Maps as they were in widget version 1.8.x. Turn it on if the map stays empty or does not load, for example because your internet provider or network blocks some of the sites the newer map uses.")
+        }
+
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            visible: radarTab.configRoot.cfg_librewxrCompat182
+            showCloseButton: false
+            type: Kirigami.MessageType.Information
+            text: i18n("In this mode the map has the radar, satellite, wind, storm cell and alert layers of version 1.8.x. The forecast layers, the globe and the other settings of the newer map are not available, so their settings are hidden.")
+        }
+    }
+
+    SectionHeader {
+        title: i18n("Day, Night and Globe")
+        Layout.columnSpan: radarTab.columns
+        Layout.topMargin: Kirigami.Units.largeSpacing
+        visible: radarTab.newMapSettings
+    }
+
+    // How dark the night gets on the map at its deepest, when day and night
+    // are shown (the button on the map switches them).
+    Label {
+        text: i18n("Night darkness:")
+        visible: radarTab.newMapSettings
+        wrapMode: Text.Wrap
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+        Layout.topMargin: radarTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
+    }
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 8
+        visible: radarTab.newMapSettings
 
         RowLayout {
             spacing: Kirigami.Units.smallSpacing
@@ -418,7 +473,7 @@ GridLayout {
     // the map out.
     Label {
         text: i18n("Globe glow:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
@@ -427,7 +482,7 @@ GridLayout {
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
 
         RowLayout {
             spacing: Kirigami.Units.smallSpacing
@@ -452,6 +507,13 @@ GridLayout {
             opacity: 0.7
             text: i18n("Glow of the atmosphere around the globe (globe button on the map). Lower it if the day side looks washed out.")
         }
+    }
+
+    SectionHeader {
+        title: i18n("Wind")
+        Layout.columnSpan: radarTab.columns
+        Layout.topMargin: Kirigami.Units.largeSpacing
+        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
     }
 
     // The animated wind layer of the LibreWXR map. Its data comes from
@@ -505,7 +567,7 @@ GridLayout {
     // Wind palettes: the default one, and the ones made here, kept by name.
     Label {
         text: i18n("Wind palette:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
@@ -513,7 +575,7 @@ GridLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
 
         ComboBox {
             id: windPaletteCombo
@@ -554,11 +616,18 @@ GridLayout {
         }
     }
 
+    SectionHeader {
+        title: i18n("Temperature")
+        Layout.columnSpan: radarTab.columns
+        Layout.topMargin: Kirigami.Units.largeSpacing
+        visible: radarTab.newMapSettings
+    }
+
     // Temperature palettes: the three that come with the widget, and the ones
     // made here, kept by name.
     Label {
         text: i18n("Temperature palette:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
@@ -566,7 +635,7 @@ GridLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
 
         ComboBox {
             id: tempPaletteCombo
@@ -628,7 +697,7 @@ GridLayout {
     // A see-through layer leaves the base map and its names readable.
     Label {
         text: i18n("Temperature opacity:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
@@ -636,7 +705,7 @@ GridLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
 
         Slider {
             Layout.preferredWidth: 220
@@ -654,14 +723,14 @@ GridLayout {
     // Zones of one color every few degrees, or a smooth gradient.
     Label {
         text: i18n("Temperature bands:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
     }
     ComboBox {
         readonly property var steps: [0, 2, 2.5, 5, 10]
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         Layout.preferredWidth: 200
         model: steps.map(function (n) {
             // 2.5 written the local way (2,5 in French)
@@ -671,17 +740,820 @@ GridLayout {
         onActivated: radarTab.configRoot.cfg_librewxrTempStep = steps[currentIndex]
     }
 
+    SectionHeader {
+        title: i18n("Webcams")
+        Layout.columnSpan: radarTab.columns
+        Layout.topMargin: Kirigami.Units.largeSpacing
+        visible: radarTab.newMapSettings
+    }
+
+    // The sources of the webcams button of the map, by continent, each one
+    // to show or hide. Saved as "continent:number" ("na:0"), the numbers
+    // being the sources' numbers in the list file (SOURCES in
+    // glue-webcams.js); a number alone, as saved before, hides that source
+    // on every continent.
+    Label {
+        text: i18n("Webcam sources:")
+        visible: radarTab.newMapSettings
+        wrapMode: Text.Wrap
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+        Layout.topMargin: radarTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
+    }
+    ColumnLayout {
+        id: webcamSources
+        Layout.fillWidth: true
+        spacing: 8
+        visible: radarTab.newMapSettings
+
+        readonly property var sources: [
+            { n: 0, name: "OpenStreetMap" },
+            { n: 12, name: "Windy.com" },
+            { n: 7, name: i18n("Finnish roads (Digitraffic)") },
+            { n: 9, name: i18n("Spanish roads (DGT)") },
+            { n: 10, name: i18n("London roads (TfL)") },
+            { n: 13, name: i18n("Slovenian roads (promet.si)") },
+            { n: 14, name: i18n("Hungarian roads (Útinform)") },
+            { n: 8, name: i18n("Icelandic roads (Vegagerðin)") },
+            { n: 11, name: i18n("Lithuanian roads (eismoinfo)") },
+            { n: 18, name: i18n("British Columbia roads (DriveBC)") },
+            { n: 19, name: i18n("California roads (Caltrans)") },
+            { n: 20, name: i18n("Hong Kong roads (Transport Department)") },
+            { n: 1, name: "foto-webcam.eu" },
+            { n: 2, name: "Panomax" },
+            { n: 16, name: "Roundshot" },
+            { n: 3, name: "Skaping" },
+            { n: 15, name: "Vision-Environnement" },
+            { n: 17, name: "WhatsUpCams" },
+            { n: 4, name: "meter.ac" },
+            { n: 5, name: "airport-bg.com" },
+            { n: 6, name: "bulgaria-hotels.com" }
+        ]
+        readonly property var continents: [
+            { ct: "eu", name: i18n("Europe") },
+            { ct: "na", name: i18n("North America") },
+            { ct: "sa", name: i18n("South America") },
+            { ct: "as", name: i18n("Asia") },
+            { ct: "af", name: i18n("Africa") },
+            { ct: "oc", name: i18n("Oceania") },
+            { ct: "an", name: i18n("Antarctica") }
+        ]
+        readonly property var off: (radarTab.configRoot.cfg_librewxrWebcamSourcesOff || "").split(",").filter(function (s) {
+            return s !== "";
+        })
+        function count(ct, n) {
+            var c = CamSources.counts[ct];
+            return c ? (c[String(n)] || 0) : 0;
+        }
+        // The sources the widget's list has on a continent.
+        function listed(ct) {
+            return sources.filter(function (s) {
+                return count(ct, s.n) > 0;
+            });
+        }
+        function total(ct) {
+            return listed(ct).reduce(function (t, s) {
+                return t + count(ct, s.n);
+            }, 0);
+        }
+        function isShown(ct, n) {
+            return off.indexOf(String(n)) < 0 && off.indexOf(ct + ":" + n) < 0;
+        }
+        // Shows or hides sources on a continent. A source hidden everywhere
+        // (saved before the continents) is first split by continent.
+        function setShown(ct, numbers, shown) {
+            var next = [];
+            off.forEach(function (t) {
+                if (t.indexOf(":") >= 0) {
+                    next.push(t);
+                    return;
+                }
+                continents.forEach(function (c) {
+                    if (count(c.ct, t) > 0)
+                        next.push(c.ct + ":" + t);
+                });
+            });
+            numbers.forEach(function (n) {
+                var t = ct + ":" + n, i = next.indexOf(t);
+                if (shown && i >= 0)
+                    next.splice(i, 1);
+                else if (!shown && i < 0)
+                    next.push(t);
+            });
+            radarTab.configRoot.cfg_librewxrWebcamSourcesOff = next.sort().join(",");
+        }
+
+        Repeater {
+            model: webcamSources.continents
+            delegate: ColumnLayout {
+                id: continentBox
+                required property var modelData
+                readonly property var listed: webcamSources.listed(modelData.ct)
+                readonly property int shownCount: listed.filter(function (s) {
+                    return webcamSources.isShown(modelData.ct, s.n);
+                }).length
+                // Folded at first: the arrow shows the continent's sources.
+                property bool expanded: false
+                Layout.fillWidth: true
+                spacing: 0
+                visible: listed.length > 0
+
+                RowLayout {
+                    spacing: 0
+
+                    ToolButton {
+                        icon.name: continentBox.expanded ? "arrow-down" : (Qt.application.layoutDirection === Qt.RightToLeft ? "arrow-left" : "arrow-right")
+                        display: AbstractButton.IconOnly
+                        text: continentBox.expanded ? i18n("Hide the sources") : i18n("Show the sources")
+                        ToolTip.text: text
+                        ToolTip.visible: hovered
+                        ToolTip.delay: Kirigami.Units.toolTipDelay
+                        onClicked: continentBox.expanded = !continentBox.expanded
+                    }
+                    CheckBox {
+                        text: i18nc("@option:check continent and its number of webcams", "%1 (%2)", continentBox.modelData.name, webcamSources.total(continentBox.modelData.ct).toLocaleString(Qt.locale(), "f", 0))
+                        checkState: continentBox.shownCount === 0 ? Qt.Unchecked : continentBox.shownCount === continentBox.listed.length ? Qt.Checked : Qt.PartiallyChecked
+                        // All shown: hide them all; otherwise show them all.
+                        // (Read from the sources: the box's own state is
+                        // already the next one when it is clicked.)
+                        onClicked: webcamSources.setShown(continentBox.modelData.ct, continentBox.listed.map(function (s) {
+                            return s.n;
+                        }), continentBox.shownCount < continentBox.listed.length)
+                    }
+                }
+
+                GridLayout {
+                    visible: continentBox.expanded
+                    Layout.leftMargin: Kirigami.Units.gridUnit * 3
+                    columns: radarTab.columns === 2 ? 2 : 1
+                    columnSpacing: Kirigami.Units.largeSpacing
+                    rowSpacing: 0
+
+                    Repeater {
+                        model: continentBox.listed
+                        delegate: CheckBox {
+                            required property var modelData
+                            text: i18nc("@option:check webcam source and its number of cameras", "%1 (%2)", modelData.name, webcamSources.count(continentBox.modelData.ct, modelData.n).toLocaleString(Qt.locale(), "f", 0))
+                            checked: webcamSources.isShown(continentBox.modelData.ct, modelData.n)
+                            onToggled: webcamSources.setShown(continentBox.modelData.ct, [modelData.n], checked)
+                        }
+                    }
+                }
+            }
+        }
+
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+            text: i18n("The cameras shown by the webcams button on the map. Your own cameras are always shown.")
+        }
+    }
+
+    // The user's own webcams, one by one: the same as a right click on the
+    // map adds (JSON [{lon, lat, name, url}]), at most 200.
+    Label {
+        text: i18n("My webcams:")
+        visible: radarTab.newMapSettings
+        wrapMode: Text.Wrap
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+        Layout.topMargin: radarTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
+    }
+    ColumnLayout {
+        id: myWebcams
+        Layout.fillWidth: true
+        spacing: 8
+        visible: radarTab.newMapSettings
+
+        readonly property var cams: {
+            var l = [];
+            try {
+                l = JSON.parse(radarTab.configRoot.cfg_librewxrUserWebcams || "[]");
+            } catch (e) {
+                l = [];
+            }
+            return Array.isArray(l) ? l.filter(function (c) {
+                return c && typeof c.url === "string";
+            }) : [];
+        }
+        function save(next) {
+            radarTab.configRoot.cfg_librewxrUserWebcams = JSON.stringify(next);
+        }
+
+        Repeater {
+            model: myWebcams.cams
+            delegate: RowLayout {
+                required property var modelData
+                required property int index
+                Layout.fillWidth: true
+
+                Label {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    text: modelData.name || modelData.url
+                    ToolTip.text: modelData.url + "\n" + Number(modelData.lat).toFixed(4) + ", " + Number(modelData.lon).toFixed(4)
+                    ToolTip.visible: camHover.hovered
+                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                    HoverHandler {
+                        id: camHover
+                    }
+                }
+                ToolButton {
+                    icon.name: "document-edit"
+                    display: AbstractButton.IconOnly
+                    text: i18n("Edit this webcam")
+                    ToolTip.text: text
+                    ToolTip.visible: hovered
+                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                    onClicked: webcamDialog.openFor(index)
+                }
+                ToolButton {
+                    icon.name: "list-remove"
+                    display: AbstractButton.IconOnly
+                    text: i18n("Remove this webcam")
+                    ToolTip.text: text
+                    ToolTip.visible: hovered
+                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                    onClicked: {
+                        var next = myWebcams.cams.slice();
+                        next.splice(index, 1);
+                        myWebcams.save(next);
+                    }
+                }
+            }
+        }
+
+        Button {
+            icon.name: "list-add"
+            text: i18n("Add a webcam…")
+            enabled: myWebcams.cams.length < 200
+            onClicked: webcamDialog.openFor(-1)
+        }
+
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+            text: i18n("A webcam of your own: the address of its picture (JPEG, PNG, WebP) or of its MJPEG stream, and where it is. A right click on the map adds one there too.")
+        }
+
+        // Editor of one webcam: name, picture address, place as
+        // "latitude, longitude" (as copied from most maps).
+        Dialog {
+            id: webcamDialog
+
+            property int index: -1   // webcam edited; -1 for a new one
+            readonly property var place: {
+                var m = /^\s*(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)\s*$/.exec(camPlaceField.text);
+                if (!m)
+                    return null;
+                var lat = Number(m[1].replace(",", ".")), lon = Number(m[2].replace(",", "."));
+                return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? [lat, lon] : null;
+            }
+            readonly property bool urlOk: /^https?:\/\/[^\s\/]+\S*$/i.test(camUrlField.text.trim())
+
+            function openFor(i) {
+                index = i;
+                var c = i >= 0 ? myWebcams.cams[i] : null;
+                camNameField.text = c ? (c.name || "") : "";
+                camUrlField.text = c ? c.url : "";
+                camPlaceField.text = c ? Number(c.lat).toFixed(5) + ", " + Number(c.lon).toFixed(5) : "";
+                open();
+            }
+
+            parent: Overlay.overlay
+            anchors.centerIn: parent
+            modal: true
+            width: Math.min(parent ? parent.width - Kirigami.Units.gridUnit * 2 : 600, Kirigami.Units.gridUnit * 30)
+            title: index >= 0 ? i18n("Edit a webcam") : i18n("Add a webcam")
+            standardButtons: Dialog.Ok | Dialog.Cancel
+            onOpened: okButton().enabled = Qt.binding(function () {
+                return webcamDialog.urlOk && webcamDialog.place !== null;
+            })
+            function okButton() {
+                return standardButton(Dialog.Ok);
+            }
+            onAccepted: {
+                if (!urlOk || !place)
+                    return;
+                var cam = {
+                    lon: place[1],
+                    lat: place[0],
+                    name: camNameField.text.trim().slice(0, 80),
+                    url: camUrlField.text.trim()
+                };
+                var next = myWebcams.cams.slice();
+                if (index >= 0)
+                    next[index] = cam;
+                else
+                    next.push(cam);
+                myWebcams.save(next);
+            }
+
+            GridLayout {
+                anchors.fill: parent
+                columns: 2
+
+                Label {
+                    text: i18n("Name:")
+                }
+                TextField {
+                    id: camNameField
+                    Layout.fillWidth: true
+                    placeholderText: i18n("Optional")
+                }
+                Label {
+                    text: i18n("Picture or stream:")
+                }
+                TextField {
+                    id: camUrlField
+                    Layout.fillWidth: true
+                    placeholderText: "https://…/webcam.jpg"
+                }
+                Label {
+                    text: i18n("Latitude, longitude:")
+                }
+                TextField {
+                    id: camPlaceField
+                    Layout.fillWidth: true
+                    placeholderText: "48.58, 7.75"
+                }
+            }
+        }
+    }
+
+    // The user's own lists of webcams, in the format of the widget's list
+    // (vendor/webcams.json.gz), gzipped or not. They stay on the user's
+    // computer, so a list made for oneself can hold any camera.
+    Label {
+        text: i18n("Webcam lists:")
+        visible: radarTab.newMapSettings
+        wrapMode: Text.Wrap
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+        Layout.topMargin: radarTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
+    }
+    ColumnLayout {
+        id: webcamLists
+        Layout.fillWidth: true
+        spacing: 8
+        visible: radarTab.newMapSettings
+
+        readonly property var lists: {
+            var l = [];
+            try {
+                l = JSON.parse(radarTab.configRoot.cfg_librewxrWebcamLists || "[]");
+            } catch (e) {
+                l = [];
+            }
+            return Array.isArray(l) ? l.filter(function (x) {
+                return x && typeof x.url === "string";
+            }) : [];
+        }
+        function save(next) {
+            radarTab.configRoot.cfg_librewxrWebcamLists = JSON.stringify(next);
+        }
+        function nameOf(url) {
+            return decodeURIComponent(url.split(/[?#]/)[0].split("/").pop() || url);
+        }
+        function dirOf(url) {
+            var path = url.split(/[?#]/)[0];
+            return path.substring(0, path.lastIndexOf("/"));
+        }
+        // The lists as a tree of folders, from the folder each one was added
+        // with (its "root": the folder picked with "Add a folder…", or its own
+        // folder), flattened into the rows shown: the folders unfolded show
+        // their subfolders, then their lists. A row: { kind: "folder", key, depth,
+        // name, indexes, onCount }, { kind: "list", depth, url, on, off,
+        // index }, and under a list unfolded, the rows of placeRows.
+        readonly property var rows: {
+            var top = [], nodes = {};
+            function node(key, name, parentNode) {
+                if (!nodes[key]) {
+                    nodes[key] = {
+                        key: key,
+                        name: name,
+                        folders: [],
+                        lists: [],
+                        indexes: [],
+                        onCount: 0
+                    };
+                    (parentNode ? parentNode.folders : top).push(nodes[key]);
+                }
+                return nodes[key];
+            }
+            lists.forEach(function (l, i) {
+                var dir = dirOf(l.url);
+                var root = typeof l.root === "string" && (dir === l.root || dir.indexOf(l.root + "/") === 0) ? l.root : dir;
+                var n = node(root, decodeURIComponent(root.split("/").pop() || root), null), path = [n];
+                dir.substring(root.length).split("/").filter(function (s) {
+                    return s !== "";
+                }).forEach(function (part) {
+                    n = node(n.key + "/" + part, decodeURIComponent(part), n);
+                    path.push(n);
+                });
+                n.lists.push({
+                    kind: "list",
+                    url: l.url,
+                    on: l.on !== false,
+                    off: Array.isArray(l.off) ? l.off : [],
+                    index: i
+                });
+                path.forEach(function (p) {
+                    p.indexes.push(i);
+                    if (l.on !== false)
+                        p.onCount++;
+                });
+            });
+            var out = [];
+            function walk(n, depth) {
+                out.push({
+                    kind: "folder",
+                    key: n.key,
+                    depth: depth,
+                    name: n.name,
+                    indexes: n.indexes,
+                    onCount: n.onCount
+                });
+                if (!openDirs[n.key])
+                    return;
+                n.folders.forEach(function (f) {
+                    walk(f, depth + 1);
+                });
+                n.lists.forEach(function (l) {
+                    out.push(Object.assign({
+                        depth: depth + 1,
+                        key: l.url
+                    }, l));
+                    if (openDirs[l.url])
+                        placeRows(l, depth + 2).forEach(function (r) {
+                            out.push(r);
+                        });
+                });
+            }
+            top.forEach(function (n) {
+                walk(n, 0);
+            });
+            return out;
+        }
+        // The rows of a list's places: its continents, then, unfolded, their
+        // countries, with their number of cameras (read from the file).
+        function placeRows(l, depth) {
+            var info = fileInfo[l.url];
+            if (info === undefined || typeof info === "string")
+                return [{
+                    kind: "note",
+                    depth: depth,
+                    key: l.url + "#note",
+                    name: info === undefined || info === "reading" ? i18n("Reading the list…") : info
+                }];
+            var out = [];
+            webcamSources.continents.concat([{
+                ct: "",
+                name: i18n("Unknown place")
+            }]).forEach(function (c) {
+                var countries = info[c.ct];
+                if (!countries)
+                    return;
+                var names = Object.keys(countries).sort(function (a, b) {
+                    return a === "" ? 1 : b === "" ? -1 : a.localeCompare(b);
+                });
+                var tokens = names.map(function (co) {
+                    return c.ct + "|" + co;
+                });
+                var key = l.url + "#" + c.ct;
+                out.push({
+                    kind: "continent",
+                    depth: depth,
+                    key: key,
+                    index: l.index,
+                    name: c.name,
+                    count: names.reduce(function (t, co) {
+                        return t + countries[co];
+                    }, 0),
+                    tokens: tokens,
+                    offCount: tokens.filter(function (t) {
+                        return l.off.indexOf(t) >= 0;
+                    }).length,
+                    unfolds: names.length > 1 || names[0] !== ""
+                });
+                if (openDirs[key] && (names.length > 1 || names[0] !== ""))
+                    names.forEach(function (co, k) {
+                        out.push({
+                            kind: "country",
+                            depth: depth + 1,
+                            key: key + "|" + co,
+                            index: l.index,
+                            name: co || i18n("No country"),
+                            count: countries[co],
+                            token: tokens[k],
+                            on: l.off.indexOf(tokens[k]) < 0
+                        });
+                    });
+            });
+            return out.length ? out : [{
+                kind: "note",
+                depth: depth,
+                key: l.url + "#note",
+                name: i18n("No places in this list")
+            }];
+        }
+        // What each list file holds, by its address: { continent: { country:
+        // number of cameras } } ("" for none), or a text while it is read or
+        // when it cannot be.
+        property var fileInfo: ({})
+        property var reading: ({})
+        function readFile(url) {
+            if (fileInfo[url] !== undefined || url.indexOf("file://") !== 0)
+                return;
+            var info = Object.assign({}, fileInfo);
+            info[url] = "reading";
+            fileInfo = info;
+            var path = decodeURIComponent(url.replace(/^file:\/\//, "").split(/[?#]/)[0]);
+            var cmd = "zcat -f -- '" + path.replace(/'/g, "'\\''") + "'";
+            reading[cmd] = url;
+            fileReader.connectSource(cmd);
+        }
+        function placesOf(text) {
+            var data;
+            try {
+                data = JSON.parse(text);
+            } catch (e) {
+                return i18n("This list cannot be read");
+            }
+            if (!data || !Array.isArray(data.c))
+                return i18n("This list cannot be read");
+            var info = {};
+            data.c.forEach(function (c) {
+                if (!Array.isArray(c))
+                    return;
+                var ct = typeof c[9] === "string" ? c[9] : "", co = typeof c[10] === "string" ? c[10].slice(0, 60) : "";
+                var byCo = info[ct] = info[ct] || {};
+                byCo[co] = (byCo[co] || 0) + 1;
+            });
+            return info;
+        }
+        // Turns places of a list on or off (their "continent|country").
+        function setPlaces(index, tokens, on) {
+            var next = lists.slice();
+            var off = (Array.isArray(next[index].off) ? next[index].off : []).filter(function (t) {
+                return tokens.indexOf(t) < 0;
+            });
+            if (!on)
+                off = off.concat(tokens);
+            next[index] = Object.assign({}, next[index], {
+                off: off.sort()
+            });
+            save(next);
+        }
+
+        Plasma5Support.DataSource {
+            id: fileReader
+            engine: "executable"
+            connectedSources: []
+            onNewData: function (sourceName, data) {
+                disconnectSource(sourceName);
+                var url = webcamLists.reading[sourceName];
+                delete webcamLists.reading[sourceName];
+                if (!url)
+                    return;
+                var info = Object.assign({}, webcamLists.fileInfo);
+                info[url] = data["exit code"] === 0 ? webcamLists.placesOf((data["stdout"] || "").toString()) : i18n("This list cannot be read");
+                webcamLists.fileInfo = info;
+            }
+        }
+        // The folders unfolded, kept here since a change rebuilds the rows.
+        property var openDirs: ({})
+        // Adds lists at the end, 200 at most. root: the folder they were
+        // added with; a list already there is filed under it too.
+        function add(urls, root) {
+            var next = lists.slice();
+            urls.forEach(function (url) {
+                var at = -1;
+                next.forEach(function (l, i) {
+                    if (decodeURIComponent(l.url) === decodeURIComponent(url))
+                        at = i;
+                });
+                if (at >= 0) {
+                    if (root)
+                        next[at] = Object.assign({}, next[at], {
+                            root: root
+                        });
+                } else if (next.length < 200) {
+                    var l = {
+                        url: url,
+                        on: true
+                    };
+                    if (root)
+                        l.root = root;
+                    next.push(l);
+                }
+            });
+            save(next);
+        }
+        // Adds every list file of a folder and of its subfolders (a list per
+        // country in a folder per continent, say), read by find.
+        property string findingRoot: ""
+        function addFolder(folderUrl) {
+            var path = decodeURIComponent(folderUrl.toString().replace(/^file:\/\//, "")).replace(/\/+$/, "");
+            if (!path)
+                return;
+            findingRoot = "file://" + path.split("/").map(encodeURIComponent).join("/");
+            listFinder.connectSource("find '" + path.replace(/'/g, "'\\''") + "' -maxdepth 4 -type f \\( -name '*.json' -o -name '*.gz' -o -name '*.tgz' \\) | sort");
+        }
+        function setOn(indexes, on) {
+            var next = lists.slice();
+            indexes.forEach(function (i) {
+                next[i] = Object.assign({}, next[i], {
+                    on: on
+                });
+            });
+            save(next);
+        }
+        function remove(indexes) {
+            save(lists.filter(function (l, i) {
+                return indexes.indexOf(i) < 0;
+            }));
+        }
+
+        Repeater {
+            model: webcamLists.rows
+            delegate: RowLayout {
+                id: listRow
+                required property var modelData
+                readonly property string kind: modelData.kind
+                readonly property bool folder: kind === "folder"
+                readonly property bool unfolds: folder || (kind === "list" && modelData.url.indexOf("file://") === 0) || (kind === "continent" && modelData.unfolds)
+                readonly property bool expanded: unfolds && !!webcamLists.openDirs[modelData.key]
+                readonly property int total: folder ? modelData.indexes.length : 1
+                Layout.fillWidth: true
+                Layout.leftMargin: Kirigami.Units.gridUnit * 1.5 * modelData.depth
+                spacing: 0
+
+                ToolButton {
+                    // A row that does not unfold keeps the room of the arrow.
+                    opacity: listRow.unfolds ? 1 : 0
+                    enabled: listRow.unfolds
+                    icon.name: listRow.expanded ? "arrow-down" : (Qt.application.layoutDirection === Qt.RightToLeft ? "arrow-left" : "arrow-right")
+                    display: AbstractButton.IconOnly
+                    text: listRow.kind === "list" ? (listRow.expanded ? i18n("Hide the places") : i18n("Show the places")) : (listRow.expanded ? i18n("Hide the lists") : i18n("Show the lists"))
+                    ToolTip.text: text
+                    ToolTip.visible: hovered && listRow.unfolds
+                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                    // Everything read first: a change of openDirs or fileInfo
+                    // rebuilds the rows, this one with them.
+                    onClicked: {
+                        var lists = webcamLists, m = listRow.modelData, opening = !listRow.expanded, isList = listRow.kind === "list";
+                        var open = Object.assign({}, lists.openDirs);
+                        open[m.key] = opening;
+                        lists.openDirs = open;
+                        if (isList && opening)
+                            lists.readFile(m.url);
+                    }
+                }
+                Label {
+                    visible: listRow.kind === "note"
+                    Layout.fillWidth: true
+                    opacity: 0.7
+                    text: listRow.modelData.name || ""
+                }
+                CheckBox {
+                    visible: listRow.kind !== "note"
+                    Layout.fillWidth: true
+                    text: {
+                        var m = listRow.modelData;
+                        if (listRow.folder)
+                            return i18ncp("@option:check folder of webcam lists", "%2 (%1 list)", "%2 (%1 lists)", listRow.total, m.name);
+                        if (listRow.kind === "list")
+                            return webcamLists.nameOf(m.url);
+                        if (listRow.kind === "continent" || listRow.kind === "country")
+                            return i18nc("@option:check place of a webcam list and its number of cameras", "%1 (%2)", m.name, m.count.toLocaleString(Qt.locale(), "f", 0));
+                        return "";
+                    }
+                    checkState: {
+                        var m = listRow.modelData;
+                        if (listRow.folder)
+                            return m.onCount === 0 ? Qt.Unchecked : m.onCount === listRow.total ? Qt.Checked : Qt.PartiallyChecked;
+                        if (listRow.kind === "list")
+                            return !m.on ? Qt.Unchecked : m.off.length ? Qt.PartiallyChecked : Qt.Checked;
+                        if (listRow.kind === "continent")
+                            return m.offCount === m.tokens.length ? Qt.Unchecked : m.offCount ? Qt.PartiallyChecked : Qt.Checked;
+                        if (listRow.kind === "country")
+                            return m.on ? Qt.Checked : Qt.Unchecked;
+                        return Qt.Unchecked;
+                    }
+                    // Read from the lists: the box's own state is already the
+                    // next one when it is clicked. A row all on is turned all
+                    // off, otherwise all on.
+                    onClicked: {
+                        var m = listRow.modelData;
+                        if (listRow.folder)
+                            webcamLists.setOn(m.indexes, m.onCount < listRow.total);
+                        else if (listRow.kind === "list")
+                            webcamLists.setOn([m.index], !m.on);
+                        else if (listRow.kind === "continent")
+                            webcamLists.setPlaces(m.index, m.tokens, m.offCount > 0);
+                        else if (listRow.kind === "country")
+                            webcamLists.setPlaces(m.index, [m.token], !m.on);
+                    }
+                    ToolTip.text: listRow.folder ? decodeURIComponent(listRow.modelData.key) : (listRow.kind === "list" ? listRow.modelData.url : "")
+                    ToolTip.visible: hovered && ToolTip.text !== ""
+                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                }
+                ToolButton {
+                    opacity: listRow.folder || listRow.kind === "list" ? 1 : 0
+                    enabled: listRow.folder || listRow.kind === "list"
+                    icon.name: "list-remove"
+                    display: AbstractButton.IconOnly
+                    text: listRow.folder ? i18n("Remove these lists") : i18n("Remove this list")
+                    ToolTip.text: text
+                    ToolTip.visible: hovered && enabled
+                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                    onClicked: webcamLists.remove(listRow.folder ? listRow.modelData.indexes : [listRow.modelData.index])
+                }
+            }
+        }
+
+        RowLayout {
+            Button {
+                icon.name: "list-add"
+                text: i18n("Add lists…")
+                enabled: webcamLists.lists.length < 200
+                onClicked: webcamListDialog.open()
+            }
+            Button {
+                icon.name: "folder-add"
+                text: i18n("Add a folder…")
+                enabled: webcamLists.lists.length < 200
+                onClicked: webcamFolderDialog.open()
+                ToolTip.text: i18n("Adds every list of the folder and of its subfolders")
+                ToolTip.visible: hovered
+                ToolTip.delay: Kirigami.Units.toolTipDelay
+            }
+        }
+
+        QtDialogs.FolderDialog {
+            id: webcamFolderDialog
+            title: i18n("Add the webcam lists of a folder")
+            onAccepted: webcamLists.addFolder(selectedFolder)
+        }
+
+        Plasma5Support.DataSource {
+            id: listFinder
+            engine: "executable"
+            connectedSources: []
+            onNewData: function (sourceName, data) {
+                disconnectSource(sourceName);
+                var files = (data["stdout"] || "").toString().split("\n").filter(function (f) {
+                    return f !== "";
+                });
+                webcamLists.add(files.map(function (f) {
+                    return "file://" + f.split("/").map(encodeURIComponent).join("/");
+                }), webcamLists.findingRoot);
+            }
+        }
+
+        QtDialogs.FileDialog {
+            id: webcamListDialog
+            title: i18n("Add webcam lists")
+            fileMode: QtDialogs.FileDialog.OpenFiles
+            nameFilters: [i18n("Webcam lists (*.json *.json.gz *.gz *.tgz)"), i18n("All files (*)")]
+            // Several files at once (a country's list each, say); those
+            // already there are skipped, and 200 lists at most are kept.
+            onAccepted: webcamLists.add(selectedFiles.map(function (f) {
+                return f.toString();
+            }))
+        }
+
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+            textFormat: Text.RichText
+            text: i18n("Lists of your own, in the format of the widget's list (JSON, gzipped or not). They stay on your computer. <a href='%1'>How to make one</a>", "https://github.com/rcspam/advanced-weather-widget/blob/feature/webcams/docs/webcam-lists.md")
+            onLinkActivated: link => Qt.openUrlExternally(link)
+        }
+    }
+
+    SectionHeader {
+        title: i18n("Map Display")
+        Layout.columnSpan: radarTab.columns
+        Layout.topMargin: Kirigami.Units.largeSpacing
+        visible: radarTab.newMapSettings
+    }
+
     // How the Weather Maps' buttons, sliders and choices are drawn.
     Label {
         text: i18n("Map controls:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
     }
     ComboBox {
         readonly property var styles: ["plasma", "custom"]
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         Layout.preferredWidth: 200
         model: [i18n("Plasma theme"), i18n("Clean style")]
         currentIndex: Math.max(0, styles.indexOf(radarTab.configRoot.cfg_weatherMapControlStyle))
@@ -691,14 +1563,14 @@ GridLayout {
     // Icons of the Weather Maps' layers and radar menu.
     Label {
         text: i18n("Map icon theme:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
     }
     ComboBox {
         readonly property var themes: ["weathermap", "symbolic", "flat-color", "3d-oxygen", "meteocons", "kde"]
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.newMapSettings
         Layout.preferredWidth: 200
         model: [i18n("Weather Map (Bundled)"), i18n("Symbolic (Bundled)"), i18n("Flat Color (Bundled)"), i18n("3D Oxygen (Bundled)"), i18n("Meteocons (Bundled)"), i18n("KDE Icon Theme")]
         currentIndex: Math.max(0, themes.indexOf(radarTab.configRoot.cfg_weatherMapIconTheme))
@@ -707,7 +1579,7 @@ GridLayout {
 
     // ── Map cache: the tiles the map keeps on disk (its web profile's HTTP
     // cache, see MapWebProfile.qml), LibreWXR only.
-    readonly property bool cacheShown: radarTab.configRoot.cfg_radarEnabled && radarTab.configRoot.cfg_radarProvider === "librewxr"
+    readonly property bool cacheShown: radarTab.configRoot.cfg_radarEnabled && radarTab.newMapSettings
     readonly property var cacheSizes: [250, 500, 1024, 2048]
     // The size in force: the one the map's profile was made with in this
     // Plasma session, else (no map yet) the one chosen. The alert and the
@@ -763,12 +1635,11 @@ GridLayout {
         }
     }
 
-    Kirigami.Heading {
+    SectionHeader {
+        title: i18n("Map Cache")
         Layout.columnSpan: radarTab.columns
         Layout.topMargin: Kirigami.Units.largeSpacing
         visible: radarTab.cacheShown
-        level: 4
-        text: i18n("Map Cache")
     }
 
     Label {

@@ -7,3 +7,5 @@ RadarWebEngineView 1.0 RadarWebEngineView.qml
 WeatherMapView 1.0 WeatherMapView.qml
 LocationMapPickerView 1.0 LocationMapPickerView.qml
 HistoryDatePicker 1.0 HistoryDatePicker.qml
+MapBackgroundChoicesLegacy 1.0 MapBackgroundChoicesLegacy.qml
+RadarWebEngineViewLibreWXR 1.0 RadarWebEngineViewLibreWXR.qml

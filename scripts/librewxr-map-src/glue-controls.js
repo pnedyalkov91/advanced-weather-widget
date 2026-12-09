@@ -1651,6 +1651,8 @@ window.animKeyFor = function (e) {
   return null;
 };
 document.addEventListener('keydown', function (e) {
+  // Typing in a field of the page (the webcam form): the letters stay there.
+  if (e.target && e.target.closest && e.target.closest('input, textarea, [contenteditable]')) return;
   var k = window.animKeyFor(e);
   if (k === null) return;
   e.preventDefault();

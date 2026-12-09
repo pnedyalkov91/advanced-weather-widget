@@ -396,11 +396,30 @@ function _conditionSvgStem(code, night) {
     // instead of rendering a wrong (and for NaN, alarmingly wrong -
     // thunderstorm) icon for data that simply isn't there.
     if (_isUnknownCode(code)) return "";
+    // Fold every WMO 4677 code (0-99) onto the ones that have art below.
+    code = W.wmoCanonicalCode(code);
     var dn = night ? "night-" : "day-";
     switch (code) {
     case 1:  return dn + "mostly-clear";
     case 2:  return dn + "partly-cloudy";
+    case 4:                          // Smoke
+    case 5:                          // Haze
+    case 10:                         // Mist
     case 45: return "fog";
+    case 6:  return "smog";          // Widespread dust in suspension
+    case 7:                          // Blowing dust or sand
+    case 9:  return "sandstorm";     // Dust/sandstorm in sight
+    case 13: return night ? "night-alt-thunderstorm" : "day-thunderstorm"; // Lightning visible, no thunder
+    case 14: return dn + "showers-light"; // Precipitation in sight, not reaching the ground
+    case 18: return "strong-wind";   // Squalls
+    case 19: return "storm-warning"; // Funnel cloud / tornado
+    case 36: return "snow-light";    // Slight or moderate drifting snow
+    case 38: return "snow-moderate"; // Blowing snow, slight or moderate
+    case 39: return "snow-heavy";    // Blowing snow, heavy
+    case 68: return "freezing-rain-light";    // Rain and snow mixed, slight
+    case 69: return "freezing-rain-moderate"; // Rain and snow mixed, moderate or heavy
+    case 76: return "snowflake-cold"; // Diamond dust / ice crystals
+    case 78: return "snowflake-cold"; // Isolated star-like snow crystals
     case 48: return "rime-fog";
     case 51: return "drizzle-light";
     case 53: return "drizzle-moderate";
@@ -416,13 +435,22 @@ function _conditionSvgStem(code, night) {
     case 73: return "snow-moderate";
     case 75: return "snow-heavy";
     case 77: return "snow-grains";
+    case 79: return "snow-grains";    // Ice pellets: no dedicated art, small frozen grains are the closest match
     case 80: return dn + "showers-light";
     case 81: return dn + "showers-moderate";
     case 82: return dn + "showers-heavy";
     case 85: return dn + "snow-showers-light";
+    case 83: return dn + "snow-showers-light";   // Rain and snow showers, slight
+    case 84: return dn + "snow-showers-heavy";   // Rain and snow showers, moderate or heavy
     case 86: return dn + "snow-showers-heavy";
+    case 87:                         // Snow pellet showers
+    case 88:
+    case 89:                         // Hail showers (no thunder)
+    case 90: return "snow-grains";
     case 95: return "storm";
     case 96: return "storm-hail-light";
+    case 97: return "storm";         // Heavy thunderstorm, rain/snow, no hail
+    case 98: return "storm";         // Thunderstorm with duststorm
     case 99: return "storm-hail-heavy";
     }
     // Codes outside the WMO table above: legacy ranges.

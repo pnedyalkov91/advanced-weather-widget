@@ -34,6 +34,8 @@
 function _codeToWmo(code) {
     if (code === undefined || code === null) return 2;
     // Thunderstorm (200-233)
+    if (code === 202) return 97;  // Thunderstorm with heavy rain
+    if (code === 233) return 96;  // Thunderstorm with hail
     if (code >= 200 && code <= 233) return 95;
     // Drizzle (300-302)
     if (code >= 300 && code <= 302) return 51;
@@ -47,13 +49,19 @@ function _codeToWmo(code) {
     if (code === 600) return 71;  // Light Snow
     if (code === 601) return 73;  // Snow
     if (code === 602) return 75;  // Heavy Snow
-    if (code === 610) return 66;  // Mix snow/rain
-    if (code === 611 || code === 612) return 66; // Sleet
+    if (code === 610) return 69;  // Mix snow/rain
+    if (code === 611) return 68;  // Sleet
+    if (code === 612) return 69;  // Heavy sleet
     if (code === 621) return 85;  // Snow Shower
     if (code === 622) return 86;  // Heavy Snow Shower
     if (code === 623) return 77;  // Flurries
-    // Fog / Mist / Haze (700-751)
-    if (code >= 700 && code <= 751) return 45;
+    // Atmosphere (700-751)
+    if (code === 700) return 10;  // Mist
+    if (code === 711) return 4;   // Smoke
+    if (code === 721) return 5;   // Haze
+    if (code === 731) return 7;   // Sand/dust whirls
+    if (code === 751) return 48;  // Freezing fog (rime)
+    if (code >= 700 && code <= 751) return 45; // Sand/dust, Fog, Freezing fog
     // Clear / Clouds
     if (code === 800) return 0;   // Clear
     if (code === 801) return 1;   // Few clouds
@@ -192,7 +200,10 @@ function fetchCurrent(service, W, chain, idx) {
             humidityPercent: (c.rh !== undefined) ? c.rh : NaN,
             windKmh:         (c.wind_spd !== undefined) ? c.wind_spd * 3.6 : NaN,
             windDirection:   (c.wind_dir !== undefined) ? c.wind_dir : NaN,
-            pressureHpa:     (c.slp !== undefined) ? c.slp : ((c.pres !== undefined) ? c.pres : NaN),  // prefer sea-level (slp) over surface (pres)
+            // sea level (slp); only a surface reading (pres, no slp) is reduced to sea level with the altitude
+            pressureHpa:     (c.slp !== undefined) ? c.slp
+                                : ((c.pres !== undefined) ? c.pres / W.stationPressureRatio(service.altitude, c.temp) : NaN),
+            pressureStationHpa: (c.pres !== undefined) ? c.pres : NaN,   // ground level (pres)
             dewPointC:       (c.dewpt !== undefined) ? c.dewpt : NaN,
             visibilityKm:    (c.vis !== undefined) ? c.vis : NaN,
             precipMmh:       (c.precip !== undefined) ? c.precip : NaN,

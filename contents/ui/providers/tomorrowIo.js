@@ -53,9 +53,9 @@ function _codeToWmo(code) {
         case 6200: return 66;  // Light Freezing Rain
         case 6001: return 66;  // Freezing Rain
         case 6201: return 67;  // Heavy Freezing Rain
-        case 7102: return 77;  // Light Ice Pellets
-        case 7000: return 77;  // Ice Pellets
-        case 7101: return 77;  // Heavy Ice Pellets
+        case 7102: return 79;  // Light Ice Pellets
+        case 7000: return 79;  // Ice Pellets
+        case 7101: return 79;  // Heavy Ice Pellets
         case 8000: return 95;  // Thunderstorm
         default:   return 2;
     }
@@ -239,7 +239,10 @@ function fetchCurrent(service, W, chain, idx) {
             humidityPercent: (c.humidity !== undefined) ? c.humidity : NaN,
             windKmh:         (c.windSpeed !== undefined) ? c.windSpeed * 3.6 : NaN,
             windDirection:   (c.windDirection !== undefined) ? c.windDirection : NaN,
-            pressureHpa:     (c.pressureSeaLevel !== undefined) ? c.pressureSeaLevel : ((c.pressureSurfaceLevel !== undefined) ? c.pressureSurfaceLevel : NaN),  // prefer sea-level
+            // sea level; only a surface reading (no sea-level one) is reduced to sea level with the altitude
+            pressureHpa:     (c.pressureSeaLevel !== undefined) ? c.pressureSeaLevel
+                                : ((c.pressureSurfaceLevel !== undefined) ? c.pressureSurfaceLevel / W.stationPressureRatio(service.altitude, c.temperature) : NaN),
+            pressureStationHpa: (c.pressureSurfaceLevel !== undefined) ? c.pressureSurfaceLevel : NaN,   // ground level
             dewPointC:       (c.dewPoint !== undefined) ? c.dewPoint : NaN,
             visibilityKm:    (c.visibility !== undefined) ? c.visibility : NaN,
             precipMmh:       _precipRate(c),

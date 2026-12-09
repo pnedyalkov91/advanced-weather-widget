@@ -82,7 +82,8 @@ function fetchCurrent(service, W, chain, idx) {
             temperatureC:    d.main.temp,
             apparentC:       d.main.feels_like,
             humidityPercent: d.main.humidity,
-            pressureHpa:     d.main.pressure,
+            pressureHpa:     d.main.pressure,       // sea level
+            pressureStationHpa: (d.main.grnd_level !== undefined) ? d.main.grnd_level : NaN,   // ground level
             windKmh:         (d.wind && d.wind.speed !== undefined) ? d.wind.speed * 3.6 : NaN,
             windDirection:   (d.wind && d.wind.deg !== undefined) ? d.wind.deg : NaN,
             dewPointC:       _calcDewPoint(d.main.temp, d.main.humidity),

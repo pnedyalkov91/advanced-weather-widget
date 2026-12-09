@@ -67,7 +67,7 @@ Rectangle {
         }
     }
 
-    visible: opacity > 0
+    visible: opacity > 0 && !map.camViewer
     opacity: rows.count > 0 ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: 200 } }
     width: column.implicitWidth + 20

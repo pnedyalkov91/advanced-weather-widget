@@ -60,7 +60,11 @@ function _iconToWmo(icon) {
             return 65;
         case "possible-rain-day":
         case "possible-rain-night":
+        case "possible-precipitation-day":
+        case "possible-precipitation-night":
             return 81;
+        case "precipitation":
+            return 63;  // Generic precipitation, type unknown
         case "flurries":
         case "light-snow":
             return 71;
@@ -75,26 +79,34 @@ function _iconToWmo(icon) {
             return 57;
         case "sleet":
         case "light-sleet":
-        case "mixed":
         case "very-light-sleet":
         case "possible-sleet-day":
         case "possible-sleet-night":
+        case "heavy-sleet":
+            return 79;  // Ice pellets (WMO 4677 code 79)
+        case "mixed":
+            return 69;  // Rain, snow and ice together -> rain and snow mixed (WMO 68/69)
         case "light-freezing-rain":
         case "freezing-rain":
-        case "heavy-freezing-rain":
         case "possible-freezing-rain-day":
         case "possible-freezing-rain-night":
             return 66;
-        case "heavy-sleet":
+        case "heavy-freezing-rain":
             return 67;
         case "wind":
         case "breezy":
-        case "dangerous-wind":
             return 2;
-        case "fog":
+        case "dangerous-wind":
+            return 18;  // Squalls / strong wind (WMO 18)
+        case "hail":
+            return 90;  // Hail (WMO 89/90) without thunder
         case "mist":
+            return 10;
         case "haze":
+            return 5;
         case "smoke":
+            return 4;
+        case "fog":
             return 45;
         case "thunderstorm":
         case "possible-thunderstorm-day":

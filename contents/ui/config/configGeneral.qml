@@ -58,9 +58,13 @@ KCM.AbstractKCM {
     property bool cfg_radarEnabled: true
     property string cfg_radarProvider: "rainviewer"
     property string cfg_librewxrUrl: "https://api.librewxr.net"
+    property bool cfg_librewxrCompat182: false
     property string cfg_librewxrWindQuality: "balanced"
     property int cfg_librewxrNightDepth: 40
     property int cfg_librewxrGlow: 30
+    property string cfg_librewxrWebcamSourcesOff: ""
+    property string cfg_librewxrWebcamLists: "[]"
+    property string cfg_librewxrUserWebcams: ""
     property string cfg_librewxrWindPalettes: "[]"
     property string cfg_librewxrWindPalette: ""
     property string cfg_librewxrTempPalettes: "[]"

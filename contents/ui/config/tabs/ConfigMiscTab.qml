@@ -227,6 +227,55 @@ GridLayout {
     }
 
     // ═══════════════════════════════════════════════════════════════════
+    // SECTION: Air pressure - which pressure the widget shows
+    // ═══════════════════════════════════════════════════════════════════
+    SectionHeader {
+        title: i18n("Air pressure")
+        Layout.columnSpan: miscTab.columns
+        Layout.topMargin: Kirigami.Units.largeSpacing
+    }
+    Label {
+        text: i18n("Default air pressure level:")
+        wrapMode: Text.Wrap
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+        Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+        Layout.topMargin: miscTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
+    }
+    ColumnLayout {
+        Layout.fillWidth: true
+        Layout.minimumWidth: 0
+        spacing: Kirigami.Units.smallSpacing
+        ComboBox {
+            id: pressureModeCombo
+            Layout.preferredWidth: 350
+            textRole: "text"
+            model: [
+                {
+                    text: i18n("Sea level (as in weather reports)"),
+                    value: "sea"
+                },
+                {
+                    text: i18n("Station (at your altitude, like a wall barometer)"),
+                    value: "station"
+                }
+            ]
+            currentIndex: miscTab.configRoot.cfg_pressureMode === "station" ? 1 : 0
+            onActivated: function (index) {
+                miscTab.configRoot.cfg_pressureMode = model[index].value;
+            }
+        }
+        Label {
+            Layout.fillWidth: true
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+            wrapMode: Text.Wrap
+            textFormat: Text.PlainText
+            opacity: 0.65
+            font: Kirigami.Theme.smallFont
+            text: i18n("Also changed by the < > arrows and dots of the Pressure card in Details, and remembered. Station pressure uses the altitude set in the location settings when the weather provider does not send it.")
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
     // SECTION: Date and Time - applies everywhere (panel, tooltip, header,
     // Details, Forecast, Radar, History)
     // ═══════════════════════════════════════════════════════════════════
