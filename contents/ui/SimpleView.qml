@@ -774,6 +774,8 @@ ColumnLayout {
                 key: "pressureHpa",
                 label: i18n("Pressure"),
                 color: "#ab47bc",
+                // read here (not only in fmt) so the graph is rebuilt when the sea level / station switch is used
+                pressureMode: wr && wr.pressureStationMode ? "station" : "sea",
                 fmt: function (v) {
                     return wr.pressureValue(v);
                 }

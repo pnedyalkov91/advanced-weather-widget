@@ -78,6 +78,11 @@
     <entry name="unitsMode"               type="String"><default>kde</default></entry>
     <entry name="temperatureUnit"         type="String"><default>C</default></entry>
     <entry name="pressureUnit"            type="String"><default>hPa</default></entry>
+    <!-- pressureMode: "sea" (pressure reduced to sea level, as in weather reports) | "station" (pressure at the
+         location's own altitude, as a wall barometer reads). It is the page of the Pressure card (< > in the
+         collapsed card, dots in the expanded one) and the "Default air pressure level" in Appearance -> Misc:
+         one persisted value, so the last choice is kept across restarts. -->
+    <entry name="pressureMode"            type="String"><default>sea</default></entry>
     <entry name="windSpeedUnit"           type="String"><default>kmh</default></entry>
     <entry name="precipitationUnit"       type="String"><default>mm</default></entry>
     <entry name="altitudeUnit"            type="String"><default>m</default></entry>

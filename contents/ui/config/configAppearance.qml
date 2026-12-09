@@ -1727,6 +1727,9 @@ KCM.AbstractKCM {
     property bool cfg_dualTempInTooltip: true
     property bool cfg_dualTempSwapOrder: false
 
+    // ── Air pressure level: "sea" (sea level) | "station" (ground level) ──
+    property string cfg_pressureMode: "sea"
+
     // ── Units config aliases (Issue #8) ──────────────────────────────────
     property string cfg_unitsMode: "metric"
     property string cfg_temperatureUnit: "C"

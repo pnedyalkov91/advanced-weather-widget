@@ -788,6 +788,23 @@ function formatPressureValue(hpa, unit) {
     return String(Math.round(hpa));
 }
 
+/**
+ * Ratio between the pressure at a place's own altitude (station / "ground level" pressure, what a
+ * wall barometer reads) and the same pressure reduced to sea level (what weather reports use):
+ * station = seaLevel * ratio. Standard barometric formula with the air temperature; the ratio does
+ * not depend on the pressure itself, so it also scales forecast and history values.
+ * 1 at 0 m (or for an unusable altitude); above 1 below sea level.
+ * @param {number} altM   Altitude in metres
+ * @param {number} tempC  Air temperature in °C (15 when unknown)
+ */
+function stationPressureRatio(altM, tempC) {
+    if (!isFinite(altM) || altM === 0 || Math.abs(altM) > 5000)
+        return 1;
+    var k = 0.0065 * altM;
+    var t = isFinite(tempC) ? tempC : 15;
+    return Math.pow(1 - k / (t + k + 273.15), 5.257);
+}
+
 /** Returns the English unit-label key for the given pressure unit; wrap in i18n(). */
 function pressureUnitLabel(unit) {
     return PRESSURE_UNIT_LABELS[unit] || PRESSURE_UNIT_LABELS.hPa;

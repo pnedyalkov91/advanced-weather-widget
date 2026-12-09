@@ -239,7 +239,10 @@ function fetchCurrent(service, W, chain, idx) {
             humidityPercent: (c.humidity !== undefined) ? c.humidity : NaN,
             windKmh:         (c.windSpeed !== undefined) ? c.windSpeed * 3.6 : NaN,
             windDirection:   (c.windDirection !== undefined) ? c.windDirection : NaN,
-            pressureHpa:     (c.pressureSeaLevel !== undefined) ? c.pressureSeaLevel : ((c.pressureSurfaceLevel !== undefined) ? c.pressureSurfaceLevel : NaN),  // prefer sea-level
+            // sea level; only a surface reading (no sea-level one) is reduced to sea level with the altitude
+            pressureHpa:     (c.pressureSeaLevel !== undefined) ? c.pressureSeaLevel
+                                : ((c.pressureSurfaceLevel !== undefined) ? c.pressureSurfaceLevel / W.stationPressureRatio(service.altitude, c.temperature) : NaN),
+            pressureStationHpa: (c.pressureSurfaceLevel !== undefined) ? c.pressureSurfaceLevel : NaN,   // ground level
             dewPointC:       (c.dewPoint !== undefined) ? c.dewPoint : NaN,
             visibilityKm:    (c.visibility !== undefined) ? c.visibility : NaN,
             precipMmh:       _precipRate(c),

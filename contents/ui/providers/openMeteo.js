@@ -74,7 +74,7 @@ function fetchCurrent(service, chain, idx) {
         + "&timezone=" + encodeURIComponent(tz.length > 0 ? tz : "auto")
         + "&forecast_days=" + requestedDays
         + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,"
-        + "weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,"
+        + "weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,surface_pressure,"
         + "dew_point_2m,visibility,is_day,precipitation,uv_index,snow_depth"
         + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,"
         + "precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,"
@@ -119,6 +119,7 @@ function fetchCurrent(service, chain, idx) {
                 windKmh:             _num(finalCurrent.wind_speed_10m),
                 windDirection:       _num(finalCurrent.wind_direction_10m),
                 pressureHpa:         _num(finalCurrent.pressure_msl),   // sea-level pressure (matches Foreca et al.)
+                pressureStationHpa:  _num(finalCurrent.surface_pressure), // pressure at the surface (station / ground level)
                 dewPointC:           _num(finalCurrent.dew_point_2m),
                 visibilityKm:        isNaN(_num(finalCurrent.visibility)) ? NaN : finalCurrent.visibility / 1000.0,
                 weatherCode:         _numOr(finalCurrent.weather_code, -1),
@@ -175,7 +176,7 @@ function _isCurrentIncomplete(c) {
 // every field it DID report (never a wholesale swap to the coarser blend).
 function _mergeCurrent(primary, backup) {
     var fields = ["temperature_2m", "apparent_temperature", "relative_humidity_2m",
-        "weather_code", "wind_speed_10m", "wind_direction_10m", "pressure_msl",
+        "weather_code", "wind_speed_10m", "wind_direction_10m", "pressure_msl", "surface_pressure",
         "dew_point_2m", "visibility", "is_day", "precipitation", "uv_index", "snow_depth"];
     var flag = { used: false };
     var merged = {};
@@ -247,7 +248,7 @@ function _fetchBackup(service, gen, requestedDays, callback) {
         + "&timezone=" + encodeURIComponent(tz.length > 0 ? tz : "auto")
         + "&forecast_days=" + requestedDays
         + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,"
-        + "weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,"
+        + "weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,surface_pressure,"
         + "dew_point_2m,visibility,is_day,precipitation,uv_index,snow_depth"
         + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,"
         + "precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,"

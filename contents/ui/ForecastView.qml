@@ -683,6 +683,9 @@ Item {
                 label: i18n("Pressure"),
                 color: "#ab47bc",
                 style: "line",
+                // read here (not only in fmt) so the graphs are rebuilt when the sea level / station
+                // switch in the Pressure card is used
+                pressureMode: wr && wr.pressureStationMode ? "station" : "sea",
                 fmt: function (v) {
                     return wr.pressureValue(v);
                 },

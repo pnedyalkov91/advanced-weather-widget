@@ -687,7 +687,26 @@ PlasmoidItem {
     readonly property real apparentC: weatherData ? weatherData.apparentC : NaN
     readonly property real windKmh: weatherData ? weatherData.windKmh : NaN
     readonly property real windDirection: weatherData ? weatherData.windDirection : NaN
+    // Always the pressure reduced to SEA LEVEL (what every provider is normalised to). The tendency, the
+    // dial position and the Low / Normal / High band are worked out from it; the station / ground-level
+    // pressure is only applied when a value is shown (see pressureValue()).
     readonly property real pressureHpa: weatherData ? weatherData.pressureHpa : NaN
+    // Ground-level pressure the provider itself sent (Open-Meteo, OpenWeather, Tomorrow.io, Weatherbit,
+    // StormGlass), NaN for the others and for weather cached by an older version.
+    readonly property real pressureStationHpa: (weatherData && weatherData.pressureStationHpa !== undefined && weatherData.pressureStationHpa !== null) ? weatherData.pressureStationHpa : NaN
+    // "sea" | "station" - the page of the Pressure card (arrows / dots) or Settings -> Appearance -> Misc;
+    // one persisted value, so it is remembered across restarts.
+    readonly property bool pressureStationMode: Plasmoid.configuration.pressureMode === "station"
+    // Station pressure = sea-level pressure * ratio. From the provider's own pair of values when it sends
+    // both, otherwise calculated from the location's altitude and the air temperature.
+    readonly property bool pressureStationIsNative: {
+        var m = pressureHpa, s = pressureStationHpa;
+        if (!(isFinite(m) && isFinite(s) && m > 300 && s > 300))
+            return false;
+        var q = s / m;
+        return q > 0.5 && q < 1.5;
+    }
+    readonly property real pressureStationRatio: pressureStationIsNative ? pressureStationHpa / pressureHpa : W.stationPressureRatio(weatherService.altitude, temperatureC)
     readonly property real humidityPercent: weatherData ? weatherData.humidityPercent : NaN
     readonly property real visibilityKm: weatherData ? weatherData.visibilityKm : NaN
     readonly property real dewPointC: weatherData ? weatherData.dewPointC : NaN
@@ -1857,13 +1876,16 @@ PlasmoidItem {
             return Qt.locale().measurementSystem === 1 ? "inHg" : "hPa";
         return Plasmoid.configuration.pressureUnit || "hPa";
     }
+    /** Formats a pressure given in hPa AT SEA LEVEL (current, forecast or history value) for display: as is,
+     *  or - with the switch in the Pressure card on "Station" - scaled to the pressure at the location's altitude. */
     function pressureValue(hpa) {
         if (W.isNotSupported(hpa))
             return i18n("N/A");
         if (isNaN(hpa) || hpa === null || hpa === undefined)
             return "--";
         var unit = _pressureUnit();
-        return W.formatPressureValue(hpa, unit) + " " + i18n(W.pressureUnitLabel(unit));
+        var shown = pressureStationMode ? hpa * pressureStationRatio : hpa;
+        return W.formatPressureValue(shown, unit) + " " + i18n(W.pressureUnitLabel(unit));
     }
 
     function _isImperial() {
