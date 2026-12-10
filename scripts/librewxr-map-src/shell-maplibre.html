@@ -114,6 +114,16 @@
           <circle class="lv-cam-light" cx="18" cy="25" r="1.6"></circle>
         </svg>
       </button>
+      <button class="locate-btn search-btn" id="lv-search-btn" title="Search a place">
+        <svg viewBox="0 0 24 24">
+          <circle cx="10.5" cy="10.5" r="6.5"></circle>
+          <line x1="15.4" y1="15.4" x2="21" y2="21"></line>
+        </svg>
+      </button>
+      <div class="search-box" id="lv-search">
+        <input class="search-input" id="lv-search-input" type="text" autocomplete="off" spellcheck="false" />
+        <div class="search-list" id="lv-search-list"></div>
+      </div>
       <div class="bg-picker" id="bgPicker">
         <button class="bg-btn" id="bgBtn" title="Map background">
           <svg viewBox="0 0 24 24">
@@ -203,6 +213,7 @@ window._widgetAdapter = _widgetAdapter;
 /*@__WIDGET_GLUE_CLOUDS__*/
 /*@__WIDGET_GLUE_HUMIDITY__*/
 /*@__WIDGET_GLUE_WEBCAMS__*/
+/*@__WIDGET_GLUE_SEARCH__*/
 
     </script>
   </body>

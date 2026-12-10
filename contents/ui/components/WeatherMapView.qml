@@ -472,6 +472,21 @@ Item {
         xhr.open("GET", url);
         xhr.send();
     }
+    /** Asks the place search's server for the map, which may not itself (it
+        answers no page read from a file: CORS). Nothing else is asked. */
+    function searchPlaces(id, url) {
+        if (url.indexOf("https://photon.komoot.io/api?") !== 0) {
+            call("searchReply", id, 0, "");
+            return;
+        }
+        var xhr = new XMLHttpRequest();
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === XMLHttpRequest.DONE)
+                call("searchReply", id, xhr.status, String(xhr.responseText));
+        };
+        xhr.open("GET", url);
+        xhr.send();
+    }
     /** A setting kept as JSON text, fallback when it is empty or does not read. */
     function jsonOf(text, fallback) {
         try {
@@ -1338,6 +1353,10 @@ Item {
             "connFailed": i18n("Connection failed"),
             "globe": i18n("Globe"),
             "dayNight": i18n("Day and night"),
+            "search": i18nc("@info:tooltip map button and its field", "Search a place"),
+            "searchNone": i18nc("@info the place search found nothing", "No place found"),
+            "searchFailed": i18nc("@info the place search could not be reached", "Search unavailable"),
+            "searchClear": i18nc("@info:tooltip the pin left on a found place", "Remove the pin"),
             "webcams": i18nc("@info:tooltip map button", "Webcams"),
             "webcamAddHint": i18nc("@info:tooltip map button, after Webcams", "right click on the map to add one"),
             "webcam": i18nc("@title a webcam without a name", "Webcam"),
@@ -1723,6 +1742,8 @@ Item {
     // The whole tab (map, column, time bar, help, keys) moves into a window
     // of its own, on the widget's screen, and back: the page stays loaded.
     property bool fullScreen: false
+    // The page's place search has the keyboard: Esc closes it first.
+    property bool searchTyping: false
     function setFullScreen(on) {
         if (on === fullScreen)
             return;
@@ -1756,7 +1777,7 @@ Item {
     anchors.fill: parent
 
     Shortcut { sequence: "F11"; enabled: radarRoot.started && radarRoot.visible; onActivated: radarRoot.setFullScreen(!radarRoot.fullScreen) }
-    Shortcut { sequence: "Escape"; enabled: radarRoot.fullScreen && !helpPanel.opened && !radarRoot.camViewer; onActivated: radarRoot.setFullScreen(false) }
+    Shortcut { sequence: "Escape"; enabled: radarRoot.fullScreen && !helpPanel.opened && !radarRoot.camViewer && !radarRoot.searchTyping; onActivated: radarRoot.setFullScreen(false) }
     Shortcut { sequence: "Escape"; enabled: radarRoot.camKeysOn && !helpPanel.opened; onActivated: radarRoot.camAct("close") }
     Shortcut { sequence: "Space"; enabled: radarRoot.camKeysOn; onActivated: radarRoot.camAct("play") }
     Shortcut { sequence: "Left"; enabled: radarRoot.camKeysOn; onActivated: radarRoot.camAct("step", -1) }
@@ -1861,6 +1882,11 @@ Item {
                             radarRoot.pageKey(message.slice(7));
                         } else if (message.indexOf("[ui] ") === 0) {
                             radarRoot.testUi(message.slice(5));
+                        } else if (message.indexOf("[search] typing:") === 0) {
+                            radarRoot.searchTyping = message.slice(16) === "1";
+                        } else if (message.indexOf("[search] get:") === 0) {
+                            var get = message.slice(13), sp = get.indexOf(" ");
+                            radarRoot.searchPlaces(Number(get.slice(0, sp)), get.slice(sp + 1));
                         } else if (message.indexOf("[readout] ctrl:") === 0) {
                             radarRoot.ctrlDown = message.slice(15) === "1";
                         } else if (message.indexOf("[camhist] ") === 0) {

@@ -216,6 +216,103 @@
         color: var(--accent);
         border-color: var(--accent);
       }
+      /* Place search button, under the webcams one: the field opens to its
+         left, the results under the field. */
+      .search-btn {
+        top: calc(var(--space-2) + 5 * (38px + var(--space-1)));
+      }
+      .search-btn.active {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .search-btn:hover svg,
+      .search-btn.active svg {
+        stroke: var(--accent);
+      }
+      .search-box {
+        position: absolute;
+        z-index: 1001;
+        top: calc(var(--space-2) + 5 * (38px + var(--space-1)));
+        right: calc(var(--space-2) + 38px + var(--space-1));
+        width: min(360px, calc(100% - 140px - var(--aww-inset, 0px) / var(--aww-scale, 1)));
+        display: none;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .search-box.open {
+        display: flex;
+      }
+      .search-input {
+        height: 38px;
+        box-sizing: border-box;
+        width: 100%;
+        background: var(--btn-bg);
+        border: 1px solid var(--accent);
+        border-radius: var(--radius-sm);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 16px;
+        padding: 0 10px;
+        outline: none;
+      }
+      .search-input::placeholder {
+        color: var(--text-dim);
+      }
+      .search-list {
+        display: none;
+        background: var(--btn-bg);
+        border: 1px solid var(--btn-border);
+        border-radius: var(--radius-sm);
+        padding: 4px;
+        /* Down to the widget's time bar at most. */
+        max-height: clamp(90px, calc((100vh - var(--aww-bottom, 0px) - var(--aww-edge-top, 0px)) / var(--aww-scale, 1) - 280px), 340px);
+        overflow-y: auto;
+      }
+      .search-list.shown {
+        display: block;
+      }
+      .search-list div {
+        display: flex;
+        flex-direction: column;
+        padding: 4px 8px;
+        border-radius: 4px;
+        cursor: pointer;
+        color: var(--text);
+        font-size: 16px;
+        overflow: hidden;
+      }
+      .search-list div.sel {
+        background: var(--btn-hover);
+      }
+      .search-list div b {
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .search-list div span {
+        color: var(--text-secondary);
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .search-list div.msg {
+        cursor: default;
+        color: var(--text-secondary);
+      }
+      /* The pin left on a found place: an accent dot in a white ring (seen on
+         the radar as on a bare map), a click removes it. */
+      .lv-search-pin {
+        width: 20px;
+        height: 20px;
+        box-sizing: border-box;
+        border-radius: 50%;
+        border: 3px solid #fff;
+        background: var(--accent);
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 1px 4px rgba(0, 0, 0, 0.5);
+        cursor: pointer;
+      }
       /* The map's four buttons (locate, base map, globe, day and night)
          share one look, the globe's: under the hand and while on,
          the drawing turns accent with an accent frame. */
@@ -408,7 +505,7 @@ body.lv-anim .replayer { display: none; }
    drawn --aww-scale times as large. zoom scales the offsets from the
    corners too, so each group grows from its corner; the translations,
    zoomed as well, are divided back. */
-body.lv-anim #lv-locate, body.lv-anim #lv-proj, body.lv-anim #lv-night, body.lv-anim #lv-webcams, body.lv-anim #bgPicker,
+body.lv-anim #lv-locate, body.lv-anim #lv-proj, body.lv-anim #lv-night, body.lv-anim #lv-webcams, body.lv-anim #lv-search-btn, body.lv-anim #lv-search, body.lv-anim #bgPicker,
 body.lv-anim .maplibregl-ctrl-top-right {
   translate: calc(-1 * (var(--aww-inset, 0px) + var(--aww-edge-x, 0px)) / var(--aww-scale, 1)) calc(var(--aww-edge-top, 0px) / var(--aww-scale, 1)); }
 body.lv-anim .maplibregl-ctrl-bottom-right {
@@ -416,7 +513,7 @@ body.lv-anim .maplibregl-ctrl-bottom-right {
 body.lv-anim .maplibregl-ctrl-top-left, body.lv-anim #lv-legend-stack {
   translate: calc(var(--aww-edge-x, 0px) / var(--aww-scale, 1)) calc(var(--aww-edge-top, 0px) / var(--aww-scale, 1)); }
 body.lv-anim .maplibregl-ctrl-bottom-left { translate: calc(var(--aww-edge-x, 0px) / var(--aww-scale, 1)) calc(-1 * var(--aww-bottom, 0px) / var(--aww-scale, 1)); }
-body.lv-anim #lv-locate, body.lv-anim #lv-proj, body.lv-anim #lv-night, body.lv-anim #lv-webcams, body.lv-anim #bgPicker,
+body.lv-anim #lv-locate, body.lv-anim #lv-proj, body.lv-anim #lv-night, body.lv-anim #lv-webcams, body.lv-anim #lv-search-btn, body.lv-anim #lv-search, body.lv-anim #bgPicker,
 body.lv-anim .maplibregl-ctrl-top-right, body.lv-anim .maplibregl-ctrl-bottom-right,
 body.lv-anim .maplibregl-ctrl-top-left, body.lv-anim .maplibregl-ctrl-bottom-left, body.lv-anim #lv-legend-stack {
   zoom: var(--aww-scale, 1);

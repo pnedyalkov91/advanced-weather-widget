@@ -873,6 +873,7 @@ var WidgetMapLibreAdapter = function (maplibregl) {
   // (setLinesShown), the file read once. Hidden, never removed: from one
   // color layer to another they stay as they are, tiles and all.
   var homeMarker = null;      // the widget's place
+  var pinMarker = null;       // the place the search found
   var LINES_LAYER = 'lv-lines', LINES_SOURCE = 'lv-lines-src', LINES_URL = 'vendor/coast-borders.bin';
   // Under the lines, a thin halo of the other tone: they still show where
   // the map is of the same tone as they are, the night side above all. Its
@@ -2449,6 +2450,30 @@ var WidgetMapLibreAdapter = function (maplibregl) {
 
     flyTo: function (lat, lon, zoom) {
       map.flyTo({ center: [lon, lat], zoom: zoom == null ? map.getZoom() : toGl(zoom) });
+    },
+
+    /** The map's centre and zoom, for the search to favour what is near. */
+    getCenter: function () {
+      if (!map) return null;
+      var c = map.getCenter();
+      return { lat: c.lat, lon: c.lng, zoom: fromGl(map.getZoom()) };
+    },
+
+    /** The place the search found: a pin there until cleared (a click on
+        it clears it too). */
+    setPin: function (lat, lon, name, hint) {
+      if (!map) return;
+      if (!pinMarker) {
+        var el = document.createElement('div');
+        el.className = 'lv-search-pin';
+        el.addEventListener('click', function (e) { e.stopPropagation(); adapter.clearPin(); });
+        pinMarker = new maplibregl.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
+      }
+      pinMarker.setLngLat([lon, lat]);
+      pinMarker.getElement().title = (name || '') + (hint ? ' (' + hint + ')' : '');
+    },
+    clearPin: function () {
+      if (pinMarker) { pinMarker.remove(); pinMarker = null; }
     },
 
     /** A new place for the widget: its marker there, the map on it at once. */
