@@ -132,6 +132,27 @@
       body[data-theme="dark"] .maplibregl-ctrl-group .maplibregl-ctrl-icon {
         filter: invert(1) brightness(0.85);
       }
+      /* The distance scale left of the (i) button, over it when the credits
+         open take the width. */
+      .maplibregl-ctrl-bottom-right {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: center;
+        max-width: calc(100% - (var(--aww-inset, 0px) + var(--aww-edge-x, 0px)) / var(--aww-scale, 1));
+      }
+      /* The distance scale: full size whatever --aww-scale is (its length is
+         a distance), its figures alone follow it. */
+      .maplibregl-ctrl-scale {
+        zoom: calc(1 / var(--aww-scale, 1));
+        text-align: right;   /* its right end stays put as its length changes */
+        font-variant-numeric: tabular-nums;
+        font-size: calc(12px * var(--aww-scale, 1));
+        line-height: 1.3;
+        background: color-mix(in srgb, var(--btn-bg) 75%, transparent);
+        border-color: var(--text-secondary);
+        color: var(--text);
+      }
       /* Credits folded behind the (i) button, in the page's colors. */
       .maplibregl-ctrl-attrib.maplibregl-compact {
         background: var(--btn-bg);
@@ -190,7 +211,7 @@
          menu opens downward over the map. */
       /* MapLibre page: the globe button, under the base-map picker. */
       .proj-btn {
-        top: calc(var(--space-2) + 2 * (38px + var(--space-1)));
+        top: calc(var(--space-2) + (2 + var(--lv-search-row, 1)) * (38px + var(--space-1)));
       }
       .proj-btn.active {
         color: var(--accent);
@@ -198,7 +219,7 @@
       }
       /* Day and night button, under the globe one. */
       .night-btn {
-        top: calc(var(--space-2) + 3 * (38px + var(--space-1)));
+        top: calc(var(--space-2) + (3 + var(--lv-search-row, 1)) * (38px + var(--space-1)));
       }
       .night-btn svg path {
         fill: var(--text-secondary);
@@ -210,16 +231,26 @@
       }
       /* Webcams button, under the day and night one. */
       .cam-btn {
-        top: calc(var(--space-2) + 4 * (38px + var(--space-1)));
+        top: calc(var(--space-2) + (4 + var(--lv-search-row, 1)) * (38px + var(--space-1)));
       }
       .cam-btn.active {
         color: var(--accent);
         border-color: var(--accent);
       }
-      /* Place search button, under the webcams one: the field opens to its
-         left, the results under the field. */
+      /* Place search button, under the locate one: the field opens to its
+         left, the results under the field. The base-map picker, there on
+         the Leaflet page, comes after it. */
+      .search-box ~ .bg-picker {
+        top: calc(var(--space-2) + (1 + var(--lv-search-row, 1)) * (38px + var(--space-1)));
+      }
       .search-btn {
-        top: calc(var(--space-2) + 5 * (38px + var(--space-1)));
+        top: calc(var(--space-2) + 38px + var(--space-1));
+      }
+      body.lv-nosearch {
+        --lv-search-row: 0;   /* no search button: those under it move up */
+      }
+      body.lv-nosearch .search-btn {
+        display: none;
       }
       .search-btn.active {
         color: var(--accent);
@@ -232,7 +263,7 @@
       .search-box {
         position: absolute;
         z-index: 1001;
-        top: calc(var(--space-2) + 5 * (38px + var(--space-1)));
+        top: calc(var(--space-2) + 38px + var(--space-1));
         right: calc(var(--space-2) + 38px + var(--space-1));
         width: min(360px, calc(100% - 140px - var(--aww-inset, 0px) / var(--aww-scale, 1)));
         display: none;
@@ -265,7 +296,7 @@
         border-radius: var(--radius-sm);
         padding: 4px;
         /* Down to the widget's time bar at most. */
-        max-height: clamp(90px, calc((100vh - var(--aww-bottom, 0px) - var(--aww-edge-top, 0px)) / var(--aww-scale, 1) - 280px), 340px);
+        max-height: clamp(90px, calc((100vh - var(--aww-bottom, 0px) - var(--aww-edge-top, 0px)) / var(--aww-scale, 1) - 110px), 340px);
         overflow-y: auto;
       }
       .search-list.shown {

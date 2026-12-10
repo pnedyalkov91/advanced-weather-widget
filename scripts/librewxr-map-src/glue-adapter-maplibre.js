@@ -1500,8 +1500,19 @@ var WidgetMapLibreAdapter = function (maplibregl) {
     if (attribution) map.removeControl(attribution);
     attribution = new maplibregl.AttributionControl(dataAttribution ? { compact: true, customAttribution: OPEN_METEO } : { compact: true });
     map.addControl(attribution);
+    placeScale();
     closeCredits();
     watchCredits(attribution._container);
+  }
+  // The distance scale, at the bottom right, before the credits' button:
+  // MapLibre puts what is added last first in the bottom corners.
+  var scaleUnit = typeof SCALE_INIT === 'undefined' ? 'off' : SCALE_INIT, scaleCtl = null;
+  function placeScale() {
+    if (scaleCtl) map.removeControl(scaleCtl);
+    scaleCtl = null;
+    if (scaleUnit !== 'metric' && scaleUnit !== 'imperial') return;
+    scaleCtl = new maplibregl.ScaleControl({ maxWidth: 110, unit: scaleUnit });
+    map.addControl(scaleCtl, 'bottom-right');
   }
   // The credits are an aside: folded at every start (MapLibre opens them
   // until the first move), and whenever the widget is hidden.
@@ -2522,6 +2533,11 @@ var WidgetMapLibreAdapter = function (maplibregl) {
       drawCitiesSoon();
     },
     getCitiesShown: function () { return citiesShown; },
+    /** The distance scale: 'metric', 'imperial' or 'off'. */
+    setScale: function (unit) {
+      scaleUnit = unit;
+      if (map) placeScale();
+    },
     /** What the city canvas last drew, and a draw at once (test bench). */
     citiesState: function () { return cityLast; },
     redrawCities: function () { drawCities(); },

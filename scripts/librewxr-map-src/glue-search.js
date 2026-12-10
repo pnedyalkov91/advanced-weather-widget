@@ -261,6 +261,18 @@ var WidgetSearch = (function () {
     close();
   }
 
+  /** The button there or not, from the widget's setting; the buttons under
+      it move up. */
+  window.setMapSearch = function (on) {
+    document.body.classList.toggle('lv-nosearch', !on);
+    if (on) return;
+    if (isOpen()) close();
+    input.value = '';
+    empty();
+    if (_widgetAdapter.clearPin) _widgetAdapter.clearPin();
+  };
+  if (!SEARCH_INIT) document.body.classList.add('lv-nosearch');
+
   btn.addEventListener('click', function () { if (isOpen()) close(); else open(); });
   input.addEventListener('input', function () {
     clearTimeout(timer);
