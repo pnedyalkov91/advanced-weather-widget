@@ -1,17 +1,13 @@
 'use strict';
-// Unit tests for contents/ui/js/configUtils.js, a QML ".pragma library"
-// file: loaded here without its pragma line.
+// Unit tests for contents/ui/js/core/configUtils.js, a QML ".pragma library"
+// file: loaded here by loadQmlJs.js (no pragma line, .import lines resolved).
 // Run: node --test scripts/tests/*.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
+const { loadQmlJs } = require('./loadQmlJs.js');
 
-const src = fs.readFileSync(path.join(__dirname, '../../contents/ui/js/configUtils.js'), 'utf8')
-  .replace(/^\.pragma library$/m, '');
-const U = {};
-vm.runInNewContext(src, U);
+const U = loadQmlJs(path.join(__dirname, '../../contents/ui/js/core/configUtils.js'));
 
 test('colorFromText: hex colors as copied from color pickers and editors', () => {
   assert.equal(U.colorFromText('#1E64FF'), '#1e64ff');
@@ -104,14 +100,6 @@ test('weatherStackOrder: a layer missing from an order saved before it comes rig
     ['satellite', 'wind', 'isobars', 'radar', 'precipitation', 'clouds', 'temperature', 'pressure', 'humidity', 'dewpoint', 'airquality']);
   const moved = ['pressure', 'radar', 'satellite', 'wind', 'precipitation', 'clouds', 'temperature', 'humidity', 'dewpoint', 'airquality'];
   assert.deepEqual(plain(U.weatherStackOrder(JSON.stringify(moved))).slice(0, 5), ['pressure', 'radar', 'satellite', 'wind', 'isobars']);
-});
-
-test('weatherStackMove: a layer dragged from one place to another', () => {
-  const o = ['a', 'b', 'c', 'd'];
-  assert.deepEqual(plain(U.weatherStackMove(o, 3, 0)), ['d', 'a', 'b', 'c']);
-  assert.deepEqual(plain(U.weatherStackMove(o, 0, 2)), ['b', 'c', 'a', 'd']);
-  assert.deepEqual(plain(U.weatherStackMove(o, 1, 9)), o);
-  assert.deepEqual(o, ['a', 'b', 'c', 'd'], 'the list given is left as it is');
 });
 
 test('timeLineStale: now still on its frame, or moved to another one', () => {

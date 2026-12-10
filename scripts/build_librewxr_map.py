@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the radar map pages of contents/ui/components/ from the vendored
+"""Rebuild the radar map pages of contents/ui/map/web/ from the vendored
 widget glue fragments and the LibreWXR checkout sources: librewxr-map.html
 (MapLibre, flat or globe) and librewxr-map-leaflet.html (Leaflet, where the
 first one hands over when there is no WebGL).
@@ -23,7 +23,7 @@ import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(SCRIPT_DIR)
-OUT_DIR = os.path.join(REPO_ROOT, "contents", "ui", "components")
+OUT_DIR = os.path.join(REPO_ROOT, "contents", "ui", "map", "web")
 LOCAL_SRC_DIR = os.path.join(SCRIPT_DIR, "librewxr-map-src")
 
 CSS_TOKEN = "/*__VIEWER_CSS__*/"
@@ -188,7 +188,7 @@ def build_page(librewxr_dir, shell_name="shell.html", fragments=None):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Rebuild the radar map pages of contents/ui/components/ from the vendored widget glue fragments and the LibreWXR checkout sources."
+        description="Rebuild the radar map pages of contents/ui/map/web/ from the vendored widget glue fragments and the LibreWXR checkout sources."
     )
     parser.add_argument(
         "--librewxr",
@@ -216,7 +216,7 @@ def main():
         with open(out_path, "w", encoding="utf-8") as fh:
             fh.write(page)
         print(
-            "wrote contents/ui/components/%s (%d bytes) from %s"
+            "wrote contents/ui/map/web/%s (%d bytes) from %s"
             % (out_name, os.path.getsize(out_path), librewxr_dir)
         )
     return 0

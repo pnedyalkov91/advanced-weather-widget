@@ -29,7 +29,7 @@
  * user's unit settings are honoured exactly like everywhere else.
  */
 .pragma library
-.import "../js/debug.js" as Dbg
+.import "../js/core/debug.js" as Dbg
 
 var ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive";
 

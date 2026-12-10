@@ -63,7 +63,7 @@ import QtQuick.Effects
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 
-import "../js/iconResolver.js" as IconResolver
+import "../js/core/iconResolver.js" as IconResolver
 
 Item {
     id: weatherIcon

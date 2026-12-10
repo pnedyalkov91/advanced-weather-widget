@@ -23,7 +23,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
-import "../../js/debug.js" as Dbg
+import "../../js/core/debug.js" as Dbg
 
 ColumnLayout {
     id: searchSubPageRoot

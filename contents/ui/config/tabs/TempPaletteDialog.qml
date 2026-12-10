@@ -14,7 +14,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs as QtDialogs
 import org.kde.kirigami as Kirigami
-import "../../js/configUtils.js" as ConfigUtils
+import "../../js/core/configUtils.js" as ConfigUtils
 
 // Editor of one temperature palette of the radar map: its name, then 2 to 12
 // points, each a temperature and a color, with a gradient between them.

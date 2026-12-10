@@ -37,14 +37,18 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.notification
 import org.kde.kirigami as Kirigami
 
-import "js/weather.js" as W
-import "js/airQuality.js" as AQI
-import "js/moonphase.js" as Moon
-import "js/suncalc.js" as SC
-import "js/sunpath.js" as SunPath
-import "js/iconResolver.js" as IconResolver
-import "js/configUtils.js" as ConfigUtils
-import "js/debug.js" as Dbg
+import "js/core/weather.js" as W
+import "js/environment/airQuality.js" as AQI
+import "js/astronomy/moonphase.js" as Moon
+import "js/astronomy/suncalc.js" as SC
+import "js/astronomy/sunpath.js" as SunPath
+import "js/core/iconResolver.js" as IconResolver
+import "js/core/configUtils.js" as ConfigUtils
+import "js/core/debug.js" as Dbg
+import "js/core/appInfo.js" as AppInfo
+import "panel"
+import "service"
+import "views"
 
 PlasmoidItem {
     id: root
@@ -281,8 +285,7 @@ PlasmoidItem {
         return _sameLocation(_wdLat, _wdLon);
     }
     function _hhmmToMins(t) {
-        var p = String(t || "").split(":");
-        return p.length < 2 ? -1 : parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+        return SunPath.parseMins(String(t || ""));
     }
     // NaN and Infinity do not survive JSON: they are written as markers and turned back on reading
     function _cacheEncode(o) {
@@ -761,13 +764,6 @@ PlasmoidItem {
     function airQualityIndex() {
         return airQualityDisplay().value;
     }
-    function airQualityBand() {
-        return airQualityDisplay().band;
-    }
-    function airQualityLabel() {
-        var b = airQualityBand();
-        return b ? i18n(b.label) : "";
-    }
     // Multi-standard display: the Misc tab's three "show standards"
     // switches can select any combination of US AQI/European CAQI/Canadian
     // AQHI to show side by side, taking over from the single
@@ -873,7 +869,7 @@ PlasmoidItem {
     property var hourlyData: []
     property int panelScrollIndex: 0
     property string updateText: ""
-    // Set/cleared directly by providers/aemet.js on every AEMET request
+    // Set/cleared directly by providers/weather/aemet.js on every AEMET request
     // (service.weatherRoot.aemetRateLimited = true/false) and read by
     // ForecastView.qml to show a "rate limited, retrying" message instead of
     // the generic "Loading hourly data..." placeholder. Was never declared
@@ -959,24 +955,6 @@ PlasmoidItem {
     // ══════════════════════════════════════════════════════════════════════
     // Representations
     // ══════════════════════════════════════════════════════════════════════
-
-    // toolTipMainText: {
-    //     if (!hasSelectedTown) return i18n("No location set");
-    //     return Plasmoid.configuration.locationName || i18n("Weather");
-    // }
-    // toolTipSubText: {
-    //     if (!hasSelectedTown || isNaN(temperatureC)) return "";
-    //     var parts = [];
-    //     parts.push(tempValue(temperatureC));
-    //     if (weatherCode >= 0)
-    //         parts.push(weatherCodeToText(weatherCode, isNightTime()));
-    //     if (!isNaN(humidityPercent))
-    //         parts.push(i18n("Humidity") + ": " + Math.round(humidityPercent) + "%");
-    //     if (!isNaN(windKmh))
-    //         parts.push(i18n("Wind") + ": " + windValue(windKmh));
-    //     return parts.join(" | ");
-    // }
-    // toolTipTextFormat: Text.PlainText
 
     toolTipMainText: ""  // suppress Plasma's built-in metadata tooltip
     toolTipSubText: ""
@@ -1428,7 +1406,7 @@ PlasmoidItem {
         var lang = Qt.locale().name.split("_")[0];
         var acceptLang = (lang.length > 0) ? lang + ",en;q=0.8" : "en";
         req.open("GET", "https://nominatim.openstreetmap.org/reverse" + "?format=jsonv2&zoom=10&addressdetails=1" + "&accept-language=" + acceptLang + "&lat=" + lat + "&lon=" + lon);
-        req.setRequestHeader("User-Agent", "AdvancedWeatherWidget/1.0 (KDE Plasma plasmoid)");
+        req.setRequestHeader("User-Agent", AppInfo.USER_AGENT);
         req.onreadystatechange = function () {
             if (req.readyState !== XMLHttpRequest.DONE)
                 return;
@@ -1793,15 +1771,6 @@ PlasmoidItem {
         var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
         return formatDateObj(d, compact);
     }
-    /** True when the chosen date format already contains the weekday name. */
-    function dateHasWeekday(compact) {
-        var fmt = dateFormatSetting;
-        if (fmt === "locale-long")
-            return compact !== true;
-        if (fmt === "locale-short")
-            return false;
-        return /ddd/.test(fmt.replace(/'[^']*'/g, ""));
-    }
 
     /** The chosen formats as Qt patterns plus the locale's day / month names,
      *  as JSON. The radar map pages cannot read Qt formats, so they format their
@@ -1831,11 +1800,6 @@ PlasmoidItem {
         });
     }
     readonly property string dateTimeSpec: dateTimeSpecJson()
-
-    // Kept for any caller still passing per-item formats: they are ignored now.
-    function _formatItemDateTime(dateFmt, timeFmt) {
-        return formatDateTimeNow(false);
-    }
 
     // Returns the effective temperature unit, respecting "kde" locale mode.
     function _tempUnit() {
@@ -2120,57 +2084,6 @@ PlasmoidItem {
         }
     }
 
-    /** Canonical MeteoAlarm awareness types exposed in the config UI.
-     *  rain-flood (12) is folded into rain (10); unknown (0) is not configurable. */
-    function _alertTypeList() {
-        return [
-            {
-                type: 1,
-                name: i18n("Wind")
-            },
-            {
-                type: 2,
-                name: i18n("Snow/Ice")
-            },
-            {
-                type: 3,
-                name: i18n("Thunderstorm")
-            },
-            {
-                type: 4,
-                name: i18n("Fog")
-            },
-            {
-                type: 5,
-                name: i18n("High temperature")
-            },
-            {
-                type: 6,
-                name: i18n("Low temperature")
-            },
-            {
-                type: 7,
-                name: i18n("Coastal event")
-            },
-            {
-                type: 8,
-                name: i18n("Forest fire")
-            },
-            {
-                type: 9,
-                name: i18n("Avalanche")
-            },
-            {
-                type: 10,
-                name: i18n("Rain")
-            },
-            {
-                type: 11,
-                name: i18n("Flood")
-            }
-        ];
-    }
-
     /** Normalizes an alert's awareness type to one of the configurable types
      *  (folds rain-flood 12 → rain 10; everything unknown → 10/rain is NOT assumed,
      *  unknown stays 0 and is treated as always-allowed with the global interval). */
@@ -2340,17 +2253,6 @@ PlasmoidItem {
     function _alertColorAllowed(color, severity) {
         var c = (color || "").toLowerCase();
         var s = (severity || "").toLowerCase();
-        // Backward-compatible fallback to old minSeverity if new switches are absent.
-        var hasSwitches = (Plasmoid.configuration.alertNotificationsYellowEnabled !== undefined) && (Plasmoid.configuration.alertNotificationsOrangeEnabled !== undefined) && (Plasmoid.configuration.alertNotificationsRedEnabled !== undefined);
-        if (!hasSwitches) {
-            var p = alertColorPriority(c);
-            var minSeverity = (Plasmoid.configuration.alertNotificationsMinSeverity || "orange").toLowerCase();
-            if (minSeverity === "red")
-                return p >= 3;
-            if (minSeverity === "yellow")
-                return p >= 1;
-            return p >= 2;
-        }
         // Extreme is its own "purple" tier - the parsers map it to color "red",
         // so distinguish it by severity here. When the purple switch is absent
         // (older config), fall through to the red switch so extreme alerts are
@@ -3745,10 +3647,6 @@ PlasmoidItem {
         return "\uF041";
     }
 
-    function getSimpleModeIconChar() {
-        return _conditionGlyph(weatherCode, isNightTime());
-    }
-
     function isNightTime() {
         // _nowTick (added alongside the fix below): the comment beneath
         // this already correctly diagnosed "this only runs when something
@@ -3784,14 +3682,8 @@ PlasmoidItem {
         // widgets via SunPath.nowMinsAt(locationUtcOffsetMins); reuse that
         // here instead of re-deriving the math.
         var nowMins = SunPath.nowMinsAt(locationUtcOffsetMins);
-        function parseMins(t) {
-            if (!t || t === "--")
-                return -1;
-            var p = t.split(":");
-            return (p.length < 2) ? -1 : parseInt(p[0]) * 60 + parseInt(p[1]);
-        }
-        var rise = parseMins(sunriseTimeText);
-        var set_ = parseMins(sunsetTimeText);
+        var rise = SunPath.parseMins(sunriseTimeText);
+        var set_ = SunPath.parseMins(sunsetTimeText);
         if (rise >= 0 && set_ >= 0)
             return nowMins < rise || nowMins >= set_;
         // Fallback: the API-reported is_day flag, which is still the only
@@ -4464,7 +4356,7 @@ PlasmoidItem {
     // ══════════════════════════════════════════════════════════════════════
 
     // ── Debug mode (Settings → Misc → Debug) ─────────────────────────────────
-    // js/debug.js is a .pragma library, so it cannot read Plasmoid itself: this
+    // js/core/debug.js is a .pragma library, so it cannot read Plasmoid itself: this
     // pushes the setting into it, and prints the environment + the (secret-free)
     // configuration once whenever debug mode is on.
     readonly property var _debugConfigKeys: ["weatherProvider", "locationName", "latitude", "longitude", "altitude", "timezone", "countryCode", "autoDetectLocation", "forecastDays", "autoRefresh", "refreshIntervalMinutes", "openMeteoModel", "alertsProvider", "librewxrUrl", "fossAlertUrl", "aqiStandard", "unitsMode", "temperatureUnit", "widgetLayoutMode", "radarEnabled", "radarLayer", "radarKeepLoaded", "popupKeepLoaded", "keepOpen", "owApiKey", "waApiKey", "pwApiKey", "vcApiKey", "tioApiKey", "sgApiKey", "wbApiKey", "qwApiKey", "qwApiHost", "aemetApiKey"]

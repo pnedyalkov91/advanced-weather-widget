@@ -186,7 +186,7 @@ test('decodeLines refuses what is not a lines file', () => {
 });
 
 test('the widget file holds the coasts and borders of the whole Earth', () => {
-  const buf = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../../contents/ui/components/vendor/coast-borders.bin'));
+  const buf = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../../contents/ui/map/web/vendor/coast-borders.bin'));
   const fc = E.decodeLines(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length));
   const kinds = { coast: 0, border: 0 };
   let minLat = 90, maxLat = -90, out = 0;
@@ -499,7 +499,7 @@ test('nightLightsLook: small points far out, a little larger closer in, never pa
 
 test('the widget file holds the lights of the towns of the whole Earth', () => {
   const fs = require('node:fs'), zlib = require('node:zlib');
-  const buf = zlib.gunzipSync(fs.readFileSync(require('node:path').join(__dirname, '../../../contents/ui/components/vendor/night-lights.bin.gz')));
+  const buf = zlib.gunzipSync(fs.readFileSync(require('node:path').join(__dirname, '../../../contents/ui/map/web/vendor/night-lights.bin.gz')));
   const d = E.decodeNightLights(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length));
   assert.ok(d.count > 600000 && d.count < 1200000, 'cells: ' + d.count);
   const v = E.nightLightsVertices(d, 1);

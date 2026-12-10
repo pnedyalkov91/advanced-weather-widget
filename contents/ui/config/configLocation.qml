@@ -21,14 +21,15 @@ import QtQuick.Layouts
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
-import "../js/debug.js" as Dbg
-import "../js/bbcLocator.js" as BbcLocator
+import "../js/core/debug.js" as Dbg
+import "../js/core/appInfo.js" as AppInfo
+import "../js/core/bbcLocator.js" as BbcLocator
 
 KCM.SimpleKCM {
     id: root
 
     // Debug mode (Settings -> Misc -> Debug). This dialog runs in its own QML
-    // engine, so js/debug.js has to be told separately from the applet itself.
+    // engine, so js/core/debug.js has to be told separately from the applet itself.
     QtObject {
         Component.onCompleted: Dbg.setEnabled(Plasmoid.configuration.debugMode === true, "settings dialog")
     }
@@ -117,47 +118,6 @@ KCM.SimpleKCM {
     // to be written directly to Plasmoid.configuration.
     property bool _detectedLocationApplied: false
 
-    // Silently add an entry to saved locations if it isn't already there.
-    function _autoSaveIfNew(entry) {
-        if (!entry)
-            return;
-        var locs;
-        try {
-            locs = JSON.parse(root.cfg_savedLocations || "[]");
-            if (!Array.isArray(locs))
-                locs = [];
-        } catch (e) {
-            locs = [];
-        }
-        for (var i = 0; i < locs.length; i++) {
-            if (Math.abs(locs[i].lat - entry.lat) < 0.01 && Math.abs(locs[i].lon - entry.lon) < 0.01)
-                return; // already saved
-        }
-        // First location ever added - make it the default automatically
-        if (locs.length === 0)
-            entry.starred = true;
-        locs.push(entry);
-        root.cfg_savedLocations = JSON.stringify(locs);
-        Plasmoid.configuration.savedLocations = root.cfg_savedLocations;
-    }
-
-    // Returns true if any saved location already has starred: true
-    function _hasStarredLocation() {
-        var locs;
-        try {
-            locs = JSON.parse(cfg_savedLocations || "[]");
-            if (!Array.isArray(locs))
-                locs = [];
-        } catch (e) {
-            locs = [];
-        }
-        for (var i = 0; i < locs.length; i++) {
-            if (locs[i].starred)
-                return true;
-        }
-        return false;
-    }
-
     // Set by subpages when a brand-new location is selected and staged to cfg_*.
     // Returns to main view. Back button calls this; it does NOT save the location -
     // saving happens when the user clicks Apply (detected via Plasmoid.configuration change).
@@ -225,22 +185,6 @@ KCM.SimpleKCM {
     // Always show the confirmation dialog when auto-detecting via the
     // config UI so the user can review the detected place before it is saved.
     property bool _forceConfirmAutoDetect: false
-
-    function _moveLocation(fromIdx, toIdx) {
-        var locs;
-        try {
-            locs = JSON.parse(root.cfg_savedLocations || "[]");
-            if (!Array.isArray(locs))
-                locs = [];
-        } catch (e) {
-            locs = [];
-        }
-        if (fromIdx < 0 || fromIdx >= locs.length || toIdx < 0 || toIdx >= locs.length)
-            return;
-        var item = locs.splice(fromIdx, 1)[0];
-        locs.splice(toIdx, 0, item);
-        root.cfg_savedLocations = JSON.stringify(locs);
-    }
 
     // ── Saved-locations ListModel (drives the drag-and-drop ListView) ───
     // `cfg_savedLocations` (JSON string) remains the source of truth.
@@ -456,22 +400,7 @@ KCM.SimpleKCM {
         }
     }
 
-    function _immediateApplyAndOffer() {
-        _applyTimer.restart();
-    }
-
-    // Like _immediateApplyAndOffer but WITHOUT the immediate Plasmoid.configuration
-    // write - used by the map sub-page so changes are only committed when the
-    // user clicks the KCM Apply button.
-    function _offerSave() {
-        // No-op: locations are now saved automatically without a dialog.
-    }
-
     property string preferredLanguage: Qt.locale().name.split("_")[0]
-
-    function displayAltitudeUnit() {
-        return cfg_altitudeUnit === "ft" ? "feet" : "meters";
-    }
 
     // ── Provider location check state ───────────────────────────────────
     // 0 = idle, 1 = checking, 2 = ok, 3 = error
@@ -535,7 +464,7 @@ KCM.SimpleKCM {
             var _qwKey = (Plasmoid.configuration.qwApiKey || "").trim();
             req.setRequestHeader("X-QW-Api-Key", _qwKey);
         } else if (provider === "metno")
-            req.setRequestHeader("User-Agent", "AdvancedWeatherWidget/1.0 github.com/pnedyalkov91/advanced-weather-widget");
+            req.setRequestHeader("User-Agent", AppInfo.USER_AGENT);
         req.onreadystatechange = function () {
             if (req.readyState !== XMLHttpRequest.DONE)
                 return;
@@ -565,49 +494,6 @@ KCM.SimpleKCM {
         if (p === "qWeather")
             return "QWeather";
         return "Open-Meteo";
-    }
-
-    // Returns "(GMT +2)" / "(GMT -5:30)" for any IANA timezone identifier.
-    // We compute the UTC offset by formatting the same Date in the target timezone
-    // and in UTC using basic hour+minute parts - this works in Qt 6's V4+ICU
-    // without needing timeZoneName:"shortOffset" (ES2021, not guaranteed available).
-    function gmtOffsetLabel(tzId) {
-        if (!tzId || tzId.length === 0)
-            return "";
-        try {
-            var now = new Date();
-            // Helper: get total minutes-since-midnight for a given timezone
-            function totalMins(tz) {
-                var parts = new Intl.DateTimeFormat("en-US", {
-                    timeZone: tz,
-                    hour: "numeric",
-                    minute: "numeric",
-                    hour12: false
-                }).formatToParts(now);
-                var h = 0, m = 0;
-                for (var i = 0; i < parts.length; ++i) {
-                    if (parts[i].type === "hour")
-                        h = parseInt(parts[i].value, 10);
-                    if (parts[i].type === "minute")
-                        m = parseInt(parts[i].value, 10);
-                }
-                return h * 60 + m;
-            }
-            var diff = totalMins(tzId) - totalMins("UTC");
-            // Clamp across midnight boundaries (diff can be ±1439)
-            if (diff > 720)
-                diff -= 1440;
-            if (diff < -720)
-                diff += 1440;
-            var sign = diff >= 0 ? "+" : "-";
-            var abs = Math.abs(diff);
-            var h = Math.floor(abs / 60);
-            var m = abs % 60;
-            var label = m === 0 ? "GMT " + sign + h : "GMT " + sign + h + ":" + (m < 10 ? "0" + m : String(m));
-            return "(" + label + ")";
-        } catch (e) {
-            return "";
-        }
     }
 
     // Some OSM names mix Cyrillic with look-alike Latin letters - Photon returns the
@@ -672,9 +558,6 @@ KCM.SimpleKCM {
         if (cfg_weatherProvider === "bbc")
             return "BBC Weather";
         return "Open-Meteo";
-    }
-    function currentLocationDisplayName() {
-        return cfg_locationName && cfg_locationName.length > 0 ? cfg_locationName : i18n("None Selected");
     }
     function openSearchPage() {
         searchPageLoader.active = true;
@@ -997,7 +880,7 @@ KCM.SimpleKCM {
     Loader {
         id: posSourceLoader
         active: root._positioningAvailable
-        source: Qt.resolvedUrl("../components/ConfigLocationPositionSources.qml")
+        source: Qt.resolvedUrl("ConfigLocationPositionSources.qml")
         onLoaded: {
             // Tier 1 - GeoClue2
             item.geoclue2PositionAcquired.connect(function (lat, lon, alt) {

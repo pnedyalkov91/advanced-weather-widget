@@ -48,7 +48,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 // NOTE: adjust this path if ExpandedGauge.qml does not live next to ui/js/
-import "../js/gaugeAnim.js" as GA
+import "../js/gauges/gaugeAnim.js" as GA
 
 Item {
     id: gauge

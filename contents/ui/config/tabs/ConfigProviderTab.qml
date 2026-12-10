@@ -81,7 +81,7 @@ GridLayout {
         } else {
             // Restore whatever provider was manually selected before Adaptive
             // was turned on, instead of always resetting to Open-Meteo.
-            var restore = providerTab.configRoot.cfg_lastManualProvider;
+            var restore = providerTab.configRoot.lastManualProvider;
             if (!restore || restore === "adaptive")
                 restore = "openMeteo";
             providerTab.configRoot.cfg_weatherProvider = restore;
@@ -141,7 +141,7 @@ GridLayout {
         // While Adaptive is on, cfg_weatherProvider is "adaptive" itself (not
         // one of this combo's own values), so show the last manually-chosen
         // provider instead - the one Adaptive off will restore.
-        currentIndex: providerTab.configRoot.providerIndexFor(providerTab.configRoot.isAdaptive ? (providerTab.configRoot.cfg_lastManualProvider || "openMeteo") : providerTab.configRoot.cfg_weatherProvider)
+        currentIndex: providerTab.configRoot.providerIndexFor(providerTab.configRoot.isAdaptive ? (providerTab.configRoot.lastManualProvider || "openMeteo") : providerTab.configRoot.cfg_weatherProvider)
         onActivated: {
             providerTab.configRoot.cfg_weatherProvider = providerTab.configRoot.providerModel[currentIndex].value;
             providerTab.configRoot.apiTestState = 0;

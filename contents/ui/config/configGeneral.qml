@@ -25,15 +25,16 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.components as PlasmaComponents
 import "tabs"
-import "../js/debug.js" as Dbg
-import "../js/bbcLocator.js" as BbcLocator
+import "../js/core/debug.js" as Dbg
+import "../js/core/appInfo.js" as AppInfo
+import "../js/core/bbcLocator.js" as BbcLocator
 
 KCM.AbstractKCM {
     id: root
     Kirigami.ColumnView.fillWidth: true
 
     // Debug mode (Settings -> Misc -> Debug). This dialog runs in its own QML
-    // engine, so js/debug.js has to be told separately from the applet itself.
+    // engine, so js/core/debug.js has to be told separately from the applet itself.
     QtObject {
         Component.onCompleted: Dbg.setEnabled(Plasmoid.configuration.debugMode === true, "settings dialog")
     }
@@ -42,7 +43,7 @@ KCM.AbstractKCM {
     property string cfg_weatherProvider: "adaptive"
     // Last explicitly-chosen (non-adaptive) provider - restored when Adaptive
     // is turned back off. Kept in sync by onCfg_weatherProviderChanged below.
-    property string cfg_lastManualProvider: ""
+    property string lastManualProvider: ""
     property string cfg_owApiKey: ""
     property string cfg_waApiKey: ""
     property string cfg_pwApiKey: ""
@@ -84,11 +85,6 @@ KCM.AbstractKCM {
     property bool cfg_autoRefresh: true
     property int cfg_refreshIntervalMinutes: 15
 
-    // ── Legacy props - keep bound so KCM doesn't lose them ────────────────
-    property bool cfg_showScrollbox: true
-    property int cfg_scrollboxLines: 2
-    property string cfg_scrollboxItems: "Humidity;Wind;Pressure;Dew Point;Visibility"
-    property bool cfg_animateTransitions: true
 
     // ── Derived state ─────────────────────────────────────────────────────
     readonly property bool isAdaptive: cfg_weatherProvider === "adaptive"
@@ -131,7 +127,7 @@ KCM.AbstractKCM {
 
     onCfg_weatherProviderChanged: {
         if (cfg_weatherProvider !== "adaptive")
-            cfg_lastManualProvider = cfg_weatherProvider;
+            lastManualProvider = cfg_weatherProvider;
         // AEMET needs your exact configured location (Spain-only, resolved
         // to a municipio) - IP-based auto-detect is too imprecise for that,
         // so turn it off the moment AEMET is chosen. Does not turn back on
@@ -152,8 +148,6 @@ KCM.AbstractKCM {
     // session starts), so toggling this has no live effect on the current
     // session - the InlineMessage below makes that explicit to the user.
     readonly property string _radarGpuScriptPath: "~/.config/plasma-workspace/env/advanced-weather-widget-radar-gpu-workaround.sh"
-    // TODO: point this at the real tracker issue for the hybrid-GPU crash before shipping.
-    readonly property string _radarGpuIssueUrl: "https://github.com/OWNER/REPO/issues/ISSUE_NUMBER"
 
     // 0 = idle, 1 = checking, 2 = active this session, 3 = saved but needs a
     // logout, 4 = script missing/mismatched despite being enabled, 5 = just
@@ -445,7 +439,7 @@ KCM.AbstractKCM {
         }
         req.open("GET", url);
         if (provider === "metno")
-            req.setRequestHeader("User-Agent", "AdvancedWeatherWidget/1.0 github.com/pnedyalkov91/advanced-weather-widget");
+            req.setRequestHeader("User-Agent", AppInfo.USER_AGENT);
         if (provider === "stormGlass")
             req.setRequestHeader("Authorization", (cfg_sgApiKey || "").trim());
         if (provider === "qWeather")

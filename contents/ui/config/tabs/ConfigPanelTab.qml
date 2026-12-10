@@ -1256,23 +1256,6 @@ GridLayout {
         Layout.topMargin: Kirigami.Units.largeSpacing
         visible: panelTab._panelInfoMode !== "simple"
     }
-    // ── Simple mode font style dialog ─────────────────────────────────────────
-    Platform.FontDialog {
-        id: simpleFontDialog
-        title: i18n("Choose Simple Mode Font")
-        modality: Qt.WindowModal
-        property font fontChosen: Qt.font({
-            family: panelTab.configRoot.cfg_simpleFontFamily || Kirigami.Theme.defaultFont.family,
-            pointSize: panelTab.configRoot.cfg_simpleFontSizeManual > 0 ? panelTab.configRoot.cfg_simpleFontSizeManual : 14,
-            bold: panelTab.configRoot.cfg_simpleFontBold
-        })
-        onAccepted: {
-            fontChosen = font;
-            panelTab.configRoot.cfg_simpleFontFamily = fontChosen.family;
-            panelTab.configRoot.cfg_simpleFontBold = fontChosen.bold;
-        }
-    }
-
     // ── Simple mode temperature color dialog ──────────────────────────────────
     Platform.ColorDialog {
         id: simpleTempColorDialog

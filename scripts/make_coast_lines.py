@@ -8,7 +8,7 @@
 #
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-"""Make contents/ui/components/vendor/coast-borders.bin, the coasts and the
+"""Make contents/ui/map/web/vendor/coast-borders.bin, the coasts and the
 land borders the radar map draws over its color layers (temperature...).
 
 Input: Natural Earth 1:10m GeoJSON (public domain),

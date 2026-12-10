@@ -8,7 +8,7 @@
 #
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-"""Make contents/ui/components/vendor/night-lights.bin.gz, the lights of
+"""Make contents/ui/map/web/vendor/night-lights.bin.gz, the lights of
 the towns the radar map lights on the night side.
 
 Input: NASA Earth Observatory, Black Marble 2016, grey, 3 km

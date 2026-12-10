@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-"""Make contents/ui/components/vendor/webcams.json.gz, the webcams the radar
+"""Make contents/ui/map/web/vendor/webcams.json.gz, the webcams the radar
 map shows when its webcam button is on (see glue-webcams.js).
 
 Sources, each kept to the box given (Europe by default):
@@ -122,7 +122,7 @@ SLOVENIA, HUNGARY, VISION_ENV, ROUNDSHOT, WHATSUPCAMS = 13, 14, 15, 16, 17
 BRITISH_COLUMBIA, CALIFORNIA, HONG_KONG_TD = 18, 19, 20
 SOURCES = 21
 # The sources whose terms let the widget show their cameras (see
-# contents/ui/components/vendor/README.md). The others go only into a list
+# contents/ui/map/web/vendor/README.md). The others go only into a list
 # made for oneself (--all-sources), added in the widget's settings.
 OPEN_SOURCES = {OSM, FINTRAFFIC, SPAIN, LONDON, SLOVENIA, BRITISH_COLUMBIA, CALIFORNIA, HONG_KONG_TD}
 # Picture servers of the platforms left out: an OpenStreetMap camera served

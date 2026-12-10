@@ -24,14 +24,14 @@ import org.kde.plasma.plasmoid
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 import org.kde.iconthemes as KIconThemes
-import "../js/debug.js" as Dbg
+import "../js/core/debug.js" as Dbg
 
 KCM.AbstractKCM {
     id: root
     Kirigami.ColumnView.fillWidth: true
 
     // Debug mode (Settings -> Misc -> Debug). This dialog runs in its own QML
-    // engine, so js/debug.js has to be told separately from the applet itself.
+    // engine, so js/core/debug.js has to be told separately from the applet itself.
     QtObject {
         Component.onCompleted: Dbg.setEnabled(Plasmoid.configuration.debugMode === true, "settings dialog")
     }
@@ -1537,7 +1537,6 @@ KCM.AbstractKCM {
     property int cfg_panelMultilineIconSize: 0      // 0 = auto; >0 = manual px
     property int cfg_panelIconSize: 22
     property int cfg_panelFontSize: 0
-    property bool cfg_singlePanelRow: true
     property string cfg_panelItemOrder: "location;temperature;humidity"
     property string cfg_panelItemIcons: "location=1;condition=1;temperature=1;suntimes=1;wind=1;feelslike=1;humidity=1;pressure=1;moonphase=1;preciprate=1;uvindex=1;airquality=1;pollen=1;alerts=1;snowcover=1"
     property string cfg_panelSeparator: "\u2022"
@@ -1546,15 +1545,6 @@ KCM.AbstractKCM {
     property int cfg_panelItemSpacing: 5
     property bool cfg_panelFillWidth: false
     property int cfg_panelWidth: 0      // 0 = auto; >0 = manual width (per-chip for single, text-col for multiline)
-    property bool cfg_panelShowTemperature: true
-    property bool cfg_panelShowWeatherIcon: false
-    property bool cfg_panelShowSunTimes: false
-    property bool cfg_panelShowWind: false
-    property bool cfg_panelShowFeelsLike: false
-    property bool cfg_panelShowHumidity: true
-    property bool cfg_panelShowPressure: false
-    property bool cfg_panelShowCondition: false
-    property bool cfg_panelShowLocation: true
 
     // Simple mode sub‑options
     property int cfg_panelSimpleLayoutType: 0
@@ -1580,10 +1570,8 @@ KCM.AbstractKCM {
     property double cfg_trayCompressedBadgeOpacity: 0.85
 
     // ── Widget config aliases ─────────────────────────────────────────────
-    property string cfg_tooltipStyle: "verbose"
     property string cfg_forecastLayout: "rows"
     property int cfg_forecastDays: 5
-    property string cfg_forecastIconTheme: "symbolic"
     property bool cfg_forecastShowSunEvents: true
     property bool cfg_forecastShowToday: true
     property string cfg_forecastHourlyLayout: "cards"
@@ -1614,7 +1602,6 @@ KCM.AbstractKCM {
     property bool cfg_forecastHourlyShowPrecipSum: false
     property bool cfg_forecastHourlyShowVisibility: false
     property bool cfg_roundValues: true
-    property bool cfg_showScrollbox: true
     property bool cfg_showUpdateText: true
     // Issue #7: widgetDetailsOrder replaces individual booleans
     property string cfg_widgetDetailsOrder: "feelslike;humidity;pressure;wind;dewpoint;visibility;moonphase;suntimes"
@@ -1666,19 +1653,10 @@ KCM.AbstractKCM {
     // Order of ALL tab ids in the tab bar (drag-and-drop list in Widget > General).
     // Only the order matters here; which tabs are shown is cfg_widgetVisibleTabs.
     property string cfg_widgetTabOrder: "details;forecast;radar;history"
-    property int cfg_widgetWidth: 0       // 0 = default 540 px
-    property int cfg_widgetHeight: 0       // 0 = default 500 px
     property string cfg_widgetMinWidthMode: "auto"   // "auto" = 750, "manual" = user-set
     property int cfg_widgetMinWidth: 750
     property string cfg_widgetMinHeightMode: "auto"
     property int cfg_widgetMinHeight: 750
-    property bool cfg_widgetShowFeelsLike: true
-    property bool cfg_widgetShowHumidity: true
-    property bool cfg_widgetShowPressure: true
-    property bool cfg_widgetShowWind: true
-    property bool cfg_widgetShowSunrise: true
-    property bool cfg_widgetShowDewPoint: true
-    property bool cfg_widgetShowVisibility: true
 
     // ✦ NEW: Cards height properties ✦
     property bool cfg_widgetCardsHeightAuto: true
@@ -1711,13 +1689,6 @@ KCM.AbstractKCM {
     // ── Calendar first day of week (-1 = region default) ─────────────────
     property int cfg_calendarFirstDayOfWeek: -1
 
-    // ── Item date/time formats ────────────────────────────────────────────
-    property string cfg_panelDateTimeFormat: "locale-short"
-    property string cfg_panelTimeFormat: "locale"
-    property string cfg_detailsDateTimeFormat: "locale-long"
-    property string cfg_detailsTimeFormat: "locale"
-    property string cfg_tooltipDateTimeFormat: "locale-long"
-    property string cfg_tooltipTimeFormat: "locale"
 
     // ── Dual temperature display ──────────────────────────────────────────
     property bool cfg_dualTempEnabled: false
@@ -2349,14 +2320,6 @@ KCM.AbstractKCM {
         }
         cfg_panelItemOrder = ids.join(";");
         cfg_panelItemIcons = serializePanelItemIcons(iconMap);
-        cfg_panelShowCondition = ids.indexOf("condition") >= 0;
-        cfg_panelShowTemperature = ids.indexOf("temperature") >= 0;
-        cfg_panelShowSunTimes = ids.indexOf("suntimes") >= 0;
-        cfg_panelShowWind = ids.indexOf("wind") >= 0;
-        cfg_panelShowFeelsLike = ids.indexOf("feelslike") >= 0;
-        cfg_panelShowHumidity = ids.indexOf("humidity") >= 0;
-        cfg_panelShowPressure = ids.indexOf("pressure") >= 0;
-        cfg_panelShowLocation = ids.indexOf("location") >= 0;
     }
 
     // ─────────────────────────────────────────────────────────────────────
@@ -2459,14 +2422,6 @@ KCM.AbstractKCM {
         }
         cfg_widgetDetailsOrder = ids.join(";");
         cfg_widgetDetailsItemIcons = serializeDetailsItemIcons(iconMap);
-        // Sync legacy booleans
-        cfg_widgetShowFeelsLike = ids.indexOf("feelslike") >= 0;
-        cfg_widgetShowHumidity = ids.indexOf("humidity") >= 0;
-        cfg_widgetShowPressure = ids.indexOf("pressure") >= 0;
-        cfg_widgetShowWind = ids.indexOf("wind") >= 0;
-        cfg_widgetShowDewPoint = ids.indexOf("dewpoint") >= 0;
-        cfg_widgetShowVisibility = ids.indexOf("visibility") >= 0;
-        cfg_widgetShowSunrise = ids.indexOf("suntimes") >= 0;
     }
     function firstDetailsDisabledIndex() {
         for (var i = 0; i < detailsWorkingModel.count; ++i)

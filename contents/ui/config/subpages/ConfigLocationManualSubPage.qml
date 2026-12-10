@@ -26,8 +26,9 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
-import "../../js/debug.js" as Dbg
-import "../../js/bbcLocator.js" as BbcLocator
+import "../../js/core/debug.js" as Dbg
+import "../../js/core/appInfo.js" as AppInfo
+import "../../js/core/bbcLocator.js" as BbcLocator
 
 Item {
     id: manualSubPageRoot
@@ -318,7 +319,7 @@ Item {
             var req = Dbg.xhr("Config/Location", "runTest");
             req.open("GET", info.url);
             if (p === "metno")
-                req.setRequestHeader("User-Agent", "AdvancedWeatherWidget/1.0 github.com/pnedyalkov91/advanced-weather-widget");
+                req.setRequestHeader("User-Agent", AppInfo.USER_AGENT);
             if (info.qwApiKey)
                 req.setRequestHeader("X-QW-Api-Key", info.qwApiKey);
             else if (info.useAuthHeader)

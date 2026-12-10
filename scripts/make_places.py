@@ -8,7 +8,7 @@
 #
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-"""Make contents/ui/components/vendor/places.json.gz, the cities the radar
+"""Make contents/ui/map/web/vendor/places.json.gz, the cities the radar
 map names over its color layers (see "City names" in glue-adapter-maplibre.js).
 
 Input: Natural Earth 1:10m populated places GeoJSON (public domain),

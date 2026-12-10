@@ -27,9 +27,9 @@ import org.kde.kirigami as Kirigami
 import QtQuick.Dialogs as QtDialogs
 import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.plasmoid
-import "../../js/configUtils.js" as ConfigUtils
-import "../../js/weather.js" as W
-import "../../components/vendor/webcams-sources.js" as CamSources
+import "../../js/core/configUtils.js" as ConfigUtils
+import "../../js/core/weather.js" as W
+import "../../map/web/vendor/webcams-sources.js" as CamSources
 
 GridLayout {
     id: radarTab

@@ -1,17 +1,13 @@
 'use strict';
-// Unit tests for contents/ui/providers/mapProviders.js, a QML ".pragma
-// library" file: loaded here without its pragma line.
+// Unit tests for contents/ui/map/mapProviders.js, a QML ".pragma
+// library" file: loaded here by loadQmlJs.js (no pragma line).
 // Run: node --test scripts/tests/*.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
+const { loadQmlJs } = require('./loadQmlJs.js');
 
-const src = fs.readFileSync(path.join(__dirname, '../../contents/ui/providers/mapProviders.js'), 'utf8')
-  .replace(/^\.pragma library$/m, '');
-const P = {};
-vm.runInNewContext(src, P);
+const P = loadQmlJs(path.join(__dirname, '../../contents/ui/map/mapProviders.js'));
 
 test('every background offered has its definition, and the other way round', () => {
   const offered = Array.from(P.MAP_BACKGROUND_ORDER).filter((id) => id !== P.AUTO_MAP_BACKGROUND);

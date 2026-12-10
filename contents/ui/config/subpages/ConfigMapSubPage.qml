@@ -23,7 +23,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
-import "../../js/debug.js" as Dbg
+import "../../js/core/debug.js" as Dbg
 
 ColumnLayout {
     id: mapSubPageRoot
@@ -443,7 +443,7 @@ ColumnLayout {
         Loader {
             id: mapLoader
             anchors.fill: parent
-            source: Qt.resolvedUrl("../../components/LocationMapPickerView.qml")
+            source: Qt.resolvedUrl("../../map/LocationMapPickerView.qml")
             onLoaded: {
                 var lat = configRoot.cfg_latitude;
                 var lon = configRoot.cfg_longitude;
