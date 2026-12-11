@@ -28,6 +28,9 @@ Sources, each kept to the box given (Europe by default):
 - Road cameras of open data outside Europe: DriveBC (British Columbia,
   the BC HighwayCams list of DataBC), Caltrans (California, its CWWP2
   data) and the Transport Department of Hong Kong (DATA.GOV.HK).
+- More European open data, regions and cities: CITA (Luxembourg), the
+  canton of Geneva, Open Data Euskadi (Basque Country), MeteoGalicia
+  (Galicia), Calle 30 (Madrid), Malaga, Vigo and Grand Lyon.
 - WhatsUpCams: its camera pages, from its sitemaps; a page gives the
   camera's place (its map link) and its latest snapshot.
 - Windy.com: its map tiles give each camera's place, its camera details the
@@ -43,7 +46,7 @@ links are left out: the map could only open them in the browser.
 
 Output, gzipped JSON:
   { "v": 1, "date": "YYYY-MM-DD",
-    "c": [[lon, lat, "name", "url", kind, elevation, "page", source, direction, continent], ...] }
+    "c": [[lon, lat, "name", "url", kind, elevation, "page", source, direction, continent, country, video], ...] }
 lon and lat rounded to 1e-4 degree, kind 0 for a picture, 1 for an MJPEG
 stream, elevation in metres or null, page the camera's web page or null,
 kind 2 for a page the map reads for its latest picture (Skaping),
@@ -54,6 +57,8 @@ source 0 for OpenStreetMap, 1 for foto-webcam.eu, 2 for Panomax, 3 for Skaping,
 eismoinfo.lt, 12 for Windy.com, 13 for promet.si, 14 for utinform.hu,
 15 for Vision-Environnement, 16 for Roundshot, 17 for WhatsUpCams,
 18 for DriveBC, 19 for Caltrans, 20 for the Transport Department of Hong Kong,
+21 for CITA, 22 for Geneva, 23 for Open Data Euskadi, 24 for MeteoGalicia,
+25 for Calle 30, 26 for Malaga, 27 for Vigo, 28 for Grand Lyon,
 direction where the camera looks, in degrees clockwise from north, or null
 (given by OpenStreetMap's camera:direction, foto-webcam.eu, Vegagerdin's
 descriptions, DriveBC and Windy's names).
@@ -116,15 +121,27 @@ DRIVEBC = ("https://catalogue.data.gov.bc.ca/dataset/6b39a910-6c77-476f-ac96-7b4
            "a9d52d85-8402-4ce7-b2ac-a2779837c48a/download/webcams.csv")
 CALTRANS = "https://cwwp2.dot.ca.gov/data/d%d/cctv/cctvStatusD%02d.json"
 HONG_KONG = "https://static.data.gov.hk/td/traffic-snapshot-images/code/Traffic_Camera_Locations_En.xml"
+CITA = "https://www.cita.lu/kml/cameras.kml"
+CITA_IMAGE = "https://www.cita.lu/info_trafic/cameras/images/cccam_%s.jpg"
+GENEVA = ("https://vector.sitg.ge.ch/arcgis/rest/services/INFOMOB_CAMERA/MapServer/0/query"
+          "?where=1%3D1&outFields=*&outSR=4326&f=json")
+EUSKADI = "https://api.euskadi.eus/traffic/v1.0/cameras?_page=%d"
+METEOGALICIA = "https://servizos.meteogalicia.gal/mgrss/observacion/jsonCamaras.action"
+CALLE30 = "https://mc30.es/xml-data/camaras.xml"
+MALAGA = "https://datosabiertos.malaga.eu/recursos/transporte/trafico/da_camarasTrafico-4326.geojson"
+VIGO = "https://datos.vigo.org/data/trafico/camaras-trafico.json"
+GRAND_LYON = "https://www.data.gouv.fr/api/1/datasets/r/cdef209f-9029-4737-b33c-2c9ae9d6c129"
 OSM, FOTO, PANO, SKAPING, METER = 0, 1, 2, 3, 4
 FINTRAFFIC, ICELAND, SPAIN, LONDON, LITHUANIA, WINDY = 7, 8, 9, 10, 11, 12
 SLOVENIA, HUNGARY, VISION_ENV, ROUNDSHOT, WHATSUPCAMS = 13, 14, 15, 16, 17
 BRITISH_COLUMBIA, CALIFORNIA, HONG_KONG_TD = 18, 19, 20
-SOURCES = 21
+LUXEMBOURG, GENEVA_SITG, BASQUE, GALICIA, MADRID_M30, MALAGA_CITY, VIGO_CITY, LYON = 21, 22, 23, 24, 25, 26, 27, 28
+SOURCES = 29
 # The sources whose terms let the widget show their cameras (see
 # contents/ui/map/web/vendor/README.md). The others go only into a list
 # made for oneself (--all-sources), added in the widget's settings.
-OPEN_SOURCES = {OSM, FINTRAFFIC, SPAIN, LONDON, SLOVENIA, BRITISH_COLUMBIA, CALIFORNIA, HONG_KONG_TD}
+OPEN_SOURCES = {OSM, FINTRAFFIC, SPAIN, LONDON, SLOVENIA, BRITISH_COLUMBIA, CALIFORNIA, HONG_KONG_TD,
+                LUXEMBOURG, GENEVA_SITG, BASQUE, GALICIA, MADRID_M30, MALAGA_CITY, VIGO_CITY, LYON}
 # Picture servers of the platforms left out: an OpenStreetMap camera served
 # by one of them is left out too.
 CLOSED_HOST_RE = re.compile(r"(^|\.)(foto-webcam\.eu|megacam\.at|panomax\.com|skaping\.com|meter\.ac|airport-bg\.com"
@@ -414,8 +431,10 @@ def tfl_cams(data, bbox):
         url = props.get("imageUrl") or ""
         if props.get("available") != "true" or not url.startswith("https://") or not in_box(bbox, c.get("lat"), c.get("lon")):
             continue
+        video = props.get("videoUrl") or ""
         yield {"lon": c["lon"], "lat": c["lat"], "name": (c.get("commonName") or "").strip()[:80], "url": url,
-               "kind": 0, "ele": None, "page": None, "src": LONDON}
+               "kind": 0, "ele": None, "page": None, "src": LONDON,
+               "video": video if video.startswith("https://") else None}
 
 
 def drivebc_cams(text, bbox):
@@ -457,12 +476,14 @@ def caltrans_cams(districts, bbox):
             url = ((c.get("imageData") or {}).get("static") or {}).get("currentImageURL") or ""
             if not url.startswith("https://") or not in_box(bbox, lat, lon):
                 continue
+            video = (c.get("imageData") or {}).get("streamingVideoURL") or ""
             try:
                 ele = round(float(loc.get("elevation") or ""))
             except ValueError:
                 ele = None
             yield {"lon": lon, "lat": lat, "name": (loc.get("locationName") or "").strip()[:80], "url": url,
-                   "kind": 0, "ele": ele, "page": None, "src": CALIFORNIA}
+                   "kind": 0, "ele": ele, "page": None, "src": CALIFORNIA,
+                   "video": video if video.startswith("https://") else None}
 
 
 def caltrans_fetch():
@@ -491,6 +512,135 @@ def hong_kong_cams(text, bbox):
         name = re.sub(r"\s*\[[A-Z0-9]+\]$", "", (img.findtext("description") or "").strip())
         yield {"lon": lon, "lat": lat, "name": name[:80], "url": url, "kind": 0, "ele": None, "page": None,
                "src": HONG_KONG_TD}
+
+
+def placed(src, bbox, lat, lon, name, url, ele=None, direction=None):
+    """A picture camera of a source, or None when its place or its address
+    is missing or out of the box."""
+    try:
+        lat, lon = float(lat), float(lon)
+    except (TypeError, ValueError):
+        return None
+    if not in_box(bbox, lat, lon) or not re.match(r"https?://", url or ""):
+        return None
+    return {"lon": lon, "lat": lat, "name": (name or "").strip()[:80], "url": url, "kind": 0, "ele": ele,
+            "page": None, "src": src, "dir": direction}
+
+
+def cita_cams(kml, bbox):
+    """Luxembourg's motorway cameras (CITA, CC0)."""
+    for mark in re.findall(r"<Placemark\b.*?</Placemark>", kml, re.S):
+        num = re.search(r"/webcam/map/(\d+)", mark)
+        place = re.search(r"<coordinates>\s*(-?[\d.]+),(-?[\d.]+)", mark)
+        name = re.search(r"<name>([^<]+)<", mark)
+        if num and place:
+            yield placed(LUXEMBOURG, bbox, place.group(2), place.group(1),
+                         htmllib.unescape(name.group(1)) if name else "", CITA_IMAGE % num.group(1))
+
+
+def geneva_cams(data, bbox):
+    """The motorway cameras of the canton of Geneva (SITG)."""
+    for f in data.get("features") or []:
+        at, geo = f.get("attributes") or {}, f.get("geometry") or {}
+        yield placed(GENEVA_SITG, bbox, geo.get("y"), geo.get("x"), at.get("NOM"), at.get("IMAGE_ALLER"))
+
+
+def utm30_to_wgs84(x, y):
+    """UTM zone 30 north on GRS80 (EPSG:25830) to latitude and longitude."""
+    a, f, k0, lon0, e0 = 6378137.0, 1 / 298.257222101, 0.9996, math.radians(-3.0), 500000.0
+    e2 = f * (2 - f)
+    ep2 = e2 / (1 - e2)
+    mu = y / k0 / (a * (1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256))
+    e1 = (1 - math.sqrt(1 - e2)) / (1 + math.sqrt(1 - e2))
+    p = (mu + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * math.sin(2 * mu) + (21 * e1 ** 2 / 16 - 55 * e1 ** 4 / 32) * math.sin(4 * mu)
+         + (151 * e1 ** 3 / 96) * math.sin(6 * mu))
+    c, t = ep2 * math.cos(p) ** 2, math.tan(p) ** 2
+    n = a / math.sqrt(1 - e2 * math.sin(p) ** 2)
+    r = a * (1 - e2) / (1 - e2 * math.sin(p) ** 2) ** 1.5
+    d = (x - e0) / (n * k0)
+    lat = p - (n * math.tan(p) / r) * (d ** 2 / 2 - (5 + 3 * t + 10 * c - 4 * c ** 2 - 9 * ep2) * d ** 4 / 24)
+    lon = lon0 + (d - (1 + 2 * t + c) * d ** 3 / 6) / math.cos(p)
+    return math.degrees(lat), math.degrees(lon)
+
+
+def euskadi_fetch():
+    """Every page of Open Data Euskadi's traffic cameras."""
+    out, page, pages = [], 1, 1
+    while page <= pages:
+        data = get_json(EUSKADI % page)
+        out += data.get("cameras") or []
+        pages = data.get("totalPages") or 1
+        page += 1
+    return out
+
+
+def euskadi_cams(cams, bbox):
+    """The Basque Country's traffic cameras: some places are in degrees,
+    the others in UTM."""
+    for c in cams:
+        try:
+            lat, lon = float(c["latitude"]), float(c["longitude"])
+        except (KeyError, ValueError):
+            continue
+        if lat > 90:
+            lat, lon = utm30_to_wgs84(lon, lat)
+        name = c.get("cameraName") or c.get("road") or ""
+        yield placed(BASQUE, bbox, lat, lon, name, c.get("urlImage"))
+
+
+def meteogalicia_cams(data, bbox):
+    """MeteoGalicia's weather cameras."""
+    for c in data.get("listaCamaras") or []:
+        yield placed(GALICIA, bbox, c.get("lat"), c.get("lon"), c.get("nomeCamara"), c.get("imaxeCamara"))
+
+
+def calle30_cams(xml, bbox):
+    """The cameras of Madrid's M-30 ring road (Calle 30)."""
+    import xml.etree.ElementTree as ET
+    for c in ET.fromstring(xml.lstrip("\ufeff").encode()).iter("Camara"):
+        url = (c.findtext("URL") or "").strip()
+        if "/M30-PK" in url:
+            continue  # out of service: the same "no picture" notice for all
+        yield placed(MADRID_M30, bbox, c.findtext("Posicion/Latitud"), c.findtext("Posicion/Longitud"),
+                     "M-30 " + (c.findtext("Nombre") or ""), "http://" + url if url else "")
+
+
+def malaga_cams(data, bbox):
+    """Malaga's traffic cameras."""
+    for f in data.get("features") or []:
+        at, at_place = f.get("properties") or {}, (f.get("geometry") or {}).get("coordinates") or [None, None]
+        yield placed(MALAGA_CITY, bbox, at_place[1], at_place[0], at.get("NOMBRE"), at.get("URLIMAGEN"))
+
+
+def vigo_cams(data, bbox):
+    """Vigo's traffic cameras."""
+    for c in data:
+        yield placed(VIGO_CITY, bbox, c.get("lat"), c.get("lon"), c.get("nombre"), c.get("url"))
+
+
+def lyon_cams(text, bbox):
+    """The road cameras of Grand Lyon (CRITER)."""
+    import csv
+    import io
+    for row in csv.DictReader(io.StringIO(text.lstrip("\ufeff"))):
+        place = re.search(r"POINT \((-?[\d.]+) (-?[\d.]+)\)", row.get("the_geom") or "")
+        if place:
+            yield placed(LYON, bbox, place.group(2), place.group(1), row.get("libellelong") or row.get("nom"), row.get("url"))
+
+
+def without_osm_doubles(osm, sites, metres=100):
+    """The OpenStreetMap cameras, without those a site lists too: the same
+    picture, or one closer than metres on the open data's side."""
+    urls = {url_key(c["url"]) for c in sites}
+    grid = {}
+    for c in sites:
+        grid.setdefault((int(math.floor(c["lat"] * 100)), int(math.floor(c["lon"] * 100))), []).append((c["lat"], c["lon"]))
+    return [c for c in osm if url_key(c["url"]) not in urls and not near_any(c, grid, metres)]
+
+
+def url_key(url):
+    """An address without what differs from one copy to another."""
+    return re.sub(r"^https?://(www\.)?", "", url.strip()).rstrip("?&#/").lower()
 
 
 # The continent of a place, for the settings' groups of sources. Coarse on
@@ -986,11 +1136,19 @@ def main():
                              ("utinform.hu", lambda: utinform_cams(get_json(UTINFORM), bbox)),
                              ("DriveBC", lambda: drivebc_cams(get_text(DRIVEBC, 60)[1], bbox)),
                              ("Caltrans", lambda: caltrans_cams(caltrans_fetch(), bbox)),
-                             ("Hong Kong", lambda: hong_kong_cams(get_text(HONG_KONG, 60)[1], bbox))):
+                             ("Hong Kong", lambda: hong_kong_cams(get_text(HONG_KONG, 60)[1], bbox)),
+                             ("CITA", lambda: cita_cams(get_text(CITA, 60)[1], bbox)),
+                             ("Geneva", lambda: geneva_cams(get_json(GENEVA), bbox)),
+                             ("Open Data Euskadi", lambda: euskadi_cams(euskadi_fetch(), bbox)),
+                             ("MeteoGalicia", lambda: meteogalicia_cams(get_json(METEOGALICIA), bbox)),
+                             ("Calle 30", lambda: calle30_cams(get_text(CALLE30, 60)[1], bbox)),
+                             ("Malaga", lambda: malaga_cams(get_json(MALAGA), bbox)),
+                             ("Vigo", lambda: vigo_cams(get_json(VIGO), bbox)),
+                             ("Grand Lyon", lambda: lyon_cams(get_text(GRAND_LYON, 60)[1], bbox))):
             if not args.all_sources and label in ("Vegagerdin", "eismoinfo.lt", "utinform.hu"):
                 continue
             try:
-                road = list(fetch())
+                road = [c for c in fetch() if c]
             except Exception as err:
                 print("%s left out: %s" % (label, err), file=sys.stderr)
                 continue
@@ -1012,10 +1170,10 @@ def main():
     unique = {}
     for c in sites:
         # A partner camera of foto-webcam.eu has its picture on its own site.
-        unique.setdefault(site_key(c["url"]) or ("url", c["url"]), c)
+        unique.setdefault(site_key(c["url"]) or ("url", url_key(c["url"])), c)
     sites = list(unique.values())
     known = set(unique)
-    cams = sites + [c for c in cams if site_key(c["url"]) not in known]
+    cams = sites + without_osm_doubles([c for c in cams if site_key(c["url"]) not in known], sites)
 
     with concurrent.futures.ThreadPoolExecutor(args.workers) as pool:
         ok = list(pool.map(lambda c: alive(c, args.max_age), cams))
@@ -1040,7 +1198,8 @@ def main():
     kept.sort(key=lambda c: (round(c["lat"], 4), round(c["lon"], 4)))
     out = {"v": 1, "date": datetime.date.today().isoformat(),
            "c": [[round(c["lon"], 4), round(c["lat"], 4), c["name"], c["url"], c["kind"], c["ele"], c["page"], c["src"],
-                  c.get("dir"), continent(c["lat"], c["lon"])] for c in kept]}
+                  c.get("dir"), continent(c["lat"], c["lon"])]
+                + ([None, c["video"]] if c.get("video") else []) for c in kept]}
     with gzip.open(args.out, "wt", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
     write_counts(out["c"], os.path.join(os.path.dirname(os.path.abspath(args.out)), COUNTS_FILE))

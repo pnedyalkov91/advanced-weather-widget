@@ -29,6 +29,9 @@ Rectangle {
     readonly property var hist: map.camHist
     readonly property bool camHas: !!(hist && hist.has)
     readonly property int camN: hist ? hist.n : 0
+    // A video instead of past pictures, or live pictures that only pause.
+    readonly property bool camVideo: !!(hist && hist.video)
+    readonly property bool camStream: !!(hist && hist.stream)
 
     readonly property color fg: Kirigami.Theme.textColor
     readonly property color accent: Kirigami.Theme.highlightColor
@@ -256,7 +259,7 @@ Rectangle {
         }
     }
 
-    // A webcam shown in large: its past pictures, the full screen, the close.
+    // A webcam shown in large: its past pictures or its video, the full screen, the close.
     RowLayout {
         visible: bar.cam
         anchors.fill: parent
@@ -265,18 +268,18 @@ Rectangle {
         spacing: 6
 
         BarIcon {
-            visible: bar.camHas
+            visible: bar.camHas && !bar.camStream
             iconName: "debut-glyph"
             iconSize: 28
-            tip: i18n("First picture") + " (" + i18nc("@info keyboard key", "Home") + ")"
+            tip: (bar.camVideo ? i18nc("@info:tooltip button over a webcam's video: go to its start", "Start") : i18n("First picture")) + " (" + i18nc("@info keyboard key", "Home") + ")"
             enabled: bar.camN > 0
             onClicked: bar.map.camAct("end", -1)
         }
         StepPill {
-            visible: bar.camHas
-            text: "‹"
-            widest: "‹"
-            tip: i18nc("@info:tooltip large webcam picture, goes back one picture in time", "Previous picture") + " (←)"
+            visible: bar.camHas && !bar.camStream
+            text: bar.camVideo ? "‹  −10 s" : "‹"
+            widest: text
+            tip: (bar.camVideo ? i18nc("@info:tooltip button over a webcam's video", "Back 10 seconds") : i18nc("@info:tooltip large webcam picture, goes back one picture in time", "Previous picture")) + " (←)"
             enabled: bar.camN > 0
             onClicked: bar.map.camAct("step", -1)
         }
@@ -288,18 +291,18 @@ Rectangle {
             onClicked: bar.map.camAct("play")
         }
         StepPill {
-            visible: bar.camHas
-            text: "›"
-            widest: "›"
-            tip: i18nc("@info:tooltip large webcam picture, goes on one picture in time", "Next picture") + " (→)"
+            visible: bar.camHas && !bar.camStream
+            text: bar.camVideo ? "+10 s  ›" : "›"
+            widest: text
+            tip: (bar.camVideo ? i18nc("@info:tooltip button over a webcam's video", "Forward 10 seconds") : i18nc("@info:tooltip large webcam picture, goes on one picture in time", "Next picture")) + " (→)"
             enabled: bar.camN > 0
             onClicked: bar.map.camAct("step", 1)
         }
         BarIcon {
-            visible: bar.camHas
+            visible: bar.camHas && !bar.camStream
             iconName: "fin-glyph"
             iconSize: 28
-            tip: i18n("Last picture") + " (" + i18nc("@info keyboard key", "End") + ")"
+            tip: (bar.camVideo ? i18nc("@info:tooltip button over a webcam's video: go to the latest picture", "Now") : i18n("Last picture")) + " (" + i18nc("@info keyboard key", "End") + ")"
             enabled: bar.camN > 0
             onClicked: bar.map.camAct("end", 1)
         }
@@ -311,7 +314,7 @@ Rectangle {
             Layout.preferredHeight: 30
             // The Plasma look: the theme's slider.
             PlasmaComponents.Slider {
-                visible: bar.camHas && !bar.map.ownControls
+                visible: bar.camHas && !bar.camStream && !bar.map.ownControls
                 anchors.fill: parent
                 from: 0
                 to: Math.max(1, bar.camN - 1)
@@ -324,7 +327,7 @@ Rectangle {
             // The own look: a thin line filled with the accent, and a round of it.
             QQC2.Slider {
                 id: camSlider
-                visible: bar.camHas && bar.map.ownControls
+                visible: bar.camHas && !bar.camStream && bar.map.ownControls
                 anchors.fill: parent
                 from: 0
                 to: Math.max(1, bar.camN - 1)
@@ -368,7 +371,7 @@ Rectangle {
             }
         }
         StepPill {
-            visible: bar.camHas
+            visible: bar.camHas && !bar.camVideo
             text: i18nc("@action:button large webcam picture, the pictures of the last 24 hours", "24 h")
             widest: text
             tip: i18nc("@info:tooltip", "The last 24 hours")
@@ -376,7 +379,7 @@ Rectangle {
             onClicked: bar.map.camAct("range", "day")
         }
         StepPill {
-            visible: bar.camHas
+            visible: bar.camHas && !bar.camVideo
             text: i18nc("@action:button large webcam picture, one picture a day over 30 days", "30 days")
             widest: text
             tip: i18nc("@info:tooltip", "One picture a day, the last 30 days")

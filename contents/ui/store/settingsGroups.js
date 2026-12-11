@@ -122,6 +122,7 @@ var TREE = [
                             "librewxrProjection",
                             "librewxrDayNight",
                             "librewxrWebcams",
+                            "librewxrWebcamKinds",
                             "librewxrWindDensity",
                             "librewxrMapLines",
                             "librewxrMapLinesWidth",
