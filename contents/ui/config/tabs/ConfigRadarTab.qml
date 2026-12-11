@@ -1144,8 +1144,8 @@ GridLayout {
                 return nodes[key];
             }
             lists.forEach(function (l, i) {
-                var dir = dirOf(l.url);
-                var root = typeof l.root === "string" && (dir === l.root || dir.indexOf(l.root + "/") === 0) ? l.root : dir;
+                var dir = realDir(dirOf(l.url)), from = typeof l.root === "string" ? realDir(l.root) : "";
+                var root = from && (dir === from || dir.indexOf(from + "/") === 0) ? from : dir;
                 var n = node(root, decodeURIComponent(root.split("/").pop() || root), null), path = [n];
                 dir.substring(root.length).split("/").filter(function (s) {
                     return s !== "";
@@ -1325,14 +1325,93 @@ GridLayout {
         }
         // The folders unfolded, kept here since a change rebuilds the rows.
         property var openDirs: ({})
+        // The real address of each folder, its symbolic links followed, so
+        // that a folder reached by two paths is shown once. Read by realpath.
+        property var realDirs: ({})
+        property var waiting: ({})
+        function plainDir(dir) {
+            return dir.split("/").map(function (s) {
+                try {
+                    return encodeURIComponent(decodeURIComponent(s)).replace(/^file%3A$/, "file:");
+                } catch (e) {
+                    return s;
+                }
+            }).join("/");
+        }
+        function realDir(dir) {
+            return dir.indexOf("file://") === 0 ? realDirs[dir] || plainDir(dir) : dir;
+        }
+        // Reads the real addresses of the folders not known yet, then calls
+        // done (if any).
+        function readDirs(dirs, done) {
+            var todo = dirs.filter(function (d, i) {
+                return d.indexOf("file:///") === 0 && realDirs[d] === undefined && dirs.indexOf(d) === i;
+            });
+            if (!todo.length) {
+                if (done)
+                    done();
+                return;
+            }
+            var cmd = "realpath -mz -- " + todo.map(function (d) {
+                return "'" + decodeURIComponent(d.substring(7)).replace(/'/g, "'\\''") + "'";
+            }).join(" ") + " | tr '\\n\\0' '?\\n'";
+            var w = waiting[cmd] = waiting[cmd] || {
+                dirs: todo,
+                done: []
+            };
+            if (done)
+                w.done.push(done);
+            dirReader.connectSource(cmd);
+        }
+        function readListDirs() {
+            var dirs = [];
+            lists.forEach(function (l) {
+                dirs.push(dirOf(l.url));
+                if (typeof l.root === "string")
+                    dirs.push(l.root);
+            });
+            readDirs(dirs);
+        }
+        onListsChanged: readListDirs()
+        Component.onCompleted: readListDirs()
+
+        Plasma5Support.DataSource {
+            id: dirReader
+            engine: "executable"
+            connectedSources: []
+            onNewData: function (sourceName, data) {
+                disconnectSource(sourceName);
+                var w = webcamLists.waiting[sourceName];
+                delete webcamLists.waiting[sourceName];
+                if (!w)
+                    return;
+                var paths = (data["stdout"] || "").toString().split("\n"), known = Object.assign({}, webcamLists.realDirs);
+                w.dirs.forEach(function (d, i) {
+                    known[d] = paths[i] && paths[i].charAt(0) === "/" ? webcamLists.plainDir("file://" + paths[i].split("/").map(encodeURIComponent).join("/")) : webcamLists.plainDir(d);
+                });
+                webcamLists.realDirs = known;
+                w.done.forEach(function (f) {
+                    f();
+                });
+            }
+        }
+        // A list's address, by the real address of its folder.
+        function realUrl(url) {
+            return url.indexOf("file://") === 0 ? realDir(dirOf(url)) + url.split(/[?#]/)[0].substring(dirOf(url).length) : url;
+        }
         // Adds lists at the end, 200 at most. root: the folder they were
         // added with; a list already there is filed under it too.
         function add(urls, root) {
+            readDirs(urls.map(dirOf).concat(root ? [root] : []), function () {
+                addRead(urls.map(realUrl), root ? realDir(root) : root);
+            });
+        }
+        function addRead(urls, root) {
             var next = lists.slice();
             urls.forEach(function (url) {
                 var at = -1;
                 next.forEach(function (l, i) {
-                    if (decodeURIComponent(l.url) === decodeURIComponent(url))
+                    if (decodeURIComponent(realUrl(l.url)) === decodeURIComponent(url))
                         at = i;
                 });
                 if (at >= 0) {
