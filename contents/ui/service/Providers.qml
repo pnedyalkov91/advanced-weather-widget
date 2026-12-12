@@ -49,187 +49,98 @@ import "../providers/alerts/fossAlerts.js" as FossAlertsJS
 import "../providers/spaceWeatherProvider.js" as SpaceWeatherJS
 
 QtObject {
-    /** Current-weather fetch for provider `p` (mirrors the old _tryProvider tail). */
+    // ── The provider table ─────────────────────────────────────────────────
+    // One row per weather provider; every dispatch function below reads it.
+    //   m      the provider's module
+    //   w      true when its functions take the weather helpers (W) right after `service`
+    //   extra  a trailing argument some modules take (AEMET's bundled municipios list)
+    //   own    true when the module has its own parallel-safe fetchHourlyDirect (BBC and AEMET:
+    //          their id / municipio lookup is an async step that lives in the module)
+    // Open-Meteo is the default row for an unknown id in fetchCurrent.
+    readonly property var _table: ({
+        "openMeteo":      { m: OpenMeteoJS,      w: false },
+        "aemet":          { m: AemetJS,          w: true, extra: AemetMunicipiosData, own: true },
+        "bbc":            { m: BbcWeatherJS,     w: true, own: true },
+        "metno":          { m: MetNoJS,          w: true },
+        "openWeather":    { m: OpenWeatherJS,    w: true },
+        "pirateWeather":  { m: PirateWeatherJS,  w: true },
+        "weatherApi":     { m: WeatherApiJS,     w: true },
+        "visualCrossing": { m: VisualCrossingJS, w: true },
+        "tomorrowIo":     { m: TomorrowIoJS,     w: true },
+        "stormGlass":     { m: StormGlassJS,     w: true },
+        "weatherbit":     { m: WeatherbitJS,     w: true },
+        "qWeather":       { m: QWeatherJS,       w: true }
+    })
+
+    /** The table row of provider `p`, or null (own properties only, so "constructor" is no provider). */
+    function _row(p) {
+        return Object.prototype.hasOwnProperty.call(_table, p) ? _table[p] : null;
+    }
+
+    /** Calls fn of provider p's module as fn(service, [W,] ...args, [extra]). */
+    function _call(row, fn, service, args) {
+        var a = [service];
+        if (row.w)
+            a.push(W);
+        a = a.concat(args);
+        if (row.extra)
+            a.push(row.extra);
+        return row.m[fn].apply(row.m, a);
+    }
+
+    /** Current-weather fetch for provider `p` (an unknown id means Open-Meteo). */
     function fetchCurrent(p, service, chain, idx) {
-        switch (p) {
-        case "aemet":
-            AemetJS.fetchCurrent(service, W, chain, idx, AemetMunicipiosData);
-            return;
-        case "pirateWeather":
-            PirateWeatherJS.fetchCurrent(service, W, chain, idx);
-            return;
-        case "visualCrossing":
-            VisualCrossingJS.fetchCurrent(service, W, chain, idx);
-            return;
-        case "tomorrowIo":
-            TomorrowIoJS.fetchCurrent(service, W, chain, idx);
-            return;
-        case "stormGlass":
-            StormGlassJS.fetchCurrent(service, W, chain, idx);
-            return;
-        case "weatherbit":
-            WeatherbitJS.fetchCurrent(service, W, chain, idx);
-            return;
-        case "qWeather":
-            QWeatherJS.fetchCurrent(service, W, chain, idx);
-            return;
-        case "openWeather":
-            OpenWeatherJS.fetchCurrent(service, W, chain, idx);
-            return;
-        case "weatherApi":
-            WeatherApiJS.fetchCurrent(service, W, chain, idx);
-            return;
-        case "metno":
-            MetNoJS.fetchCurrent(service, W, chain, idx);
-            return;
-        case "bbc":
-            BbcWeatherJS.fetchCurrent(service, W, chain, idx);
-            return;
-        default:
-            OpenMeteoJS.fetchCurrent(service, chain, idx);
-            return; // default = Open-Meteo
-        }
+        _call(_row(p) || _table.openMeteo, "fetchCurrent", service, [chain, idx]);
     }
 
     /** Sequential hourly fetch for provider `ap`. Returns true if handled. */
     function fetchHourly(ap, service, dateStr) {
-        switch (ap) {
-        case "openMeteo":
-            OpenMeteoJS.fetchHourly(service, dateStr);
-            return true;
-        case "aemet":
-            AemetJS.fetchHourly(service, W, dateStr, AemetMunicipiosData);
-            return true;
-        case "pirateWeather":
-            PirateWeatherJS.fetchHourly(service, W, dateStr);
-            return true;
-        case "openWeather":
-            OpenWeatherJS.fetchHourly(service, W, dateStr);
-            return true;
-        case "weatherApi":
-            WeatherApiJS.fetchHourly(service, W, dateStr);
-            return true;
-        case "metno":
-            MetNoJS.fetchHourly(service, W, dateStr);
-            return true;
-        case "bbc":
-            BbcWeatherJS.fetchHourly(service, W, dateStr);
-            return true;
-        case "visualCrossing":
-            VisualCrossingJS.fetchHourly(service, W, dateStr);
-            return true;
-        case "tomorrowIo":
-            TomorrowIoJS.fetchHourly(service, W, dateStr);
-            return true;
-        case "stormGlass":
-            StormGlassJS.fetchHourly(service, W, dateStr);
-            return true;
-        case "weatherbit":
-            WeatherbitJS.fetchHourly(service, W, dateStr);
-            return true;
-        case "qWeather":
-            QWeatherJS.fetchHourly(service, W, dateStr);
-            return true;
-        default:
+        var row = _row(ap);
+        if (!row)
             return false;
-        }
+        _call(row, "fetchHourly", service, [dateStr]);
+        return true;
     }
 
-    /** Parallel-safe hourly fetch for providers that support it. Returns true
-     *  if handled (result delivered via callback), false to let the caller use
-     *  its inline path. Needed by BBC and AEMET, whose id/municipio
-     *  resolution is an async step that lives in-module, and by Open-Meteo,
-     *  which shares its request with the Forecast tab's hourly fetch. */
-    /** Hours of every day firstDate..lastDate in ONE request. callback({ dateStr: [hours] }) - {} on
-     *  failure. Returns false (and never calls back) for a provider without an hourly endpoint.
-     *  Every provider's hourly answer already holds many days (Open-Meteo: the range asked for; met.no, Pirate
+    /** Every provider's hourly answer already holds many days (Open-Meteo: the range asked for; met.no, Pirate
      *  Weather, Tomorrow.io, StormGlass, Weatherbit, QWeather, OpenWeather, WeatherAPI, BBC, AEMET: their whole
      *  window; Visual Crossing: the range asked for), so one request serves every day of the Forecast tab. */
     function hasHourlyAll(ap) {
-        return ["openMeteo", "metno", "openWeather", "weatherApi", "pirateWeather", "visualCrossing", "tomorrowIo", "stormGlass", "weatherbit", "qWeather", "bbc", "aemet"].indexOf(ap) >= 0;
+        return _row(ap) !== null;
     }
+    /** Hours of every day firstDate..lastDate in ONE request. callback({ dateStr: [hours] }) - {} on
+     *  failure. Returns false (and never calls back) for a provider without an hourly endpoint. */
     function fetchHourlyAll(ap, service, firstDate, lastDate, callback) {
-        switch (ap) {
-        case "openMeteo":
-            OpenMeteoJS.fetchHourlyAll(service, firstDate, lastDate, callback);
-            return true;
-        case "aemet":
-            AemetJS.fetchHourlyAll(service, W, firstDate, lastDate, callback, AemetMunicipiosData);
-            return true;
-        case "pirateWeather":
-            PirateWeatherJS.fetchHourlyAll(service, W, firstDate, lastDate, callback);
-            return true;
-        case "openWeather":
-            OpenWeatherJS.fetchHourlyAll(service, W, firstDate, lastDate, callback);
-            return true;
-        case "weatherApi":
-            WeatherApiJS.fetchHourlyAll(service, W, firstDate, lastDate, callback);
-            return true;
-        case "metno":
-            MetNoJS.fetchHourlyAll(service, W, firstDate, lastDate, callback);
-            return true;
-        case "bbc":
-            BbcWeatherJS.fetchHourlyAll(service, W, firstDate, lastDate, callback);
-            return true;
-        case "visualCrossing":
-            VisualCrossingJS.fetchHourlyAll(service, W, firstDate, lastDate, callback);
-            return true;
-        case "tomorrowIo":
-            TomorrowIoJS.fetchHourlyAll(service, W, firstDate, lastDate, callback);
-            return true;
-        case "stormGlass":
-            StormGlassJS.fetchHourlyAll(service, W, firstDate, lastDate, callback);
-            return true;
-        case "weatherbit":
-            WeatherbitJS.fetchHourlyAll(service, W, firstDate, lastDate, callback);
-            return true;
-        case "qWeather":
-            QWeatherJS.fetchHourlyAll(service, W, firstDate, lastDate, callback);
-            return true;
-        default:
+        var row = _row(ap);
+        if (!row)
             return false;
-        }
+        _call(row, "fetchHourlyAll", service, [firstDate, lastDate, callback]);
+        return true;
     }
 
+    /** Parallel-safe hourly fetch of ONE day (ForecastView's expand-all fallback). Returns true if
+     *  handled (the result comes through callback), false for a provider without an hourly endpoint. */
     function fetchHourlyDirect(ap, service, dateStr, callback) {
+        var row = _row(ap);
+        if (!row)
+            return false;
         if (ap === "openMeteo") {
             // callback(arr, true): the second argument says the answer is the complete one the
             // Forecast tab would ask for itself (see main.qml fetchHourlyForDateDirect)
-            OpenMeteoJS.fetchHourlyDirect(service, dateStr, function (arr) {
+            _call(row, "fetchHourlyDirect", service, [dateStr, function (arr) {
                 callback(arr, arr && arr.length > 0);
-            });
-            return true;
-        }
-        if (ap === "bbc") {
-            BbcWeatherJS.fetchHourlyDirect(service, W, dateStr, callback);
-            return true;
-        }
-        if (ap === "aemet") {
-            AemetJS.fetchHourlyDirect(service, W, dateStr, callback, AemetMunicipiosData);
-            return true;
-        }
-        if (ap === "tomorrowIo") {
-            // one day out of the forecast answer every other Tomorrow.io fetch shares (25 requests an hour)
-            TomorrowIoJS.fetchHourlyAll(service, W, dateStr, dateStr, function (map) {
+            }]);
+        } else if (row.own) {
+            _call(row, "fetchHourlyDirect", service, [dateStr, callback]);
+        } else {
+            // One day out of the answer that every other fetch of this provider shares, so the
+            // request (and its quota: StormGlass 10 a day, Tomorrow.io 25 an hour, Weatherbit
+            // about 50 a day) is the same one the Forecast tab already made.
+            fetchHourlyAll(ap, service, dateStr, dateStr, function (map) {
                 callback(map[dateStr] || []);
             });
-            return true;
         }
-        if (ap === "weatherbit") {
-            // one day out of the hourly answer every other Weatherbit fetch shares (about 50 calls a day)
-            WeatherbitJS.fetchHourlyAll(service, W, dateStr, dateStr, function (map) {
-                callback(map[dateStr] || []);
-            });
-            return true;
-        }
-        if (ap === "stormGlass") {
-            // one day out of the answer every other StormGlass fetch shares (10 requests a day)
-            StormGlassJS.fetchHourlyAll(service, W, dateStr, dateStr, function (map) {
-                callback(map[dateStr] || []);
-            });
-            return true;
-        }
-        return false;
+        return true;
     }
 
     function fetchAlerts(service) {

@@ -45,12 +45,12 @@ KCM.SimpleKCM {
     property bool cfg_alertNotificationsSoundPurpleEnabled: true
     // file:// URL of the user-chosen alert sound; empty means "use the
     // bundled default siren" (defaultAlertSoundUrl below, same file
-    // main.qml's _defaultAlertSoundUrl() falls back to).
+    // NotificationManager.qml's _defaultAlertSoundUrl() falls back to).
     property string cfg_alertNotificationsSoundFile: ""
 
     // contents/ui/config/configNotifications.qml → contents/sounds/ is two
-    // levels up. Keep in sync with main.qml's _defaultAlertSoundUrl(),
-    // which resolves the same file from contents/ui/main.qml (one level up).
+    // levels up. Keep in sync with NotificationManager.qml's _defaultAlertSoundUrl(),
+    // which resolves the same file from contents/ui/service/ (also two levels up).
     readonly property string defaultAlertSoundUrl: Qt.resolvedUrl("../../sounds/alert-default.ogg")
 
     /** Strips the file:// scheme (and percent-decodes) from a stored sound
@@ -122,7 +122,7 @@ KCM.SimpleKCM {
         return (!s || s.enabled === undefined) ? true : s.enabled === true;
     }
     // Default repeat interval for types that haven't set their own. Matches
-    // main.qml's _defaultAlertRepeatMinutes - there is no global interval.
+    // NotificationManager.qml's _defaultAlertRepeatMinutes - there is no global interval.
     readonly property int defaultAlertRepeatMinutes: 30
     function alertTypeMinutes(t) {
         var s = alertTypeSettings[t];
@@ -526,7 +526,7 @@ KCM.SimpleKCM {
                 onAccepted: root.cfg_alertNotificationsSoundFile = selectedFile.toString()
             }
 
-            // Mirrors main.qml's alertSoundLoader: MediaPlayer rather than
+            // Mirrors NotificationManager.qml's alertSoundLoader: MediaPlayer rather than
             // SoundEffect, since SoundEffect only supports uncompressed WAV
             // on Linux and this "Test" button needs to preview whatever
             // format the user picked (mp3/ogg included).
