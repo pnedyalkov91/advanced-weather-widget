@@ -266,7 +266,7 @@ Item {
                     name = data.display_name || "";
                 if (name.length > 0)
                     Plasmoid.configuration.locationName = name;
-                // Capture country code for MeteoAlarm alerts
+                // Capture the country code (AQI standard, Open-Meteo model, ...)
                 var cc = (a.country_code || "").toUpperCase();
                 if (cc.length > 0)
                     Plasmoid.configuration.countryCode = cc;

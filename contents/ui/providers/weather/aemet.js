@@ -1139,8 +1139,8 @@ function fetchCurrent(service, W, chain, idx, muniData) {
                 // never overrides a genuine AEMET value.
                 service._fetchWindUvOpenMeteo();
 
-                // No native CAP alerts in this product - fall back to
-                // MeteoAlarm (already covers Spain) / NWS.
+                // No native CAP alerts in this product: LibreWXR / FOSS supply
+                // them when selected.
                 service._fetchAlertsIfNeeded();
             } catch (e) {
                 Dbg.warn("AEMET", "fetchCurrent: unexpected error while parsing AEMET's response -", e);

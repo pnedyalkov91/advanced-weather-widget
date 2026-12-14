@@ -525,9 +525,11 @@
     <entry name="aqiShowCa" type="Bool"><default>false</default></entry>
 
     <!-- ── Weather alerts ────────────────────────────────────────────── -->
-    <!-- Alert source: "native" = MeteoAlarm (Europe) + NOAA NWS (US) with
-         met.no fallback; "librewxr" = LibreWXR worldwide CAP alerts API;
-         "foss" = KDE FOSS Public Alert Server (worldwide CAP alerts). -->
+    <!-- Alert source: "foss" = KDE FOSS Public Alert Server (worldwide CAP
+         alerts, the default); "librewxr" = LibreWXR worldwide CAP alerts API;
+         "provider" = only the alerts the selected weather provider delivers
+         itself (Pirate Weather, WeatherAPI.com, Visual Crossing).
+         An older "native" value is treated as "foss". -->
     <entry name="alertsProvider" type="String"><default>foss</default></entry>
     <!-- Base URL of the FOSS Public Alert Server (self-hostable; default is
          KDE's public instance). -->

@@ -249,7 +249,7 @@ function fetchCurrent(service, W, chain, idx) {
         r.loading = false;
         r.updateText = service._formatUpdateText("stormGlass");
 
-        // No native alerts - fall back to MeteoAlarm / NWS
+        // No native alerts: LibreWXR / FOSS supply them when selected
         service._fetchAlertsIfNeeded();
 
         // Fetch sun times from Open-Meteo

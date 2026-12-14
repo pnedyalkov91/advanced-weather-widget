@@ -108,11 +108,10 @@ function _parseLibreWxrAlerts(data) {
 
         // Derive a MeteoAlarm-style awareness type from the alert text so
         // per-type notification settings and icons keep working (keyword
-        // mapping like the NWS parser, but ordered specific → generic:
-        // unlike NWS event names, this text includes the full description,
-        // where a thunderstorm alert also mentions "wind gusts" and a flood
-        // alert mentions "rain". Non-English feeds fall back to 0 = generic,
-        // which is always allowed).
+        // mapping, ordered specific → generic: this text includes the full
+        // description, where a thunderstorm alert also mentions "wind gusts"
+        // and a flood alert mentions "rain". Non-English feeds fall back to
+        // 0 = generic, which is always allowed).
         var awarenessType = 0;
         var text = ((p.title || "") + " " + (p.description || "")).toLowerCase();
         if (text.indexOf("tornado") >= 0) awarenessType = 1;

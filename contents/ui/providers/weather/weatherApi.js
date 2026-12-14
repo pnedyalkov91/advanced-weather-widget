@@ -184,13 +184,13 @@ function fetchCurrent(service, W, chain, idx) {
             try { service._fetchSunTimesOpenMeteo(); } catch (e) {}
         }
 
-        // Parse native alerts if available
-        if (d.alerts && d.alerts.alert && d.alerts.alert.length > 0) {
+        // WeatherAPI.com's own alerts: used only when the alerts provider is
+        // "Weather provider" (FOSS / LibreWXR never mix with them)
+        if (service.alertsProvider === "provider" && d.alerts && d.alerts.alert && d.alerts.alert.length > 0) {
             if (_parseAlerts(r, d.alerts.alert))
                 service._nativeAlertsSetThisGen = true;
         }
 
-        // Fall back to MeteoAlarm / NWS if no native alerts
         service._fetchAlertsIfNeeded();
     };
     req.send();

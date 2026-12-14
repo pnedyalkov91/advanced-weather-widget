@@ -256,13 +256,13 @@ function fetchCurrent(service, W, chain, idx) {
         r.loading = false;
         r.updateText = service._formatUpdateText("pirateWeather");
 
-        // Pirate Weather provides its own alerts - parse them
-        if (d.alerts && d.alerts.length > 0) {
+        // Pirate Weather's own alerts: used only when the alerts provider is
+        // "Weather provider" (FOSS / LibreWXR never mix with them)
+        if (service.alertsProvider === "provider" && d.alerts && d.alerts.length > 0) {
             if (_parseAlerts(r, d.alerts))
                 service._nativeAlertsSetThisGen = true;
         }
 
-        // Fall back to MeteoAlarm / NWS if no native alerts
         service._fetchAlertsIfNeeded();
 
         // Open-Meteo's pollen-only fetch runs in parallel.

@@ -323,7 +323,7 @@ function _fetchForecast(service, W, gen, key) {
         r.loading = false;
         r.updateText = service._formatUpdateText("tomorrowIo");
 
-        // No native alerts - fall back to MeteoAlarm / NWS
+        // No native alerts: LibreWXR / FOSS supply them when selected
         service._fetchAlertsIfNeeded();
 
         // Air quality fetched in parallel from WeatherService.refreshNow()

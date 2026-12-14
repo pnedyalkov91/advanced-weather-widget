@@ -132,7 +132,7 @@ function fetchCurrent(service, chain, idx) {
             r.loading = false;
             r.updateText = service._formatUpdateText("openMeteo");
 
-            // No native alerts - fall back to MeteoAlarm / NWS
+            // No native alerts: LibreWXR / FOSS supply them when selected
             service._fetchAlertsIfNeeded();
         }
 

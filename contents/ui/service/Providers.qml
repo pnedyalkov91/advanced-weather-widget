@@ -43,7 +43,6 @@ import "../providers/weather/tomorrowIo.js" as TomorrowIoJS
 import "../providers/weather/stormGlass.js" as StormGlassJS
 import "../providers/weather/weatherbit.js" as WeatherbitJS
 import "../providers/weather/qWeather.js" as QWeatherJS
-import "../providers/alerts/alerts.js" as AlertsJS
 import "../providers/alerts/librewxrAlerts.js" as LibreWxrAlertsJS
 import "../providers/alerts/fossAlerts.js" as FossAlertsJS
 import "../providers/spaceWeatherProvider.js" as SpaceWeatherJS
@@ -143,9 +142,6 @@ QtObject {
         return true;
     }
 
-    function fetchAlerts(service) {
-        AlertsJS.fetchAlerts(service);
-    }
     function fetchAlertsLibreWxr(service) {
         LibreWxrAlertsJS.fetchAlerts(service);
     }

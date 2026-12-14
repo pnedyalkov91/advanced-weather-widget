@@ -183,7 +183,7 @@ function fetchCurrent(service, W, chain, idx) {
             r.loading = false;
             r.updateText = service._formatUpdateText("openWeather");
 
-            // No native alerts - fall back to MeteoAlarm / NWS
+            // No native alerts: LibreWXR / FOSS supply them when selected
             service._fetchAlertsIfNeeded();
 
             // Air quality: OpenWeather's own air_pollution endpoint only

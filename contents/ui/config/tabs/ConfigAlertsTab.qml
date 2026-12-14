@@ -44,6 +44,17 @@ GridLayout {
     /** Reference to the root KCM (configGeneral) for cfg_* properties */
     required property var configRoot
 
+    // The selected alerts provider: "foss" (default), "librewxr" or "provider".
+    // Anything else, such as the removed "native" MeteoAlarm / NOAA NWS value
+    // an older config may still hold, is shown (and used) as "foss".
+    readonly property string _alertsProvider: {
+        var p = alertsTab.configRoot.cfg_alertsProvider;
+        return (p === "librewxr" || p === "provider") ? p : "foss";
+    }
+    // Weather providers that deliver alerts themselves. Adaptive Mode tries
+    // Open-Meteo first, which has none, so it is not on this list.
+    readonly property bool _weatherProviderHasAlerts: ["pirateWeather", "weatherApi", "visualCrossing"].indexOf(alertsTab.configRoot.cfg_weatherProvider) >= 0
+
     // ── Alert language ────────────────────────────────────────────────────
     // Alerts are CAP documents with one <info> block per language, so the
     // language is chosen client-side. The list offered for a location is the
@@ -275,22 +286,22 @@ GridLayout {
         Layout.preferredWidth: 280
         model: [
             {
-                text: i18n("MeteoAlarm + NOAA NWS (Native)"),
-                value: "native"
+                text: i18n("FOSS Public Alert Server"),
+                value: "foss"
             },
             {
                 text: i18n("LibreWXR"),
                 value: "librewxr"
             },
             {
-                text: i18n("FOSS Public Alert Server"),
-                value: "foss"
+                text: i18n("Weather provider (native alerts)"),
+                value: "provider"
             }
         ]
         textRole: "text"
         currentIndex: {
             for (var i = 0; i < model.length; i++)
-                if (model[i].value === alertsTab.configRoot.cfg_alertsProvider)
+                if (model[i].value === alertsTab._alertsProvider)
                     return i;
             return 0;
         }
@@ -300,17 +311,25 @@ GridLayout {
     Kirigami.InlineMessage {
         Layout.columnSpan: alertsTab.columns
         Layout.fillWidth: true
-        visible: alertsTab.configRoot.cfg_alertsProvider === "native"
+        visible: alertsTab._alertsProvider === "provider"
         showCloseButton: true
         type: Kirigami.MessageType.Information
-        text: i18n("Alerts provider: <a href='https://www.meteoalarm.org/'>EUMETNET MeteoAlarm</a> + <a href='https://www.weather.gov/'>NOAA NWS</a><br/><br/>" + "European locations use the official MeteoAlarm feeds (38 countries), US locations use the NOAA National Weather Service alerts API, with met.no MetAlerts as a fallback. If your weather provider delivers its own alerts (e.g. WeatherAPI.com, Pirate Weather), those are used directly.")
-        onLinkActivated: Qt.openUrlExternally(link)
+        text: i18n("Alerts provider: your weather provider<br/><br/>" + "Only the alerts the selected weather provider delivers itself are shown: Pirate Weather, WeatherAPI.com and Visual Crossing. Alert notifications work the same as with the other providers.")
     }
 
     Kirigami.InlineMessage {
         Layout.columnSpan: alertsTab.columns
         Layout.fillWidth: true
-        visible: alertsTab.configRoot.cfg_alertsProvider === "librewxr"
+        visible: alertsTab._alertsProvider === "provider" && !alertsTab._weatherProviderHasAlerts
+        showCloseButton: false
+        type: Kirigami.MessageType.Warning
+        text: i18n("Your weather provider does not deliver alerts (Adaptive Mode tries Open-Meteo first), so none will be shown. Turn off Adaptive Mode and choose Pirate Weather, WeatherAPI.com or Visual Crossing as the weather provider, or pick another alerts provider.")
+    }
+
+    Kirigami.InlineMessage {
+        Layout.columnSpan: alertsTab.columns
+        Layout.fillWidth: true
+        visible: alertsTab._alertsProvider === "librewxr"
         showCloseButton: true
         type: Kirigami.MessageType.Information
         text: i18n("Alerts provider: <a href='https://librewxr.net/'>LibreWXR</a><br/><br/>" + "LibreWXR is a free, open-source weather API that aggregates official CAP alerts worldwide (WMO Severe Weather Information Centre, NOAA NWS, and others) and matches them to your exact location. Alert notifications work the same as with the native provider.")
@@ -320,7 +339,7 @@ GridLayout {
     Kirigami.InlineMessage {
         Layout.columnSpan: alertsTab.columns
         Layout.fillWidth: true
-        visible: alertsTab.configRoot.cfg_alertsProvider === "foss"
+        visible: alertsTab._alertsProvider === "foss"
         showCloseButton: true
         type: Kirigami.MessageType.Information
         text: i18n("Alerts provider: <a href='https://alerts.kde.org/'>FOSS Public Alert Server</a><br/><br/>" + "KDE's FOSS Public Alert Server collects official severe-weather warnings in CAP format from agencies worldwide and matches them to your exact location. Alert notifications work the same as with the native provider.")
@@ -329,18 +348,19 @@ GridLayout {
 
     // ═══════════════════════════════════════════════════════════════
     // SECTION: Alert language
-    // Applies to alerts that come as CAP documents (MeteoAlarm in native
-    // mode, and the FOSS Public Alert Server). LibreWXR, NOAA NWS and
-    // met.no MetAlerts deliver one language only, so the section is hidden.
+    // Applies to alerts that come as CAP documents with one <info> block per
+    // language: the FOSS Public Alert Server. LibreWXR and the weather
+    // providers' own alerts deliver one language only, so the section is
+    // hidden for them.
     // ═══════════════════════════════════════════════════════════════
     SectionHeader {
-        visible: alertsTab.configRoot.cfg_alertsProvider !== "librewxr"
+        visible: alertsTab._alertsProvider === "foss"
         title: i18n("Alert Language")
         Layout.columnSpan: alertsTab.columns
     }
 
     Label {
-        visible: alertsTab.configRoot.cfg_alertsProvider !== "librewxr"
+        visible: alertsTab._alertsProvider === "foss"
         text: i18n("Native language:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
@@ -349,14 +369,14 @@ GridLayout {
     }
     Switch {
         id: nativeLanguageSwitch
-        visible: alertsTab.configRoot.cfg_alertsProvider !== "librewxr"
+        visible: alertsTab._alertsProvider === "foss"
         text: i18n("Use the alert's native language")
         checked: alertsTab.configRoot.cfg_alertsLanguageNative
         onToggled: alertsTab.configRoot.cfg_alertsLanguageNative = checked
     }
 
     Label {
-        visible: alertsTab.configRoot.cfg_alertsProvider !== "librewxr"
+        visible: alertsTab._alertsProvider === "foss"
         Layout.columnSpan: alertsTab.columns
         Layout.fillWidth: true
         wrapMode: Text.Wrap
@@ -365,7 +385,7 @@ GridLayout {
     }
 
     Label {
-        visible: alertsTab.configRoot.cfg_alertsProvider !== "librewxr" && !alertsTab.configRoot.cfg_alertsLanguageNative && alertsTab._savedLocations.length === 0
+        visible: alertsTab._alertsProvider === "foss" && !alertsTab.configRoot.cfg_alertsLanguageNative && alertsTab._savedLocations.length === 0
         Layout.columnSpan: alertsTab.columns
         Layout.fillWidth: true
         wrapMode: Text.Wrap
@@ -373,7 +393,7 @@ GridLayout {
     }
 
     Repeater {
-        model: (alertsTab.configRoot.cfg_alertsProvider !== "librewxr" && !alertsTab.configRoot.cfg_alertsLanguageNative) ? alertsTab._savedLocations : []
+        model: (alertsTab._alertsProvider === "foss" && !alertsTab.configRoot.cfg_alertsLanguageNative) ? alertsTab._savedLocations : []
 
         delegate: RowLayout {
             id: locRow

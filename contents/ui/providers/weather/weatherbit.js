@@ -269,7 +269,7 @@ function _fetchDailyForecast(service, W, gen, key) {
         r.loading = false;
         r.updateText = service._formatUpdateText("weatherbit");
 
-        // No native alerts - fall back to MeteoAlarm / NWS
+        // No native alerts: LibreWXR / FOSS supply them when selected
         service._fetchAlertsIfNeeded();
 
         // Weatherbit sunrise/sunset ARE location-local, but the payload gives

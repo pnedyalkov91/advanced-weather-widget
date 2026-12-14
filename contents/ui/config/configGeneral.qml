@@ -78,7 +78,7 @@ KCM.AbstractKCM {
     property bool cfg_radarKeepLoaded: false
     property bool cfg_weatherMapPrepareLayers: false
     property int cfg_weatherMapCacheMB: 1024
-    property string cfg_alertsProvider: "native"
+    property string cfg_alertsProvider: "foss"
     property string cfg_fossAlertUrl: "https://alerts.kde.org"
     property bool cfg_alertsLanguageNative: true
     property string cfg_alertsLanguageByLocation: "{}"

@@ -222,7 +222,7 @@ function _fetchCurrentForId(service, W, chain, idx, gen, id) {
         r.loading = false;
         r.updateText = service._formatUpdateText("bbc");
 
-        // BBC exposes no CAP alerts - fall back to MeteoAlarm / NWS.
+        // BBC exposes no CAP alerts: LibreWXR / FOSS supply them when selected.
         service._fetchAlertsIfNeeded();
         // Air quality is fetched in parallel from WeatherService.refreshNow().
 

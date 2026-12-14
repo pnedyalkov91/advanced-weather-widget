@@ -159,12 +159,6 @@ ColumnLayout {
     // Map an alert's source to a link to its provider
     function _alertProviderLink(src) {
         src = (src || "").trim();
-        if (src === "NWS")
-            return "<a href='https://www.weather.gov/'>NOAA NWS</a>";
-        if (src === "MET Norway")
-            return "<a href='https://www.met.no/'>MET Norway</a>";
-        if (src === "MeteoAlarm")
-            return "<a href='https://www.meteoalarm.org/'>EUMETNET MeteoAlarm</a>";
         if (src === "PirateWeather")
             return "<a href='https://pirateweather.net/'>Pirate Weather</a>";
         if (src === "VisualCrossing")
@@ -177,7 +171,7 @@ ColumnLayout {
             return "<a href='https://alerts.kde.org/'>FOSS Public Alert Server</a>";
         if (src.length > 0)
             return src;
-        return "<a href='https://www.meteoalarm.org/'>EUMETNET MeteoAlarm</a>";
+        return "";
     }
     // The town of the location and the area of the alert: the heading of an alert in the tooltip
     function _alertTooltipTitle(a) {
@@ -192,12 +186,8 @@ ColumnLayout {
         var lines = [];
         if (a.headline)
             lines.push("<b>" + i18n("Headline") + ":</b> " + a.headline);
-        if (a.description) {
-            if (a.source === "NWS")
-                lines.push("<b>" + i18n("Description") + ":</b><br>" + W.formatNwsDescription(a.description));
-            else
-                lines.push("<b>" + i18n("Description") + ":</b><br>" + a.description);
-        }
+        if (a.description)
+            lines.push("<b>" + i18n("Description") + ":</b><br>" + a.description);
         if (a.effective)
             lines.push("<b>" + i18n("Effective") + ":</b> " + _alertDateTime(a.effective));
         if (a.expires)
@@ -205,7 +195,7 @@ ColumnLayout {
         if (a.instruction)
             lines.push("<b>" + i18n("Instruction") + ":</b><br>" + a.instruction);
         if (a.source || a.senderName)
-            lines.push("<b>" + i18n("Provider") + ":</b> " + _alertProviderLink(a.source));
+            lines.push("<b>" + i18n("Provider") + ":</b> " + _alertProviderLink(a.source || a.senderName));
         if (a.web)
             lines.push("<b>" + i18n("Website") + ":</b> <a href='" + a.web + "'>" + a.web + "</a>");
         return lines.join("<br>");

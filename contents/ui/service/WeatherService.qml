@@ -89,10 +89,16 @@ QtObject {
     // country; "default" = global best_match; otherwise a literal models= id).
     readonly property string openMeteoModel: Plasmoid.configuration.openMeteoModel || "auto"
     readonly property string locationName: Plasmoid.configuration.locationName || ""
-    // Alerts source: "native" (provider alerts + MeteoAlarm/NWS fallback),
-    // "librewxr" (LibreWXR worldwide CAP alerts API), or "foss" (KDE FOSS
-    // Public Alert Server - worldwide CAP alerts).
-    readonly property string alertsProvider: Plasmoid.configuration.alertsProvider || "native"
+    // Alerts source: "foss" (KDE FOSS Public Alert Server - worldwide CAP
+    // alerts, the default), "librewxr" (LibreWXR worldwide CAP alerts API), or
+    // "provider" (only the alerts the selected weather provider delivers
+    // itself: Pirate Weather, WeatherAPI.com, Visual Crossing).
+    // Anything else - including the removed "native" MeteoAlarm / NOAA NWS
+    // value an older config may still hold - resolves to "foss".
+    readonly property string alertsProvider: {
+        var p = Plasmoid.configuration.alertsProvider;
+        return (p === "librewxr" || p === "provider") ? p : "foss";
+    }
     // Base URL shared with the LibreWXR radar view (librewxrUrl config entry)
     readonly property string librewxrBaseUrl: {
         var u = (Plasmoid.configuration.librewxrUrl || "https://api.librewxr.net").trim();
@@ -269,10 +275,11 @@ QtObject {
     // _tryProvider's chain-exhaustion branch below, to show a specific
     // "rate limited" message instead of a generic "Failed: AEMET".
     property bool _aemetRateLimited: false
-    // True once the current provider has written native alerts for this
-    // refresh generation - lets _fetchAlertsIfNeeded() decide whether to
-    // fall back to AlertsJS without having to blank weatherRoot.weatherAlerts
-    // up front (which would hide a still-valid alert for the fetch duration).
+    // True once the current weather provider has written its own (native)
+    // alerts for this refresh generation - lets _fetchAlertsIfNeeded() tell
+    // "the provider sent alerts" from "the provider sent none" without
+    // blanking weatherRoot.weatherAlerts up front (which would hide a
+    // still-valid alert for the fetch duration).
     property bool _nativeAlertsSetThisGen: false
     // True once the selected provider has written a native air-quality index
     // for this refresh generation. The shared Open-Meteo AQ fetch uses this
@@ -418,8 +425,9 @@ QtObject {
         }
         r.loading = true;
         // Don't blank r.weatherAlerts here - that would hide the still-valid
-        // alert from the UI for the whole duration of the fetch. The provider
-        // (or the AlertsJS fallback) replaces it once new data is actually in.
+        // alert from the UI for the whole duration of the fetch. The weather
+        // provider or the selected alerts provider replaces it once new data
+        // is actually in (see _fetchAlertsIfNeeded).
         _nativeAlertsSetThisGen = false;
         _nativeAqiSetThisGen = false;
 
@@ -564,14 +572,20 @@ QtObject {
     property var _failed: []
 
     /**
-     * Called by each provider after setting r.loading = false.
-     * With the LibreWXR alerts provider selected, alerts always come from
-     * LibreWXR (overwriting any provider-native alerts on success).
-     * Otherwise (native mode): if the provider already populated
-     * weatherAlerts (native alerts), this is a no-op - else it falls
-     * back to MeteoAlarm / NWS.
+     * Called by each weather provider after setting r.loading = false, and by
+     * the failure paths below when no provider answered. Applies the Alert
+     * Provider setting. The three alert sources are exclusive - there is no
+     * fallback from one to another:
+     *   - "foss" / "librewxr": alerts come from that service only.
+     *   - "provider": only what the weather provider itself delivered. A
+     *     provider that sent alerts has already written them
+     *     (_nativeAlertsSetThisGen); one that sent none (or has no alerts at
+     *     all) clears the list so ended alerts do not linger.
+     *
+     * opts (optional): { providerFailed: true }. A failed refresh keeps the
+     * alerts that are shown - a network error is not "no alerts".
      */
-    function _fetchAlertsIfNeeded() {
+    function _fetchAlertsIfNeeded(opts) {
         var r = weatherRoot;
         if (alertsProvider === "librewxr") {
             Dbg.log("WeatherService", "Alerts provider = LibreWXR → fetching " + librewxrBaseUrl);
@@ -580,21 +594,19 @@ QtObject {
                 _pL.fetchAlertsLibreWxr(service);
             return;
         }
-        if (alertsProvider === "foss") {
-            Dbg.log("WeatherService", "Alerts provider = FOSS Public Alert Server → fetching " + fossBaseUrl);
-            var _pF = _providers();
-            if (_pF)
-                _pF.fetchAlertsFoss(service);
+        if (alertsProvider === "provider") {
+            if (_nativeAlertsSetThisGen) {
+                Dbg.log("WeatherService", "Alerts provider = weather provider → using its", (r.weatherAlerts || []).length, "alert(s)");
+            } else if (!(opts && opts.providerFailed)) {
+                Dbg.log("WeatherService", "Alerts provider = weather provider → this provider sent no alerts");
+                r.weatherAlerts = [];
+            }
             return;
         }
-        if (!_nativeAlertsSetThisGen) {
-            Dbg.log("WeatherService", "No native alerts → fetching via AlertsJS (countryCode=" + countryCode + ")");
-            var _pA = _providers();
-            if (_pA)
-                _pA.fetchAlerts(service);
-        } else {
-            Dbg.log("WeatherService", "Provider set", (r.weatherAlerts || []).length, "native alert(s) → skipping AlertsJS");
-        }
+        Dbg.log("WeatherService", "Alerts provider = FOSS Public Alert Server → fetching " + fossBaseUrl);
+        var _pF = _providers();
+        if (_pF)
+            _pF.fetchAlertsFoss(service);
     }
 
     /** Fetches shared Open-Meteo air quality and pollen for non-native providers. */
@@ -829,7 +841,7 @@ QtObject {
                 Dbg.log("WeatherService", "AEMET failed (" + (_aemetRateLimited ? "rate limited, HTTP 429" : "request failed") + ") → automatic retry #" + _aemetRetryAttempt + " in " + Math.round(_aemetAutoRetryTimer.interval / 1000) + " s (exponential backoff, max 5 min)");
                 _aemetRateLimited = false;
                 _failed = [];
-                _fetchAlertsIfNeeded();
+                _fetchAlertsIfNeeded({ providerFailed: true });
                 _aemetAutoRetryTimer.restart();
                 return;
             }
@@ -855,7 +867,7 @@ QtObject {
             }
             _failed = [];
             // Still fetch alerts even if all weather providers failed
-            _fetchAlertsIfNeeded();
+            _fetchAlertsIfNeeded({ providerFailed: true });
             return;
         }
         var p = chain[idx];

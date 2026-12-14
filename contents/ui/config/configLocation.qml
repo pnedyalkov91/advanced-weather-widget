@@ -719,7 +719,7 @@ KCM.SimpleKCM {
                             Plasmoid.configuration.locationName = name;
                         }
                     }
-                    // Capture country code for MeteoAlarm alerts
+                    // Capture the country code (AQI standard, Open-Meteo model, ...)
                     var cc = (p.countrycode || "").toUpperCase();
                     if (cc.length > 0) {
                         if (shouldConfirmAutoDetectedLocation()) {

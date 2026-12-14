@@ -150,7 +150,7 @@ function fetchCurrent(service, W, chain, idx) {
         r.loading = false;
         r.updateText = service._formatUpdateText("metno");
 
-        // No native alerts - fall back to MeteoAlarm / NWS
+        // No native alerts: LibreWXR / FOSS supply them when selected
         service._fetchAlertsIfNeeded();
     };
     req.send();

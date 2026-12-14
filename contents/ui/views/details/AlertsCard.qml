@@ -31,7 +31,6 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import "../../js/gauges/alertGauge.js" as AlertGauge
 import "../../components"
-import "../../js/core/weather.js" as W
 
 Item {
     id: alertsCard
@@ -154,12 +153,6 @@ Item {
     // Map alert source string to a clickable provider link
     function alertProviderLink(src) {
         src = (src || "").trim();
-        if (src === "NWS")
-            return "<a href='https://www.weather.gov/'>NOAA NWS</a>";
-        if (src === "MET Norway")
-            return "<a href='https://www.met.no/'>MET Norway</a>";
-        if (src === "MeteoAlarm")
-            return "<a href='https://www.meteoalarm.org/'>EUMETNET MeteoAlarm</a>";
         if (src === "PirateWeather")
             return "<a href='https://pirateweather.net/'>Pirate Weather</a>";
         if (src === "VisualCrossing")
@@ -173,7 +166,7 @@ Item {
         // Unknown source - show as plain text
         if (src.length > 0)
             return src;
-        return "<a href='https://www.meteoalarm.org/'>EUMETNET MeteoAlarm</a>";
+        return "";
     }
     // Uses the selected date and time formats for both endpoints.
     function alertTimeRange(a) {
@@ -219,12 +212,8 @@ Item {
         var lines = [];
         if (a.headline)
             lines.push("<b>" + i18n("Headline") + ":</b> " + a.headline);
-        if (a.description) {
-            if (a.source === "NWS")
-                lines.push("<b>" + i18n("Description") + ":</b><br>" + W.formatNwsDescription(a.description));
-            else
-                lines.push("<b>" + i18n("Description") + ":</b><br>" + a.description);
-        }
+        if (a.description)
+            lines.push("<b>" + i18n("Description") + ":</b><br>" + a.description);
         if (a.effective)
             lines.push("<b>" + i18n("Effective") + ":</b> " + formatAlertDateTime(a.effective));
         if (a.expires)
@@ -232,7 +221,7 @@ Item {
         if (a.instruction)
             lines.push("<b>" + i18n("Instruction") + ":</b><br>" + a.instruction);
         if (a.source || a.senderName)
-            lines.push("<b>" + i18n("Provider") + ":</b> " + alertProviderLink(a.source));
+            lines.push("<b>" + i18n("Provider") + ":</b> " + alertProviderLink(a.source || a.senderName));
         if (a.web)
             lines.push("<b>" + i18n("Website") + ":</b> <a href='" + a.web + "'>" + a.web + "</a>");
         return lines.join("<br>");

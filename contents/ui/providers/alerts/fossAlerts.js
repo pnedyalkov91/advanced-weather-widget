@@ -32,8 +32,8 @@
  * to keep only alerts that actually contain the user's coordinates -
  * falling back to "keep it" when an alert carries no geometry.
  *
- * The CAP payload is the same MeteoAlarm-style dialect that alerts.js
- * already parses (multiple <info> blocks, awareness_type / awareness_level
+ * The CAP payload is a MeteoAlarm-style dialect
+ * (multiple <info> blocks, awareness_type / awareness_level
  * parameters, <polygon> / <circle> areas), so the produced alert objects
  * match the exact shape the rest of the widget expects:
  *   { headline, displayName, severity, description, event, area, color,
@@ -138,7 +138,7 @@ function _fetchAlertsByIds(service, gen, base, ids) {
         if (pending > 0) return;
         if (service._refreshGen !== gen) return;
 
-        // Deduplicate by displayName + onset (same convention as alerts.js)
+        // Deduplicate by displayName + onset
         var seen = {};
         var unique = [];
         collected.forEach(function (a) {
@@ -197,18 +197,28 @@ function _parseCapDocument(doc, userLat, userLon, preferredLang) {
     var root = doc && doc.documentElement ? doc.documentElement : null;
     if (!root) return [];
 
+    // Debug log (Settings → Misc → Debug): says why an alert was dropped, so
+    // "parsed 0 active alert(s)" can be told apart from a real problem.
+    var capId = _capText(root, "identifier") || "(no identifier)";
+    var capEvent = "";
+    function skip(why) {
+        Dbg.log("Alerts/FOSS", "skipped " + capId + (capEvent ? " [" + capEvent + "]" : "") + " - " + why);
+        return [];
+    }
+
     var status = _capText(root, "status");
     // Only "Actual" alerts - skip Test / Exercise / System / Draft.
-    if (status && status !== "Actual") return [];
+    if (status && status !== "Actual") return skip("status is \"" + status + "\", only Actual alerts are shown");
 
     var infos = _capChildren(root, "info");
-    if (infos.length === 0) return [];
+    if (infos.length === 0) return skip("it has no <info> block");
 
     // Merge geometry + parameters across all <info> blocks (language variants
     // of the same alert may each carry different area / parameter data), and
     // pick a local-language block for display text.
     var localInfo = _pickLocalInfoNode(infos, preferredLang);
-    if (!localInfo) return [];
+    if (!localInfo) return skip("no usable <info> block");
+    capEvent = _capText(localInfo, "event");
 
     var color = "", levelName = "", levelNum = 0;
     var awarenessTypeNum = 0, eventType = "";
@@ -251,7 +261,7 @@ function _parseCapDocument(doc, userLat, userLon, preferredLang) {
     });
 
     // Skip cancellation notices
-    if (rtypes.indexOf("AllClear") >= 0) return [];
+    if (rtypes.indexOf("AllClear") >= 0) return skip("it is an all-clear / cancellation notice");
 
     // Effective expiry: prefer the real event end (eventEndingTime, used by
     // NWS) over the CAP <expires> refresh timestamp, so alerts whose <expires>
@@ -260,16 +270,16 @@ function _parseCapDocument(doc, userLat, userLon, preferredLang) {
         || _capText(localInfo, "expires") || expires;
     if (alertExpires) {
         var exp = new Date(alertExpires);
-        if (exp < now) return [];
+        if (exp < now) return skip("it has already ended (" + alertExpires + ")");
     }
 
     // Skip green / level-1 "no special awareness required"
-    if (levelNum <= 1 && color === "green") return [];
+    if (levelNum <= 1 && color === "green") return skip("level 1 / green, no special awareness required");
 
     // ── Fallbacks for feeds without MeteoAlarm awareness_* parameters ──
     // NWS (US) CAP has no awareness_level/awareness_type; derive both from
     // the standard CAP <severity> and the event text, matching the mapping
-    // used by the native NWS/LibreWXR parsers so colors, notification gating,
+    // used by the LibreWXR parser so colors, notification gating,
     // and per-type icons keep working.
     var sevText = _capText(localInfo, "severity").toLowerCase();
     if (!color) {
@@ -306,7 +316,9 @@ function _parseCapDocument(doc, userLat, userLon, preferredLang) {
     });
 
     if (hasCoords && sawGeometry && matchedAreas.length === 0)
-        return [];  // geometry present but point is outside → not our alert
+        // geometry present but the point is outside → not our alert
+        return skip("your location (" + userLat + ", " + userLon + ") is outside all of its "
+                    + allAreaNodes.length + " area(s)");
 
     if (matchedAreas.length === 0) {
         // No geometry (or no coords) - fall back to listing every areaDesc.
@@ -315,6 +327,9 @@ function _parseCapDocument(doc, userLat, userLon, preferredLang) {
             if (ad && matchedAreas.indexOf(ad) < 0) matchedAreas.push(ad);
         });
     }
+
+    Dbg.log("Alerts/FOSS", "kept " + capId + " [" + capEvent + "] until " + (alertExpires || "?")
+            + " - " + (sawGeometry ? "your location is inside: " : "no geometry, listing: ") + matchedAreas.join(", "));
 
     var displayName = _capText(localInfo, "event") || eventType
         || _capText(localInfo, "headline") || "";
@@ -445,8 +460,8 @@ function _earlierIso(a, b) {
 
 /**
  * Derive a MeteoAlarm-style awareness-type number from free alert text.
- * Ordered specific → generic; mirrors the keyword mapping in alerts.js
- * (NWS parser) and librewxrAlerts.js so per-type notification settings and
+ * Ordered specific → generic; mirrors the keyword mapping in
+ * librewxrAlerts.js so per-type notification settings and
  * icons work for feeds that lack the awareness_type CAP parameter.
  */
 function _awarenessFromText(text) {
@@ -522,7 +537,7 @@ function _localName(node) {
 
 /**
  * Pick a local-language <info> node for display, preferring a non-English
- * language, then English, then the first block - mirrors alerts.js.
+ * language, then English, then the first block.
  * When preferredLang is given and an <info> block carries that language
  * (primary subtag match, so "de" matches "de-CH"), that block wins.
  */
@@ -547,7 +562,7 @@ function _pickLocalInfoNode(infos, preferredLang) {
     return local || english || infos[0] || null;
 }
 
-// ── Point-in-area geometry (mirrors alerts.js) ────────────────────────
+// ── Point-in-area geometry ────────────────────────────────────────────
 
 function _areaNodeContainsPoint(polygons, circles, lat, lon) {
     for (var i = 0; i < polygons.length; i++) {

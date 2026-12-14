@@ -173,13 +173,13 @@ function fetchCurrent(service, W, chain, idx) {
         r.loading = false;
         r.updateText = service._formatUpdateText("visualCrossing");
 
-        // Parse alerts if available
-        if (d.alerts && d.alerts.length > 0) {
+        // Visual Crossing's own alerts: used only when the alerts provider is
+        // "Weather provider" (FOSS / LibreWXR never mix with them)
+        if (service.alertsProvider === "provider" && d.alerts && d.alerts.length > 0) {
             if (_parseAlerts(r, d.alerts))
                 service._nativeAlertsSetThisGen = true;
         }
 
-        // Fall back to MeteoAlarm / NWS if no native alerts
         service._fetchAlertsIfNeeded();
 
         // Air quality fetched in parallel from WeatherService.refreshNow()
