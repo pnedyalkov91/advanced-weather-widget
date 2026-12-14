@@ -1,0 +1,2702 @@
+{
+ "metNo current": {
+  "staged": {
+   "temperatureC": 18.7,
+   "apparentC": 18.7,
+   "humidityPercent": 50,
+   "pressureHpa": 1010,
+   "windKmh": 7.2,
+   "windDirection": 0,
+   "dewPointC": 13.7,
+   "visibilityKm": "NaN",
+   "precipMmh": 0,
+   "uvIndex": 5,
+   "snowDepthCm": "NaN",
+   "weatherCode": 0,
+   "isDay": -1,
+   "locationUtcOffsetMins": 0,
+   "sunriseTimeText": "--",
+   "sunsetTimeText": "--",
+   "dailyData": [
+    {
+     "day": "Mon",
+     "dateStr": "2026-06-15",
+     "maxC": 27.3,
+     "minC": 18.7,
+     "code": 63,
+     "precipMm": 1.5,
+     "snowCm": "NaN",
+     "precipProb": "NaN",
+     "windKmh": "NaN",
+     "windDir": "NaN"
+    },
+    {
+     "day": "Tue",
+     "dateStr": "2026-06-16",
+     "maxC": 27.3,
+     "minC": 12,
+     "code": 63,
+     "precipMm": 1.5,
+     "snowCm": "NaN",
+     "precipProb": "NaN",
+     "windKmh": "NaN",
+     "windDir": "NaN"
+    },
+    {
+     "day": "Wed",
+     "dateStr": "2026-06-17",
+     "maxC": 27.3,
+     "minC": 12,
+     "code": 63,
+     "precipMm": 1.5,
+     "snowCm": "NaN",
+     "precipProb": "NaN",
+     "windKmh": "NaN",
+     "windDir": "NaN"
+    }
+   ]
+  },
+  "calls": [
+   [
+    "_fetchSunTimesOpenMeteo"
+   ],
+   [
+    "_fetchAlertsIfNeeded"
+   ]
+  ],
+  "requests": [
+   [
+    "GET",
+    "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=42.7&lon=23.3&altitude=550"
+   ]
+  ],
+  "headers": [
+   {
+    "User-Agent": "AdvancedWeatherWidget/2.0.0 github.com/pnedyalkov91/advanced-weather-widget"
+   }
+  ]
+ },
+ "metNo hourly": {
+  "hours": [
+   {
+    "hour": "00:00",
+    "tempC": 12,
+    "code": 0,
+    "windKmh": 14.4,
+    "windDeg": 210,
+    "humidity": 40,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "01:00",
+    "tempC": 12.7,
+    "code": 0,
+    "windKmh": 18,
+    "windDeg": 225,
+    "humidity": 41,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "02:00",
+    "tempC": 13.3,
+    "code": 0,
+    "windKmh": 7.2,
+    "windDeg": 240,
+    "humidity": 42,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "03:00",
+    "tempC": 14,
+    "code": 0,
+    "windKmh": 10.8,
+    "windDeg": 255,
+    "humidity": 43,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "04:00",
+    "tempC": 14.7,
+    "code": 0,
+    "windKmh": 14.4,
+    "windDeg": 270,
+    "humidity": 44,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "05:00",
+    "tempC": 15.3,
+    "code": 0,
+    "windKmh": 18,
+    "windDeg": 285,
+    "humidity": 45,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "06:00",
+    "tempC": 16,
+    "code": 0,
+    "windKmh": 7.2,
+    "windDeg": 300,
+    "humidity": 46,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "07:00",
+    "tempC": 16.7,
+    "code": 0,
+    "windKmh": 10.8,
+    "windDeg": 315,
+    "humidity": 47,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "08:00",
+    "tempC": 17.3,
+    "code": 0,
+    "windKmh": 14.4,
+    "windDeg": 330,
+    "humidity": 48,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "09:00",
+    "tempC": 18,
+    "code": 0,
+    "windKmh": 18,
+    "windDeg": 345,
+    "humidity": 49,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "10:00",
+    "tempC": 18.7,
+    "code": 0,
+    "windKmh": 7.2,
+    "windDeg": 0,
+    "humidity": 50,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "11:00",
+    "tempC": 19.3,
+    "code": 0,
+    "windKmh": 10.8,
+    "windDeg": 15,
+    "humidity": 51,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "12:00",
+    "tempC": 20,
+    "code": 63,
+    "windKmh": 14.4,
+    "windDeg": 30,
+    "humidity": 52,
+    "precipProb": 60,
+    "precipMm": 0.5
+   },
+   {
+    "hour": "13:00",
+    "tempC": 20.7,
+    "code": 63,
+    "windKmh": 18,
+    "windDeg": 45,
+    "humidity": 53,
+    "precipProb": 60,
+    "precipMm": 0.5
+   },
+   {
+    "hour": "14:00",
+    "tempC": 21.3,
+    "code": 63,
+    "windKmh": 7.2,
+    "windDeg": 60,
+    "humidity": 54,
+    "precipProb": 60,
+    "precipMm": 0.5
+   },
+   {
+    "hour": "15:00",
+    "tempC": 22,
+    "code": 0,
+    "windKmh": 10.8,
+    "windDeg": 75,
+    "humidity": 55,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "16:00",
+    "tempC": 22.7,
+    "code": 0,
+    "windKmh": 14.4,
+    "windDeg": 90,
+    "humidity": 56,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "17:00",
+    "tempC": 23.3,
+    "code": 0,
+    "windKmh": 18,
+    "windDeg": 105,
+    "humidity": 57,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "18:00",
+    "tempC": 24,
+    "code": 0,
+    "windKmh": 7.2,
+    "windDeg": 120,
+    "humidity": 58,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "19:00",
+    "tempC": 24.7,
+    "code": 0,
+    "windKmh": 10.8,
+    "windDeg": 135,
+    "humidity": 59,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "20:00",
+    "tempC": 25.3,
+    "code": 0,
+    "windKmh": 14.4,
+    "windDeg": 150,
+    "humidity": 60,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "21:00",
+    "tempC": 26,
+    "code": 0,
+    "windKmh": 18,
+    "windDeg": 165,
+    "humidity": 61,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "22:00",
+    "tempC": 26.7,
+    "code": 0,
+    "windKmh": 7.2,
+    "windDeg": 180,
+    "humidity": 62,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "23:00",
+    "tempC": 27.3,
+    "code": 0,
+    "windKmh": 10.8,
+    "windDeg": 195,
+    "humidity": 63,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "00:00",
+    "tempC": 12,
+    "code": 0,
+    "windKmh": 14.4,
+    "windDeg": 210,
+    "humidity": 40,
+    "precipProb": 0,
+    "precipMm": 0,
+    "isNextDay": true
+   }
+  ],
+  "requests": [
+   "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=42.7&lon=23.3&altitude=550"
+  ]
+ },
+ "openMeteo current": {
+  "staged": {
+   "temperatureC": 21.4,
+   "apparentC": 20.9,
+   "humidityPercent": 48,
+   "windKmh": 12.6,
+   "windDirection": 250,
+   "pressureHpa": 1013.2,
+   "pressureStationHpa": 950.1,
+   "dewPointC": 9.8,
+   "visibilityKm": 24.14,
+   "weatherCode": 3,
+   "isDay": 1,
+   "precipMmh": 0.2,
+   "uvIndex": 5.6,
+   "snowDepthCm": 2,
+   "locationUtcOffsetMins": 180,
+   "sunriseTimeText": "05:31",
+   "sunsetTimeText": "20:41",
+   "dailyData": [
+    {
+     "day": "Mon",
+     "dateStr": "2026-06-15",
+     "maxC": 24,
+     "minC": 12,
+     "code": 3,
+     "precipMm": 0.2,
+     "snowCm": 0,
+     "precipProb": 5,
+     "windKmh": 20,
+     "windDir": 200,
+     "uvMax": 7.5,
+     "pressureHpa": 1012,
+     "visibilityKm": 30
+    },
+    {
+     "day": "Tue",
+     "dateStr": "2026-06-16",
+     "maxC": 25,
+     "minC": 13,
+     "code": 61,
+     "precipMm": 3.4,
+     "snowCm": 0,
+     "precipProb": 15,
+     "windKmh": 21,
+     "windDir": 210,
+     "uvMax": 7.5,
+     "pressureHpa": 1013,
+     "visibilityKm": 30
+    },
+    {
+     "day": "Wed",
+     "dateStr": "2026-06-17",
+     "maxC": 26,
+     "minC": 14,
+     "code": 0,
+     "precipMm": 0,
+     "snowCm": 0,
+     "precipProb": 25,
+     "windKmh": 22,
+     "windDir": 220,
+     "uvMax": 7.5,
+     "pressureHpa": 1014,
+     "visibilityKm": 30
+    },
+    {
+     "day": "Thu",
+     "dateStr": "2026-06-18",
+     "maxC": 27,
+     "minC": 15,
+     "code": 1,
+     "precipMm": 0,
+     "snowCm": 0,
+     "precipProb": 35,
+     "windKmh": 23,
+     "windDir": 230,
+     "uvMax": 7.5,
+     "pressureHpa": 1015,
+     "visibilityKm": 30
+    },
+    {
+     "day": "Fri",
+     "dateStr": "2026-06-19",
+     "maxC": 28,
+     "minC": 16,
+     "code": 2,
+     "precipMm": 1.1,
+     "snowCm": 0,
+     "precipProb": 45,
+     "windKmh": 24,
+     "windDir": 240,
+     "uvMax": 7.5,
+     "pressureHpa": 1016,
+     "visibilityKm": 30
+    }
+   ]
+  },
+  "calls": [
+   [
+    "_fetchAlertsIfNeeded"
+   ]
+  ],
+  "requests": [
+   [
+    "GET",
+    "https://api.open-meteo.com/v1/forecast?latitude=42.7&longitude=23.3&timezone=Europe%2FSofia&forecast_days=5&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,surface_pressure,dew_point_2m,visibility,is_day,precipitation,uv_index,snow_depth&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max,pressure_msl_mean,visibility_mean"
+   ]
+  ],
+  "headers": [
+   {}
+  ]
+ },
+ "openMeteo current with backfill": {
+  "staged": {
+   "temperatureC": 21.4,
+   "apparentC": 20.9,
+   "humidityPercent": 48,
+   "windKmh": 12.6,
+   "windDirection": 250,
+   "pressureHpa": 1013.2,
+   "pressureStationHpa": 950.1,
+   "dewPointC": 9.8,
+   "visibilityKm": 24.14,
+   "weatherCode": 3,
+   "isDay": 1,
+   "precipMmh": 0.2,
+   "uvIndex": 5.6,
+   "snowDepthCm": 2,
+   "locationUtcOffsetMins": 180,
+   "sunriseTimeText": "05:31",
+   "sunsetTimeText": "20:41",
+   "dailyData": [
+    {
+     "day": "Mon",
+     "dateStr": "2026-06-15",
+     "maxC": 24,
+     "minC": 12,
+     "code": 3,
+     "precipMm": 0.2,
+     "snowCm": 0,
+     "precipProb": 5,
+     "windKmh": 20,
+     "windDir": 200,
+     "uvMax": 7.5,
+     "pressureHpa": 1012,
+     "visibilityKm": 30
+    },
+    {
+     "day": "Tue",
+     "dateStr": "2026-06-16",
+     "maxC": 25,
+     "minC": 13,
+     "code": 61,
+     "precipMm": 3.4,
+     "snowCm": 0,
+     "precipProb": 15,
+     "windKmh": 21,
+     "windDir": 210,
+     "uvMax": 7.5,
+     "pressureHpa": 1013,
+     "visibilityKm": 30
+    },
+    {
+     "day": "Wed",
+     "dateStr": "2026-06-17",
+     "maxC": 26,
+     "minC": 14,
+     "code": 0,
+     "precipMm": 0,
+     "snowCm": 0,
+     "precipProb": 25,
+     "windKmh": 22,
+     "windDir": 220,
+     "uvMax": 7.5,
+     "pressureHpa": 1014,
+     "visibilityKm": 30
+    },
+    {
+     "day": "Thu",
+     "dateStr": "2026-06-18",
+     "maxC": 27,
+     "minC": 15,
+     "code": 1,
+     "precipMm": 0,
+     "snowCm": 0,
+     "precipProb": 35,
+     "windKmh": 23,
+     "windDir": 230,
+     "uvMax": 7.5,
+     "pressureHpa": 1015,
+     "visibilityKm": 30
+    },
+    {
+     "day": "Fri",
+     "dateStr": "2026-06-19",
+     "maxC": 28,
+     "minC": 16,
+     "code": 2,
+     "precipMm": 1.1,
+     "snowCm": 0,
+     "precipProb": 45,
+     "windKmh": 24,
+     "windDir": 240,
+     "uvMax": 7.5,
+     "pressureHpa": 1016,
+     "visibilityKm": 30
+    }
+   ]
+  },
+  "urls": [
+   "https://api.open-meteo.com/v1/forecast?latitude=42.7&longitude=23.3&timezone=Europe%2FSofia&forecast_days=5&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,surface_pressure,dew_point_2m,visibility,is_day,precipitation,uv_index,snow_depth&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max,pressure_msl_mean,visibility_mean&models=dwd_icon_seamless",
+   "https://api.open-meteo.com/v1/forecast?latitude=42.7&longitude=23.3&timezone=Europe%2FSofia&forecast_days=5&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,surface_pressure,dew_point_2m,visibility,is_day,precipitation,uv_index,snow_depth&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max,pressure_msl_mean,visibility_mean"
+  ]
+ },
+ "openMeteo hourly": {
+  "hours": [
+   {
+    "timeIso": "2026-06-16T00:00",
+    "hour": "00:00",
+    "tempC": 12,
+    "code": 1,
+    "windKmh": 10,
+    "windDeg": 0,
+    "humidity": 40,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1010,
+    "visibilityKm": 20,
+    "uvIndex": 0
+   },
+   {
+    "timeIso": "2026-06-16T01:00",
+    "hour": "01:00",
+    "tempC": 12.7,
+    "code": 1,
+    "windKmh": 11,
+    "windDeg": 15,
+    "humidity": 41,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1011,
+    "visibilityKm": 20,
+    "uvIndex": 0
+   },
+   {
+    "timeIso": "2026-06-16T02:00",
+    "hour": "02:00",
+    "tempC": 13.3,
+    "code": 1,
+    "windKmh": 12,
+    "windDeg": 30,
+    "humidity": 42,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1012,
+    "visibilityKm": 20,
+    "uvIndex": 0
+   },
+   {
+    "timeIso": "2026-06-16T03:00",
+    "hour": "03:00",
+    "tempC": 14,
+    "code": 1,
+    "windKmh": 13,
+    "windDeg": 45,
+    "humidity": 43,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1010,
+    "visibilityKm": 20,
+    "uvIndex": 0
+   },
+   {
+    "timeIso": "2026-06-16T04:00",
+    "hour": "04:00",
+    "tempC": 14.7,
+    "code": 1,
+    "windKmh": 14,
+    "windDeg": 60,
+    "humidity": 44,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1011,
+    "visibilityKm": 20,
+    "uvIndex": 0
+   },
+   {
+    "timeIso": "2026-06-16T05:00",
+    "hour": "05:00",
+    "tempC": 15.3,
+    "code": 1,
+    "windKmh": 10,
+    "windDeg": 75,
+    "humidity": 45,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1012,
+    "visibilityKm": 20,
+    "uvIndex": 0
+   },
+   {
+    "timeIso": "2026-06-16T06:00",
+    "hour": "06:00",
+    "tempC": 16,
+    "code": 1,
+    "windKmh": 11,
+    "windDeg": 90,
+    "humidity": 46,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1010,
+    "visibilityKm": 20,
+    "uvIndex": 4.5
+   },
+   {
+    "timeIso": "2026-06-16T07:00",
+    "hour": "07:00",
+    "tempC": 16.7,
+    "code": 1,
+    "windKmh": 12,
+    "windDeg": 105,
+    "humidity": 47,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1011,
+    "visibilityKm": 20,
+    "uvIndex": 4.5
+   },
+   {
+    "timeIso": "2026-06-16T08:00",
+    "hour": "08:00",
+    "tempC": 17.3,
+    "code": 1,
+    "windKmh": 13,
+    "windDeg": 120,
+    "humidity": 48,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1012,
+    "visibilityKm": 20,
+    "uvIndex": 4.5
+   },
+   {
+    "timeIso": "2026-06-16T09:00",
+    "hour": "09:00",
+    "tempC": 18,
+    "code": 1,
+    "windKmh": 14,
+    "windDeg": 135,
+    "humidity": 49,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1010,
+    "visibilityKm": 20,
+    "uvIndex": 4.5
+   },
+   {
+    "timeIso": "2026-06-16T10:00",
+    "hour": "10:00",
+    "tempC": 18.7,
+    "code": 1,
+    "windKmh": 10,
+    "windDeg": 150,
+    "humidity": 50,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1011,
+    "visibilityKm": 20,
+    "uvIndex": 4.5
+   },
+   {
+    "timeIso": "2026-06-16T11:00",
+    "hour": "11:00",
+    "tempC": 19.3,
+    "code": 1,
+    "windKmh": 11,
+    "windDeg": 165,
+    "humidity": 51,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1012,
+    "visibilityKm": 20,
+    "uvIndex": 4.5
+   },
+   {
+    "timeIso": "2026-06-16T12:00",
+    "hour": "12:00",
+    "tempC": 20,
+    "code": 61,
+    "windKmh": 12,
+    "windDeg": 180,
+    "humidity": 52,
+    "precipProb": 60,
+    "precipMm": 0.5,
+    "pressureHpa": 1010,
+    "visibilityKm": 20,
+    "uvIndex": 4.5
+   },
+   {
+    "timeIso": "2026-06-16T13:00",
+    "hour": "13:00",
+    "tempC": 20.7,
+    "code": 61,
+    "windKmh": 13,
+    "windDeg": 195,
+    "humidity": 53,
+    "precipProb": 60,
+    "precipMm": 0.5,
+    "pressureHpa": 1011,
+    "visibilityKm": 20,
+    "uvIndex": 4.5
+   },
+   {
+    "timeIso": "2026-06-16T14:00",
+    "hour": "14:00",
+    "tempC": 21.3,
+    "code": 61,
+    "windKmh": 14,
+    "windDeg": 210,
+    "humidity": 54,
+    "precipProb": 60,
+    "precipMm": 0.5,
+    "pressureHpa": 1012,
+    "visibilityKm": 20,
+    "uvIndex": 4.5
+   },
+   {
+    "timeIso": "2026-06-16T15:00",
+    "hour": "15:00",
+    "tempC": 22,
+    "code": 1,
+    "windKmh": 10,
+    "windDeg": 225,
+    "humidity": 55,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1010,
+    "visibilityKm": 20,
+    "uvIndex": 4.5
+   },
+   {
+    "timeIso": "2026-06-16T16:00",
+    "hour": "16:00",
+    "tempC": 22.7,
+    "code": 1,
+    "windKmh": 11,
+    "windDeg": 240,
+    "humidity": 56,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1011,
+    "visibilityKm": 20,
+    "uvIndex": 4.5
+   },
+   {
+    "timeIso": "2026-06-16T17:00",
+    "hour": "17:00",
+    "tempC": 23.3,
+    "code": 1,
+    "windKmh": 12,
+    "windDeg": 255,
+    "humidity": 57,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1012,
+    "visibilityKm": 20,
+    "uvIndex": 4.5
+   },
+   {
+    "timeIso": "2026-06-16T18:00",
+    "hour": "18:00",
+    "tempC": 24,
+    "code": 1,
+    "windKmh": 13,
+    "windDeg": 270,
+    "humidity": 58,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1010,
+    "visibilityKm": 20,
+    "uvIndex": 4.5
+   },
+   {
+    "timeIso": "2026-06-16T19:00",
+    "hour": "19:00",
+    "tempC": 24.7,
+    "code": 1,
+    "windKmh": 14,
+    "windDeg": 285,
+    "humidity": 59,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1011,
+    "visibilityKm": 20,
+    "uvIndex": 0
+   },
+   {
+    "timeIso": "2026-06-16T20:00",
+    "hour": "20:00",
+    "tempC": 25.3,
+    "code": 1,
+    "windKmh": 10,
+    "windDeg": 300,
+    "humidity": 60,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1012,
+    "visibilityKm": 20,
+    "uvIndex": 0
+   },
+   {
+    "timeIso": "2026-06-16T21:00",
+    "hour": "21:00",
+    "tempC": 26,
+    "code": 1,
+    "windKmh": 11,
+    "windDeg": 315,
+    "humidity": 61,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1010,
+    "visibilityKm": 20,
+    "uvIndex": 0
+   },
+   {
+    "timeIso": "2026-06-16T22:00",
+    "hour": "22:00",
+    "tempC": 26.7,
+    "code": 1,
+    "windKmh": 12,
+    "windDeg": 330,
+    "humidity": 62,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1011,
+    "visibilityKm": 20,
+    "uvIndex": 0
+   },
+   {
+    "timeIso": "2026-06-16T23:00",
+    "hour": "23:00",
+    "tempC": 27.3,
+    "code": 1,
+    "windKmh": 13,
+    "windDeg": 345,
+    "humidity": 63,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1012,
+    "visibilityKm": 20,
+    "uvIndex": 0
+   },
+   {
+    "timeIso": "2026-06-17T00:00",
+    "hour": "00:00",
+    "tempC": 12,
+    "code": 1,
+    "windKmh": 10,
+    "windDeg": 0,
+    "humidity": 40,
+    "precipProb": 0,
+    "precipMm": 0,
+    "pressureHpa": 1010,
+    "visibilityKm": 20,
+    "uvIndex": 0,
+    "isNextDay": true
+   }
+  ],
+  "requests": [
+   "https://api.open-meteo.com/v1/forecast?latitude=42.7&longitude=23.3&timezone=Europe%2FSofia&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,relative_humidity_2m,precipitation_probability,precipitation,pressure_msl,visibility,uv_index&start_date=2026-06-16&end_date=2026-06-17"
+  ]
+ },
+ "openWeather current": {
+  "staged": {
+   "temperatureC": 20.3,
+   "apparentC": 19.8,
+   "humidityPercent": 52,
+   "pressureHpa": 1014,
+   "pressureStationHpa": 955,
+   "windKmh": 12.6,
+   "windDirection": 240,
+   "dewPointC": 10.1,
+   "visibilityKm": 10,
+   "precipMmh": 0.3,
+   "uvIndex": "NaN",
+   "snowDepthCm": "NaN",
+   "weatherCode": 63,
+   "isDay": -1,
+   "locationUtcOffsetMins": 180,
+   "sunriseTimeText": "05:31",
+   "sunsetTimeText": "20:41",
+   "dailyData": [
+    {
+     "day": "Mon",
+     "dateStr": "2026-06-15",
+     "maxC": 27,
+     "minC": 19,
+     "code": 63,
+     "precipMm": 1.5,
+     "snowCm": 0,
+     "precipProb": "NaN",
+     "windKmh": "NaN",
+     "windDir": "NaN"
+    },
+    {
+     "day": "Tue",
+     "dateStr": "2026-06-16",
+     "maxC": 27,
+     "minC": 11,
+     "code": 63,
+     "precipMm": 1.5,
+     "snowCm": 0,
+     "precipProb": "NaN",
+     "windKmh": "NaN",
+     "windDir": "NaN"
+    },
+    {
+     "day": "Wed",
+     "dateStr": "2026-06-17",
+     "maxC": 27,
+     "minC": 11,
+     "code": 63,
+     "precipMm": 1.5,
+     "snowCm": 0,
+     "precipProb": "NaN",
+     "windKmh": "NaN",
+     "windDir": "NaN"
+    },
+    {
+     "day": "Thu",
+     "dateStr": "2026-06-18",
+     "maxC": 27,
+     "minC": 11,
+     "code": 63,
+     "precipMm": 1.5,
+     "snowCm": 0,
+     "precipProb": "NaN",
+     "windKmh": "NaN",
+     "windDir": "NaN"
+    },
+    {
+     "day": "Fri",
+     "dateStr": "2026-06-19",
+     "maxC": 27,
+     "minC": 11,
+     "code": 63,
+     "precipMm": 1.5,
+     "snowCm": 0,
+     "precipProb": "NaN",
+     "windKmh": "NaN",
+     "windDir": "NaN"
+    }
+   ]
+  },
+  "calls": [
+   [
+    "_fetchAlertsIfNeeded"
+   ]
+  ],
+  "requests": [
+   [
+    "GET",
+    "https://api.openweathermap.org/data/2.5/weather?lat=42.7&lon=23.3&units=metric&appid=KEY"
+   ],
+   [
+    "GET",
+    "https://api.openweathermap.org/data/2.5/forecast?lat=42.7&lon=23.3&units=metric&appid=KEY"
+   ]
+  ],
+  "headers": [
+   {},
+   {}
+  ]
+ },
+ "openWeather hourly": {
+  "hours": [
+   {
+    "hour": "00:00",
+    "tempC": 12,
+    "code": 0,
+    "windKmh": 7.2,
+    "windDeg": 120,
+    "humidity": 40,
+    "precipProb": 0,
+    "precipMm": "NaN"
+   },
+   {
+    "hour": "03:00",
+    "tempC": 14,
+    "code": 0,
+    "windKmh": 10.8,
+    "windDeg": 150,
+    "humidity": 43,
+    "precipProb": 0,
+    "precipMm": "NaN"
+   },
+   {
+    "hour": "06:00",
+    "tempC": 16,
+    "code": 0,
+    "windKmh": 14.4,
+    "windDeg": 180,
+    "humidity": 46,
+    "precipProb": 0,
+    "precipMm": "NaN"
+   },
+   {
+    "hour": "09:00",
+    "tempC": 18,
+    "code": 0,
+    "windKmh": 18,
+    "windDeg": 210,
+    "humidity": 49,
+    "precipProb": 0,
+    "precipMm": "NaN"
+   },
+   {
+    "hour": "12:00",
+    "tempC": 20,
+    "code": 63,
+    "windKmh": 7.2,
+    "windDeg": 240,
+    "humidity": 52,
+    "precipProb": 60,
+    "precipMm": 0.5
+   },
+   {
+    "hour": "15:00",
+    "tempC": 22,
+    "code": 0,
+    "windKmh": 10.8,
+    "windDeg": 270,
+    "humidity": 55,
+    "precipProb": 0,
+    "precipMm": "NaN"
+   },
+   {
+    "hour": "18:00",
+    "tempC": 24,
+    "code": 0,
+    "windKmh": 14.4,
+    "windDeg": 300,
+    "humidity": 58,
+    "precipProb": 0,
+    "precipMm": "NaN"
+   },
+   {
+    "hour": "21:00",
+    "tempC": 26,
+    "code": 0,
+    "windKmh": 18,
+    "windDeg": 330,
+    "humidity": 61,
+    "precipProb": 0,
+    "precipMm": "NaN"
+   },
+   {
+    "hour": "00:00",
+    "tempC": 12,
+    "code": 0,
+    "windKmh": 7.2,
+    "windDeg": 0,
+    "humidity": 40,
+    "precipProb": 0,
+    "precipMm": "NaN",
+    "isNextDay": true
+   }
+  ],
+  "requests": [
+   "https://api.openweathermap.org/data/2.5/forecast?lat=42.7&lon=23.3&units=metric&appid=KEY"
+  ]
+ },
+ "pirateWeather current": {
+  "staged": {
+   "temperatureC": 21.4,
+   "apparentC": 20.9,
+   "humidityPercent": 48,
+   "windKmh": 12.6,
+   "windDirection": 250,
+   "pressureHpa": 1013,
+   "dewPointC": 9.8,
+   "visibilityKm": 10,
+   "precipMmh": 0.2,
+   "uvIndex": 5,
+   "snowDepthCm": "NaN",
+   "weatherCode": 2,
+   "isDay": 1,
+   "locationUtcOffsetMins": 180,
+   "sunriseTimeText": "05:31",
+   "sunsetTimeText": "20:41",
+   "dailyData": [
+    {
+     "day": "Mon",
+     "dateStr": "2026-06-15",
+     "maxC": 24,
+     "minC": 12,
+     "code": 2,
+     "precipMm": 2,
+     "snowCm": 0,
+     "precipProb": 5,
+     "windKmh": 20,
+     "windDir": 200
+    },
+    {
+     "day": "Tue",
+     "dateStr": "2026-06-16",
+     "maxC": 25,
+     "minC": 13,
+     "code": 63,
+     "precipMm": 34,
+     "snowCm": 0,
+     "precipProb": 15,
+     "windKmh": 21,
+     "windDir": 210
+    },
+    {
+     "day": "Wed",
+     "dateStr": "2026-06-17",
+     "maxC": 26,
+     "minC": 14,
+     "code": 0,
+     "precipMm": 0,
+     "snowCm": 0,
+     "precipProb": 25,
+     "windKmh": 22,
+     "windDir": 220
+    },
+    {
+     "day": "Thu",
+     "dateStr": "2026-06-18",
+     "maxC": 27,
+     "minC": 15,
+     "code": 0,
+     "precipMm": 0,
+     "snowCm": 0,
+     "precipProb": 35,
+     "windKmh": 23,
+     "windDir": 230
+    },
+    {
+     "day": "Fri",
+     "dateStr": "2026-06-19",
+     "maxC": 28,
+     "minC": 16,
+     "code": 45,
+     "precipMm": 11,
+     "snowCm": 0,
+     "precipProb": 45,
+     "windKmh": 24,
+     "windDir": 240
+    }
+   ]
+  },
+  "calls": [
+   [
+    "_mergeAqiData"
+   ],
+   [
+    "_fetchAlertsIfNeeded"
+   ]
+  ],
+  "requests": [
+   [
+    "GET",
+    "https://api.pirateweather.net/forecast/KEY/42.7,23.3?units=ca&aqiunits=eu&exclude=minutely&version=2&extend=hourly&icon=pirate&include=airqualitydetails"
+   ]
+  ],
+  "headers": [
+   {}
+  ]
+ },
+ "pirateWeather hourly": {
+  "hours": [
+   {
+    "hour": "00:00",
+    "tempC": 12,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 0,
+    "humidity": 40,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "01:00",
+    "tempC": 12.7,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 15,
+    "humidity": 41,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "02:00",
+    "tempC": 13.3,
+    "code": 0,
+    "windKmh": 12,
+    "windDeg": 30,
+    "humidity": 42,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "03:00",
+    "tempC": 14,
+    "code": 0,
+    "windKmh": 13,
+    "windDeg": 45,
+    "humidity": 43,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "04:00",
+    "tempC": 14.7,
+    "code": 0,
+    "windKmh": 14,
+    "windDeg": 60,
+    "humidity": 44,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "05:00",
+    "tempC": 15.3,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 75,
+    "humidity": 45,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "06:00",
+    "tempC": 16,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 90,
+    "humidity": 46,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "07:00",
+    "tempC": 16.7,
+    "code": 0,
+    "windKmh": 12,
+    "windDeg": 105,
+    "humidity": 47,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "08:00",
+    "tempC": 17.3,
+    "code": 0,
+    "windKmh": 13,
+    "windDeg": 120,
+    "humidity": 48,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "09:00",
+    "tempC": 18,
+    "code": 0,
+    "windKmh": 14,
+    "windDeg": 135,
+    "humidity": 49,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "10:00",
+    "tempC": 18.7,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 150,
+    "humidity": 50,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "11:00",
+    "tempC": 19.3,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 165,
+    "humidity": 51,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "12:00",
+    "tempC": 20,
+    "code": 63,
+    "windKmh": 12,
+    "windDeg": 180,
+    "humidity": 52,
+    "precipProb": 60,
+    "precipMm": 0.5
+   },
+   {
+    "hour": "13:00",
+    "tempC": 20.7,
+    "code": 63,
+    "windKmh": 13,
+    "windDeg": 195,
+    "humidity": 53,
+    "precipProb": 60,
+    "precipMm": 0.5
+   },
+   {
+    "hour": "14:00",
+    "tempC": 21.3,
+    "code": 63,
+    "windKmh": 14,
+    "windDeg": 210,
+    "humidity": 54,
+    "precipProb": 60,
+    "precipMm": 0.5
+   },
+   {
+    "hour": "15:00",
+    "tempC": 22,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 225,
+    "humidity": 55,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "16:00",
+    "tempC": 22.7,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 240,
+    "humidity": 56,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "17:00",
+    "tempC": 23.3,
+    "code": 0,
+    "windKmh": 12,
+    "windDeg": 255,
+    "humidity": 57,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "18:00",
+    "tempC": 24,
+    "code": 0,
+    "windKmh": 13,
+    "windDeg": 270,
+    "humidity": 58,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "19:00",
+    "tempC": 24.7,
+    "code": 0,
+    "windKmh": 14,
+    "windDeg": 285,
+    "humidity": 59,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "20:00",
+    "tempC": 25.3,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 300,
+    "humidity": 60,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "21:00",
+    "tempC": 26,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 315,
+    "humidity": 61,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "22:00",
+    "tempC": 26.7,
+    "code": 0,
+    "windKmh": 12,
+    "windDeg": 330,
+    "humidity": 62,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "23:00",
+    "tempC": 27.3,
+    "code": 0,
+    "windKmh": 13,
+    "windDeg": 345,
+    "humidity": 63,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "00:00",
+    "tempC": 12,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 0,
+    "humidity": 40,
+    "precipProb": 0,
+    "precipMm": 0,
+    "isNextDay": true
+   }
+  ],
+  "requests": [
+   "https://api.pirateweather.net/forecast/KEY/42.7,23.3?units=ca&aqiunits=eu&exclude=minutely&version=2&extend=hourly&icon=pirate&include=airqualitydetails"
+  ]
+ },
+ "qWeather current": {
+  "staged": {
+   "temperatureC": 21,
+   "apparentC": 20,
+   "humidityPercent": 48,
+   "pressureHpa": 1013,
+   "windKmh": 13,
+   "windDirection": 250,
+   "dewPointC": 9,
+   "visibilityKm": 10,
+   "precipMmh": 0.2,
+   "uvIndex": 7,
+   "snowDepthCm": "NaN",
+   "weatherCode": 2,
+   "isDay": 1,
+   "locationUtcOffsetMins": 180,
+   "sunriseTimeText": "05:31",
+   "sunsetTimeText": "20:41",
+   "dailyData": [
+    {
+     "day": "Mon",
+     "dateStr": "2026-06-15",
+     "maxC": 24,
+     "minC": 12,
+     "code": 2,
+     "precipMm": 0.2,
+     "snowCm": 0,
+     "uvMax": 7,
+     "precipProb": 5,
+     "windKmh": 20,
+     "windDir": 200,
+     "sunriseTimeText": "05:31",
+     "sunsetTimeText": "20:41"
+    },
+    {
+     "day": "Tue",
+     "dateStr": "2026-06-16",
+     "maxC": 25,
+     "minC": 13,
+     "code": 61,
+     "precipMm": 3.4,
+     "snowCm": 0,
+     "uvMax": 7,
+     "precipProb": 15,
+     "windKmh": 21,
+     "windDir": 210,
+     "sunriseTimeText": "05:31",
+     "sunsetTimeText": "20:41"
+    },
+    {
+     "day": "Wed",
+     "dateStr": "2026-06-17",
+     "maxC": 26,
+     "minC": 14,
+     "code": 0,
+     "precipMm": 0,
+     "snowCm": 0,
+     "uvMax": 7,
+     "precipProb": 25,
+     "windKmh": 22,
+     "windDir": 220,
+     "sunriseTimeText": "05:31",
+     "sunsetTimeText": "20:41"
+    },
+    {
+     "day": "Thu",
+     "dateStr": "2026-06-18",
+     "maxC": 27,
+     "minC": 15,
+     "code": 0,
+     "precipMm": 0,
+     "snowCm": 0,
+     "uvMax": 7,
+     "precipProb": 35,
+     "windKmh": 23,
+     "windDir": 230,
+     "sunriseTimeText": "05:31",
+     "sunsetTimeText": "20:41"
+    },
+    {
+     "day": "Fri",
+     "dateStr": "2026-06-19",
+     "maxC": 28,
+     "minC": 16,
+     "code": 45,
+     "precipMm": 1.1,
+     "snowCm": 0,
+     "uvMax": 7,
+     "precipProb": 45,
+     "windKmh": 24,
+     "windDir": 240,
+     "sunriseTimeText": "05:31",
+     "sunsetTimeText": "20:41"
+    }
+   ]
+  },
+  "calls": [
+   [
+    "_fetchAlertsIfNeeded"
+   ]
+  ],
+  "requests": [
+   [
+    "GET",
+    "https://devapi.qweather.com/v7/weather/now?location=23.30%2C42.70&unit=m"
+   ],
+   [
+    "GET",
+    "https://devapi.qweather.com/v7/weather/7d?location=23.30%2C42.70&unit=m"
+   ]
+  ],
+  "headers": [
+   {
+    "X-QW-Api-Key": "KEY"
+   },
+   {
+    "X-QW-Api-Key": "KEY"
+   }
+  ]
+ },
+ "qWeather hourly": {
+  "hours": [
+   {
+    "hour": "00:00",
+    "tempC": 12,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 0,
+    "windDir": 0,
+    "humidity": 40,
+    "humidityPercent": 40,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 7
+   },
+   {
+    "hour": "01:00",
+    "tempC": 12.7,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 15,
+    "windDir": 15,
+    "humidity": 41,
+    "humidityPercent": 41,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 7.699999999999999
+   },
+   {
+    "hour": "02:00",
+    "tempC": 13.3,
+    "code": 0,
+    "windKmh": 12,
+    "windDeg": 30,
+    "windDir": 30,
+    "humidity": 42,
+    "humidityPercent": 42,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 8.3
+   },
+   {
+    "hour": "03:00",
+    "tempC": 14,
+    "code": 0,
+    "windKmh": 13,
+    "windDeg": 45,
+    "windDir": 45,
+    "humidity": 43,
+    "humidityPercent": 43,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 9
+   },
+   {
+    "hour": "04:00",
+    "tempC": 14.7,
+    "code": 0,
+    "windKmh": 14,
+    "windDeg": 60,
+    "windDir": 60,
+    "humidity": 44,
+    "humidityPercent": 44,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 9.7
+   },
+   {
+    "hour": "05:00",
+    "tempC": 15.3,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 75,
+    "windDir": 75,
+    "humidity": 45,
+    "humidityPercent": 45,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 10.3
+   },
+   {
+    "hour": "06:00",
+    "tempC": 16,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 90,
+    "windDir": 90,
+    "humidity": 46,
+    "humidityPercent": 46,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 11
+   },
+   {
+    "hour": "07:00",
+    "tempC": 16.7,
+    "code": 0,
+    "windKmh": 12,
+    "windDeg": 105,
+    "windDir": 105,
+    "humidity": 47,
+    "humidityPercent": 47,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 11.7
+   },
+   {
+    "hour": "08:00",
+    "tempC": 17.3,
+    "code": 0,
+    "windKmh": 13,
+    "windDeg": 120,
+    "windDir": 120,
+    "humidity": 48,
+    "humidityPercent": 48,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 12.3
+   },
+   {
+    "hour": "09:00",
+    "tempC": 18,
+    "code": 0,
+    "windKmh": 14,
+    "windDeg": 135,
+    "windDir": 135,
+    "humidity": 49,
+    "humidityPercent": 49,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 13
+   },
+   {
+    "hour": "10:00",
+    "tempC": 18.7,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 150,
+    "windDir": 150,
+    "humidity": 50,
+    "humidityPercent": 50,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 13.7
+   },
+   {
+    "hour": "11:00",
+    "tempC": 19.3,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 165,
+    "windDir": 165,
+    "humidity": 51,
+    "humidityPercent": 51,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 14.3
+   },
+   {
+    "hour": "12:00",
+    "tempC": 20,
+    "code": 61,
+    "windKmh": 12,
+    "windDeg": 180,
+    "windDir": 180,
+    "humidity": 52,
+    "humidityPercent": 52,
+    "pressureHpa": 1010,
+    "precipMm": 0.5,
+    "precipMmh": 0.5,
+    "precipProb": 60,
+    "pop": 60,
+    "dewPointC": 15
+   },
+   {
+    "hour": "13:00",
+    "tempC": 20.7,
+    "code": 61,
+    "windKmh": 13,
+    "windDeg": 195,
+    "windDir": 195,
+    "humidity": 53,
+    "humidityPercent": 53,
+    "pressureHpa": 1010,
+    "precipMm": 0.5,
+    "precipMmh": 0.5,
+    "precipProb": 60,
+    "pop": 60,
+    "dewPointC": 15.7
+   },
+   {
+    "hour": "14:00",
+    "tempC": 21.3,
+    "code": 61,
+    "windKmh": 14,
+    "windDeg": 210,
+    "windDir": 210,
+    "humidity": 54,
+    "humidityPercent": 54,
+    "pressureHpa": 1010,
+    "precipMm": 0.5,
+    "precipMmh": 0.5,
+    "precipProb": 60,
+    "pop": 60,
+    "dewPointC": 16.3
+   },
+   {
+    "hour": "15:00",
+    "tempC": 22,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 225,
+    "windDir": 225,
+    "humidity": 55,
+    "humidityPercent": 55,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 17
+   },
+   {
+    "hour": "16:00",
+    "tempC": 22.7,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 240,
+    "windDir": 240,
+    "humidity": 56,
+    "humidityPercent": 56,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 17.7
+   },
+   {
+    "hour": "17:00",
+    "tempC": 23.3,
+    "code": 0,
+    "windKmh": 12,
+    "windDeg": 255,
+    "windDir": 255,
+    "humidity": 57,
+    "humidityPercent": 57,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 18.3
+   },
+   {
+    "hour": "18:00",
+    "tempC": 24,
+    "code": 0,
+    "windKmh": 13,
+    "windDeg": 270,
+    "windDir": 270,
+    "humidity": 58,
+    "humidityPercent": 58,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 19
+   },
+   {
+    "hour": "19:00",
+    "tempC": 24.7,
+    "code": 0,
+    "windKmh": 14,
+    "windDeg": 285,
+    "windDir": 285,
+    "humidity": 59,
+    "humidityPercent": 59,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 19.7
+   },
+   {
+    "hour": "20:00",
+    "tempC": 25.3,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 300,
+    "windDir": 300,
+    "humidity": 60,
+    "humidityPercent": 60,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 20.3
+   },
+   {
+    "hour": "21:00",
+    "tempC": 26,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 315,
+    "windDir": 315,
+    "humidity": 61,
+    "humidityPercent": 61,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 21
+   },
+   {
+    "hour": "22:00",
+    "tempC": 26.7,
+    "code": 0,
+    "windKmh": 12,
+    "windDeg": 330,
+    "windDir": 330,
+    "humidity": 62,
+    "humidityPercent": 62,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 21.7
+   },
+   {
+    "hour": "23:00",
+    "tempC": 27.3,
+    "code": 0,
+    "windKmh": 13,
+    "windDeg": 345,
+    "windDir": 345,
+    "humidity": 63,
+    "humidityPercent": 63,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 22.3
+   },
+   {
+    "hour": "00:00",
+    "tempC": 12,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 0,
+    "windDir": 0,
+    "humidity": 40,
+    "humidityPercent": 40,
+    "pressureHpa": 1010,
+    "precipMm": 0,
+    "precipMmh": 0,
+    "precipProb": 0,
+    "pop": 0,
+    "dewPointC": 7,
+    "isNextDay": true
+   }
+  ],
+  "requests": [
+   "https://devapi.qweather.com/v7/weather/72h?location=23.30%2C42.70&unit=m"
+  ]
+ },
+ "visualCrossing current": {
+  "staged": {
+   "temperatureC": 21.4,
+   "apparentC": 20.9,
+   "humidityPercent": 48,
+   "windKmh": 12.6,
+   "windDirection": 250,
+   "pressureHpa": 1013,
+   "dewPointC": 9.8,
+   "visibilityKm": 10,
+   "precipMmh": 0.2,
+   "uvIndex": 5,
+   "snowDepthCm": 0,
+   "weatherCode": 2,
+   "isDay": 1,
+   "locationUtcOffsetMins": 180,
+   "sunriseTimeText": "05:31",
+   "sunsetTimeText": "20:41",
+   "dailyData": [
+    {
+     "day": "Mon",
+     "dateStr": "2026-06-15",
+     "maxC": 24,
+     "minC": 12,
+     "code": 2,
+     "precipMm": 0.2,
+     "snowCm": 0,
+     "precipProb": 5,
+     "windKmh": 20,
+     "windDir": 200
+    },
+    {
+     "day": "Tue",
+     "dateStr": "2026-06-16",
+     "maxC": 25,
+     "minC": 13,
+     "code": 63,
+     "precipMm": 3.4,
+     "snowCm": 0,
+     "precipProb": 15,
+     "windKmh": 21,
+     "windDir": 210
+    },
+    {
+     "day": "Wed",
+     "dateStr": "2026-06-17",
+     "maxC": 26,
+     "minC": 14,
+     "code": 0,
+     "precipMm": 0,
+     "snowCm": 0,
+     "precipProb": 25,
+     "windKmh": 22,
+     "windDir": 220
+    },
+    {
+     "day": "Thu",
+     "dateStr": "2026-06-18",
+     "maxC": 27,
+     "minC": 15,
+     "code": 0,
+     "precipMm": 0,
+     "snowCm": 0,
+     "precipProb": 35,
+     "windKmh": 23,
+     "windDir": 230
+    },
+    {
+     "day": "Fri",
+     "dateStr": "2026-06-19",
+     "maxC": 28,
+     "minC": 16,
+     "code": 45,
+     "precipMm": 1.1,
+     "snowCm": 0,
+     "precipProb": 45,
+     "windKmh": 24,
+     "windDir": 240
+    }
+   ]
+  },
+  "calls": [
+   [
+    "_fetchAlertsIfNeeded"
+   ]
+  ],
+  "requests": [
+   [
+    "GET",
+    "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/42.7,23.3?key=KEY&unitGroup=metric&include=current,days,alerts&iconSet=icons2"
+   ]
+  ],
+  "headers": [
+   {}
+  ]
+ },
+ "visualCrossing hourly": {
+  "hours": [
+   {
+    "hour": "00:00",
+    "tempC": 12,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 0,
+    "humidity": 40,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "01:00",
+    "tempC": 12.7,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 15,
+    "humidity": 41,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "02:00",
+    "tempC": 13.3,
+    "code": 0,
+    "windKmh": 12,
+    "windDeg": 30,
+    "humidity": 42,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "03:00",
+    "tempC": 14,
+    "code": 0,
+    "windKmh": 13,
+    "windDeg": 45,
+    "humidity": 43,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "04:00",
+    "tempC": 14.7,
+    "code": 0,
+    "windKmh": 14,
+    "windDeg": 60,
+    "humidity": 44,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "05:00",
+    "tempC": 15.3,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 75,
+    "humidity": 45,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "06:00",
+    "tempC": 16,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 90,
+    "humidity": 46,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "07:00",
+    "tempC": 16.7,
+    "code": 0,
+    "windKmh": 12,
+    "windDeg": 105,
+    "humidity": 47,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "08:00",
+    "tempC": 17.3,
+    "code": 0,
+    "windKmh": 13,
+    "windDeg": 120,
+    "humidity": 48,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "09:00",
+    "tempC": 18,
+    "code": 0,
+    "windKmh": 14,
+    "windDeg": 135,
+    "humidity": 49,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "10:00",
+    "tempC": 18.7,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 150,
+    "humidity": 50,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "11:00",
+    "tempC": 19.3,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 165,
+    "humidity": 51,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "12:00",
+    "tempC": 20,
+    "code": 63,
+    "windKmh": 12,
+    "windDeg": 180,
+    "humidity": 52,
+    "precipProb": 60,
+    "precipMm": 0.5
+   },
+   {
+    "hour": "13:00",
+    "tempC": 20.7,
+    "code": 63,
+    "windKmh": 13,
+    "windDeg": 195,
+    "humidity": 53,
+    "precipProb": 60,
+    "precipMm": 0.5
+   },
+   {
+    "hour": "14:00",
+    "tempC": 21.3,
+    "code": 63,
+    "windKmh": 14,
+    "windDeg": 210,
+    "humidity": 54,
+    "precipProb": 60,
+    "precipMm": 0.5
+   },
+   {
+    "hour": "15:00",
+    "tempC": 22,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 225,
+    "humidity": 55,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "16:00",
+    "tempC": 22.7,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 240,
+    "humidity": 56,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "17:00",
+    "tempC": 23.3,
+    "code": 0,
+    "windKmh": 12,
+    "windDeg": 255,
+    "humidity": 57,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "18:00",
+    "tempC": 24,
+    "code": 0,
+    "windKmh": 13,
+    "windDeg": 270,
+    "humidity": 58,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "19:00",
+    "tempC": 24.7,
+    "code": 0,
+    "windKmh": 14,
+    "windDeg": 285,
+    "humidity": 59,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "20:00",
+    "tempC": 25.3,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 300,
+    "humidity": 60,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "21:00",
+    "tempC": 26,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 315,
+    "humidity": 61,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "22:00",
+    "tempC": 26.7,
+    "code": 0,
+    "windKmh": 12,
+    "windDeg": 330,
+    "humidity": 62,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "23:00",
+    "tempC": 27.3,
+    "code": 0,
+    "windKmh": 13,
+    "windDeg": 345,
+    "humidity": 63,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "00:00",
+    "tempC": 12,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 0,
+    "humidity": 40,
+    "precipProb": 0,
+    "precipMm": 0,
+    "isNextDay": true
+   }
+  ],
+  "requests": [
+   "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/42.7,23.3/2026-06-16/2026-06-17?key=KEY&unitGroup=metric&include=hours&iconSet=icons2"
+  ]
+ },
+ "weatherApi current": {
+  "staged": {
+   "temperatureC": 21.4,
+   "apparentC": 20.9,
+   "humidityPercent": 48,
+   "pressureHpa": 1013,
+   "windKmh": 12.6,
+   "windDirection": 250,
+   "dewPointC": 9.8,
+   "visibilityKm": 10,
+   "precipMmh": 0.2,
+   "uvIndex": 5,
+   "snowDepthCm": "NaN",
+   "weatherCode": 2,
+   "isDay": 1,
+   "locationUtcOffsetMins": 180,
+   "sunriseTimeText": "05:31",
+   "sunsetTimeText": "20:41",
+   "dailyData": [
+    {
+     "day": "Mon",
+     "dateStr": "2026-06-15",
+     "maxC": 24,
+     "minC": 12,
+     "code": 2,
+     "precipMm": 0.2,
+     "snowCm": 0,
+     "precipProb": 5,
+     "windKmh": 20,
+     "windDir": "NaN"
+    },
+    {
+     "day": "Tue",
+     "dateStr": "2026-06-16",
+     "maxC": 25,
+     "minC": 13,
+     "code": 63,
+     "precipMm": 3.4,
+     "snowCm": 0,
+     "precipProb": 15,
+     "windKmh": 21,
+     "windDir": "NaN"
+    },
+    {
+     "day": "Wed",
+     "dateStr": "2026-06-17",
+     "maxC": 26,
+     "minC": 14,
+     "code": 0,
+     "precipMm": 0,
+     "snowCm": 0,
+     "precipProb": 25,
+     "windKmh": 22,
+     "windDir": "NaN"
+    },
+    {
+     "day": "Thu",
+     "dateStr": "2026-06-18",
+     "maxC": 27,
+     "minC": 15,
+     "code": 0,
+     "precipMm": 0,
+     "snowCm": 0,
+     "precipProb": 35,
+     "windKmh": 23,
+     "windDir": "NaN"
+    },
+    {
+     "day": "Fri",
+     "dateStr": "2026-06-19",
+     "maxC": 28,
+     "minC": 16,
+     "code": 10,
+     "precipMm": 1.1,
+     "snowCm": 0,
+     "precipProb": 45,
+     "windKmh": 24,
+     "windDir": "NaN"
+    }
+   ]
+  },
+  "calls": [
+   [
+    "_fetchAlertsIfNeeded"
+   ]
+  ],
+  "requests": [
+   [
+    "GET",
+    "https://api.weatherapi.com/v1/forecast.json?key=KEY&q=42.7%2C23.3&days=6&alerts=yes"
+   ]
+  ],
+  "headers": [
+   {}
+  ]
+ },
+ "weatherApi hourly": {
+  "hours": [
+   {
+    "hour": "00:00",
+    "tempC": 12,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 0,
+    "humidity": 40,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "01:00",
+    "tempC": 12.7,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 15,
+    "humidity": 41,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "02:00",
+    "tempC": 13.3,
+    "code": 0,
+    "windKmh": 12,
+    "windDeg": 30,
+    "humidity": 42,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "03:00",
+    "tempC": 14,
+    "code": 0,
+    "windKmh": 13,
+    "windDeg": 45,
+    "humidity": 43,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "04:00",
+    "tempC": 14.7,
+    "code": 0,
+    "windKmh": 14,
+    "windDeg": 60,
+    "humidity": 44,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "05:00",
+    "tempC": 15.3,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 75,
+    "humidity": 45,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "06:00",
+    "tempC": 16,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 90,
+    "humidity": 46,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "07:00",
+    "tempC": 16.7,
+    "code": 0,
+    "windKmh": 12,
+    "windDeg": 105,
+    "humidity": 47,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "08:00",
+    "tempC": 17.3,
+    "code": 0,
+    "windKmh": 13,
+    "windDeg": 120,
+    "humidity": 48,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "09:00",
+    "tempC": 18,
+    "code": 0,
+    "windKmh": 14,
+    "windDeg": 135,
+    "humidity": 49,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "10:00",
+    "tempC": 18.7,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 150,
+    "humidity": 50,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "11:00",
+    "tempC": 19.3,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 165,
+    "humidity": 51,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "12:00",
+    "tempC": 20,
+    "code": 63,
+    "windKmh": 12,
+    "windDeg": 180,
+    "humidity": 52,
+    "precipProb": 60,
+    "precipMm": 0.5
+   },
+   {
+    "hour": "13:00",
+    "tempC": 20.7,
+    "code": 63,
+    "windKmh": 13,
+    "windDeg": 195,
+    "humidity": 53,
+    "precipProb": 60,
+    "precipMm": 0.5
+   },
+   {
+    "hour": "14:00",
+    "tempC": 21.3,
+    "code": 63,
+    "windKmh": 14,
+    "windDeg": 210,
+    "humidity": 54,
+    "precipProb": 60,
+    "precipMm": 0.5
+   },
+   {
+    "hour": "15:00",
+    "tempC": 22,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 225,
+    "humidity": 55,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "16:00",
+    "tempC": 22.7,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 240,
+    "humidity": 56,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "17:00",
+    "tempC": 23.3,
+    "code": 0,
+    "windKmh": 12,
+    "windDeg": 255,
+    "humidity": 57,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "18:00",
+    "tempC": 24,
+    "code": 0,
+    "windKmh": 13,
+    "windDeg": 270,
+    "humidity": 58,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "19:00",
+    "tempC": 24.7,
+    "code": 0,
+    "windKmh": 14,
+    "windDeg": 285,
+    "humidity": 59,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "20:00",
+    "tempC": 25.3,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 300,
+    "humidity": 60,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "21:00",
+    "tempC": 26,
+    "code": 0,
+    "windKmh": 11,
+    "windDeg": 315,
+    "humidity": 61,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "22:00",
+    "tempC": 26.7,
+    "code": 0,
+    "windKmh": 12,
+    "windDeg": 330,
+    "humidity": 62,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "23:00",
+    "tempC": 27.3,
+    "code": 0,
+    "windKmh": 13,
+    "windDeg": 345,
+    "humidity": 63,
+    "precipProb": 0,
+    "precipMm": 0
+   },
+   {
+    "hour": "00:00",
+    "tempC": 12,
+    "code": 0,
+    "windKmh": 10,
+    "windDeg": 0,
+    "humidity": 40,
+    "precipProb": 0,
+    "precipMm": 0,
+    "isNextDay": true
+   }
+  ],
+  "requests": [
+   "https://api.weatherapi.com/v1/forecast.json?key=KEY&q=42.7%2C23.3&days=6&alerts=yes"
+  ]
+ }
+}

@@ -24,6 +24,7 @@ import org.kde.plasma.plasmoid
 import "../js/core/debug.js" as Dbg
 import "../js/core/appInfo.js" as AppInfo
 import "../js/core/bbcLocator.js" as BbcLocator
+import "../js/core/configUtils.js" as ConfigUtils
 
 KCM.SimpleKCM {
     id: root
@@ -588,19 +589,6 @@ KCM.SimpleKCM {
         }
     }
 
-    /** Joins "City, Region, Country", skipping empty parts and parts that
-     *  repeat an earlier one (e.g. city-states where city == region). */
-    function _ipLocationName(city, region, country) {
-        var parts = [];
-        [city, region, country].forEach(function (p) {
-            p = (p || "").trim();
-            if (p.length > 0 && parts.every(function (x) {
-                return x.toLowerCase() !== p.toLowerCase();
-            }))
-                parts.push(p);
-        });
-        return parts.join(", ");
-    }
 
     // Stores a detected name / country code the same way the reverse-geocode
     // result is stored: staged for the confirm dialog on first detection,
@@ -938,7 +926,7 @@ KCM.SimpleKCM {
                         _cfgLocationTier = 0;
                         Dbg.log("Config/Location", "Tier 3 (ipwho.is): position acquired");
                         _cfgHandlePosition(lat, lon, NaN, i18n("IP geolocation"), {
-                            name: _ipLocationName(data.city, data.region, data.country),
+                            name: ConfigUtils.ipLocationName(data.city, data.region, data.country),
                             countryCode: data.country_code || ""
                         });
                         return;

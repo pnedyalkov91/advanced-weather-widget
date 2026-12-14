@@ -179,23 +179,6 @@ ColumnLayout {
             return src;
         return "<a href='https://www.meteoalarm.org/'>EUMETNET MeteoAlarm</a>";
     }
-    function _formatNwsDescription(desc) {
-        if (!desc)
-            return "";
-        var text = desc.replace(/\r?\n/g, "<br>");
-        text = text.replace(/\*\s+WHAT\s*\.{3}/gi, "<br><b>WHAT:</b> ");
-        text = text.replace(/\*\s+WHERE\s*\.{3}/gi, "<br><b>WHERE:</b> ");
-        text = text.replace(/\*\s+WHEN\s*\.{3}/gi, "<br><b>WHEN:</b> ");
-        text = text.replace(/\*\s+IMPACTS?\s*\.{3}/gi, "<br><b>IMPACTS:</b> ");
-        text = text.replace(/\*\s+ADDITIONAL\s+DETAILS\s*\.{3}/gi, "<br><b>ADDITIONAL DETAILS:</b> ");
-        text = text.replace(/\*\s+HAZARD\s*\.{3}/gi, "<br><b>HAZARD:</b> ");
-        text = text.replace(/\*\s+SOURCE\s*\.{3}/gi, "<br><b>SOURCE:</b> ");
-        text = text.replace(/\*\s+IMPACT\s*\.{3}/gi, "<br><b>IMPACT:</b> ");
-        text = text.replace(/\*\s+PRECAUTIONARY\/PREPAREDNESS\s+ACTIONS\s*\.{3}/gi, "<br><b>PRECAUTIONARY ACTIONS:</b> ");
-        text = text.replace(/(<br>\s*){3,}/g, "<br><br>");
-        text = text.replace(/^(<br>)+/, "");
-        return text;
-    }
     // The town of the location and the area of the alert: the heading of an alert in the tooltip
     function _alertTooltipTitle(a) {
         var town = (Plasmoid.configuration.locationName || "").split(",")[0].trim();
@@ -211,7 +194,7 @@ ColumnLayout {
             lines.push("<b>" + i18n("Headline") + ":</b> " + a.headline);
         if (a.description) {
             if (a.source === "NWS")
-                lines.push("<b>" + i18n("Description") + ":</b><br>" + _formatNwsDescription(a.description));
+                lines.push("<b>" + i18n("Description") + ":</b><br>" + W.formatNwsDescription(a.description));
             else
                 lines.push("<b>" + i18n("Description") + ":</b><br>" + a.description);
         }
@@ -833,14 +816,6 @@ ColumnLayout {
             function _precip(mm) {
                 return _isNum(mm) && weatherRoot ? weatherRoot.precipSumText(mm) : "--";
             }
-            /** The region's short date format without the year (day and month only) */
-            function _regionDayMonthPattern() {
-                var fmt = Qt.locale().dateFormat(Locale.ShortFormat);
-                var f = fmt.replace(/[\s.\/\-,]*y+[^dM]*$/, "")      // year at the end (with a trailing "г." and the like)
-                    .replace(/^\s*y+[\s.\/\-,]*/, "")              // year first
-                    .replace(/[\s.\/\-,]*y+/, "");                  // year in the middle
-                return f.trim() !== "" ? f : fmt;
-            }
             /** The axis labels follow Settings > Misc > Date and Time exactly as the rest of the Simple
              *  view does (the day squares use the same call), whatever the choice is, "Region default"
              *  included. Only when that gives nothing is the region's day and month shown. */
@@ -853,7 +828,7 @@ ColumnLayout {
                 var p = ds.substring(0, 10).split("-");
                 if (p.length !== 3)
                     return "--";
-                return Qt.formatDate(new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)), _regionDayMonthPattern());
+                return Qt.formatDate(new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)), W.regionDayMonthPattern(Qt.locale().dateFormat(Locale.ShortFormat)));
             }
             // the title shown above the pointer: "Today", else the day name and the date
             function _day(ds, longName, entry) {

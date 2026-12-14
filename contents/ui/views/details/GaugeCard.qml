@@ -37,9 +37,9 @@ Item {
     clip: true
 
     readonly property string gid: cardItem.modelData
-    readonly property real gv: view._gaugeValue(gid)
-    readonly property real gv2: view._gaugeValue2(gid)
-    readonly property var ginfo: view._gaugeInfo(gid, gv)
+    readonly property real gv: view.gaugeHelpers._gaugeValue(gid)
+    readonly property real gv2: view.gaugeHelpers._gaugeValue2(gid)
+    readonly property var ginfo: view.gaugeHelpers._gaugeInfo(gid, gv)
     readonly property bool gImperial: view.weatherRoot ? view.weatherRoot._isImperial() : false
     readonly property string gTempUnit: view.weatherRoot ? view.weatherRoot._tempUnit() : "C"
 
@@ -109,13 +109,13 @@ Item {
         iconColor: view.iconColorFor(gaugeCard.ginfo.color)
         valueText: view._detailValue(gaugeCard.gid)
         valueColor: view.valueColor
-        bandText: view._gaugeBandText(gaugeCard.gid, gaugeCard.ginfo.key)
+        bandText: view.gaugeHelpers._gaugeBandText(gaugeCard.gid, gaugeCard.ginfo.key)
         bandColor: gaugeCard.ginfo.color
-        subText: view._gaugeSubText(gaugeCard.gid)
+        subText: view.gaugeHelpers._gaugeSubText(gaugeCard.gid)
         subColor: view.themeTextColor
         paintKey: gaugeCard.gid + "|" + gaugeCard.gv + "|" + gaugeCard.gv2 + "|" + view.isDark + "|" + gaugeCard.gImperial + "|" + gaugeCard.gTempUnit + "|" + view.themeTextColor
         onDraw: function (ctx, w, h) {
-            view._gaugeDraw(gaugeCard.gid, ctx, w, h, {
+            view.gaugeHelpers._gaugeDraw(gaugeCard.gid, ctx, w, h, {
                 v: gaugeCard.gv,
                 v2: gaugeCard.gv2,
                 isDark: view.isDark,

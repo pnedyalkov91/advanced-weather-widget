@@ -21,6 +21,7 @@ import QtQuick.Layouts
 import QtQuick.Dialogs
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
+import "shared"
 
 KCM.SimpleKCM {
     id: root
@@ -207,42 +208,6 @@ KCM.SimpleKCM {
         if (isPm)
             return (h12 === 12) ? 12 : h12 + 12;
         return (h12 === 12) ? 0 : h12;
-    }
-
-    component SectionHeader: RowLayout {
-        required property string title
-        Layout.fillWidth: true
-        spacing: 8
-
-        Label {
-            text: parent.title
-            font.bold: true
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 1
-            color: Kirigami.Theme.disabledTextColor
-            opacity: 0.5
-        }
-    }
-
-    // A Switch whose label wraps onto several lines instead of forcing the
-    // whole page wider than the (resizable) settings window. A plain Switch
-    // keeps its full single-line text width and cannot shrink, so a long
-    // label makes the page wider than the window and gets clipped.
-    component WrappingSwitch: Switch {
-        id: wrappingSwitch
-        Layout.fillWidth: true
-        Layout.minimumWidth: 0
-        contentItem: Label {
-            text: wrappingSwitch.text
-            font: wrappingSwitch.font
-            wrapMode: Text.Wrap
-            verticalAlignment: Text.AlignVCenter
-            leftPadding: wrappingSwitch.indicator && !wrappingSwitch.mirrored ? wrappingSwitch.indicator.width + wrappingSwitch.spacing : 0
-            rightPadding: wrappingSwitch.indicator && wrappingSwitch.mirrored ? wrappingSwitch.indicator.width + wrappingSwitch.spacing : 0
-        }
     }
 
     component SingleTimeEditor: RowLayout {

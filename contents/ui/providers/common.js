@@ -48,6 +48,19 @@ function hourlyDays(hourlyDay, d, W, firstDate, lastDate) {
 }
 
 /** Dew point in °C from air temperature (°C) and relative humidity (%). */
+/**
+ * "HH:mm" of a moment (epoch seconds) on the clock of a place whose UTC offset is `offsetMins`.
+ * Qt.formatTime would use the clock of the computer, which is wrong whenever the place is in another time zone.
+ * Without a usable offset it falls back to the computer's clock (what the providers did before).
+ */
+function clockAtOffset(epochSec, offsetMins) {
+    if (typeof offsetMins !== "number" || isNaN(offsetMins))
+        return Qt.formatTime(new Date(epochSec * 1000), "HH:mm");
+    var t = new Date(epochSec * 1000 + offsetMins * 60000);
+    var h = t.getUTCHours(), m = t.getUTCMinutes();
+    return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+}
+
 function dewPoint(T, rh) {
     return Weather.dewPoint(T, rh);
 }

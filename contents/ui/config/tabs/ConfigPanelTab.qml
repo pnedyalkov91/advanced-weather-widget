@@ -27,6 +27,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Qt.labs.platform as Platform
 import org.kde.kirigami as Kirigami
+import "../shared"
 
 GridLayout {
     id: panelTab
@@ -44,25 +45,6 @@ GridLayout {
 
     /** Reference to the root KCM (configAppearance) for cfg_* properties */
     required property var configRoot
-
-    // Section title with a thin rule, same look as the Notifications page.
-    component SectionHeader: RowLayout {
-        required property string title
-        Layout.fillWidth: true
-        spacing: 8
-
-        Label {
-            text: parent.title
-            font.bold: true
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 1
-            color: Kirigami.Theme.disabledTextColor
-            opacity: 0.5
-        }
-    }
 
     /** Emitted when the user clicks Configure… to push the panel sub-page */
     signal pushSubPage

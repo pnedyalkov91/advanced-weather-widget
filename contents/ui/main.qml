@@ -30,20 +30,14 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtPositioning
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 
 import "js/core/weather.js" as W
 import "js/environment/airQuality.js" as AQI
-import "js/astronomy/moonphase.js" as Moon
-import "js/astronomy/suncalc.js" as SC
-import "js/astronomy/sunpath.js" as SunPath
-import "js/core/iconResolver.js" as IconResolver
 import "js/core/configUtils.js" as ConfigUtils
 import "js/core/debug.js" as Dbg
-import "js/core/appInfo.js" as AppInfo
 import "panel"
 import "service"
 import "views"
@@ -162,7 +156,7 @@ PlasmoidItem {
             return;
         weatherData = weatherDataStaged;
         if (weatherDataStaged) {
-            var _fromCache = (weatherDataStaged === _cacheRestoredObj);
+            var _fromCache = (weatherDataStaged === weatherCache._cacheRestoredObj);
             Dbg.mark("Weather", _fromCache ? "cached weather shown (restored from the last session)" : "weather data applied to the UI", _fromCache ? "will be replaced by the first refresh" : "provider=" + (weatherService._updateProvider || "?"));
             Dbg.log("Weather", Dbg.weatherSummary(weatherDataStaged));
             var _miss = Dbg.missingFields(weatherDataStaged);
@@ -170,14 +164,14 @@ PlasmoidItem {
                 Dbg.log("Weather", "fields the provider did NOT supply (shown as '--' / N/A): " + _miss);
         }
         // Fresh data from a provider (not the object just restored from the cache)
-        if (weatherDataStaged && weatherDataStaged !== _cacheRestoredObj) {
-            _wdLat = _locLat();
-            _wdLon = _locLon();
-            _wdStamp = weatherService._updateTimestampMs > 0 ? weatherService._updateTimestampMs : Date.now();
-            _wdProvider = weatherService._updateProvider || "";
+        if (weatherDataStaged && weatherDataStaged !== weatherCache._cacheRestoredObj) {
+            weatherCache._wdLat = _locLat();
+            weatherCache._wdLon = _locLon();
+            weatherCache._wdStamp = weatherService._updateTimestampMs > 0 ? weatherService._updateTimestampMs : Date.now();
+            weatherCache._wdProvider = weatherService._updateProvider || "";
             syncLost = false;
-            _recordPressure(weatherDataStaged.pressureHpa, _wdStamp);
-            _scheduleCacheSave("weather");
+            weatherCache._recordPressure(weatherDataStaged.pressureHpa, weatherCache._wdStamp);
+            weatherCache._scheduleCacheSave("weather");
         }
     }
     onWeatherDataStagedChanged: {
@@ -194,489 +188,42 @@ PlasmoidItem {
         Qt.callLater(_applyWeatherData);
     }
 
-    // ══════════════════════════════════════════════════════════════════════
-    // Caches - something useful on screen at once after a restart
-    //   weatherCache    the last weather data (current + daily), shown while the first refresh runs
-    //   hourlyCache     the hourly forecast of today and tomorrow, shown while the provider answers
-    //                   and put back if it fails
-    //   pastHoursCache  today's hours as they were forecast, for providers that only send the hours
-    //                   still to come (OpenWeather, met.no, ...), so "Show past weather info" has them
-    // All three are JSON in hidden settings. They are written at most once every 5 s (and on exit),
-    // and only used for the same place (and provider) - the weather one within 12 hours.
-    // They add no network request: they only keep what the providers already sent.
-    // ══════════════════════════════════════════════════════════════════════
-    readonly property real _cacheMaxAgeMs: 12 * 3600 * 1000
-    // ~5 km: GPS / auto-detect jitter must not defeat the cache
-    readonly property real _cacheLocTolerance: 0.05
-    property var _cacheRestoredObj: null
-    property real _wdLat: 0
-    property real _wdLon: 0
-    property real _wdStamp: 0
-    property string _wdProvider: ""
-    property var _hourlyCacheObj: null
-    // Hours of the forecast days after tomorrow. Kept in memory only (not in the saved settings, so
-    // the config file does not grow by a few KB per day); reset when the place or provider changes.
-    property var _hourlyExtraObj: ({
-            prov: "",
-            lat: 0,
-            lon: 0,
-            days: ({})
-        })
-    property var _pastHoursObj: null
-    property bool _dirtyWeather: false
-    property bool _dirtyHourly: false
-    property bool _dirtyPast: false
-    property bool _dirtyPressure: false
-
-    // ── Pressure history: the barometric tendency ──────────────────────────
-    // Not every provider sends past pressures, so the widget keeps its own: every fresh answer adds
-    // the current pressure (at most one sample per 10 min, the last 12 h, for this place only).
-    // The Details tab turns them into the change over the last 3 hours (rising / steady / falling).
-    // Saved with the other caches; format { lat, lon, s: [[ms, hPa], ...] } oldest first.
-    property var _pressureHistObj: null
-    property var pressureSamples: []
-    readonly property real _pressureKeepMs: 12 * 3600 * 1000
-    readonly property real _pressureMinGapMs: 10 * 60 * 1000
-    function _pressureHistLoad() {
-        try {
-            var s = Plasmoid.configuration.pressureHistoryCache || "";
-            var c = s ? _cacheDecode(s) : null;
-            if (c && c.s && c.s.length > 0 && _sameLocation(c.lat, c.lon)) {
-                _pressureHistObj = c;
-                pressureSamples = c.s.slice();
-            }
-        } catch (e) {}
+    // The caches (last weather, hourly forecast, past hours, pressure history) live in service/WeatherCache.qml.
+    WeatherCache {
+        id: weatherCacheImpl
+        weatherRoot: root
+        service: weatherService
     }
-    function _recordPressure(hpa, ts) {
-        if (typeof hpa !== "number" || !isFinite(hpa) || hpa < 800 || hpa > 1100 || !hasSelectedTown)
-            return;
-        var c = _pressureHistObj;
-        if (!c || !c.s || !_sameLocation(c.lat, c.lon)) {
-            c = {
-                lat: _locLat(),
-                lon: _locLon(),
-                s: []
-            };
-            _pressureHistObj = c;
-        }
-        var now = ts > 0 ? ts : Date.now();
-        var s = c.s;
-        if (s.length > 0 && now - s[s.length - 1][0] < _pressureMinGapMs)
-            return;
-        s.push([now, Math.round(hpa * 10) / 10]);
-        while (s.length > 0 && now - s[0][0] > _pressureKeepMs)
-            s.shift();
-        pressureSamples = s.slice();
-        _scheduleCacheSave("pressure");
-    }
-    property string _hourlyReqDate: ""
-    property bool _hourlyApplying: false
-
-    function _cacheProviderKey() {
-        return Plasmoid.configuration.weatherProvider || "adaptive";
-    }
-    function _sameLocation(lat, lon) {
-        return Math.abs(lat - _locLat()) <= _cacheLocTolerance && Math.abs(lon - _locLon()) <= _cacheLocTolerance;
-    }
-    // Whether the weather on screen belongs to the place that is selected now
-    function _weatherDataIsForCurrentLocation() {
-        return _sameLocation(_wdLat, _wdLon);
-    }
-    function _hhmmToMins(t) {
-        return SunPath.parseMins(String(t || ""));
-    }
-    // NaN and Infinity do not survive JSON: they are written as markers and turned back on reading
-    function _cacheEncode(o) {
-        return JSON.stringify(o, function (k, v) {
-            if (typeof v === "number" && !isFinite(v))
-                return isNaN(v) ? "__NaN__" : (v > 0 ? "__Inf__" : "__-Inf__");
-            return v;
-        });
-    }
-    function _cacheDecode(s) {
-        return JSON.parse(s, function (k, v) {
-            if (v === "__NaN__")
-                return NaN;
-            if (v === "__Inf__")
-                return Infinity;
-            if (v === "__-Inf__")
-                return -Infinity;
-            return v;
-        });
-    }
-
-    Timer {
-        id: _cacheSaveTimer
-        interval: 5000
-        repeat: false
-        onTriggered: root._flushCaches()
-    }
-    function _scheduleCacheSave(kind) {
-        if (kind === "weather")
-            _dirtyWeather = true;
-        else if (kind === "hourly")
-            _dirtyHourly = true;
-        else if (kind === "past")
-            _dirtyPast = true;
-        else if (kind === "pressure")
-            _dirtyPressure = true;
-        _cacheSaveTimer.restart();
-    }
-    function _flushCaches() {
-        _cacheSaveTimer.stop();
-        try {
-            if (_dirtyWeather) {
-                _dirtyWeather = false;
-                if (weatherData && weatherData !== _cacheRestoredObj)
-                    Plasmoid.configuration.weatherCache = _cacheEncode({
-                        ts: _wdStamp,
-                        prov: _wdProvider,
-                        lat: _wdLat,
-                        lon: _wdLon,
-                        data: weatherData
-                    });
-            }
-            if (_dirtyHourly && _hourlyCacheObj) {
-                _dirtyHourly = false;
-                Plasmoid.configuration.hourlyCache = _cacheEncode(_hourlyCacheObj);
-            }
-            if (_dirtyPast && _pastHoursObj) {
-                _dirtyPast = false;
-                Plasmoid.configuration.pastHoursCache = _cacheEncode(_pastHoursObj);
-            }
-            if (_dirtyPressure && _pressureHistObj) {
-                _dirtyPressure = false;
-                Plasmoid.configuration.pressureHistoryCache = _cacheEncode(_pressureHistObj);
-            }
-        } catch (e) {}
-    }
-    Component.onDestruction: _flushCaches()
-
-    // Called once at startup, before the first refresh: shows the last weather of this place
-    // (at most 12 hours old) with its real age ("Updated 3 hours ago"), until fresh data replaces it.
-    function _restoreWeatherCache() {
-        try {
-            var s = Plasmoid.configuration.weatherCache || "";
-            if (!s || !hasSelectedTown || weatherData || weatherDataStaged)
-                return;
-            var c = _cacheDecode(s);
-            if (!c || !c.data || !(c.ts > 0)) {
-                Dbg.log("Cache", "saved weather cache is empty or unreadable - nothing to show until the first refresh");
-                return;
-            }
-            if (Date.now() - c.ts > _cacheMaxAgeMs || !_sameLocation(c.lat, c.lon)) {
-                Dbg.log("Cache", "saved weather cache NOT used: " + (Date.now() - c.ts > _cacheMaxAgeMs ? "older than 12 h (" + Math.round((Date.now() - c.ts) / 60000) + " min)" : "it belongs to another location"));
-                return;
-            }
-            Dbg.log("Cache", "restoring saved weather from " + (c.prov || "?") + ", " + Math.round((Date.now() - c.ts) / 60000) + " min old, for (" + c.lat + ", " + c.lon + ")");
-            _wdLat = c.lat;
-            _wdLon = c.lon;
-            _wdStamp = c.ts;
-            _wdProvider = c.prov || "";
-            _cacheRestoredObj = c.data;
-            weatherService._updateTimestampMs = c.ts;
-            weatherService._updateProvider = c.prov || "";
-            weatherService._seedSunTimes(c.data, c.ts);
-            weatherDataStaged = c.data;
-            var t = weatherService._buildRelativeUpdateText(c.prov || "");
-            if (t.length > 0)
-                updateText = t;
-        } catch (e) {}
-    }
-
-    // ── Hourly cache: { lat, lon, prov, days: { "yyyy-MM-dd": { ms, arr } } } ──
-    function _hourlyCacheEnsure() {
-        var prov = _cacheProviderKey();
-        var o = _hourlyCacheObj;
-        if (o && o.prov === prov && _sameLocation(o.lat, o.lon))
-            return o;
-        var loaded = null;
-        try {
-            var s = Plasmoid.configuration.hourlyCache || "";
-            if (s)
-                loaded = _cacheDecode(s);
-        } catch (e) {
-            loaded = null;
-        }
-        if (loaded && loaded.days && loaded.prov === prov && _sameLocation(loaded.lat, loaded.lon)) {
-            _hourlyCacheObj = loaded;
-            return loaded;
-        }
-        _hourlyCacheObj = {
-            lat: _locLat(),
-            lon: _locLon(),
-            prov: prov,
-            days: {}
-        };
-        return _hourlyCacheObj;
-    }
-    // The in-memory days (after tomorrow) for the current place and provider.
-    function _hourlyExtraDays() {
-        var prov = _cacheProviderKey();
-        var o = _hourlyExtraObj;
-        if (o.prov !== prov || !_sameLocation(o.lat, o.lon)) {
-            o = {
-                prov: prov,
-                lat: _locLat(),
-                lon: _locLon(),
-                days: {}
-            };
-            _hourlyExtraObj = o;
-        }
-        return o.days;
-    }
-    // The saved entry of a day: the persisted ones (today, tomorrow) first, then the in-memory ones.
-    function _hourlyCacheEntry(dateStr) {
-        return _hourlyCacheEnsure().days[dateStr] || _hourlyExtraDays()[dateStr] || null;
-    }
-    function _hourlyCacheGet(dateStr) {
-        if (!dateStr || !hasSelectedTown)
-            return null;
-        var e = _hourlyCacheEntry(dateStr);
-        if (!e || !e.arr || !e.arr.length || !(Date.now() - e.ms <= _cacheMaxAgeMs))
-            return null;
-        return e.arr;
-    }
-    // How long hours that were fetched in full stay good enough for the Forecast tab to show without
-    // asking again: never longer than the refresh interval (the daily data is that old at most), and
-    // at most 10 minutes.
-    function _hourlyFreshMs() {
-        return Math.min(Math.max(1, Plasmoid.configuration.refreshIntervalMinutes || 15), 10) * 60000;
-    }
-    // The saved hours of `dateStr` when they came from the complete request and are still fresh
-    // (same place and provider - the cache is reset when either changes); null otherwise.
-    function _hourlyCacheGetFresh(dateStr) {
-        if (!dateStr || !hasSelectedTown)
-            return null;
-        var e = _hourlyCacheEntry(dateStr);
-        if (!e || e.full !== true || !e.arr || !e.arr.length)
-            return null;
-        return (Date.now() - e.ms) <= _hourlyFreshMs() ? e : null;
-    }
-    // `full` = the hours came from the complete hourly request (the one the Forecast tab makes), so
-    // _hourlyCacheGetFresh may hand them to the Forecast tab instead of asking the provider again.
-    function _hourlyCachePut(dateStr, arr, full) {
-        if (!dateStr || !arr || !arr.length || !hasSelectedTown)
-            return;
-        // Only the two first forecast days (today and tomorrow) are kept: it bounds the size even
-        // when "expand all days" loads a whole week
-        var keep = {};
-        var dd = dailyData;
-        if (dd && dd.length > 0 && dd[0].dateStr) {
-            keep[dd[0].dateStr] = true;
-            if (dd.length > 1 && dd[1].dateStr)
-                keep[dd[1].dateStr] = true;
-        } else {
-            var d0 = new Date();
-            keep[Qt.formatDate(d0, "yyyy-MM-dd")] = true;
-            keep[Qt.formatDate(new Date(d0.getTime() + 86400000), "yyyy-MM-dd")] = true;
-        }
-        var o = _hourlyCacheEnsure();
-        var entry = {
-            ms: Date.now(),
-            arr: arr,
-            full: full === true
-        };
-        var extra = _hourlyExtraDays();
-        if (keep[dateStr]) {
-            o.days[dateStr] = entry;
-            delete extra[dateStr];
-        } else if (full === true) {
-            // later days: complete hours only, in memory only
-            extra[dateStr] = entry;
-        }
-        Object.keys(o.days).forEach(function (k) {
-            if (!keep[k])
-                delete o.days[k];
-        });
-        // forget the days that are over (and today/tomorrow, which live in the saved cache)
-        var todayStr = Qt.formatDate(new Date(), "yyyy-MM-dd");
-        Object.keys(extra).forEach(function (k) {
-            if (k < todayStr || keep[k])
-                delete extra[k];
-        });
-        _scheduleCacheSave("hourly");
-    }
-    function _applyHourly(arr) {
-        _hourlyApplying = true;
-        hourlyData = arr;
-        _hourlyApplying = false;
-    }
-    // The provider failed (or sent nothing) for the requested day: put the saved hours back
-    function _hourlyRestoreIfEmpty() {
-        if ((hourlyData && hourlyData.length > 0) || !_hourlyReqDate)
-            return;
-        var cached = _hourlyCacheGet(_hourlyReqDate);
-        if (cached)
-            _applyHourly(_withPastHours(_hourlyReqDate, cached));
-    }
-    onHourlyDataChanged: {
-        if (_hourlyApplying)
-            return;
-        if ((!hourlyData || hourlyData.length === 0) && _hourlyReqDate !== "")
-            Qt.callLater(_hourlyRestoreIfEmpty);
-    }
-
-    // ── Hours already passed today ────────────────────────────────────────
-    // Several providers only send the hours still to come (OpenWeather's free plan, met.no,
-    // QWeather, ...). Today's hours are remembered as they were forecast - at every refresh for
-    // OpenWeather, whose daily request already carries them, and whenever today's hourly
-    // forecast is loaded for the others - so "Show past weather info for today" can show them.
-    // Format: { date, lat, lon, prov, hours: { "HH:mm": entry } }
-    function _pastHoursFind(dateStr) {
-        var c = _pastHoursObj;
-        if (!c) {
-            try {
-                var s = Plasmoid.configuration.pastHoursCache || "";
-                if (s)
-                    c = _cacheDecode(s);
-            } catch (e) {
-                c = null;
-            }
-            _pastHoursObj = c || null;
-        }
-        if (c && c.date === dateStr && c.hours && c.prov === _cacheProviderKey() && _sameLocation(c.lat, c.lon))
-            return c;
-        return null;
-    }
+    readonly property var weatherCache: weatherCacheImpl
+    // Looked up on this item by the provider scripts, WeatherService and DetailsView (duck-typed there), so they stay here
     function rememberTodayHours(dateStr, arr) {
-        if (!arr || !arr.length || !hasSelectedTown || !isTodayDateStr(dateStr))
-            return;
-        var c = _pastHoursFind(dateStr);
-        if (!c) {
-            c = {
-                date: dateStr,
-                lat: _locLat(),
-                lon: _locLon(),
-                prov: _cacheProviderKey(),
-                hours: {}
-            };
-            _pastHoursObj = c;
-        }
-        var any = false;
-        arr.forEach(function (h) {
-            if (h && h.isNextDay !== true && h.hour) {
-                c.hours[h.hour] = h;
-                any = true;
-            }
-        });
-        if (any)
-            _scheduleCacheSave("past");
+        return weatherCache.rememberTodayHours(dateStr, arr);
     }
-    /** The remembered hours of `dateStr` (today only), earliest first; [] when there are none. */
     function pastHoursFor(dateStr) {
-        var c = _pastHoursFind(dateStr);
-        if (!c)
-            return [];
-        var out = Object.keys(c.hours).map(function (k) {
-            return c.hours[k];
-        });
-        out.sort(function (a, b) {
-            return _hhmmToMins(a.hour) - _hhmmToMins(b.hour);
-        });
-        return out;
+        return weatherCache.pastHoursFor(dateStr);
     }
-    // With "Show past weather info" on, puts the remembered earlier hours in front of the received ones
-    function _withPastHours(dateStr, arr) {
-        if (!arr || !arr.length || Plasmoid.configuration.forecastShowPastHours !== true || !isTodayDateStr(dateStr))
-            return arr;
-        var past = pastHoursFor(dateStr);
-        if (past.length === 0)
-            return arr;
-        var have = {};
-        var first = 100000;
-        arr.forEach(function (h) {
-            if (h && h.isNextDay !== true && h.hour) {
-                have[h.hour] = true;
-                first = Math.min(first, _hhmmToMins(h.hour));
-            }
-        });
-        var before = past.filter(function (h) {
-            return !have[h.hour] && _hhmmToMins(h.hour) < first;
-        });
-        return before.length > 0 ? before.concat(arr) : arr;
+    function _weatherDataIsForCurrentLocation() {
+        return weatherCache._weatherDataIsForCurrentLocation();
     }
+    readonly property var pressureSamples: weatherCache.pressureSamples
+    // A property-change handler has to sit on the item that owns the property, so this one stays here
+    onHourlyDataChanged: {
+        if (weatherCache._hourlyApplying)
+            return;
+        if ((!hourlyData || hourlyData.length === 0) && weatherCache._hourlyReqDate !== "")
+            Qt.callLater(weatherCache._hourlyRestoreIfEmpty);
+    }
+    // Write what is still pending before the widget goes away (this object outlives its children's callbacks)
+    Component.onDestruction: weatherCache._flushCaches()
 
-    // ── Connectivity probe, only while the last synchronisation failed ───────
-    // After a total failure WeatherService retries three times (5, 15 and 45 s). If the network
-    // takes longer to come back (wake from sleep, Wi-Fi roaming, a VPN) nothing else would happen
-    // until the next scheduled refresh. While syncLost, one small request a minute checks whether
-    // the Internet is reachable again and, when it is, starts a refresh at once (at most every
-    // 2 minutes). It never declares the connection lost - only the providers' own failure does -
-    // so a network that blocks these two hosts cannot turn the panel to "--" by itself.
-    // (the connectivity-check addresses of KDE and GNOME, the same ones NetworkManager uses)
-    readonly property var _probeUrls: ["https://networkcheck.kde.org/", "https://nmcheck.gnome.org/check_network_status.txt"]
-    property bool _probeBusy: false
-    property var _probeReq: null
-    property real _lastProbeRefreshMs: 0
-    function _probeFinish(online) {
-        if (!_probeBusy)
-            return;
-        _probeBusy = false;
-        _probeTimeout.stop();
-        _probeReq = null;
-        Dbg.log("Connectivity", "probe finished: " + (online ? "Internet reachable" : "no answer from any probe host") + (online && syncLost ? (loading ? " (a refresh is already running)" : ((Date.now() - _lastProbeRefreshMs) > 120000 ? " → starting a refresh" : " (but a probe-triggered refresh ran less than 2 min ago)")) : ""));
-        if (online && syncLost && !loading && (Date.now() - _lastProbeRefreshMs) > 120000) {
-            _lastProbeRefreshMs = Date.now();
-            refreshWeather(false);
-        }
+    // While the last synchronisation failed, one small request a minute checks whether the Internet is back and
+    // starts a refresh when it is (service/ConnectivityProbe.qml).
+    ConnectivityProbe {
+        id: connectivityProbeImpl
+        weatherRoot: root
+        service: weatherService
     }
-    function _probeNext(idx) {
-        var old = _probeReq;
-        _probeReq = null;
-        try {
-            if (old)
-                old.abort();
-        } catch (e) {}
-        if (idx + 1 < _probeUrls.length)
-            _probeTry(idx + 1);
-        else
-            _probeFinish(false);
-    }
-    function _probeTry(idx) {
-        var rq = Dbg.xhr("Connectivity", "probe " + _probeUrls[idx]);
-        _probeReq = rq;
-        rq.onreadystatechange = function () {
-            if (rq.readyState !== XMLHttpRequest.DONE || root._probeReq !== rq)
-                return;
-            // Any HTTP answer means the Internet is reachable; status 0 = no connection
-            if (rq.status > 0)
-                root._probeFinish(true);
-            else
-                root._probeNext(idx);
-        };
-        _probeTimeout.stop();
-        _probeTimeout.idx = idx;
-        _probeTimeout.restart();
-        try {
-            rq.open("GET", _probeUrls[idx]);
-            rq.send();
-        } catch (e) {
-            _probeNext(idx);
-        }
-    }
-    function _runProbe() {
-        if (_probeBusy || !syncLost || !hasSelectedTown || weatherService._lastFailureRefused)
-            return;
-        _probeBusy = true;
-        Dbg.log("Connectivity", "last sync failed → probing whether the Internet is back (" + _probeUrls.join(", ") + ")");
-        _probeTry(0);
-    }
-    Timer {
-        id: _probeTimeout
-        property int idx: 0
-        interval: 8000
-        repeat: false
-        onTriggered: root._probeNext(idx)
-    }
-    Timer {
-        interval: 60000
-        repeat: true
-        // AEMET alone has its own retry timer (and a request quota to respect)
-        // (and a provider that answered "no" - bad key, used-up daily limit - is not a lost connection)
-        running: root.syncLost && root.hasSelectedTown && root._cacheProviderKey() !== "aemet" && !weatherService._lastFailureRefused
-        onTriggered: root._runProbe()
-    }
+    readonly property var connectivityProbe: connectivityProbeImpl
     // Sunrise/sunset (and therefore isNightTime()) only settle once weatherData
     // lands for the new location - which can be after the location-switch
     // refresh already ran its (network-free) aurora recompute. Re-run it here
@@ -1033,262 +580,10 @@ PlasmoidItem {
         weatherRoot: root
     }
 
-    // ══════════════════════════════════════════════════════════════════════
-    // Auto-detect location - 3-tier fallback
-    //
-    // Tier 1: GeoClue2 explicitly (PositionSource name: "geoclue2")
-    // Tier 2: Any available Qt Positioning plugin (PositionSource, no name)
-    // Tier 3: IP-based geolocation (ipwho.is, HTTPS)
-    //
-    // Active whenever the user has chosen "Automatically detect location".
-    // On every position update it:
-    //   1. Writes lat/lon/alt directly to Plasmoid.configuration so the
-    //      weather fetch and the config dialog both see the fresh values.
-    //   2. Triggers a weather refresh (via onLatitudeChanged / onLongitudeChanged).
-    //   3. Calls _autoReverseGeocode to update the city name - but ONLY when
-    //      a name is already stored. First-time naming (empty locationName) is
-    //      handled exclusively by configLocation.qml's confirm dialog so the
-    //      user can review the detected place before it is saved.
-    // ══════════════════════════════════════════════════════════════════════
-
-    // Which tier is currently active: 0 = idle, 1 = geoclue2, 2 = generic, 3 = IP
-    property int _locationTier: 0
-
-    /** Joins "City, Region, Country", skipping empty parts and parts that
-     *  repeat an earlier one (e.g. city-states where city == region). */
-    function _ipLocationName(city, region, country) {
-        var parts = [];
-        [city, region, country].forEach(function (p) {
-            p = (p || "").trim();
-            if (p.length > 0 && parts.every(function (x) {
-                return x.toLowerCase() !== p.toLowerCase();
-            }))
-                parts.push(p);
-        });
-        return parts.join(", ");
-    }
-
-    // ipInfo (optional, IP-based tier only): { name, countryCode } taken from
-    // the IP geolocation response. When it carries a name, that name is used
-    // directly and the Nominatim reverse geocode is skipped.
-    function _applyAutoPosition(lat, lon, alt, ipInfo) {
-        // Deactivate sources after a successful fix to avoid duplicate callbacks
-        geoclue2Source.active = false;
-        genericPositionSource.active = false;
-        Plasmoid.configuration.latitude = lat;
-        Plasmoid.configuration.longitude = lon;
-        if (!isNaN(alt) && alt > 0)
-            Plasmoid.configuration.altitude = Math.round(alt);
-        if (ipInfo && ipInfo.name && ipInfo.name.length > 0) {
-            Plasmoid.configuration.locationName = ipInfo.name;
-            if (ipInfo.countryCode && ipInfo.countryCode.length > 0)
-                Plasmoid.configuration.countryCode = ipInfo.countryCode.toUpperCase();
-            return;
-        }
-        // Always reverse-geocode: on first run locationName is empty and
-        // would never get populated if we skipped it.
-        _autoReverseGeocode(lat, lon);
-    }
-
-    function _startAutoDetect() {
-        if (!Plasmoid.configuration.autoDetectLocation)
-            return;
-        _locationTier = 1;
-        geoclue2Source.active = true;
-        geoclue2Source.update();
-        // Timeout: if GeoClue2 doesn't respond within 8 s, escalate
-        _geoclue2Timer.restart();
-    }
-
-    function _escalateToGenericSource() {
-        geoclue2Source.active = false;
-        _locationTier = 2;
-        genericPositionSource.active = true;
-        genericPositionSource.update();
-        _genericSourceTimer.restart();
-    }
-
-    function _escalateToIpGeo() {
-        genericPositionSource.active = false;
-        _locationTier = 3;
-        _ipGeolocate();
-    }
-
-    Timer {
-        id: _geoclue2Timer
-        interval: 8000
-        repeat: false
-        onTriggered: {
-            if (_locationTier === 1) {
-                Dbg.log("Location", "GeoClue2 timed out, trying generic PositionSource…");
-                _escalateToGenericSource();
-            }
-        }
-    }
-    Timer {
-        id: _genericSourceTimer
-        interval: 8000
-        repeat: false
-        onTriggered: {
-            if (_locationTier === 2) {
-                Dbg.log("Location", "Generic PositionSource timed out, trying IP geolocation…");
-                _escalateToIpGeo();
-            }
-        }
-    }
-    Timer {
-        id: _ipGeoTimer
-        interval: 10000
-        repeat: false
-        property var _activeReq: null
-        onTriggered: {
-            if (_locationTier === 3 && _activeReq) {
-                Dbg.warn("Location", "Tier 3 IP geolocation timed out");
-                _activeReq.abort();
-                _activeReq = null;
-                _locationTier = 0;
-            }
-        }
-    }
-    Timer {
-        id: _autoDetectRepeatTimer
-        interval: 300000   // re-check every 5 minutes
-        repeat: true
-        running: Plasmoid.configuration.autoDetectLocation
-        onTriggered: _startAutoDetect()
-    }
-
-    // Tier 1 - GeoClue2 explicitly
-    PositionSource {
-        id: geoclue2Source
-        name: "geoclue2"
-        active: false
-        updateInterval: 300000
-
-        onPositionChanged: {
-            var c = position.coordinate;
-            if (!c || !c.isValid)
-                return;
-            _geoclue2Timer.stop();
-            _locationTier = 0;
-            Dbg.log("Location", "Tier 1 (GeoClue2): position acquired");
-            _applyAutoPosition(c.latitude, c.longitude, c.altitude);
-        }
-        onSourceErrorChanged: {
-            if (sourceError !== PositionSource.NoError && _locationTier === 1) {
-                Dbg.log("Location", "Tier 1 (GeoClue2) error:", sourceError, "- escalating");
-                _geoclue2Timer.stop();
-                _escalateToGenericSource();
-            }
-        }
-    }
-
-    // Tier 2 - any available Qt Positioning plugin
-    PositionSource {
-        id: genericPositionSource
-        active: false
-        updateInterval: 300000
-
-        onPositionChanged: {
-            var c = position.coordinate;
-            if (!c || !c.isValid)
-                return;
-            _genericSourceTimer.stop();
-            _locationTier = 0;
-            Dbg.log("Location", "Tier 2 (generic PositionSource): position acquired");
-            _applyAutoPosition(c.latitude, c.longitude, c.altitude);
-        }
-        onSourceErrorChanged: {
-            if (sourceError !== PositionSource.NoError && _locationTier === 2) {
-                Dbg.log("Location", "Tier 2 (generic) error:", sourceError, "- escalating to IP");
-                _genericSourceTimer.stop();
-                _escalateToIpGeo();
-            }
-        }
-    }
-
-    // Tier 3 - IP-based geolocation. HTTPS only: the free ip-api.com endpoint is
-    // plain HTTP, so it is not used (anyone on the network could read or forge it).
-    function _ipGeolocate() {
-        Dbg.log("Location", "Tier 3: trying ipwho.is…");
-        var req = Dbg.xhr("Location", "IP geolocation: ipwho.is");
-        _ipGeoTimer._activeReq = req;
-        _ipGeoTimer.restart();
-        req.open("GET", "https://ipwho.is/");
-        req.onreadystatechange = function () {
-            if (req.readyState !== XMLHttpRequest.DONE)
-                return;
-            _ipGeoTimer.stop();
-            _ipGeoTimer._activeReq = null;
-            if (req.status === 200) {
-                try {
-                    var data = JSON.parse(req.responseText);
-                    var lat = parseFloat(data.latitude);
-                    var lon = parseFloat(data.longitude);
-                    if (data.success === true && !isNaN(lat) && !isNaN(lon)) {
-                        _locationTier = 0;
-                        Dbg.log("Location", "Tier 3 (ipwho.is): position acquired");
-                        _applyAutoPosition(lat, lon, NaN, {
-                            name: _ipLocationName(data.city, data.region, data.country),
-                            countryCode: data.country_code || ""
-                        });
-                        return;
-                    }
-                } catch (e) {
-                    Dbg.warn("Location", "ipwho.is parse error:", e);
-                }
-            }
-            _locationTier = 0;
-            Dbg.warn("Location", "All 3 tiers failed - no position available");
-        };
-        req.send();
-    }
-
-    /**
-     * Reverse-geocodes lat/lon via Nominatim and writes the nearest city
-     * name directly to Plasmoid.configuration.locationName.
-     * Uses the system locale language with English fallback.
-     * Falls back through: city → town → village → hamlet → suburb →
-     *                     municipality → county → display_name.
-     */
-    function _autoReverseGeocode(lat, lon) {
-        var req = Dbg.xhr("Location", "reverse geocode (Nominatim)");
-        var lang = Qt.locale().name.split("_")[0];
-        var acceptLang = (lang.length > 0) ? lang + ",en;q=0.8" : "en";
-        req.open("GET", "https://nominatim.openstreetmap.org/reverse" + "?format=jsonv2&zoom=10&addressdetails=1" + "&accept-language=" + acceptLang + "&lat=" + lat + "&lon=" + lon);
-        req.setRequestHeader("User-Agent", AppInfo.USER_AGENT);
-        req.onreadystatechange = function () {
-            if (req.readyState !== XMLHttpRequest.DONE)
-                return;
-            if (req.status !== 200)
-                return;
-            try {
-                var data = JSON.parse(req.responseText);
-                if (!data)
-                    return;
-                var a = (data.address) ? data.address : {};
-                var city = a.city || a.town || a.village || a.hamlet || a.suburb || a.municipality || a.county || "";
-                var country = a.country || "";
-                var name;
-                if (city.length > 0 && country.length > 0)
-                    name = city + ", " + country;
-                else if (city.length > 0)
-                    name = city;
-                else if (country.length > 0)
-                    name = country;
-                else
-                    name = data.display_name || "";
-                if (name.length > 0)
-                    Plasmoid.configuration.locationName = name;
-                // Capture country code for MeteoAlarm alerts
-                var cc = (a.country_code || "").toUpperCase();
-                if (cc.length > 0)
-                    Plasmoid.configuration.countryCode = cc;
-            } catch (e) {
-                Dbg.warn("Location", "reverse geocode parse error:", e);
-            }
-        };
-        req.send();
+    // "Detect my location automatically" (GeoClue2, then Qt Positioning, then IP geolocation) lives in
+    // service/AutoLocation.qml. It writes the coordinates to the configuration, which is what starts the refresh.
+    AutoLocation {
+        id: autoLocation
     }
 
     /** Set to true around a batch location-config write to suppress intermediate debounce restarts. */
@@ -1357,213 +652,23 @@ PlasmoidItem {
         weatherService.refreshNow(force === true);
     }
 
-    // ── All forecast days in one request (Open-Meteo) ───────────────────────────────────────
-    // Open-Meteo answers the hours of the whole forecast in a single small reply, so instead of one
-    // request per day the widget asks once and keeps every day in the hourly cache. Requests that
-    // arrive while it is in flight (the Forecast tab, expand-all, the notification check) wait for it.
-    property var _hourlyBulkWaiters: null
-    property int _hourlyBulkToken: 0
-    // Open-Meteo is asked for an explicit range, so a day missing from its answer can still be tried on its
-    // own. The other providers answer with whatever window they have: a day missing from it is simply not
-    // forecast hourly, and asking again would send the same request for nothing.
-    function _hourlyBulkIsAuthoritative() {
-        return _effectiveHourlyProvider() !== "openMeteo";
+    // Loading the hourly forecast (one request for all days where the provider can, the cache, the day on screen)
+    // lives in service/HourlyLoader.qml. The three entry points below stay on this item: the views and the
+    // notification code call them on weatherRoot, and the provider scripts hand their answer to setHourlyResult.
+    HourlyLoader {
+        id: hourlyLoaderImpl
+        weatherRoot: root
+        service: weatherService
     }
-    // A provider that never answers (a request that was dropped) must not leave later callers waiting forever
-    Timer {
-        id: _hourlyBulkWatchdog
-        interval: 30000
-        repeat: false
-        onTriggered: {
-            if (!root._hourlyBulkWaiters)
-                return;
-            Dbg.warn("Hourly", "the all-days hourly request got no answer in 30 s → giving up on it");
-            root._hourlyBulkToken++;
-            var w = root._hourlyBulkWaiters;
-            root._hourlyBulkWaiters = null;
-            w.forEach(function (f) {
-                f(null);
-            });
-        }
-    }
-    // { first, last } = today .. the last forecast day (as many days as the daily forecast asks for,
-    // at most 16 - Open-Meteo's limit); null when this provider cannot do it. Every provider's hourly
-    // answer holds several days, so all of them share this one request (see Providers.hasHourlyAll). It does not wait for
-    // the daily data, so it can run at startup, right after the saved place is read.
-    function _hourlyBulkRange() {
-        if (!hasSelectedTown || !weatherService.canFetchHourlyAllDays())
-            return null;
-        var days = Math.max(1, Math.min(16, Plasmoid.configuration.forecastDays || 7));
-        var d0 = new Date();
-        var d1 = new Date(d0.getTime());
-        d1.setDate(d1.getDate() + days - 1);
-        return {
-            first: Qt.formatDate(d0, "yyyy-MM-dd"),
-            last: Qt.formatDate(d1, "yyyy-MM-dd")
-        };
-    }
-    // callback(map) with { dateStr: [hours] }, or callback(null) when the request failed or this
-    // provider cannot fetch all days at once.
-    function _fetchHourlyBulk(callback) {
-        var r = _hourlyBulkRange();
-        if (!r) {
-            callback(null);
-            return;
-        }
-        if (_hourlyBulkWaiters) {
-            Dbg.log("Hourly", "another hourly request joined the all-days request that is already in flight (" + (_hourlyBulkWaiters.length + 1) + " waiting)");
-            _hourlyBulkWaiters.push(callback);
-            return;
-        }
-        _hourlyBulkWaiters = [callback];
-        var token = ++_hourlyBulkToken;
-        _hourlyBulkWatchdog.restart();
-        var placeKey = _cacheProviderKey() + "|" + _locLat() + "|" + _locLon();
-        var t0 = Date.now();
-        var handled = weatherService.fetchHourlyAllDays(r.first, r.last, function (map) {
-            if (token !== _hourlyBulkToken)
-                return; // already given up on (watchdog)
-            _hourlyBulkWatchdog.stop();
-            var waiters = _hourlyBulkWaiters || [];
-            _hourlyBulkWaiters = null;
-            var n = 0;
-            var firstGot = "", lastGot = "";
-            if (placeKey !== _cacheProviderKey() + "|" + _locLat() + "|" + _locLon()) {
-                Dbg.log("Hourly", "hourly forecast of all days arrived after the place/provider changed → dropped");
-                map = null;
-            } else if (map) {
-                Object.keys(map).forEach(function (ds) {
-                    var a = map[ds];
-                    if (a && a.length) {
-                        _hourlyCachePut(ds, a, true);
-                        rememberTodayHours(ds, a);
-                        n++;
-                        if (!firstGot || ds < firstGot)
-                            firstGot = ds;
-                        if (!lastGot || ds > lastGot)
-                            lastGot = ds;
-                    }
-                });
-                if (n > 0)
-                    Dbg.mark("Hourly", "hourly forecast of all days received", n + " day(s) (" + firstGot + " … " + lastGot + ") in one request, " + (Date.now() - t0) + " ms");
-                else
-                    Dbg.warn("Hourly", "the one-request hourly forecast (" + r.first + " … " + r.last + ") failed or came back empty after " + (Date.now() - t0) + " ms");
-            }
-            waiters.forEach(function (w) {
-                w(n > 0 ? map : null);
-            });
-        });
-        if (!handled) {
-            _hourlyBulkWatchdog.stop();
-            var w0 = _hourlyBulkWaiters || [];
-            _hourlyBulkWaiters = null;
-            w0.forEach(function (w) {
-                w(null);
-            });
-        }
-    }
-
-    /** Fetch hourly data for a specific date - called by FullView.
-     *  reload=true (new weather data just arrived) always asks the provider; otherwise hours that
-     *  were fetched in full a moment ago are reused. */
+    readonly property var hourlyLoader: hourlyLoaderImpl
     function fetchHourlyForDate(dateStr, reload) {
-        _hourlyReqDate = dateStr;
-        // The same hours were fetched in full a moment ago (e.g. by the notification check after the
-        // last refresh): show them and spare the provider a second identical request.
-        var fresh = reload === true ? null : _hourlyCacheGetFresh(dateStr);
-        if (fresh) {
-            Dbg.log("Hourly", "hourly forecast for " + dateStr + " taken from the cache - fetched in full " + Math.round((Date.now() - fresh.ms) / 1000) + " s ago (fresh for " + Math.round(_hourlyFreshMs() / 1000) + " s), request skipped");
-            _applyHourly(_withPastHours(dateStr, fresh.arr));
-            return;
-        }
-        // Nothing on screen yet: show the saved hours of that day at once, the provider replaces
-        // them when it answers. (Hours already on screen are kept while the new ones load.)
-        if (!hourlyData || hourlyData.length === 0) {
-            var cached = _hourlyCacheGet(dateStr);
-            if (cached)
-                _applyHourly(_withPastHours(dateStr, cached));
-        }
-        if (_hourlyBulkRange()) {
-            // Open-Meteo: one request brings every forecast day, so the next days are instant too
-            _fetchHourlyBulk(function (map) {
-                if (_hourlyReqDate !== dateStr)
-                    return;
-                var arr = map ? map[dateStr] : null;
-                if (arr && arr.length)
-                    setHourlyResult(dateStr, arr);
-                else if (_hourlyBulkIsAuthoritative()) {
-                    // not in the provider's hourly window, or the request failed: no second identical request;
-                    // saved hours of that day if there are any, otherwise an empty list
-                    var kept = map ? null : _hourlyCacheGet(dateStr);
-                    if (kept)
-                        _applyHourly(_withPastHours(dateStr, kept));
-                    else
-                        setHourlyResult(dateStr, []);
-                } else
-                    weatherService.fetchHourlyForDate(dateStr); // failed, or not in the range: that day alone
-            });
-            return;
-        }
-        weatherService.fetchHourlyForDate(dateStr);
+        return hourlyLoader.fetchHourlyForDate(dateStr, reload);
     }
-
-    /** The providers hand their hourly answer for `dateStr` in here (instead of writing hourlyData
-     *  themselves). An answer for a day that is no longer the requested one - the person already
-     *  opened another day - is dropped, so it cannot replace the hours on screen or be saved
-     *  under the wrong day. */
     function setHourlyResult(dateStr, arr) {
-        if (_hourlyReqDate !== "" && dateStr !== _hourlyReqDate) {
-            Dbg.log("Hourly", "hourly answer for " + dateStr + " ignored - " + _hourlyReqDate + " is the requested day now");
-            return;
-        }
-        Dbg.mark("Hourly", "hourly forecast received for " + dateStr, (arr ? arr.length : 0) + " hour(s)");
-        _hourlyCachePut(dateStr, arr, true);
-        rememberTodayHours(dateStr, arr);
-        hourlyData = _withPastHours(dateStr, arr);
+        return hourlyLoader.setHourlyResult(dateStr, arr);
     }
-
-    /** Fetch hourly data without touching shared hourlyData - used by expand-all forecast.
-     *  reuseFresh=true hands out hours that were fetched in full a moment ago instead of asking again. */
     function fetchHourlyForDateDirect(dateStr, callback, reuseFresh) {
-        if (reuseFresh === true) {
-            var fresh = _hourlyCacheGetFresh(dateStr);
-            if (fresh) {
-                Dbg.log("Hourly", "hourly forecast for " + dateStr + " taken from the cache (asked a second time, e.g. by the notification check or expand-all) - fetched in full " + Math.round((Date.now() - fresh.ms) / 1000) + " s ago, request skipped");
-                callback(_withPastHours(dateStr, fresh.arr));
-                return;
-            }
-        }
-        if (_hourlyBulkRange()) {
-            _fetchHourlyBulk(function (map) {
-                var arr = map ? map[dateStr] : null;
-                if (arr && arr.length)
-                    callback(_withPastHours(dateStr, arr));
-                else if (map && !_hourlyBulkIsAuthoritative())
-                    _fetchHourlyDay(dateStr, callback);
-                else
-                // answered, but this day is not in the range
-                {
-                    var cached = _hourlyCacheGet(dateStr);
-                    callback(cached ? _withPastHours(dateStr, cached) : []);
-                }
-            });
-            return;
-        }
-        _fetchHourlyDay(dateStr, callback);
-    }
-    // One day on its own, through the provider's parallel-safe path
-    function _fetchHourlyDay(dateStr, callback) {
-        weatherService.fetchHourlyForDateDirect(dateStr, function (arr, full) {
-            if (arr && arr.length) {
-                _hourlyCachePut(dateStr, arr, full === true);
-                rememberTodayHours(dateStr, arr);
-                callback(_withPastHours(dateStr, arr));
-            } else {
-                // failed (or nothing for that day): fall back on the saved hours
-                var cached = _hourlyCacheGet(dateStr);
-                callback(cached ? _withPastHours(dateStr, cached) : (arr || []));
-            }
-        });
+        return hourlyLoader.fetchHourlyForDateDirect(dateStr, callback, reuseFresh);
     }
 
     // ══════════════════════════════════════════════════════════════════════
@@ -1738,594 +843,90 @@ PlasmoidItem {
         return km.toFixed(1) + " " + i18n("km");
     }
 
-    /** {kp, gScale} for the given dateStr from the ~3-day NOAA Kp forecast, or null. */
+    // Display texts of the values (UV, air quality, pollen, space weather, snow, alerts, Kp forecast) live in
+    // service/TextHelpers.qml. The views, the panel and the notifications call them on weatherRoot, so each one
+    // stays here as a one-line forwarder.
+    TextHelpers {
+        id: textHelpersImpl
+        weatherRoot: root
+    }
+    readonly property var textHelpers: textHelpersImpl
     function kpForecastForDate(dateStr) {
-        var m = spaceWeatherDailyForecast || {};
-        return m[dateStr] || null;
+        return textHelpers.kpForecastForDate(dateStr);
     }
-
-    /** {kp, gScale} for the 3-hour NOAA Kp forecast period covering the given
-     *  local dateStr + "HH:MM" sample, or null when outside the forecast range. */
     function kpForecastForHour(dateStr, hhmm) {
-        var arr = spaceWeatherForecastPeriods || [];
-        var t = _hourSampleEpoch(dateStr, hhmm);
-        if (isNaN(t))
-            return null;
-        for (var i = arr.length - 1; i >= 0; i--) {
-            var p = arr[i];
-            if (p.startMs <= t)
-                return (t < p.startMs + 3 * 3600000) ? p : null;
-        }
-        return null;
+        return textHelpers.kpForecastForHour(dateStr, hhmm);
     }
-
     function uvIndexText(uv) {
-        if (W.isNotSupported(uv))
-            return i18n("N/A");
-        if (isNaN(uv))
-            return "--";
-        var v = Math.round(uv * 10) / 10;
-        if (v <= 2)
-            return v + " (" + i18n("Low") + ")";
-        if (v <= 5)
-            return v + " (" + i18n("Moderate") + ")";
-        if (v <= 7)
-            return v + " (" + i18n("High") + ")";
-        if (v <= 10)
-            return v + " (" + i18n("Very High") + ")";
-        return v + " (" + i18n("Extreme") + ")";
+        return textHelpers.uvIndexText(uv);
     }
-
     function airQualityText() {
-        var displays = airQualityDisplays();
-        var parts = [];
-        for (var i = 0; i < displays.length; i++) {
-            var d = displays[i];
-            if (isNaN(d.value))
-                continue;
-            var bandText = d.band ? (d.band.emoji + " " + i18n(d.band.label) + " \u00B7 ") : "";
-            parts.push(bandText + i18n(d.standardLabel) + ": " + Math.round(d.value));
-        }
-        return parts.length > 0 ? parts.join("   |   ") : "--";
+        return textHelpers.airQualityText();
     }
-
-    /**
-     * Returns the dominant pollen display text for the panel / tooltip chip.
-     * Format: "<PollenName>: <Label> (<value>)"
-     */
     function pollenText() {
-        if (!pollenData || pollenData.length === 0)
-            return "--";
-        var best = null;
-        for (var i = 0; i < pollenData.length; i++) {
-            var p = pollenData[i];
-            if (isNaN(p.value) || p.value === null)
-                continue;
-            if (!best || p.value > best.value)
-                best = p;
-        }
-        if (!best)
-            return "--";
-        var label = "";
-        if (best.value < 2.5)
-            label = i18n("Low");
-        else if (best.value < 4.9)
-            label = i18n("Moderate");
-        else if (best.value < 7.3)
-            label = i18n("High");
-        else
-            label = i18n("Very High");
-        var name = "";
-        switch (best.key) {
-        case "alder":
-            name = i18n("Alder");
-            break;
-        case "birch":
-            name = i18n("Birch");
-            break;
-        case "grass":
-            name = i18n("Grass");
-            break;
-        case "mugwort":
-            name = i18n("Mugwort");
-            break;
-        case "olive":
-            name = i18n("Olive");
-            break;
-        case "ragweed":
-            name = i18n("Ragweed");
-            break;
-        default:
-            name = best.key;
-        }
-        return name + ": " + label + " (" + best.value.toFixed(1) + ")";
+        return textHelpers.pollenText();
     }
-
-    /**
-     * Returns the space weather display text for the panel / tooltip chip.
-     * Collapsed: "Kp 3.3" - or "Kp 5.0 · G1" when storm active.
-     */
     function spaceWeatherText() {
-        var sw = spaceWeather;
-        if (!sw || isNaN(sw.kp))
-            return "--";
-        return "Kp " + sw.kp.toFixed(1) + " · " + (sw.gScale || "G0");
+        return textHelpers.spaceWeatherText();
     }
-
     function snowDepthText(cm) {
-        if (W.isNotSupported(cm))
-            return i18n("N/A");
-        if (isNaN(cm))
-            return "--";
-        if (_isImperial())
-            return (cm / 2.54).toFixed(1) + " " + i18n("in");
-        return cm.toFixed(1) + " " + i18n("cm");
+        return textHelpers.snowDepthText(cm);
     }
-
-    /** Returns a numeric priority for an alert color - higher = more severe. */
     function alertColorPriority(color) {
-        var c = (color || "").toLowerCase();
-        if (c === "red")
-            return 3;
-        if (c === "orange")
-            return 2;
-        if (c === "yellow")
-            return 1;
-        return 0;
+        return textHelpers.alertColorPriority(color);
     }
-
-    /**
-     * Returns the single highest-priority currently-active alert,
-     * or the first alert if none are active yet.
-     */
     function primaryAlert() {
-        if (!weatherAlerts || weatherAlerts.length === 0)
-            return null;
-        var now = new Date();
-        var best = null;
-        for (var i = 0; i < weatherAlerts.length; i++) {
-            var a = weatherAlerts[i];
-            var onset = a.onset ? new Date(a.onset) : null;
-            var expires = a.expires ? new Date(a.expires) : null;
-            var active = (!onset || onset <= now) && (!expires || expires >= now);
-            if (!active)
-                continue;
-            if (!best || alertColorPriority(a.color) > alertColorPriority(best.color))
-                best = a;
-        }
-        return best || weatherAlerts[0];
+        return textHelpers.primaryAlert();
     }
-
     function alertsText() {
-        if (!weatherAlerts || weatherAlerts.length === 0)
-            return i18n("None");
-        var p = primaryAlert();
-        return p ? (p.displayName || p.headline || i18n("1 Alert")) : i18n("None");
+        return textHelpers.alertsText();
     }
-
     function alertTypeGlyph(typeNum) {
-        switch (typeNum) {
-        case 1:
-            return "\uF050"; // wind
-        case 2:
-            return "\uF076"; // snow/ice
-        case 3:
-            return "\uF01E"; // thunderstorm
-        case 4:
-            return "\uF014"; // fog
-        case 5:
-            return "\uF072"; // high temperature
-        case 6:
-            return "\uF076"; // low temperature
-        case 7:
-            return "\uF0CD"; // coastal event
-        case 8:
-            return "\uF0C7"; // forest fire
-        case 9:
-            return "\uF076"; // avalanche
-        case 10:
-            return "\uF019"; // rain
-        case 11:
-            return "\uF04E"; // flooding
-        case 12:
-            return "\uF019"; // rain-flood
-        default:
-            return "\uF0CE"; // generic warning
-        }
+        return textHelpers.alertTypeGlyph(typeNum);
     }
-
-
     function _hourSampleEpoch(dateStr, hhmm) {
-        if (!dateStr || !hhmm || hhmm.length < 4)
-            return NaN;
-        return new Date(dateStr + "T" + hhmm + ":00").getTime();
+        return textHelpers._hourSampleEpoch(dateStr, hhmm);
     }
 
 
-    // ══════════════════════════════════════════════════════════════════════
-    // Weather code / condition helpers  (need i18n - must stay in QML)
-    // ══════════════════════════════════════════════════════════════════════
-
-    /**
-     * Returns the human-readable condition string for a WMO weather code (WW).
-     * Uses the full Open-Meteo / WMO WW code table.
-     * Pass night=true (or call isNightTime()) to get "Clear night" for code 0.
-     * Forecast rows pass no night argument - daytime descriptions are used.
-     */
+    // Weather code -> text / icon / glyph, day or night, today's date, the moon: service/ConditionHelpers.qml.
+    // Called on weatherRoot from the views, the panel and the icon resolver, so each stays here as a one-line forwarder.
+    ConditionHelpers {
+        id: conditionsImpl
+        weatherRoot: root
+    }
+    readonly property var conditions: conditionsImpl
+    readonly property string _iconsBaseDir: conditions._iconsBaseDir
+    readonly property int _nowTick: conditions._nowTick
     function weatherCodeToText(code, night) {
-        var n = (night === true);
-        // Any WMO 4677 code (0-99) is folded onto one that has text below.
-        code = W.wmoCanonicalCode(code);
-        switch (code) {
-        case 0:
-            return n ? i18n("Clear night") : i18n("Clear sky");
-        case 1:
-            return i18n("Mainly clear");
-        case 2:
-            return i18n("Partly cloudy");
-        case 3:
-            return i18n("Overcast");
-        case 4:
-            return i18n("Smoke");
-        case 5:
-            return i18n("Haze");
-        case 6:
-            return i18n("Dust haze");
-        case 7:
-            return i18n("Blowing dust or sand");
-        case 9:
-            return i18n("Dust or sandstorm");
-        case 10:
-            return i18n("Mist");
-        case 13:
-            return i18n("Lightning, no thunder");
-        case 14:
-            return i18n("Distant precipitation");
-        case 18:
-            return i18n("Squalls");
-        case 19:
-            return i18n("Funnel cloud or tornado");
-        case 36:
-            return i18n("Drifting snow");
-        case 38:
-            return i18n("Blowing snow");
-        case 39:
-            return i18n("Heavy blowing snow");
-        case 45:
-            return i18n("Fog");
-        case 48:
-            return i18n("Rime fog");
-        case 51:
-            return i18n("Light drizzle");
-        case 53:
-            return i18n("Drizzle");
-        case 55:
-            return i18n("Heavy drizzle");
-        case 56:
-            return i18n("Light freezing drizzle");
-        case 57:
-            return i18n("Freezing drizzle");
-        case 61:
-            return i18n("Light rain");
-        case 63:
-            return i18n("Rain");
-        case 65:
-            return i18n("Heavy rain");
-        case 66:
-            return i18n("Light freezing rain");
-        case 67:
-            return i18n("Freezing rain");
-        case 68:
-            return i18n("Light rain and snow");
-        case 69:
-            return i18n("Rain and snow");
-        case 71:
-            return i18n("Light snow");
-        case 73:
-            return i18n("Snow");
-        case 75:
-            return i18n("Heavy snow");
-        case 77:
-            return i18n("Snow grains");
-        case 76:
-            return i18n("Ice crystals");
-        case 78:
-            return i18n("Snow crystals");
-        case 79:
-            return i18n("Ice pellets");
-        case 80:
-            return i18n("Light showers");
-        case 81:
-            return i18n("Showers");
-        case 82:
-            return i18n("Heavy showers");
-        case 83:
-            return i18n("Light rain and snow showers");
-        case 84:
-            return i18n("Rain and snow showers");
-        case 85:
-            return i18n("Light snow showers");
-        case 86:
-            return i18n("Snow showers");
-        case 87:
-            return i18n("Light snow pellet showers");
-        case 88:
-            return i18n("Snow pellet showers");
-        case 89:
-            return i18n("Light hail showers");
-        case 90:
-            return i18n("Hail showers");
-        case 95:
-            return i18n("Thunderstorm");
-        case 97:
-            return i18n("Heavy thunderstorm");
-        case 98:
-            return i18n("Thunderstorm with dust storm");
-        case 96:
-            return i18n("Thunderstorm with hail");
-        case 99:
-            return i18n("Heavy thunderstorm with hail");
-        default:
-            return i18n("Partly cloudy");
-        }
+        return conditions.weatherCodeToText(code, night);
     }
-
-    /** Returns the condition icon SVG stem for a weather code + night flag. */
     function _conditionSvgStem(code, night) {
-        return IconResolver._conditionSvgStem(code, night);
+        return conditions._conditionSvgStem(code, night);
     }
-
-    // Icons base directory - resolved once so it works in all contexts
-    readonly property string _iconsBaseDir: Qt.resolvedUrl("../icons/") + ""
-
-    // Ticks once a minute. moonPhaseLabel()/moonPhaseGlyph()/_moonUpcoming()
-    // below depend only on new Date() - unlike isNightTime() they don't
-    // even have sunrise/sunset text to fall back on for a once-a-day
-    // self-heal, so a live binding built directly on one of them (e.g. a
-    // panel chip in CompactView.qml, or DetailsView.qml's moon phase card)
-    // would otherwise freeze at whatever value was first evaluated and
-    // never change again for the rest of the session. Referencing this
-    // property first gives such bindings a real, changing QML dependency.
-    property int _nowTick: 0
-    Timer {
-        interval: 60000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: root._nowTick = (new Date()).getTime()
-    }
-
-    /** True when `ds` ("yyyy-MM-dd") is today's date - on this computer's calendar, or on the
-     *  forecast location's calendar when its UTC offset is known. Providers disagree on which
-     *  calendar their day keys use (OpenWeather groups by the computer's local date, Open-Meteo
-     *  by the location's), so either one counts. An offset of 0 may just mean "not supplied"
-     *  (several providers emit 0 as a placeholder), so it is not used to build a second date. */
     function isTodayDateStr(ds) {
-        void (_nowTick);   // re-evaluate bindings as the clock passes midnight
-        if (!ds)
-            return false;
-        var key = String(ds).substring(0, 10);
-        var now = new Date();
-        if (key === Qt.formatDate(now, "yyyy-MM-dd"))
-            return true;
-        var off = locationUtcOffsetMins;
-        if (off) {
-            var l = new Date(now.getTime() + off * 60000);
-            var lk = l.getUTCFullYear() + "-" + ("0" + (l.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + l.getUTCDate()).slice(-2);
-            if (key === lk)
-                return true;
-        }
-        return false;
+        return conditions.isTodayDateStr(ds);
     }
-
-    /** True when daily forecast row `di` really is today's. Row 0 is normally today, but it can be
-     *  tomorrow (OpenWeather has no slot left for today in the late evening) or yesterday
-     *  (StormGlass starts at midnight UTC). An undated row 0 keeps the old "first row = today". */
     function isDailyRowToday(di) {
-        var row = dailyData ? dailyData[di] : null;
-        if (!row)
-            return false;
-        return row.dateStr ? isTodayDateStr(row.dateStr) : di === 0;
+        return conditions.isDailyRowToday(di);
     }
-
     function getSimpleModeIconSource() {
-        var theme = Plasmoid.configuration.panelIconTheme || "wi-font";
-        var code = weatherCode;
-        var night = isNightTime();
-        var style = Plasmoid.configuration.panelSimpleIconStyle || "symbolic";
-        // Custom style: use per-condition custom icons from panelCustomIcons
-        if (style === "custom") {
-            var customMap = {};
-            var raw = Plasmoid.configuration.panelCustomIcons || "";
-            if (raw.length > 0) {
-                raw.split(";").forEach(function (pair) {
-                    var kv = pair.split("=");
-                    if (kv.length === 2 && kv[0].trim().length > 0)
-                        customMap[kv[0].trim()] = kv[1].trim();
-                });
-            }
-            if (customMap["condition-custom"] === "1") {
-                var condKey = _resolveConditionKey(code, night);
-                if (condKey in customMap && customMap[condKey].length > 0)
-                    return customMap[condKey];
-            }
-            return W.weatherCodeToIcon(code, night);
-        }
-        // Bundled SVG themes: the style itself names the folder under contents/icons/.
-        // There is one SVG per icon (no size folders): it is vector artwork and
-        // Kirigami.Icon sizes the result itself.
-        if (style === "symbolic-bundled" || style === "flat-color" || style === "3d-oxygen" || style === "meteocons") {
-            var bundledTheme = (style === "symbolic-bundled") ? "symbolic" : style;
-            return IconResolver.svgUrl(IconResolver._conditionSvgStem(code, night), 32, _iconsBaseDir, bundledTheme);
-        }
-        if (style === "colorful" || theme === "kde" || theme === "custom")
-            return W.weatherCodeToIcon(code, night);
-        var iconSz = Plasmoid.configuration.panelIconSize || 22;
-        var resolvedTheme = (theme === "symbolic" && Plasmoid.configuration.panelSymbolicVariant === "light") ? "symbolic-light" : theme;
-        return IconResolver.svgUrl(IconResolver._conditionSvgStem(code, night), iconSz, _iconsBaseDir, resolvedTheme);
+        return conditions.getSimpleModeIconSource();
     }
-
     function getMultilineModeIconSource() {
-        var code = weatherCode;
-        var night = isNightTime();
-        var style = Plasmoid.configuration.panelMultilineIconStyle || "colorful";
-        if (style === "custom") {
-            var customMap = {};
-            var raw = Plasmoid.configuration.panelCustomIcons || "";
-            if (raw.length > 0) {
-                raw.split(";").forEach(function (pair) {
-                    var kv = pair.split("=");
-                    if (kv.length === 2 && kv[0].trim().length > 0)
-                        customMap[kv[0].trim()] = kv[1].trim();
-                });
-            }
-            if (customMap["condition-custom"] === "1") {
-                var condKey = _resolveConditionKey(code, night);
-                if (condKey in customMap && customMap[condKey].length > 0)
-                    return customMap[condKey];
-            }
-            return W.weatherCodeToIcon(code, night);
-        }
-        return W.weatherCodeToIcon(code, night);
+        return conditions.getMultilineModeIconSource();
     }
-
-    /**
-     * Weather Icons font glyph for a condition. Any WMO 4677 code (0-99) is
-     * folded onto the codes the widget knows first (W.wmoCanonicalCode).
-     */
     function _conditionGlyph(code, night) {
-        var c = W.wmoCanonicalCode(code);
-        if (c === 0)
-            return night ? "\uF02E" : "\uF00D";
-        if (c === 1 || c === 2)
-            return night ? "\uF086" : "\uF002";
-        if (c === 3)
-            return "\uF013";
-        if (c === 4)
-            return "\uF062";                   // wi-smoke
-        if (c === 5 || c === 10 || c === 45 || c === 48)
-            return "\uF014";                   // wi-fog (haze, mist, fog, rime fog)
-        if (c === 6)
-            return "\uF063";                   // wi-dust
-        if (c === 7 || c === 9)
-            return "\uF082";                   // wi-sandstorm
-        if (c === 13)
-            return "\uF016";                   // wi-lightning
-        if (c === 14)
-            return "\uF01C";                   // wi-sprinkle
-        if (c === 18)
-            return "\uF050";                   // wi-strong-wind
-        if (c === 19)
-            return "\uF056";                   // wi-tornado
-        if (c === 76 || c === 78)
-            return "\uF076";                   // wi-snowflake-cold
-        if (c === 36 || c === 38 || c === 39 || c === 71 || c === 73 || c === 75 || c === 77 || c === 85 || c === 86)
-            return "\uF064";                   // snow
-        if (c === 56 || c === 57 || c === 66 || c === 67 || c === 68 || c === 69 || c === 83 || c === 84)
-            return "\uF017";                   // wi-rain-mix (freezing rain, rain and snow)
-        if (c === 79)
-            return "\uF0B5";                   // wi-sleet (ice pellets)
-        if (c === 87 || c === 88 || c === 89 || c === 90)
-            return "\uF015";                   // wi-hail
-        if (c >= 95 && c <= 99)
-            return "\uF01E";                   // wi-thunderstorm
-        if ((c >= 51 && c <= 65) || (c >= 80 && c <= 82))
-            return night ? "\uF028" : "\uF019";
-        return "\uF041";
+        return conditions._conditionGlyph(code, night);
     }
-
     function isNightTime() {
-        // _nowTick (added alongside the fix below): the comment beneath
-        // this already correctly diagnosed "this only runs when something
-        // explicitly triggers a recompute rather than continuously" as the
-        // cause of the stuck-until-refresh symptom - but treated it as
-        // unfixable overhead. Referencing _nowTick here fixes that: any
-        // live binding that calls isNightTime() directly (several exist in
-        // CompactView.qml's panel/tray icons) now gets new Date() as a
-        // real, continuously-ticking QML dependency instead of only the
-        // sunrise/sunset text's once-a-day one.
-        void (_nowTick);
-        // Derive from sunrise/sunset first. This is what the forecast strip
-        // already does when it picks its own icons (ForecastView.qml), so
-        // going through the same route keeps the condition icon and the
-        // forecast below it in agreement. Trusting the provider's day/night
-        // flag ahead of these is what let BBC's `isNight` put a moon on a
-        // sunny afternoon while the forecast right underneath showed suns.
-        //
-        // "now" has to be the TARGET LOCATION's own local clock, not the
-        // device's - sunriseTimeText/sunsetTimeText are already
-        // location-local "HH:mm" strings (WeatherService fetches them with
-        // an explicit timezone= param), so comparing them against the
-        // device's own system time silently breaks the moment the two
-        // zones diverge. Barely noticeable switching between nearby
-        // cities, but badly wrong for far-away ones (e.g. Sofia →
-        // Antarctica, ~10-13h apart) - it can flip day/night outright.
-        // And because this only runs when something explicitly triggers a
-        // recompute rather than continuously, the wrong result then sits
-        // there looking "stuck" until a manual refresh happens to be
-        // issued at a moment where the mismatch is less visible, giving
-        // the impression that only the refresh button "fixes" it.
-        // DetailsView already solves this the same way for its sun/moon
-        // widgets via SunPath.nowMinsAt(locationUtcOffsetMins); reuse that
-        // here instead of re-deriving the math.
-        var nowMins = SunPath.nowMinsAt(locationUtcOffsetMins);
-        var rise = SunPath.parseMins(sunriseTimeText);
-        var set_ = SunPath.parseMins(sunsetTimeText);
-        if (rise >= 0 && set_ >= 0)
-            return nowMins < rise || nowMins >= set_;
-        // Fallback: the API-reported is_day flag, which is still the only
-        // thing available on first load, before the sunrise/sunset strings
-        // have been populated.
-        if (isDay >= 0)
-            return isDay === 0;
-        return false;
+        return conditions.isNightTime();
     }
-
-    // ══════════════════════════════════════════════════════════════════════
-    // Moon phase helpers  (i18n wrapping for labels done here)
-    // ══════════════════════════════════════════════════════════════════════
-
     function moonPhaseLabel() {
-        void (_nowTick);
-        // Each string is a literal so xgettext can extract all 8 translations.
-        // moonPhaseNameKey() returns the English key; we map it here.
-        var key = Moon.moonPhaseNameKey(Moon.moonAgeFromPhase(SC.getMoonIllumination(new Date()).phase));
-        if (key === "New Moon")
-            return i18n("New Moon");
-        if (key === "Waxing Crescent")
-            return i18n("Waxing Crescent");
-        if (key === "First Quarter")
-            return i18n("First Quarter");
-        if (key === "Waxing Gibbous")
-            return i18n("Waxing Gibbous");
-        if (key === "Full Moon")
-            return i18n("Full Moon");
-        if (key === "Waning Gibbous")
-            return i18n("Waning Gibbous");
-        if (key === "Last Quarter")
-            return i18n("Last Quarter");
-        if (key === "Waning Crescent")
-            return i18n("Waning Crescent");
-        return key; // fallback: untranslated (should never be reached)
+        return conditions.moonPhaseLabel();
     }
-
     function moonPhaseGlyph() {
-        void (_nowTick);
-        return Moon.moonPhaseFontIcon(Moon.moonAgeFromPhase(SC.getMoonIllumination(new Date()).phase));
-    }
-
-    /** Compute moonrise / moonset using suncalc.js and update root properties */
-    function _computeMoonTimes() {
-        var lat = Plasmoid.configuration.latitude;
-        var lon = Plasmoid.configuration.longitude;
-        if (isNaN(lat) || isNaN(lon) || (lat === 0 && lon === 0)) {
-            moonriseTimeText = "--";
-            moonsetTimeText = "--";
-            return;
-        }
-        var t = SC.getMoonTimes(new Date(), lat, lon, locationUtcOffsetMins);
-        moonriseTimeText = t.rise || "--";
-        moonsetTimeText = t.set || "--";
+        return conditions.moonPhaseGlyph();
     }
 
     onWeatherAlertsChanged: {
@@ -2345,7 +946,7 @@ PlasmoidItem {
         if (!loading) {
             weatherService._safetyTimer.stop();
             if (weatherData && !isNaN(weatherData.temperatureC))
-                _computeMoonTimes();
+                conditions._computeMoonTimes();
             // The rain/snow/tomorrow window is re-fetched right away only when something changed
             // that it depends on (a manual refresh, or the refresh ended up on another provider
             // than the one the window came from). Otherwise it stays on its own schedule (the
@@ -2393,312 +994,14 @@ PlasmoidItem {
         return formatTimeObj(d);
     }
 
-    function parsePanelItemIcons() {
-        return ConfigUtils.parseBoolMap(Plasmoid.configuration.panelItemIcons || "");
+    // What each panel chip shows (glyph / icon / text of a panel item token) lives in panel/PanelItems.qml;
+    // CompactView and TooltipContent reach it as weatherRoot.panelItems.
+    PanelItems {
+        id: panelItemsImpl
+        weatherRoot: root
     }
+    readonly property var panelItems: panelItemsImpl
 
-    /** Returns the wi-font glyph (or Kirigami icon name) for a panel chip */
-    function panelItemGlyph(tok) {
-        if (tok === "temperature")
-            return "\uF055";        // wi-thermometer
-        if (tok === "feelslike")
-            return "\uF055";        // wi-thermometer
-        if (tok === "humidity")
-            return "\uF07A";        // wi-humidity
-        if (tok === "pressure")
-            return "\uF079";        // wi-barometer
-        if (tok === "location")
-            return "\uF0B1";       // wi-direction (F0B1)
-        if (tok === "moonphase") {
-            var mm = Plasmoid.configuration.panelMoonPhaseMode || "full";
-            if (mm === "moonrise")
-                return "\uF0C9";
-            if (mm === "moonset")
-                return "\uF0CA";
-            if (mm === "upcoming-times")
-                return _moonUpcoming() === "rise" ? "\uF0C9" : "\uF0CA";
-            return moonPhaseGlyph();
-        }
-        if (tok === "moonphase-moonrise")
-            return "\uF0C9";
-        if (tok === "moonphase-moonset")
-            return "\uF0CA";
-        if (tok === "wind")
-            return W.windDirectionGlyph(windDirection);
-        if (tok === "condition")
-            return _conditionGlyph(weatherCode, isNightTime());
-        if (tok === "suntimes") {
-            var mode = Plasmoid.configuration.panelSunTimesMode || "upcoming";
-            if (mode === "sunset")
-                return "\uF052";
-            var nowMins = (new Date()).getHours() * 60 + (new Date()).getMinutes();
-            var riseMins = parseSunTimeMins(sunriseTimeText);
-            var setMins = parseSunTimeMins(sunsetTimeText);
-            if (mode === "upcoming") {
-                if (riseMins >= 0 && nowMins < riseMins)
-                    return "\uF051";
-                if (setMins >= 0 && nowMins < setMins)
-                    return "\uF052";
-            }
-            return "\uF051";
-        }
-        if (tok === "preciprate")
-            return "\uF04E";        // wi-sprinkle (rain drop)
-        if (tok === "precipsum")
-            return "\uF07C";
-        if (tok === "uvindex")
-            return "\uF072";        // wi-hot
-        if (tok === "airquality")
-            return "\uF074";        // wi-smog
-        if (tok === "pollen")
-            return "\uF082";        // wi-sandstorm
-        if (tok === "spaceweather")
-            return "\uF06E";        // wi-solar-eclipse
-        if (tok === "alerts") {
-            var pa = primaryAlert();
-            if (pa)
-                return alertTypeGlyph(pa.awarenessType || 0);
-            return "\uF0CE";        // wi-gale-warning (flag)
-        }
-        if (tok === "snowcover")
-            return "\uF076";        // wi-snowflake-cold
-        if (tok === "datetime")
-            return "\uF08C";        // wi-time-3
-        return "";
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // panelItemIconInfo(tok) - returns { type, source } for the active icon theme
-    //
-    //   type: "wi"       → wi-font glyph char (Text element)
-    //         "kirigami" → Kirigami icon name
-    //         "svg"      → resolved URL of an SVG in contents/icons/<theme>/
-    //         "kde"      → KDE system icon name (Kirigami.Icon, may be missing)
-    //
-    // SVG file name convention (files must exist under contents/icons/<theme>/):
-    //   thermometer.svg  humidity.svg  barometer.svg  wind.svg
-    //   sunrise.svg  sunset.svg  location.svg
-    //   condition-<code>.svg  (e.g. condition-0.svg for clear sky)
-    //   moon-<phase>.svg  (e.g. wi-moon-alt-full.svg)
-    // ─────────────────────────────────────────────────────────────────────────
-    function panelItemIconInfo(tok) {
-        var theme = Plasmoid.configuration.panelIconTheme || "wi-font";
-
-        // ── Font icons (default) ──────────────────────────────────────────────
-        if (theme === "wi-font") {
-            var g = panelItemGlyph(tok);
-            return {
-                type: "wi",
-                source: g,
-                svgFallback: "",
-                isMask: false
-            };
-        }
-
-        // ── Custom icon theme - user picks each icon individually ────────────
-        if (theme === "custom") {
-            var customMap = {};
-            var raw = Plasmoid.configuration.panelCustomIcons || "";
-            if (raw.length > 0) {
-                raw.split(";").forEach(function (pair) {
-                    var kv = pair.split("=");
-                    if (kv.length === 2 && kv[0].trim().length > 0)
-                        customMap[kv[0].trim()] = kv[1].trim();
-                });
-            }
-            var defaults = {
-                condition: W.weatherCodeToIcon(weatherCode, isNightTime()),
-                temperature: "thermometer",
-                feelslike: "thermometer",
-                humidity: "weather-showers",
-                pressure: "weather-overcast",
-                wind: "weather-windy",
-                moonphase: "weather-clear-night",
-                location: "mark-location",
-                preciprate: "weather-showers",
-                precipsum: "flood",
-                uvindex: "weather-clear",
-                airquality: "weather-many-clouds",
-                pollen: "sandstorm",
-                spaceweather: "stars",
-                alerts: "weather-storm",
-                snowcover: "weather-snow-scattered"
-            };
-
-            if (tok === "condition") {
-                if (customMap["condition-custom"] === "1") {
-                    var code2 = weatherCode;
-                    var night2 = isNightTime();
-                    var condKey = _resolveConditionKey(code2, night2);
-                    var fallback2 = W.weatherCodeToIcon(code2, night2);
-                    var condSaved2 = (condKey in customMap && customMap[condKey].length > 0) ? customMap[condKey] : fallback2;
-                    return {
-                        type: "kde",
-                        source: condSaved2,
-                        svgFallback: "",
-                        isMask: false
-                    };
-                }
-                return {
-                    type: "kde",
-                    source: W.weatherCodeToIcon(weatherCode, isNightTime()),
-                    svgFallback: "",
-                    isMask: false
-                };
-            }
-
-            if (tok === "suntimes") {
-                var mode2 = Plasmoid.configuration.panelSunTimesMode || "upcoming";
-                var nowM2 = (new Date()).getHours() * 60 + (new Date()).getMinutes();
-                var riseM2 = parseSunTimeMins(sunriseTimeText);
-                var setM2 = parseSunTimeMins(sunsetTimeText);
-                var useSet2 = (mode2 === "sunset") || (mode2 === "upcoming" && riseM2 >= 0 && nowM2 >= riseM2 && (setM2 < 0 || nowM2 < setM2));
-                var sunKey2 = useSet2 ? "suntimes-sunset" : "suntimes-sunrise";
-                var sunDef2 = useSet2 ? "weather-sunset" : "weather-sunrise";
-                var sunSaved2 = (sunKey2 in customMap && customMap[sunKey2].length > 0) ? customMap[sunKey2] : sunDef2;
-                return {
-                    type: "kde",
-                    source: sunSaved2,
-                    svgFallback: "",
-                    isMask: false
-                };
-            }
-
-            if (tok === "moonphase" || tok === "moonphase-moonrise" || tok === "moonphase-moonset") {
-                if (tok === "moonphase-moonrise") {
-                    var mrSaved = (("moonrise" in customMap) && customMap["moonrise"].length > 0) ? customMap["moonrise"] : "weather-clear-night";
-                    return {
-                        type: "kde",
-                        source: mrSaved,
-                        svgFallback: "",
-                        isMask: false
-                    };
-                }
-                if (tok === "moonphase-moonset") {
-                    var msSaved = (("moonset" in customMap) && customMap["moonset"].length > 0) ? customMap["moonset"] : "weather-clear-night";
-                    return {
-                        type: "kde",
-                        source: msSaved,
-                        svgFallback: "",
-                        isMask: false
-                    };
-                }
-                var mm2 = Plasmoid.configuration.panelMoonPhaseMode || "full";
-                if (mm2 === "moonrise") {
-                    var mrS2 = (("moonrise" in customMap) && customMap["moonrise"].length > 0) ? customMap["moonrise"] : "weather-clear-night";
-                    return {
-                        type: "kde",
-                        source: mrS2,
-                        svgFallback: "",
-                        isMask: false
-                    };
-                }
-                if (mm2 === "moonset") {
-                    var msS2 = (("moonset" in customMap) && customMap["moonset"].length > 0) ? customMap["moonset"] : "weather-clear-night";
-                    return {
-                        type: "kde",
-                        source: msS2,
-                        svgFallback: "",
-                        isMask: false
-                    };
-                }
-                if (mm2 === "upcoming-times") {
-                    var utKey = _moonUpcoming() === "rise" ? "moonrise" : "moonset";
-                    var utSaved = ((utKey in customMap) && customMap[utKey].length > 0) ? customMap[utKey] : "weather-clear-night";
-                    return {
-                        type: "kde",
-                        source: utSaved,
-                        svgFallback: "",
-                        isMask: false
-                    };
-                }
-                // Phase-showing modes: use bundled SVG moon phase icon
-                var iconSzC = Plasmoid.configuration.panelIconSize || 22;
-                var moonStemC = Moon.moonPhaseSvgStem(Moon.moonAgeFromPhase(SC.getMoonIllumination(new Date()).phase));
-                return IconResolver.resolveMoonPhase(moonStemC, iconSzC, _iconsBaseDir, "flat-color");
-            }
-
-            var iconName = (tok in customMap && customMap[tok].length > 0) ? customMap[tok] : (tok in defaults ? defaults[tok] : "");
-            return {
-                type: "kde",
-                source: iconName,
-                svgFallback: "",
-                isMask: false
-            };
-        }
-
-        // ── KDE / SVG themes - unified via IconResolver ──────────────────────
-        // KDE theme: KDE icon primary, symbolic SVG fallback.
-        // SVG themes: SVG primary, KDE fallback.
-        // KDE theme: KDE primary, symbolic SVG fallback (handled by IconResolver).
-        var iconSz = Plasmoid.configuration.panelIconSize || 22;
-        var svgTheme = (theme === "symbolic" && Plasmoid.configuration.panelSymbolicVariant === "light") ? "symbolic-light" : theme;
-
-        // Dynamic items: condition, suntimes, moonphase
-        if (tok === "condition")
-            return IconResolver.resolveCondition(weatherCode, isNightTime(), iconSz, _iconsBaseDir, svgTheme);
-
-        if (tok === "suntimes") {
-            var sunTok = _resolveSuntimesTok();
-            return IconResolver.resolve(sunTok, iconSz, _iconsBaseDir, svgTheme);
-        }
-
-        if (tok === "moonphase" || tok === "moonphase-moonrise" || tok === "moonphase-moonset") {
-            if (tok === "moonphase-moonrise")
-                return IconResolver.resolve("moonrise", iconSz, _iconsBaseDir, svgTheme);
-            if (tok === "moonphase-moonset")
-                return IconResolver.resolve("moonset", iconSz, _iconsBaseDir, svgTheme);
-            var mm3 = Plasmoid.configuration.panelMoonPhaseMode || "full";
-            if (mm3 === "moonrise")
-                return IconResolver.resolve("moonrise", iconSz, _iconsBaseDir, svgTheme);
-            if (mm3 === "moonset")
-                return IconResolver.resolve("moonset", iconSz, _iconsBaseDir, svgTheme);
-            if (mm3 === "upcoming-times")
-                return IconResolver.resolve(_moonUpcoming() === "rise" ? "moonrise" : "moonset", iconSz, _iconsBaseDir, svgTheme);
-            var moonStem = Moon.moonPhaseSvgStem(Moon.moonAgeFromPhase(SC.getMoonIllumination(new Date()).phase));
-            return IconResolver.resolveMoonPhase(moonStem, iconSz, _iconsBaseDir, svgTheme);
-        }
-
-        // Meteocons wind item: directional compass icon (static for all other themes)
-        if (tok === "wind")
-            return IconResolver.resolveWindDirection(W.windDirectionCompassStem(windDirection), iconSz, _iconsBaseDir, svgTheme);
-
-        // Standard items: temperature, humidity, pressure, wind, location, etc.
-        return IconResolver.resolve(tok, iconSz, _iconsBaseDir, svgTheme);
-    }
-
-    /** Determines whether to show sunrise or sunset for suntimes panel item */
-    function _resolveSuntimesTok() {
-        var mode = Plasmoid.configuration.panelSunTimesMode || "upcoming";
-        if (mode === "sunset")
-            return "suntimes-sunset";
-        if (mode === "sunrise")
-            return "suntimes-sunrise";
-        if (mode === "both")
-            return "suntimes-sunrise"; // CompactView handles both-mode split
-        // "upcoming": pick based on current time
-        var nowM = (new Date()).getHours() * 60 + (new Date()).getMinutes();
-        var riseM = parseSunTimeMins(sunriseTimeText);
-        var setM = parseSunTimeMins(sunsetTimeText);
-        var useSet = (riseM >= 0 && nowM >= riseM && (setM < 0 || nowM < setM));
-        return useSet ? "suntimes-sunset" : "suntimes-sunrise";
-    }
-
-    /** Returns "rise" or "set" depending on which moon event is next */
-    function _moonUpcoming() {
-        void (_nowTick);
-        // Location-local "now", same as isNightTime() - was previously the
-        // device's own getHours()/getMinutes(), which is wrong once the
-        // configured location is in a different timezone than the device.
-        var nowM = SunPath.nowMinsAt(locationUtcOffsetMins);
-        var riseM = parseSunTimeMins(moonriseTimeText);
-        var setM = parseSunTimeMins(moonsetTimeText);
-        if (riseM >= 0 && nowM < riseM)
-            return "rise";
-        if (setM >= 0 && nowM < setM)
-            return "set";
-        return "rise";
-    }
 
     /** Maps a WMO code + night flag to a condition custom icon key.
      *  Delegates to ConfigUtils.resolveConditionKey() - single source of truth. */
@@ -2706,77 +1009,6 @@ PlasmoidItem {
         return ConfigUtils.resolveConditionKey(code, night);
     }
 
-    /** Returns the display text for a panel chip */
-    function panelItemTextOnly(tok) {
-        var mode = Plasmoid.configuration.panelSunTimesMode || "upcoming";
-        if (tok === "location")
-            return (_locName() || "").split(",")[0].trim();
-        if (tok === "temperature")
-            return tempValue(temperatureC);
-        if (tok === "condition")
-            return weatherCodeToText(weatherCode, isNightTime());
-        if (tok === "wind")
-            return windValue(windKmh);
-        if (tok === "feelslike")
-            return tempValue(apparentC);
-        if (tok === "humidity")
-            return isNaN(humidityPercent) ? "--" : Math.round(humidityPercent) + "%";
-        if (tok === "pressure")
-            return pressureValue(pressureHpa);
-        if (tok === "moonphase" || tok === "moonphase-moonrise" || tok === "moonphase-moonset") {
-            if (tok === "moonphase-moonrise")
-                return formatTimeForDisplay(moonriseTimeText);
-            if (tok === "moonphase-moonset")
-                return formatTimeForDisplay(moonsetTimeText);
-            var mm = Plasmoid.configuration.panelMoonPhaseMode || "full";
-            if (mm === "phase")
-                return moonPhaseLabel();
-            if (mm === "moonrise")
-                return formatTimeForDisplay(moonriseTimeText);
-            if (mm === "moonset")
-                return formatTimeForDisplay(moonsetTimeText);
-            if (mm === "upcoming-times")
-                return _moonUpcoming() === "rise" ? formatTimeForDisplay(moonriseTimeText) : formatTimeForDisplay(moonsetTimeText);
-            // "full", "upcoming", "times" - main chip shows phase label; CompactView handles multi-chip
-            return moonPhaseLabel();
-        }
-        if (tok === "suntimes") {
-            var nowMins = (new Date()).getHours() * 60 + (new Date()).getMinutes();
-            var riseMins = parseSunTimeMins(sunriseTimeText);
-            var setMins = parseSunTimeMins(sunsetTimeText);
-            if (mode === "upcoming") {
-                if (riseMins >= 0 && nowMins < riseMins)
-                    return formatTimeForDisplay(sunriseTimeText);
-                if (setMins >= 0 && nowMins < setMins)
-                    return formatTimeForDisplay(sunsetTimeText);
-                return formatTimeForDisplay(sunriseTimeText);
-            }
-            if (mode === "sunrise")
-                return formatTimeForDisplay(sunriseTimeText);
-            if (mode === "sunset")
-                return formatTimeForDisplay(sunsetTimeText);
-            return formatTimeForDisplay(sunriseTimeText) + " / " + formatTimeForDisplay(sunsetTimeText);
-        }
-        if (tok === "preciprate")
-            return precipValue(precipMmh);
-        if (tok === "precipsum")
-            return precipSumText(precipSumMm);
-        if (tok === "uvindex")
-            return uvIndexText(uvIndex);
-        if (tok === "airquality")
-            return airQualityText();
-        if (tok === "pollen")
-            return pollenText();
-        if (tok === "spaceweather")
-            return spaceWeatherText();
-        if (tok === "alerts")
-            return alertsText();
-        if (tok === "snowcover")
-            return snowDepthText(snowDepthCm);
-        if (tok === "datetime")
-            return formatDateTimeNow(false);
-        return "";
-    }
 
     // ══════════════════════════════════════════════════════════════════════
     // Font helper - sub-views call weatherRoot.wf(px, bold)
@@ -3037,8 +1269,8 @@ PlasmoidItem {
         } catch (e) {}
         _updateHasSelectedTown();
         Dbg.mark("Startup", "saved location read", hasSelectedTown ? "\"" + _activeLocName + "\" (" + _activeLocLat + ", " + _activeLocLon + "), tz=" + (_activeLocTz || "auto") + ", country=" + (_activeLocCC || "?") : "none selected yet");
-        _restoreWeatherCache();   // the last known weather at once, replaced by the first refresh
-        _pressureHistLoad();      // earlier pressure readings, for the tendency
+        weatherCache._restoreWeatherCache();   // the last known weather at once, replaced by the first refresh
+        weatherCache._pressureHistLoad();      // earlier pressure readings, for the tendency
         Dbg.log("Startup", "first refresh scheduled in 600 ms (debounce)");
         _pendingFullRefresh = true;
         refreshDebounce.restart();
@@ -3065,7 +1297,7 @@ PlasmoidItem {
         notifier._evaluateNotifications();
         if (Plasmoid.configuration.autoDetectLocation) {
             Dbg.log("Location", "automatic location detection is ON → starting tier 1 (GeoClue2)");
-            _startAutoDetect();
+            autoLocation._startAutoDetect();
         }
         Dbg.mark("Startup", "main.qml Component.onCompleted finished", "everything after this is asynchronous (network, timers)");
     }

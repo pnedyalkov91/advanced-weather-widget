@@ -2611,6 +2611,7 @@ KCM.AbstractKCM {
         id: panelSubPage
         ConfigPanelSubPage {
             configRoot: root
+            workingModel: panelWorkingModel
         }
     }
 
@@ -2646,6 +2647,7 @@ KCM.AbstractKCM {
         id: tooltipSubPage
         ConfigTooltipSubPage {
             configRoot: root
+            workingModel: tooltipWorkingModel
         }
     }
 }

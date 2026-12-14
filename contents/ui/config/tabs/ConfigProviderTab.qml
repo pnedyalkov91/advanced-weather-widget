@@ -24,6 +24,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "../shared"
 
 GridLayout {
     id: providerTab
@@ -41,25 +42,6 @@ GridLayout {
 
     /** Reference to the root KCM (configGeneral) for cfg_* properties, functions and state */
     required property var configRoot
-
-    // Section title with a thin rule, same look as the Notifications page.
-    component SectionHeader: RowLayout {
-        required property string title
-        Layout.fillWidth: true
-        spacing: 8
-
-        Label {
-            text: parent.title
-            font.bold: true
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 1
-            color: Kirigami.Theme.disabledTextColor
-            opacity: 0.5
-        }
-    }
 
     // ═══════════════════════════════════════════════════════════════
     // SECTION: Weather Provider

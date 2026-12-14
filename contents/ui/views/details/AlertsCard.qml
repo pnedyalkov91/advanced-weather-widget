@@ -31,6 +31,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import "../../js/gauges/alertGauge.js" as AlertGauge
 import "../../components"
+import "../../js/core/weather.js" as W
 
 Item {
     id: alertsCard
@@ -214,30 +215,13 @@ Item {
             return town + ", " + area;
         return town || area;
     }
-    function _formatNwsDescription(desc) {
-        if (!desc)
-            return "";
-        var text = desc.replace(/\r?\n/g, "<br>");
-        text = text.replace(/\*\s+WHAT\s*\.{3}/gi, "<br><b>WHAT:</b> ");
-        text = text.replace(/\*\s+WHERE\s*\.{3}/gi, "<br><b>WHERE:</b> ");
-        text = text.replace(/\*\s+WHEN\s*\.{3}/gi, "<br><b>WHEN:</b> ");
-        text = text.replace(/\*\s+IMPACTS?\s*\.{3}/gi, "<br><b>IMPACTS:</b> ");
-        text = text.replace(/\*\s+ADDITIONAL\s+DETAILS\s*\.{3}/gi, "<br><b>ADDITIONAL DETAILS:</b> ");
-        text = text.replace(/\*\s+HAZARD\s*\.{3}/gi, "<br><b>HAZARD:</b> ");
-        text = text.replace(/\*\s+SOURCE\s*\.{3}/gi, "<br><b>SOURCE:</b> ");
-        text = text.replace(/\*\s+IMPACT\s*\.{3}/gi, "<br><b>IMPACT:</b> ");
-        text = text.replace(/\*\s+PRECAUTIONARY\/PREPAREDNESS\s+ACTIONS\s*\.{3}/gi, "<br><b>PRECAUTIONARY ACTIONS:</b> ");
-        text = text.replace(/(<br>\s*){3,}/g, "<br><br>");
-        text = text.replace(/^(<br>)+/, "");
-        return text;
-    }
     function alertTooltipSub(a) {
         var lines = [];
         if (a.headline)
             lines.push("<b>" + i18n("Headline") + ":</b> " + a.headline);
         if (a.description) {
             if (a.source === "NWS")
-                lines.push("<b>" + i18n("Description") + ":</b><br>" + _formatNwsDescription(a.description));
+                lines.push("<b>" + i18n("Description") + ":</b><br>" + W.formatNwsDescription(a.description));
             else
                 lines.push("<b>" + i18n("Description") + ":</b><br>" + a.description);
         }

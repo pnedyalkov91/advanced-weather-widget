@@ -754,3 +754,30 @@ function pressureUnitLabel(unit) {
 
 // windDirSvgFilename() removed - was a duplicate of windDirectionSvgStem().
 // Callers should use windDirectionSvgStem() instead.
+
+/** A National Weather Service alert description as HTML: line breaks and the "* WHAT..." style headings made bold. */
+function formatNwsDescription(desc) {
+    if (!desc)
+        return "";
+    var text = desc.replace(/\r?\n/g, "<br>");
+    text = text.replace(/\*\s+WHAT\s*\.{3}/gi, "<br><b>WHAT:</b> ");
+    text = text.replace(/\*\s+WHERE\s*\.{3}/gi, "<br><b>WHERE:</b> ");
+    text = text.replace(/\*\s+WHEN\s*\.{3}/gi, "<br><b>WHEN:</b> ");
+    text = text.replace(/\*\s+IMPACTS?\s*\.{3}/gi, "<br><b>IMPACTS:</b> ");
+    text = text.replace(/\*\s+ADDITIONAL\s+DETAILS\s*\.{3}/gi, "<br><b>ADDITIONAL DETAILS:</b> ");
+    text = text.replace(/\*\s+HAZARD\s*\.{3}/gi, "<br><b>HAZARD:</b> ");
+    text = text.replace(/\*\s+SOURCE\s*\.{3}/gi, "<br><b>SOURCE:</b> ");
+    text = text.replace(/\*\s+IMPACT\s*\.{3}/gi, "<br><b>IMPACT:</b> ");
+    text = text.replace(/\*\s+PRECAUTIONARY\/PREPAREDNESS\s+ACTIONS\s*\.{3}/gi, "<br><b>PRECAUTIONARY ACTIONS:</b> ");
+    text = text.replace(/(<br>\s*){3,}/g, "<br><br>");
+    text = text.replace(/^(<br>)+/, "");
+    return text;
+}
+
+/** A short date format (Qt.locale().dateFormat(Locale.ShortFormat)) without the year: day and month only */
+function regionDayMonthPattern(fmt) {
+    var f = fmt.replace(/[\s.\/\-,]*y+[^dM]*$/, "")      // year at the end (with a trailing "г." and the like)
+        .replace(/^\s*y+[\s.\/\-,]*/, "")              // year first
+        .replace(/[\s.\/\-,]*y+/, "");                  // year in the middle
+    return f.trim() !== "" ? f : fmt;
+}

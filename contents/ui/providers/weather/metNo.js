@@ -48,8 +48,14 @@ function fetchCurrent(service, W, chain, idx) {
             service._tryProvider(chain, idx + 1);
             return;
         }
-        var d = JSON.parse(req.responseText);
-        if (!d.properties || !d.properties.timeseries
+        var d;
+        try {
+            d = JSON.parse(req.responseText);
+        } catch (e) {
+            service._tryProvider(chain, idx + 1);
+            return;
+        }
+        if (!d || !d.properties || !d.properties.timeseries
                 || d.properties.timeseries.length === 0) {
             service._tryProvider(chain, idx + 1);
             return;
@@ -222,7 +228,13 @@ function fetchHourly(service, W, dateStr) {
             r.hourlyData = [];
             return;
         }
-        var d = JSON.parse(req.responseText);
+        var d;
+        try {
+            d = JSON.parse(req.responseText);
+        } catch (e) {
+            r.hourlyData = [];
+            return;
+        }
         r.setHourlyResult(dateStr, _hourlyDay(d, W, dateStr));
     };
     req.send();

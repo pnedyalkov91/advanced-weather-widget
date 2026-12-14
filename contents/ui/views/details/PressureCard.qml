@@ -146,7 +146,7 @@ Item {
     readonly property string pUnit: view.weatherRoot ? view.weatherRoot._pressureUnit() : "hPa"
     readonly property var pinfo: BarometerGauge.info(hpa, view.isDark)
     // Tendency: change over the last 3 h and where the pressure was then
-    readonly property var tend: view._pressureTendency()
+    readonly property var tend: view.gaugeHelpers._pressureTendency()
     readonly property var tendInfo: tend.ok ? BarometerGauge.tendency(tend.d3) : ({
             key: "",
             dir: 0
@@ -195,9 +195,9 @@ Item {
         iconColor: view.iconColorFor(pressureCard.pinfo.color)
         valueText: view.weatherRoot ? view.weatherRoot.pressureValue(pressureCard.hpa) : "--"
         valueColor: view.valueColor
-        bandText: view._pressureBandText(pressureCard.pinfo.key)
+        bandText: view.gaugeHelpers._pressureBandText(pressureCard.pinfo.key)
         bandColor: pressureCard.pinfo.color
-        subText: pressureCard.tend.ok ? (view._tendencyText(pressureCard.tendInfo.key) + " \u00B7 " + view._pressureDeltaText(pressureCard.tend.d3 * pressureCard.pScale, pressureCard.pUnit)) : i18n("Tendency: collecting data")
+        subText: pressureCard.tend.ok ? (view.gaugeHelpers._tendencyText(pressureCard.tendInfo.key) + " \u00B7 " + view.gaugeHelpers._pressureDeltaText(pressureCard.tend.d3 * pressureCard.pScale, pressureCard.pUnit)) : i18n("Tendency: collecting data")
         subColor: pressureCard.tend.ok ? BarometerGauge.tendencyColor(pressureCard.tendInfo.dir, view.isDark) : view.themeTextColor
         infoTitle: i18n("Pressure tendency")
         infoText: (pressureCard.tend.ok ? i18n("Change over the last 3 hours, worked out from the readings the widget has collected. The open ring on the dial marks the pressure 3 hours ago.") : i18n("The widget collects pressure readings as it updates; about an hour of readings is needed to work out the trend.")) + (pressureCard.modeInfo.length > 0 ? "<br><br>" + pressureCard.modeInfo + "<br><br>" + i18n("Use the arrows or the dots below to switch between sea-level and station pressure.") : "")

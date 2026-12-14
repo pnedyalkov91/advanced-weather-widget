@@ -114,7 +114,7 @@ Item {
             var glyphs = {
                 temperature: "\uF055",
                 feelslike: "\uF053",
-                condition: weatherRoot ? weatherRoot.panelItemGlyph("condition") : "\uF013",
+                condition: weatherRoot ? weatherRoot.panelItems.panelItemGlyph("condition") : "\uF013",
                 wind: "\uF050",
                 humidity: "\uF07A",
                 pressure: "\uF079",

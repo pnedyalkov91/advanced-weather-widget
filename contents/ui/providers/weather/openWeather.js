@@ -51,11 +51,18 @@ function fetchCurrent(service, W, chain, idx) {
             service._tryProvider(chain, idx + 1);
             return;
         }
-        var d = JSON.parse(req.responseText);
-        if (!d.main) {
+        var d;
+        try {
+            d = JSON.parse(req.responseText);
+        } catch (e) {
             service._tryProvider(chain, idx + 1);
             return;
         }
+        if (!d || !d.main) {
+            service._tryProvider(chain, idx + 1);
+            return;
+        }
+        var _placeOffsetMins = (d.timezone !== undefined) ? Math.round(d.timezone / 60) : NaN;
         var _cur = {
             temperatureC:    d.main.temp,
             apparentC:       d.main.feels_like,
@@ -73,8 +80,8 @@ function fetchCurrent(service, W, chain, idx) {
             weatherCode:     (d.weather && d.weather.length > 0) ? W.openWeatherCodeToWmo(d.weather[0].id) : 2,
             isDay:           -1,
             locationUtcOffsetMins: (d.timezone !== undefined) ? Math.round(d.timezone / 60) : 0,
-            sunriseTimeText: (d.sys && d.sys.sunrise) ? Qt.formatTime(new Date(d.sys.sunrise * 1000), "HH:mm") : "--",
-            sunsetTimeText:  (d.sys && d.sys.sunset)  ? Qt.formatTime(new Date(d.sys.sunset  * 1000), "HH:mm") : "--",
+            sunriseTimeText: (d.sys && d.sys.sunrise) ? Common.clockAtOffset(d.sys.sunrise, _placeOffsetMins) : "--",
+            sunsetTimeText:  (d.sys && d.sys.sunset)  ? Common.clockAtOffset(d.sys.sunset,  _placeOffsetMins) : "--",
             dailyData:       []
         };
 
@@ -86,8 +93,12 @@ function fetchCurrent(service, W, chain, idx) {
                 return;
             if (service._refreshGen !== gen) return;
             var nd = [];
+            // an answer that is not JSON counts like a failed request: no forecast list, the current weather is still shown
+            var fc = null;
             if (fcReq.status === 200) {
-                var fc = JSON.parse(fcReq.responseText);
+                try { fc = JSON.parse(fcReq.responseText); } catch (e) { fc = null; }
+            }
+            if (fc) {
                 var days = {};
                 var todayKey = Qt.formatDate(new Date(), "yyyy-MM-dd");
                 var todayArr = [];
@@ -272,7 +283,13 @@ function fetchHourly(service, W, dateStr) {
             r.hourlyData = [];
             return;
         }
-        var fc = JSON.parse(req.responseText);
+        var fc;
+        try {
+            fc = JSON.parse(req.responseText);
+        } catch (e) {
+            r.hourlyData = [];
+            return;
+        }
         r.setHourlyResult(dateStr, _hourlyDay(fc, W, dateStr));
     };
     req.send();

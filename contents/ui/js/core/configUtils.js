@@ -360,3 +360,17 @@ function timeLineStale(times, nowIndex, nowMs) {
     var step = times.length < 2 ? 3 * 3600e3 : nowIndex > 0 ? times[nowIndex] - times[nowIndex - 1] : times[1] - times[0];
     return Math.abs(nowMs - times[nowIndex]) > step / 2;
 }
+
+/** Joins "City, Region, Country", skipping empty parts and parts that
+ *  repeat an earlier one (e.g. city-states where city == region). */
+function ipLocationName(city, region, country) {
+    var parts = [];
+    [city, region, country].forEach(function (p) {
+        p = (p || "").trim();
+        if (p.length > 0 && parts.every(function (x) {
+            return x.toLowerCase() !== p.toLowerCase();
+        }))
+            parts.push(p);
+    });
+    return parts.join(", ");
+}

@@ -26,6 +26,7 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import org.kde.plasma.plasmoid
 import "../../components"
+import "../../js/core/weather.js" as W
 
 Item {
     id: dailyGraphBox
@@ -44,14 +45,6 @@ Item {
         function _precip(mm) {
             return fview._isNum(mm) && fview.weatherRoot ? fview.weatherRoot.precipSumText(mm) : "--";
         }
-        /** The region's short date format without the year (day and month only) */
-        function _regionDayMonthPattern() {
-            var fmt = Qt.locale().dateFormat(Locale.ShortFormat);
-            var f = fmt.replace(/[\s.\/\-,]*y+[^dM]*$/, "")      // year at the end (with a trailing "г." and the like)
-            .replace(/^\s*y+[\s.\/\-,]*/, "")              // year first
-            .replace(/[\s.\/\-,]*y+/, "");                  // year in the middle
-            return f.trim() !== "" ? f : fmt;
-        }
         /** The axis labels follow Appearance > Misc > Date format exactly as it is set (a preset
          *  or a custom pattern, year included if the pattern has one). Only the two "Region
          *  default" choices, which have no pattern of their own, are shown as day and month. */
@@ -64,7 +57,7 @@ Item {
             var p = ds.substring(0, 10).split("-");
             if (p.length !== 3)
                 return "--";
-            return Qt.formatDate(new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)), _regionDayMonthPattern());
+            return Qt.formatDate(new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)), W.regionDayMonthPattern(Qt.locale().dateFormat(Locale.ShortFormat)));
         }
         function _day(ds, longName, entry) {
             if (!fview.weatherRoot || !ds)

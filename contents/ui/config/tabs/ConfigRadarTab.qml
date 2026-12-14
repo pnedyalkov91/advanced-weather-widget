@@ -30,6 +30,7 @@ import org.kde.plasma.plasmoid
 import "../../js/core/configUtils.js" as ConfigUtils
 import "../../js/core/weather.js" as W
 import "../../map/web/vendor/webcams-sources.js" as CamSources
+import "../shared"
 
 GridLayout {
     id: radarTab
@@ -99,43 +100,6 @@ GridLayout {
     function saveWindPalettes(list, selected) {
         radarTab.configRoot.cfg_librewxrWindPalettes = JSON.stringify(list);
         radarTab.configRoot.cfg_librewxrWindPalette = selected;
-    }
-
-    // Section title with a thin rule, same look as the Notifications page.
-    component SectionHeader: RowLayout {
-        required property string title
-        Layout.fillWidth: true
-        spacing: 8
-
-        Label {
-            text: parent.title
-            font.bold: true
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 1
-            color: Kirigami.Theme.disabledTextColor
-            opacity: 0.5
-        }
-    }
-
-    // A Switch whose label wraps onto several lines instead of forcing the
-    // whole page wider than the (resizable) settings window. A plain Switch
-    // keeps its full single-line text width and cannot shrink, so a long
-    // label gets clipped when the window is narrow.
-    component WrappingSwitch: Switch {
-        id: wrappingSwitch
-        Layout.fillWidth: true
-        Layout.minimumWidth: 0
-        contentItem: Label {
-            text: wrappingSwitch.text
-            font: wrappingSwitch.font
-            wrapMode: Text.Wrap
-            verticalAlignment: Text.AlignVCenter
-            leftPadding: wrappingSwitch.indicator && !wrappingSwitch.mirrored ? wrappingSwitch.indicator.width + wrappingSwitch.spacing : 0
-            rightPadding: wrappingSwitch.indicator && wrappingSwitch.mirrored ? wrappingSwitch.indicator.width + wrappingSwitch.spacing : 0
-        }
     }
 
     // ═══════════════════════════════════════════════════════════════

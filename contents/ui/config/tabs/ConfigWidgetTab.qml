@@ -25,6 +25,7 @@ import Qt.labs.platform as Platform
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
+import "../shared"
 
 ColumnLayout {
     id: widgetTab
@@ -32,25 +33,6 @@ ColumnLayout {
 
     /** Reference to the root KCM (configAppearance) for cfg_* properties */
     required property var configRoot
-
-    // Section title with a thin rule, same look as the Notifications page.
-    component SectionHeader: RowLayout {
-        required property string title
-        Layout.fillWidth: true
-        spacing: 8
-
-        Label {
-            text: parent.title
-            font.bold: true
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 1
-            color: Kirigami.Theme.disabledTextColor
-            opacity: 0.5
-        }
-    }
 
     // How a "Graphs" layout arranges its graphs (the dropdown under the Daily / Hourly layout):
     //   Separated - one graph for each detail that is switched on, with a shared pointer: pointing

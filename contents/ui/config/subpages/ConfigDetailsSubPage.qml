@@ -22,9 +22,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Qt.labs.platform as Platform
 import org.kde.kirigami as Kirigami
-import org.kde.iconthemes as KIconThemes
 
 ColumnLayout {
     id: detailsSubPageRoot
@@ -556,287 +554,49 @@ ColumnLayout {
                         }
                     }
                     // ── Inline air quality options ─────────────────────────
-                    ColumnLayout {
-                        id: aqiOptions
+                    ExpandedItemsOptions {
                         visible: model.itemId === "airquality" && detailsDelegateRoot.settingsExpanded
-                        Layout.fillWidth: true
-                        Layout.leftMargin: Kirigami.Units.iconSizes.smallMedium * 2 + Kirigami.Units.largeSpacing * 2
-                        Layout.rightMargin: Kirigami.Units.largeSpacing
-                        Layout.bottomMargin: Kirigami.Units.smallSpacing
-                        spacing: Kirigami.Units.smallSpacing
-                        readonly property var __aqiAllKeys: ["pm2_5", "pm10", "no2", "o3", "so2", "co"]
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Label {
-                                text: i18n("Show pollutants in expanded view:")
-                                font: Kirigami.Theme.smallFont
-                                opacity: 0.8
-                                Layout.fillWidth: true
-                            }
-                            CheckBox {
-                                id: aqiAllToggle
-                                text: i18n("Enable all")
-                                tristate: true
-                                checkState: {
-                                    var n = aqiOptions.__aqiItems().length;
-                                    if (n === 0)
-                                        return Qt.Unchecked;
-                                    if (n === aqiOptions.__aqiAllKeys.length)
-                                        return Qt.Checked;
-                                    return Qt.PartiallyChecked;
-                                }
-                                // Decide next state from the CURRENT state (before Qt auto-cycles)
-                                nextCheckState: function () {
-                                    var enableAll = checkState !== Qt.Checked;
-                                    var newVal = enableAll ? aqiOptions.__aqiAllKeys.join(",") : "";
-                                    if (newVal !== configRoot.cfg_aqiExpandedItems)
-                                        configRoot.cfg_aqiExpandedItems = newVal;
-                                    return enableAll ? Qt.Checked : Qt.Unchecked;
-                                }
-                            }
-                        }
-                        Flow {
-                            Layout.fillWidth: true
-                            spacing: Kirigami.Units.largeSpacing
-                            CheckBox {
-                                text: i18n("PM2.5")
-                                checked: aqiOptions.__aqiHas("pm2_5")
-                                onToggled: aqiOptions.__aqiToggle("pm2_5", checked)
-                            }
-                            CheckBox {
-                                text: i18n("PM10")
-                                checked: aqiOptions.__aqiHas("pm10")
-                                onToggled: aqiOptions.__aqiToggle("pm10", checked)
-                            }
-                            CheckBox {
-                                text: i18n("NO₂")
-                                checked: aqiOptions.__aqiHas("no2")
-                                onToggled: aqiOptions.__aqiToggle("no2", checked)
-                            }
-                            CheckBox {
-                                text: i18n("O₃")
-                                checked: aqiOptions.__aqiHas("o3")
-                                onToggled: aqiOptions.__aqiToggle("o3", checked)
-                            }
-                            CheckBox {
-                                text: i18n("SO₂")
-                                checked: aqiOptions.__aqiHas("so2")
-                                onToggled: aqiOptions.__aqiToggle("so2", checked)
-                            }
-                            CheckBox {
-                                text: i18n("CO")
-                                checked: aqiOptions.__aqiHas("co")
-                                onToggled: aqiOptions.__aqiToggle("co", checked)
-                            }
-                        }
-                        function __aqiItems() {
-                            var s = configRoot.cfg_aqiExpandedItems;
-                            if (s === undefined || s === null)
-                                return ["pm2_5", "pm10", "no2", "o3", "so2", "co"];
-                            return s.length ? s.split(",") : [];
-                        }
-                        function __aqiHas(k) {
-                            return __aqiItems().indexOf(k) >= 0;
-                        }
-                        function __aqiToggle(k, on) {
-                            var arr = __aqiItems();
-                            var i = arr.indexOf(k);
-                            if (on && i < 0)
-                                arr.push(k);
-                            else if (!on && i >= 0)
-                                arr.splice(i, 1);
-                            var newVal = arr.join(",");
-                            if (newVal !== configRoot.cfg_aqiExpandedItems)
-                                configRoot.cfg_aqiExpandedItems = newVal;
-                        }
+                        configRoot: detailsSubPageRoot.configRoot
+                        cfgKey: "cfg_aqiExpandedItems"
+                        headline: i18n("Show pollutants in expanded view:")
+                        choices: [
+                            { key: "pm2_5", text: i18n("PM2.5") },
+                            { key: "pm10", text: i18n("PM10") },
+                            { key: "no2", text: i18n("NO₂") },
+                            { key: "o3", text: i18n("O₃") },
+                            { key: "so2", text: i18n("SO₂") },
+                            { key: "co", text: i18n("CO") }
+                        ]
                     }
                     // ── Inline pollen options ───────────────────────────────
-                    ColumnLayout {
-                        id: pollenOptions
+                    ExpandedItemsOptions {
                         visible: model.itemId === "pollen" && detailsDelegateRoot.settingsExpanded
-                        Layout.fillWidth: true
-                        Layout.leftMargin: Kirigami.Units.iconSizes.smallMedium * 2 + Kirigami.Units.largeSpacing * 2
-                        Layout.rightMargin: Kirigami.Units.largeSpacing
-                        Layout.bottomMargin: Kirigami.Units.smallSpacing
-                        spacing: Kirigami.Units.smallSpacing
-                        readonly property var __pollenAllKeys: ["alder", "birch", "grass", "mugwort", "olive", "ragweed"]
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Label {
-                                text: i18n("Show pollen types in expanded view:")
-                                font: Kirigami.Theme.smallFont
-                                opacity: 0.8
-                                Layout.fillWidth: true
-                            }
-                            CheckBox {
-                                id: pollenAllToggle
-                                text: i18n("Enable all")
-                                tristate: true
-                                checkState: {
-                                    var n = pollenOptions.__pollenItems().length;
-                                    if (n === 0)
-                                        return Qt.Unchecked;
-                                    if (n === pollenOptions.__pollenAllKeys.length)
-                                        return Qt.Checked;
-                                    return Qt.PartiallyChecked;
-                                }
-                                nextCheckState: function () {
-                                    var enableAll = checkState !== Qt.Checked;
-                                    var newVal = enableAll ? pollenOptions.__pollenAllKeys.join(",") : "";
-                                    if (newVal !== configRoot.cfg_pollenExpandedItems)
-                                        configRoot.cfg_pollenExpandedItems = newVal;
-                                    return enableAll ? Qt.Checked : Qt.Unchecked;
-                                }
-                            }
-                        }
-                        Flow {
-                            Layout.fillWidth: true
-                            spacing: Kirigami.Units.largeSpacing
-                            CheckBox {
-                                text: i18n("Alder")
-                                checked: pollenOptions.__pollenHas("alder")
-                                onToggled: pollenOptions.__pollenToggle("alder", checked)
-                            }
-                            CheckBox {
-                                text: i18n("Birch")
-                                checked: pollenOptions.__pollenHas("birch")
-                                onToggled: pollenOptions.__pollenToggle("birch", checked)
-                            }
-                            CheckBox {
-                                text: i18n("Grass")
-                                checked: pollenOptions.__pollenHas("grass")
-                                onToggled: pollenOptions.__pollenToggle("grass", checked)
-                            }
-                            CheckBox {
-                                text: i18n("Mugwort")
-                                checked: pollenOptions.__pollenHas("mugwort")
-                                onToggled: pollenOptions.__pollenToggle("mugwort", checked)
-                            }
-                            CheckBox {
-                                text: i18n("Olive")
-                                checked: pollenOptions.__pollenHas("olive")
-                                onToggled: pollenOptions.__pollenToggle("olive", checked)
-                            }
-                            CheckBox {
-                                text: i18n("Ragweed")
-                                checked: pollenOptions.__pollenHas("ragweed")
-                                onToggled: pollenOptions.__pollenToggle("ragweed", checked)
-                            }
-                        }
-                        function __pollenItems() {
-                            var s = configRoot.cfg_pollenExpandedItems;
-                            if (s === undefined || s === null)
-                                return ["alder", "birch", "grass", "mugwort", "olive", "ragweed"];
-                            return s.length ? s.split(",") : [];
-                        }
-                        function __pollenHas(k) {
-                            return __pollenItems().indexOf(k) >= 0;
-                        }
-                        function __pollenToggle(k, on) {
-                            var arr = __pollenItems();
-                            var i = arr.indexOf(k);
-                            if (on && i < 0)
-                                arr.push(k);
-                            else if (!on && i >= 0)
-                                arr.splice(i, 1);
-                            var newVal = arr.join(",");
-                            if (newVal !== configRoot.cfg_pollenExpandedItems)
-                                configRoot.cfg_pollenExpandedItems = newVal;
-                        }
+                        configRoot: detailsSubPageRoot.configRoot
+                        cfgKey: "cfg_pollenExpandedItems"
+                        headline: i18n("Show pollen types in expanded view:")
+                        choices: [
+                            { key: "alder", text: i18n("Alder") },
+                            { key: "birch", text: i18n("Birch") },
+                            { key: "grass", text: i18n("Grass") },
+                            { key: "mugwort", text: i18n("Mugwort") },
+                            { key: "olive", text: i18n("Olive") },
+                            { key: "ragweed", text: i18n("Ragweed") }
+                        ]
                     }
                     // ── Inline space weather options ────────────────────────
-                    ColumnLayout {
-                        id: swOptions
+                    ExpandedItemsOptions {
                         visible: model.itemId === "spaceweather" && detailsDelegateRoot.settingsExpanded
-                        Layout.fillWidth: true
-                        Layout.leftMargin: Kirigami.Units.iconSizes.smallMedium * 2 + Kirigami.Units.largeSpacing * 2
-                        Layout.rightMargin: Kirigami.Units.largeSpacing
-                        Layout.bottomMargin: Kirigami.Units.smallSpacing
-                        spacing: Kirigami.Units.smallSpacing
-                        readonly property var __swAllKeys: ["gscale", "kp", "solarwind", "aurora", "bz", "xray"]
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Label {
-                                text: i18n("Show space weather items in expanded view:")
-                                font: Kirigami.Theme.smallFont
-                                opacity: 0.8
-                                Layout.fillWidth: true
-                            }
-                            CheckBox {
-                                id: swAllToggle
-                                text: i18n("Enable all")
-                                tristate: true
-                                checkState: {
-                                    var n = swOptions.__swItems().length;
-                                    if (n === 0)
-                                        return Qt.Unchecked;
-                                    if (n === swOptions.__swAllKeys.length)
-                                        return Qt.Checked;
-                                    return Qt.PartiallyChecked;
-                                }
-                                nextCheckState: function () {
-                                    var enableAll = checkState !== Qt.Checked;
-                                    var newVal = enableAll ? swOptions.__swAllKeys.join(",") : "";
-                                    if (newVal !== configRoot.cfg_spaceWeatherExpandedItems)
-                                        configRoot.cfg_spaceWeatherExpandedItems = newVal;
-                                    return enableAll ? Qt.Checked : Qt.Unchecked;
-                                }
-                            }
-                        }
-                        Flow {
-                            Layout.fillWidth: true
-                            spacing: Kirigami.Units.largeSpacing
-                            CheckBox {
-                                text: i18n("Geomagnetic Storm")
-                                checked: swOptions.__swHas("gscale")
-                                onToggled: swOptions.__swToggle("gscale", checked)
-                            }
-                            CheckBox {
-                                text: i18n("Kp Index")
-                                checked: swOptions.__swHas("kp")
-                                onToggled: swOptions.__swToggle("kp", checked)
-                            }
-                            CheckBox {
-                                text: i18n("Solar Wind")
-                                checked: swOptions.__swHas("solarwind")
-                                onToggled: swOptions.__swToggle("solarwind", checked)
-                            }
-                            CheckBox {
-                                text: i18n("Aurora Visibility")
-                                checked: swOptions.__swHas("aurora")
-                                onToggled: swOptions.__swToggle("aurora", checked)
-                            }
-                            CheckBox {
-                                text: i18n("Magnetic Field (Bz)")
-                                checked: swOptions.__swHas("bz")
-                                onToggled: swOptions.__swToggle("bz", checked)
-                            }
-                            CheckBox {
-                                text: i18n("X-ray Flare Class")
-                                checked: swOptions.__swHas("xray")
-                                onToggled: swOptions.__swToggle("xray", checked)
-                            }
-                        }
-                        function __swItems() {
-                            var s = configRoot.cfg_spaceWeatherExpandedItems;
-                            if (s === undefined || s === null)
-                                return ["gscale", "kp", "solarwind", "aurora", "bz", "xray"];
-                            return s.length ? s.split(",") : [];
-                        }
-                        function __swHas(k) {
-                            return __swItems().indexOf(k) >= 0;
-                        }
-                        function __swToggle(k, on) {
-                            var arr = __swItems();
-                            var i = arr.indexOf(k);
-                            if (on && i < 0)
-                                arr.push(k);
-                            else if (!on && i >= 0)
-                                arr.splice(i, 1);
-                            var newVal = arr.join(",");
-                            if (newVal !== configRoot.cfg_spaceWeatherExpandedItems)
-                                configRoot.cfg_spaceWeatherExpandedItems = newVal;
-                        }
+                        configRoot: detailsSubPageRoot.configRoot
+                        cfgKey: "cfg_spaceWeatherExpandedItems"
+                        headline: i18n("Show space weather items in expanded view:")
+                        choices: [
+                            { key: "gscale", text: i18n("Geomagnetic Storm") },
+                            { key: "kp", text: i18n("Kp Index") },
+                            { key: "solarwind", text: i18n("Solar Wind") },
+                            { key: "aurora", text: i18n("Aurora Visibility") },
+                            { key: "bz", text: i18n("Magnetic Field (Bz)") },
+                            { key: "xray", text: i18n("X-ray Flare Class") }
+                        ]
                     }
                     // ── Inline datetime options ─────────────────────────────
                     ColumnLayout {

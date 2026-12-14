@@ -1207,7 +1207,7 @@ PlasmaCore.ToolTipArea {
                 }
             ];
 
-        var iconMap = r.parsePanelItemIcons();
+        var iconMap = r.panelItems.parsePanelItemIcons();
         var sep = Plasmoid.configuration.panelSeparator;
         if (sep === undefined || sep === null)
             sep = "\u2022";
@@ -1257,7 +1257,7 @@ PlasmaCore.ToolTipArea {
         tokens.forEach(function (tok) {
             tok = tok.trim();
             var show = (tok in iconMap) ? iconMap[tok] : true;
-            var iconInfo = r.panelItemIconInfo(tok);
+            var iconInfo = r.panelItems.panelItemIconInfo(tok);
 
             if (tok === "suntimes") {
                 var sunMode = Plasmoid.configuration.panelSunTimesMode || "upcoming";
@@ -1314,7 +1314,7 @@ PlasmaCore.ToolTipArea {
                 }
 
                 // upcoming / only-one variant
-                var stx = r.panelItemTextOnly(tok);
+                var stx = r.panelItems.panelItemTextOnly(tok);
                 if (!stx || stx.length === 0)
                     return;
                 if (result.length > 0)
@@ -1342,9 +1342,9 @@ PlasmaCore.ToolTipArea {
 
                     if (moonMode === "upcoming") {
                         // upcoming: show next rise or set
-                        var upTok = r._moonUpcoming() === "rise" ? "moonphase-moonrise" : "moonphase-moonset";
-                        var upTime = r._moonUpcoming() === "rise" ? r.formatTimeForDisplay(r.moonriseTimeText) : r.formatTimeForDisplay(r.moonsetTimeText);
-                        pushInfoItem(r.panelItemIconInfo(upTok), show, upTime);
+                        var upTok = r.panelItems._moonUpcoming() === "rise" ? "moonphase-moonrise" : "moonphase-moonset";
+                        var upTime = r.panelItems._moonUpcoming() === "rise" ? r.formatTimeForDisplay(r.moonriseTimeText) : r.formatTimeForDisplay(r.moonsetTimeText);
+                        pushInfoItem(r.panelItems.panelItemIconInfo(upTok), show, upTime);
                     } else {
                         // full / times: show both rise and set
                         var mrInfo, msInfo;
@@ -1393,7 +1393,7 @@ PlasmaCore.ToolTipArea {
                 }
 
                 // Single-chip modes: "phase", "moonrise", "moonset", "upcoming-times"
-                var mtx = r.panelItemTextOnly(tok);
+                var mtx = r.panelItems.panelItemTextOnly(tok);
                 if (!mtx || mtx.length === 0)
                     return;
                 if (result.length > 0)
@@ -1404,7 +1404,7 @@ PlasmaCore.ToolTipArea {
 
             // ── Alerts: no alerts → single flag + "None"; with alerts → flag + type glyph + text ──
             if (tok === "alerts") {
-                var alertTxt = r.panelItemTextOnly(tok);
+                var alertTxt = r.panelItems.panelItemTextOnly(tok);
                 if (!alertTxt || alertTxt.length === 0)
                     return;
                 if (result.length > 0)
@@ -1427,7 +1427,7 @@ PlasmaCore.ToolTipArea {
                 return;
             }
 
-            var txt = r.panelItemTextOnly(tok);
+            var txt = r.panelItems.panelItemTextOnly(tok);
             if (!txt || txt.length === 0)
                 return;
             if (lost && lostTokens.indexOf(tok) !== -1) {

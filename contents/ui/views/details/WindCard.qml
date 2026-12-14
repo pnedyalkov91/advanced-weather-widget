@@ -123,7 +123,7 @@ Item {
         iconColor: view.iconColorFor(windCard.winfo.color)
         valueText: view.weatherRoot ? view.weatherRoot.windValue(windCard.wKmh) : "--"
         valueColor: view.valueColor
-        bandText: view._windBandText(windCard.winfo.key)
+        bandText: view.gaugeHelpers._windBandText(windCard.winfo.key)
         bandColor: windCard.winfo.color
         subText: isNaN(windCard.wDir) ? "" : (WindGauge.cardinal(windCard.wDir) + " " + Math.round(windCard.wDir) + "°")
         subColor: view.themeTextColor

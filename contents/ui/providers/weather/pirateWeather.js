@@ -213,6 +213,7 @@ function fetchCurrent(service, W, chain, idx) {
         }
 
         var day0 = (d.daily && d.daily.data && d.daily.data.length > 0) ? d.daily.data[0] : null;
+        var _placeOffsetMins = (d.offset !== undefined) ? Math.round(d.offset * 60) : NaN;
         var nd = [];
         if (d.daily && d.daily.data) {
             var maxD = Math.min(service.forecastDays, d.daily.data.length);
@@ -247,8 +248,8 @@ function fetchCurrent(service, W, chain, idx) {
             weatherCode:     _iconToWmo(c.icon),
             isDay:           _iconIsDay(c.icon),
             locationUtcOffsetMins: (d.offset !== undefined) ? Math.round(d.offset * 60) : 0,
-            sunriseTimeText: day0 && day0.sunriseTime ? Qt.formatTime(new Date(day0.sunriseTime * 1000), "HH:mm") : "--",
-            sunsetTimeText:  day0 && day0.sunsetTime  ? Qt.formatTime(new Date(day0.sunsetTime  * 1000), "HH:mm") : "--",
+            sunriseTimeText: day0 && day0.sunriseTime ? Common.clockAtOffset(day0.sunriseTime, _placeOffsetMins) : "--",
+            sunsetTimeText:  day0 && day0.sunsetTime  ? Common.clockAtOffset(day0.sunsetTime,  _placeOffsetMins) : "--",
             dailyData:       nd
         };
         // AQ was merged from this response above; Open-Meteo supplies pollen only.
