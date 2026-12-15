@@ -930,6 +930,17 @@ Item {
     }
 
     // ── empty state ───────────────────────────────────────────────────────
+    // TEMPORARY wheel probe (debug mode only prints): every wheel event over the Forecast tab, passed on
+    MouseArea {
+        anchors.fill: parent
+        z: 10000
+        acceptedButtons: Qt.NoButton
+        onWheel: function (wheel) {
+            Dbg.wheel("Forecast", "probe 2: Forecast tab root", wheel, "passed on");
+            wheel.accepted = false;
+        }
+    }
+
     BusyIndicator {
         id: emptyBusy
         anchors.horizontalCenter: parent.horizontalCenter
@@ -2759,6 +2770,7 @@ Item {
                                 anchors.fill: stripScrollView
                                 acceptedButtons: Qt.NoButton
                                 onWheel: function (wheel) {
+                                    Dbg.wheel("Forecast", "hourly strip", wheel, forecastRoot._hourlyWheelWantsHorizontal(wheel) ? "→ scrolls the strip sideways" : "→ passed to the page (vertical)");
                                     if (forecastRoot._hourlyWheelWantsHorizontal(wheel)) {
                                         var delta = wheel.angleDelta.x !== 0 ? wheel.angleDelta.x : forecastRoot._wheelDeltaX(wheel);
                                         var pixelDelta = wheel.angleDelta.x === 0 && wheel.pixelDelta.x !== 0;
@@ -3396,6 +3408,7 @@ Item {
                                 acceptedButtons: Qt.NoButton
                                 onWheel: function (wheel) {
                                     var bar = hourlyScrollView.ScrollBar.horizontal;
+                                    Dbg.wheel("Forecast", "hourly cards", wheel, !bar ? "→ no horizontal scroll bar: ignored" : (forecastRoot._hourlyWheelWantsHorizontal(wheel) ? "→ scrolls the cards sideways" : "→ passed to the page (vertical)"));
                                     if (!bar)
                                         return;
                                     if (forecastRoot._hourlyWheelWantsHorizontal(wheel)) {

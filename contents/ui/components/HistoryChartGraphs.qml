@@ -81,6 +81,7 @@ import QtQuick.Layouts
 import QtGraphs as Graphs
 import org.kde.kirigami as Kirigami
 import "../js/chartMath.js" as ChartMath
+import "../js/debug.js" as Dbg
 
 ColumnLayout {
     id: root
@@ -1404,6 +1405,7 @@ ColumnLayout {
             z: 20
             acceptedButtons: Qt.NoButton
             onWheel: function (wheel) {
+                Dbg.wheel("Chart", "Qt Graphs", wheel, (wheel.modifiers & Qt.ControlModifier) ? "→ zoom" : "→ pan (zoomed: " + root.zoomed + ")");
                 if (wheel.modifiers & Qt.ControlModifier) {
                     root.hoverIndex = -1;
                     root.zoomTo(root.zoom * (wheel.angleDelta.y > 0 ? 1.4 : 1 / 1.4), Math.max(0, Math.min(1, wheel.x / area.vw)));

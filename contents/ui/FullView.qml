@@ -385,6 +385,18 @@ Rectangle {
         onClicked: {}
     }
 
+    // TEMPORARY wheel probe (debug mode only prints): logs every wheel event over the popup and
+    // lets it go on to the items below (accepted = false). Remove together with the other Dbg.wheel probes.
+    MouseArea {
+        anchors.fill: parent
+        z: 10000
+        acceptedButtons: Qt.NoButton
+        onWheel: function (wheel) {
+            Dbg.wheel("Popup", "probe 1: popup root (tab " + fullView.activeTab + ")", wheel, "passed on");
+            wheel.accepted = false;
+        }
+    }
+
     // ── No-location placeholder ───────────────────────────────────────────
     Item {
         anchors.fill: parent
