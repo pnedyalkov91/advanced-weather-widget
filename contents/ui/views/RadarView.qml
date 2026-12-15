@@ -20,6 +20,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import "../js/core/debug.js" as Dbg
+import "../store"
 
 Item {
     id: radarRoot
@@ -56,14 +57,14 @@ Item {
             Dbg.warn("Radar", "MangoHud found in LD_PRELOAD; embedded WebEngine radar withheld (it can crash plasmashell under the overlay)");
     }
 
-    readonly property double lat: Plasmoid.configuration.latitude || 0
-    readonly property double lon: Plasmoid.configuration.longitude || 0
-    readonly property string radarProvider: Plasmoid.configuration.radarProvider || "rainviewer"
+    readonly property double lat: Cfg.of(Plasmoid.id).latitude || 0
+    readonly property double lon: Cfg.of(Plasmoid.id).longitude || 0
+    readonly property string radarProvider: Cfg.of(Plasmoid.id).radarProvider || "rainviewer"
     // "LibreWXR 1.8.x compatibility mode" (General > Weather Maps): the map of
     // widget version 1.8.x instead of the newer one, for a network where a host
     // the newer map needs (vector base maps, wind files, MapLibre from unpkg...)
     // is blocked. Changing it swaps the loaded map at once.
-    readonly property bool librewxrCompat182: Plasmoid.configuration.librewxrCompat182 === true
+    readonly property bool librewxrCompat182: Cfg.of(Plasmoid.id).librewxrCompat182 === true
     // The browser has no WebGL (no video driver installed, a blocked GPU): the
     // newer map's page cannot draw its map and hands over to a plain one, and
     // that is told here (WeatherMapView.classicPage). The 1.8.x map has no need
@@ -82,7 +83,7 @@ Item {
             return "https://librewxr.net/examples/maplibre";
         if (!lat || !lon)
             return "https://www.rainviewer.com/map.html";
-        return "https://www.rainviewer.com/map.html?loc=" + lat + "," + lon + "," + (Plasmoid.configuration.radarZoom || 9);
+        return "https://www.rainviewer.com/map.html?loc=" + lat + "," + lon + "," + (Cfg.of(Plasmoid.id).radarZoom || 9);
     }
 
     implicitHeight: 380
@@ -182,7 +183,7 @@ Item {
         interval: 250
         repeat: false
         onTriggered: {
-            Dbg.log("Radar", "deferred WebEngine activation tick; visible=", radarRoot.visible, "lat=", radarRoot.lat, "lon=", radarRoot.lon, "layer=", Plasmoid.configuration.radarLayer || "rainviewer", "zoom=", Plasmoid.configuration.radarZoom || 9, "qt=", Qt.version, "platform=", Qt.platform.os);
+            Dbg.log("Radar", "deferred WebEngine activation tick; visible=", radarRoot.visible, "lat=", radarRoot.lat, "lon=", radarRoot.lon, "layer=", Cfg.of(Plasmoid.id).radarLayer || "rainviewer", "zoom=", Cfg.of(Plasmoid.id).radarZoom || 9, "qt=", Qt.version, "platform=", Qt.platform.os);
             if (radarRoot.visible || radarRoot.keepLoaded)
                 radarRoot.loadEmbeddedRadar = true;
         }

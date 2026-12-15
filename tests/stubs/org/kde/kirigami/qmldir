@@ -1,0 +1,7 @@
+module org.kde.kirigami
+singleton Units 1.0 Units.qml
+singleton Theme 1.0 Theme.qml
+singleton MessageType 1.0 MessageType.qml
+InlineMessage 1.0 InlineMessage.qml
+PromptDialog 1.0 PromptDialog.qml
+Dialog 1.0 Dialog.qml

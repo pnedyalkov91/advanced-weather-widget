@@ -28,6 +28,7 @@ import QtQuick.Controls
 import org.kde.plasma.plasmoid
 import "../../js/astronomy/suncalc.js" as SC
 import "../../components"
+import "../../store"
 
 Item {
     id: listMoonRow
@@ -44,8 +45,8 @@ Item {
     property string _setText: "--"
 
     function _compute() {
-        var lat = Plasmoid.configuration.latitude;
-        var lon = Plasmoid.configuration.longitude;
+        var lat = Cfg.of(Plasmoid.id).latitude;
+        var lon = Cfg.of(Plasmoid.id).longitude;
         if (isNaN(lat) || isNaN(lon) || (lat === 0 && lon === 0)) {
             _riseText = "--";
             _setText = "--";

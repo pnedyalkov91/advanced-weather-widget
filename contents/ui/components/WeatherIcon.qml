@@ -64,6 +64,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 
 import "../js/core/iconResolver.js" as IconResolver
+import "../store"
 
 Item {
     id: weatherIcon
@@ -103,14 +104,14 @@ Item {
     /** Static (non-animated) glow behind the icon - a blurred copy of the
       * icon in its own colours.  Follows the global config toggle by
       * default; can be overridden per instance. */
-    property bool glowEnabled: Plasmoid.configuration && Plasmoid.configuration.iconGlowEnabled === true
+    property bool glowEnabled: Cfg.of(Plasmoid.id) && Cfg.of(Plasmoid.id).iconGlowEnabled === true
 
     /** Glow strength 0.1-1.0 - drives the halo's opacity, brightness, AND
       * reach (blurMax/pad below) - all three scale with it, not just
       * brightness/opacity, so the slider produces an actually visible
       * difference rather than a barely-perceptible brightness nudge on an
       * already-faint effect. */
-    property real glowIntensity: (Plasmoid.configuration && Plasmoid.configuration.iconGlowIntensity !== undefined) ? Plasmoid.configuration.iconGlowIntensity : 0.85
+    property real glowIntensity: (Cfg.of(Plasmoid.id) && Cfg.of(Plasmoid.id).iconGlowIntensity !== undefined) ? Cfg.of(Plasmoid.id).iconGlowIntensity : 0.85
 
     /** Whether the glow may bleed past the icon's own box. The full halo
       * (widget popup) spreads outward beyond iconSize and needs an

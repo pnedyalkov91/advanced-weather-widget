@@ -56,7 +56,7 @@ ColumnLayout {
 
         var locs;
         try {
-            locs = JSON.parse(configRoot.cfg_savedLocations || "[]");
+            locs = JSON.parse(configRoot.st_savedLocations || "[]");
             if (!Array.isArray(locs))
                 locs = [];
         } catch (e) {
@@ -66,18 +66,18 @@ ColumnLayout {
             return Math.abs(l.lat - selectedLat) < 0.01 && Math.abs(l.lon - selectedLon) < 0.01;
         });
 
-        // Always stage to cfg_* so KCM Apply becomes active
-        configRoot.cfg_autoDetectLocation = false;
-        configRoot.cfg_latitude = selectedLat;
-        configRoot.cfg_longitude = selectedLon;
+        // Always stage to st_* so KCM Apply becomes active
+        configRoot.st_autoDetectLocation = false;
+        configRoot.st_latitude = selectedLat;
+        configRoot.st_longitude = selectedLon;
         if (selectedName.length > 0)
-            configRoot.cfg_locationName = selectedName;
+            configRoot.st_locationName = selectedName;
         if (selectedAltitude !== 0)
-            configRoot.cfg_altitude = selectedAltitude;
+            configRoot.st_altitude = selectedAltitude;
         if (selectedTimezone.length > 0)
-            configRoot.cfg_timezone = selectedTimezone;
+            configRoot.st_timezone = selectedTimezone;
         if (selectedCountryCode.length > 0)
-            configRoot.cfg_countryCode = selectedCountryCode;
+            configRoot.st_countryCode = selectedCountryCode;
         configRoot.verifyProviderLocation(selectedLat, selectedLon);
 
         if (!isDup) {
@@ -445,8 +445,8 @@ ColumnLayout {
             anchors.fill: parent
             source: Qt.resolvedUrl("../../map/LocationMapPickerView.qml")
             onLoaded: {
-                var lat = configRoot.cfg_latitude;
-                var lon = configRoot.cfg_longitude;
+                var lat = configRoot.st_latitude;
+                var lon = configRoot.st_longitude;
                 item.start(isNaN(lat) || lat === 0 ? 48.0 : lat, isNaN(lon) || lon === 0 ? 14.0 : lon, 5);
             }
         }

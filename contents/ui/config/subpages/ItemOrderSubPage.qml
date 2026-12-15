@@ -30,7 +30,7 @@ ColumnLayout {
     id: pageRoot
     required property var configRoot
     required property var workingModel          // panelWorkingModel / tooltipWorkingModel of configAppearance.qml
-    required property string kind              // "panel" | "tooltip": picks the cfg_<kind>... keys and the apply / first-disabled helpers
+    required property string kind              // "panel" | "tooltip": picks the st_<kind>... keys and the apply / first-disabled helpers
     property string customIconFn: "getCustomIcon"   // name of the configRoot function that returns an item's custom icon
     required property string pageTitle          // texts and option lists come from the wrapper so they stay visible to string extraction
     required property string keepChangesText
@@ -40,8 +40,8 @@ ColumnLayout {
     spacing: 0
 
     readonly property string _cap: kind.charAt(0).toUpperCase() + kind.slice(1)
-    function _cfg(name) { return configRoot["cfg_" + kind + name]; }
-    function _setCfg(name, value) { configRoot["cfg_" + kind + name] = value; }
+    function _cfg(name) { return configRoot["st_" + kind + name]; }
+    function _setCfg(name, value) { configRoot["st_" + kind + name] = value; }
     function _apply() { configRoot["apply" + _cap + "Items"](); }
     function _firstDisabled() { return configRoot["first" + _cap + "DisabledIndex"](); }
 

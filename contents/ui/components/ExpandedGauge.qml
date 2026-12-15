@@ -49,6 +49,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 // NOTE: adjust this path if ExpandedGauge.qml does not live next to ui/js/
 import "../js/gauges/gaugeAnim.js" as GA
+import "../store"
 
 Item {
     id: gauge
@@ -102,7 +103,7 @@ Item {
     readonly property bool _paged: pageCount > 1
 
     /** Scene animations (Settings -> Widget -> Details -> Animations). */
-    readonly property bool animated: Plasmoid.configuration.detailsAnimations === true
+    readonly property bool animated: Cfg.of(Plasmoid.id).detailsAnimations === true
 
     /** Frame interval of the scene while animating (ms). ~15 fps is plenty for ambient motion. */
     property int animInterval: 66

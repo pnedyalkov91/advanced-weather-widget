@@ -27,6 +27,7 @@ import QtQuick.Controls
 import org.kde.plasma.plasmoid
 import "../../components"
 import "../../js/core/weather.js" as W
+import "../../store"
 
 Item {
     id: dailyGraphBox
@@ -137,7 +138,7 @@ Item {
             active: fview.dailyGraphs
             chartSource: fview._chartSource
             glyphFont: fview._wiFontFamily
-            dotsEnabled: Plasmoid.configuration.forecastGraphDots
+            dotsEnabled: Cfg.of(Plasmoid.id).forecastGraphDots
             view: dailyAdapter
             days: fview._dailyChartDays
             metrics: fview._dailyMetrics

@@ -25,15 +25,24 @@ import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 import org.kde.iconthemes as KIconThemes
 import "../js/core/debug.js" as Dbg
+import "../store"
 
 KCM.AbstractKCM {
     id: root
+
+    // Settings store (2.0.0). The settings are in the widget's database, not in
+    // Plasmoid.configuration, so this page keeps them in st_<key> properties (the
+    // dialog only handles cfg_<key>) and lets the bridge load them, report that
+    // there is something to Apply, and save them. See store/SettingsBridge.qml.
+    signal configurationChanged()
+    SettingsBridge { id: bridge; page: root }
+    function saveConfig() { bridge.save() }
     Kirigami.ColumnView.fillWidth: true
 
     // Debug mode (Settings -> Misc -> Debug). This dialog runs in its own QML
     // engine, so js/core/debug.js has to be told separately from the applet itself.
     QtObject {
-        Component.onCompleted: Dbg.setEnabled(Plasmoid.configuration.debugMode === true, "settings dialog")
+        Component.onCompleted: Dbg.setEnabled(Cfg.of(Plasmoid.id).debugMode === true, "settings dialog")
     }
 
     FontLoader {
@@ -78,20 +87,20 @@ KCM.AbstractKCM {
     // ICON THEME SYNC - "Apply everywhere" / "Apply only here" / "Cancel"
     // ══════════════════════════════════════════════════════════════════════
     // Six settings pick an icon theme, each with its own stored values:
-    //   Panel / System tray            cfg_panelIconTheme            (ConfigPanelTab)
-    //   Panel Simple layout            cfg_panelSimpleIconStyle /
-    //                                   cfg_traySimpleIconStyle       (ConfigPanelTab)
-    //   Panel Multi-line main icon     cfg_panelMultilineIconStyle   (ConfigPanelTab)
-    //   Widget > General               cfg_conditionIconTheme  "Weather icon theme"
-    //   Widget > Details               cfg_widgetIconTheme     (both: ConfigWidgetTab)
-    //   Tooltip                        cfg_tooltipIconTheme    (ConfigTooltipTab)
+    //   Panel / System tray            st_panelIconTheme            (ConfigPanelTab)
+    //   Panel Simple layout            st_panelSimpleIconStyle /
+    //                                   st_traySimpleIconStyle       (ConfigPanelTab)
+    //   Panel Multi-line main icon     st_panelMultilineIconStyle   (ConfigPanelTab)
+    //   Widget > General               st_conditionIconTheme  "Weather icon theme"
+    //   Widget > Details               st_widgetIconTheme     (both: ConfigWidgetTab)
+    //   Tooltip                        st_tooltipIconTheme    (ConfigTooltipTab)
     //
-    // Each combo calls requestIconTheme() instead of writing its cfg_ property
+    // Each combo calls requestIconTheme() instead of writing its st_ property
     // directly. If the chosen theme also exists in other settings whose value
     // would change, iconThemeScopeDialog asks where to apply it.
     //
-    // Emitted after every decision so the combos re-read their cfg_ value.
-    // The combos don't bind currentIndex to cfg_, so without this a change made
+    // Emitted after every decision so the combos re-read their st_ value.
+    // The combos don't bind currentIndex to st_, so without this a change made
     // from another tab - or a Cancel - would leave the wrong entry displayed.
     signal iconThemesSynced
 
@@ -122,7 +131,7 @@ KCM.AbstractKCM {
         return [
             {
                 id: "panel",
-                prop: "cfg_panelIconTheme",
+                prop: "st_panelIconTheme",
                 label: root.isSystemTrayConfig ? i18n("System tray \u203A Icon theme") : i18n("Panel \u203A Icon theme"),
                 values: {
                     "font": "wi-font",
@@ -136,7 +145,7 @@ KCM.AbstractKCM {
             },
             {
                 id: "panel-simple",
-                prop: root.isSystemTrayConfig ? "cfg_traySimpleIconStyle" : "cfg_panelSimpleIconStyle",
+                prop: root.isSystemTrayConfig ? "st_traySimpleIconStyle" : "st_panelSimpleIconStyle",
                 label: root.isSystemTrayConfig ? i18n("System tray \u203A Simple layout \u203A Weather icon style") : i18n("Panel \u203A Simple layout \u203A Weather icon style"),
                 values: {
                     "symbolic": "symbolic-bundled",
@@ -166,7 +175,7 @@ KCM.AbstractKCM {
             },
             {
                 id: "panel-multiline",
-                prop: "cfg_panelMultilineIconStyle",
+                prop: "st_panelMultilineIconStyle",
                 label: i18n("Panel \u203A Multi-line layout \u203A Main icon style"),
                 values: {
                     "kde": "custom"
@@ -184,7 +193,7 @@ KCM.AbstractKCM {
             },
             {
                 id: "condition",
-                prop: "cfg_conditionIconTheme",
+                prop: "st_conditionIconTheme",
                 label: i18n("Widget \u203A General \u203A Weather icon theme"),
                 values: {
                     "symbolic": "symbolic",
@@ -200,8 +209,8 @@ KCM.AbstractKCM {
                 // genuinely different theme; if it's already "kde" or "kde-symbolic",
                 // requestIconTheme's willChange check leaves the user's color-mode pick
                 // alone. "Custom…" keeps its own separate per-condition icon storage
-                // here (cfg_widgetConditionCustomIcons, not shared with Panel's
-                // cfg_panelCustomIcons) and stays unmapped/setting-specific.
+                // here (st_widgetConditionCustomIcons, not shared with Panel's
+                // st_panelCustomIcons) and stays unmapped/setting-specific.
                 legacy: {
                     "wi-font": "symbolic",
                     "kde-symbolic": "kde"
@@ -213,7 +222,7 @@ KCM.AbstractKCM {
             },
             {
                 id: "details",
-                prop: "cfg_widgetIconTheme",
+                prop: "st_widgetIconTheme",
                 label: i18n("Widget \u203A Details \u203A Icon theme"),
                 values: {
                     "symbolic": "symbolic",
@@ -228,7 +237,7 @@ KCM.AbstractKCM {
             },
             {
                 id: "tooltip",
-                prop: "cfg_tooltipIconTheme",
+                prop: "st_tooltipIconTheme",
                 label: i18n("Tooltip \u203A Icon theme"),
                 values: {
                     "font": "wi-font",
@@ -359,7 +368,7 @@ KCM.AbstractKCM {
     }
 
     // "Apply everywhere": same mechanism as the Automatic-location dialog in
-    // configLocation.qml - write Plasmoid.configuration FIRST, then set cfg_ to
+    // configLocation.qml - write Cfg.of(Plasmoid.id) FIRST, then set st_ to
     // the same value, so the KCM sees them equal (not dirty) and the change is
     // live without a manual Apply click. Settings where the theme is missing, or
     // that already use it, are not touched.
@@ -373,9 +382,9 @@ KCM.AbstractKCM {
             if (!r.isSource && !r.willChange)
                 continue;
             var value = r.isSource ? p.sourceValue : r.target;
-            var key = r.prop.substring(4);   // "cfg_panelIconTheme" -> "panelIconTheme"
+            var key = r.prop.substring(3);   // "st_panelIconTheme" -> "panelIconTheme"
             try {
-                Plasmoid.configuration[key] = value;
+                Cfg.of(Plasmoid.id)[key] = value;
             } catch (e) {}
             root[r.prop] = value;
         }
@@ -390,15 +399,15 @@ KCM.AbstractKCM {
         if (!p)
             return;
         _pendingIconTheme = null;
-        var key = p.sourceProp.substring(4);   // "cfg_panelIconTheme" -> "panelIconTheme"
+        var key = p.sourceProp.substring(3);   // "st_panelIconTheme" -> "panelIconTheme"
         try {
-            Plasmoid.configuration[key] = p.sourceValue;
+            Cfg.of(Plasmoid.id)[key] = p.sourceValue;
         } catch (e) {}
         root[p.sourceProp] = p.sourceValue;
         iconThemesSynced();
     }
 
-    // "Cancel": leave every cfg_ untouched; the signal snaps the combo back.
+    // "Cancel": leave every st_ untouched; the signal snaps the combo back.
     function cancelIconThemeChange() {
         _pendingIconTheme = null;
         iconThemesSynced();
@@ -849,10 +858,10 @@ KCM.AbstractKCM {
         // Raw config string for the active context
         function _rawConfig() {
             if (context === "tooltip")
-                return root.cfg_tooltipCustomIcons;
+                return root.st_tooltipCustomIcons;
             if (context === "widget")
-                return root.cfg_widgetConditionCustomIcons;
-            return root.cfg_panelCustomIcons;
+                return root.st_widgetConditionCustomIcons;
+            return root.st_panelCustomIcons;
         }
 
         // Open and snapshot current saved state into _tempMap
@@ -910,11 +919,11 @@ KCM.AbstractKCM {
             }
             var serialized = root.serializeCustomIcons(m);
             if (context === "tooltip")
-                root.cfg_tooltipCustomIcons = serialized;
+                root.st_tooltipCustomIcons = serialized;
             else if (context === "widget")
-                root.cfg_widgetConditionCustomIcons = serialized;
+                root.st_widgetConditionCustomIcons = serialized;
             else
-                root.cfg_panelCustomIcons = serialized;
+                root.st_panelCustomIcons = serialized;
         }
 
         title: i18n("Condition Icons")
@@ -1107,10 +1116,10 @@ KCM.AbstractKCM {
         // Which icon strings to watch for reactive re-evaluation
         function watchRaw() {
             if (context === "tooltip")
-                return root.cfg_tooltipCustomIcons;
+                return root.st_tooltipCustomIcons;
             if (context === "details")
-                return root.cfg_widgetDetailsCustomIcons;
-            return root.cfg_panelCustomIcons;
+                return root.st_widgetDetailsCustomIcons;
+            return root.st_panelCustomIcons;
         }
 
         title: i18n("Configure icon - %1", itemLabel)
@@ -1240,10 +1249,10 @@ KCM.AbstractKCM {
                     ]
                     function _currentMode() {
                         if (iconConfigDialog.context === "details")
-                            return root.cfg_widgetSunTimesMode;
+                            return root.st_widgetSunTimesMode;
                         if (iconConfigDialog.context === "tooltip")
-                            return root.cfg_tooltipSunTimesMode;
-                        return root.cfg_panelSunTimesMode;
+                            return root.st_tooltipSunTimesMode;
+                        return root.st_panelSunTimesMode;
                     }
                     Component.onCompleted: {
                         var cur = _currentMode();
@@ -1256,11 +1265,11 @@ KCM.AbstractKCM {
                     onActivated: {
                         var v = model[currentIndex].value;
                         if (iconConfigDialog.context === "details")
-                            root.cfg_widgetSunTimesMode = v;
+                            root.st_widgetSunTimesMode = v;
                         else if (iconConfigDialog.context === "tooltip")
-                            root.cfg_tooltipSunTimesMode = v;
+                            root.st_tooltipSunTimesMode = v;
                         else
-                            root.cfg_panelSunTimesMode = v;
+                            root.st_panelSunTimesMode = v;
                     }
                 }
 
@@ -1408,10 +1417,10 @@ KCM.AbstractKCM {
                     ]
                     function _currentMode() {
                         if (iconConfigDialog.context === "panel")
-                            return root.cfg_panelMoonPhaseMode;
+                            return root.st_panelMoonPhaseMode;
                         if (iconConfigDialog.context === "tooltip")
-                            return root.cfg_tooltipMoonPhaseMode;
-                        return root.cfg_widgetMoonMode;
+                            return root.st_tooltipMoonPhaseMode;
+                        return root.st_widgetMoonMode;
                     }
                     Component.onCompleted: {
                         var cur = _currentMode();
@@ -1424,11 +1433,11 @@ KCM.AbstractKCM {
                     onActivated: {
                         var v = model[currentIndex].value;
                         if (iconConfigDialog.context === "panel")
-                            root.cfg_panelMoonPhaseMode = v;
+                            root.st_panelMoonPhaseMode = v;
                         else if (iconConfigDialog.context === "tooltip")
-                            root.cfg_tooltipMoonPhaseMode = v;
+                            root.st_tooltipMoonPhaseMode = v;
                         else
-                            root.cfg_widgetMoonMode = v;
+                            root.st_widgetMoonMode = v;
                     }
                 }
 
@@ -1529,239 +1538,239 @@ KCM.AbstractKCM {
     }
 
     // ── Panel config aliases ──────────────────────────────────────────────
-    property string cfg_panelInfoMode: "single"
-    property int cfg_panelScrollSeconds: 4
-    property int cfg_panelMultiLines: 2
-    property bool cfg_panelMultiAnimate: true
-    property string cfg_panelMultilineIconStyle: "colorful"  // "symbolic" | "colorful"
-    property int cfg_panelMultilineIconSize: 0      // 0 = auto; >0 = manual px
-    property int cfg_panelIconSize: 22
-    property int cfg_panelFontSize: 0
-    property string cfg_panelItemOrder: "location;temperature;humidity"
-    property string cfg_panelItemIcons: "location=1;condition=1;temperature=1;suntimes=1;wind=1;feelslike=1;humidity=1;pressure=1;moonphase=1;preciprate=1;uvindex=1;airquality=1;pollen=1;alerts=1;snowcover=1"
-    property string cfg_panelSeparator: "\u2022"
-    property string cfg_panelSunTimesMode: "upcoming"
-    property string cfg_panelMoonPhaseMode: "full"   // "full" | "upcoming" | "upcoming-times" | "phase" | "times" | "moonrise" | "moonset"
-    property int cfg_panelItemSpacing: 5
-    property bool cfg_panelFillWidth: false
-    property int cfg_panelWidth: 0      // 0 = auto; >0 = manual width (per-chip for single, text-col for multiline)
+    property string st_panelInfoMode: "single"
+    property int st_panelScrollSeconds: 4
+    property int st_panelMultiLines: 2
+    property bool st_panelMultiAnimate: true
+    property string st_panelMultilineIconStyle: "colorful"  // "symbolic" | "colorful"
+    property int st_panelMultilineIconSize: 0      // 0 = auto; >0 = manual px
+    property int st_panelIconSize: 22
+    property int st_panelFontSize: 0
+    property string st_panelItemOrder: "location;temperature;humidity"
+    property string st_panelItemIcons: "location=1;condition=1;temperature=1;suntimes=1;wind=1;feelslike=1;humidity=1;pressure=1;moonphase=1;preciprate=1;uvindex=1;airquality=1;pollen=1;alerts=1;snowcover=1"
+    property string st_panelSeparator: "\u2022"
+    property string st_panelSunTimesMode: "upcoming"
+    property string st_panelMoonPhaseMode: "full"   // "full" | "upcoming" | "upcoming-times" | "phase" | "times" | "moonrise" | "moonset"
+    property int st_panelItemSpacing: 5
+    property bool st_panelFillWidth: false
+    property int st_panelWidth: 0      // 0 = auto; >0 = manual width (per-chip for single, text-col for multiline)
 
     // Simple mode sub‑options
-    property int cfg_panelSimpleLayoutType: 0
-    property string cfg_panelSimpleHorizontalContent: "both"
-    property int cfg_panelSimpleWidgetOrder: 0
-    property string cfg_panelSimpleIconStyle: "symbolic"
-    property string cfg_panelSimpleClickAreaMode: "auto"
-    property int cfg_panelSimpleClickAreaSize: 96
-    property bool cfg_panelSimpleTempShadowEnabled: false
-    property double cfg_panelSimpleTempShadowIntensity: 0.8
-    property string cfg_panelSimpleTempShadowColor: ""   // empty = theme background
-    property string cfg_simpleTempColor: ""              // empty = theme text color
-    property bool cfg_simpleTempColorDynamic: false    // true = follow the forecast curve scale
+    property int st_panelSimpleLayoutType: 0
+    property string st_panelSimpleHorizontalContent: "both"
+    property int st_panelSimpleWidgetOrder: 0
+    property string st_panelSimpleIconStyle: "symbolic"
+    property string st_panelSimpleClickAreaMode: "auto"
+    property int st_panelSimpleClickAreaSize: 96
+    property bool st_panelSimpleTempShadowEnabled: false
+    property double st_panelSimpleTempShadowIntensity: 0.8
+    property string st_panelSimpleTempShadowColor: ""   // empty = theme background
+    property string st_simpleTempColor: ""              // empty = theme text color
+    property bool st_simpleTempColorDynamic: false    // true = follow the forecast curve scale
     // Compressed badge options
-    property string cfg_compressedBadgePosition: "bottom-right"
-    property int cfg_compressedBadgeSpacing: 0
-    property string cfg_compressedBadgeColor: ""
-    property double cfg_compressedBadgeOpacity: 0.85
-    property string cfg_traySimpleIconStyle: "symbolic"
-    property string cfg_trayCompressedBadgePosition: "bottom-right"
-    property int cfg_trayCompressedBadgeSpacing: 0
-    property string cfg_trayCompressedBadgeColor: ""
-    property double cfg_trayCompressedBadgeOpacity: 0.85
+    property string st_compressedBadgePosition: "bottom-right"
+    property int st_compressedBadgeSpacing: 0
+    property string st_compressedBadgeColor: ""
+    property double st_compressedBadgeOpacity: 0.85
+    property string st_traySimpleIconStyle: "symbolic"
+    property string st_trayCompressedBadgePosition: "bottom-right"
+    property int st_trayCompressedBadgeSpacing: 0
+    property string st_trayCompressedBadgeColor: ""
+    property double st_trayCompressedBadgeOpacity: 0.85
 
     // ── Widget config aliases ─────────────────────────────────────────────
-    property string cfg_forecastLayout: "rows"
-    property int cfg_forecastDays: 5
-    property bool cfg_forecastShowSunEvents: true
-    property bool cfg_forecastShowToday: true
-    property string cfg_forecastHourlyLayout: "cards"
-    property bool cfg_forecastAutoOpen: true
-    property bool cfg_forecastExpandAll: false
-    property bool cfg_forecastShowPastHours: false
-    property bool cfg_forecastShowTemp: true
-    property bool cfg_forecastShowWind: true
-    property bool cfg_forecastShowPressure: false
-    property bool cfg_forecastShowKpIndex: false
-    property bool cfg_forecastShowUvIndex: false
-    property bool cfg_forecastShowPrecipSum: false
-    property bool cfg_forecastShowVisibility: false
-    property string cfg_forecastGraphOrder: "temp;wind;pressure;kp;uv;precip;vis"
-    property string cfg_forecastHourlyGraphOrder: "temp;wind;pressure;kp;uv;precip;vis"
-    property string cfg_forecastGraphColors: ""          // "wind=#66bb6a;uv=#ffb300": own colors of the daily graphs
-    property string cfg_forecastHourlyGraphColors: ""    // the same for the hourly graphs
-    property string cfg_forecastGraphsMode: "separate"       // daily "Graphs" layout: "separate" | "compact"
-    property string cfg_forecastHourlyGraphsMode: "separate" // the same for the hourly graphs
-    property bool cfg_forecastGraphDots: false               // show data-point dots on daily graphs
-    property bool cfg_forecastHourlyGraphDots: false         // show data-point dots on hourly graphs
-    property bool cfg_forecastHourlyShowTemp: true
-    property bool cfg_forecastHourlyShowPrecipProb: true
-    property bool cfg_forecastHourlyShowWind: true
-    property bool cfg_forecastHourlyShowPressure: false
-    property bool cfg_forecastHourlyShowKpIndex: false
-    property bool cfg_forecastHourlyShowUvIndex: false
-    property bool cfg_forecastHourlyShowPrecipSum: false
-    property bool cfg_forecastHourlyShowVisibility: false
-    property bool cfg_roundValues: true
-    property bool cfg_showUpdateText: true
+    property string st_forecastLayout: "rows"
+    property int st_forecastDays: 5
+    property bool st_forecastShowSunEvents: true
+    property bool st_forecastShowToday: true
+    property string st_forecastHourlyLayout: "cards"
+    property bool st_forecastAutoOpen: true
+    property bool st_forecastExpandAll: false
+    property bool st_forecastShowPastHours: false
+    property bool st_forecastShowTemp: true
+    property bool st_forecastShowWind: true
+    property bool st_forecastShowPressure: false
+    property bool st_forecastShowKpIndex: false
+    property bool st_forecastShowUvIndex: false
+    property bool st_forecastShowPrecipSum: false
+    property bool st_forecastShowVisibility: false
+    property string st_forecastGraphOrder: "temp;wind;pressure;kp;uv;precip;vis"
+    property string st_forecastHourlyGraphOrder: "temp;wind;pressure;kp;uv;precip;vis"
+    property string st_forecastGraphColors: ""          // "wind=#66bb6a;uv=#ffb300": own colors of the daily graphs
+    property string st_forecastHourlyGraphColors: ""    // the same for the hourly graphs
+    property string st_forecastGraphsMode: "separate"       // daily "Graphs" layout: "separate" | "compact"
+    property string st_forecastHourlyGraphsMode: "separate" // the same for the hourly graphs
+    property bool st_forecastGraphDots: false               // show data-point dots on daily graphs
+    property bool st_forecastHourlyGraphDots: false         // show data-point dots on hourly graphs
+    property bool st_forecastHourlyShowTemp: true
+    property bool st_forecastHourlyShowPrecipProb: true
+    property bool st_forecastHourlyShowWind: true
+    property bool st_forecastHourlyShowPressure: false
+    property bool st_forecastHourlyShowKpIndex: false
+    property bool st_forecastHourlyShowUvIndex: false
+    property bool st_forecastHourlyShowPrecipSum: false
+    property bool st_forecastHourlyShowVisibility: false
+    property bool st_roundValues: true
+    property bool st_showUpdateText: true
     // Issue #7: widgetDetailsOrder replaces individual booleans
-    property string cfg_widgetDetailsOrder: "feelslike;humidity;pressure;wind;dewpoint;visibility;moonphase;suntimes"
-    property string cfg_widgetDetailsItemIcons: "feelslike=1;humidity=1;pressure=1;wind=1;suntimes=1;dewpoint=1;visibility=1;moonphase=1;preciprate=1;uvindex=1;airquality=1;pollen=1;alerts=1;snowcover=1"
-    property string cfg_widgetDetailsCustomIcons: ""
-    property string cfg_widgetDetailsLayout: "cards2"  // "cards2" | "list"
-    property bool cfg_detailsAnimations: false          // animated scenes in the expanded Details cards
-    property string cfg_widgetSunTimesMode: "both"   // "both" | "sunrise" | "sunset" | "upcoming"
-    property string cfg_widgetMoonMode: "full"        // "full" | "upcoming" | "times"
-    property int cfg_widgetIconSize: 16
-    property string cfg_widgetIconTheme: "symbolic"   // "kde" | "wi-font" | "flat-color" | "symbolic" | "3d-oxygen" | "meteocons"
-    property string cfg_conditionIconTheme: "kde"      // controls main hero condition icon in widget popup
-    property string cfg_widgetConditionCustomIcons: ""   // custom per-condition icons for the widget popup
-    property bool cfg_iconGlowEnabled: false           // static glow behind weather icons
-    property double cfg_iconGlowIntensity: 0.85        // glow strength 0.1-1.0
-    property string cfg_widgetLayoutMode: "advanced"  // "advanced" | "simple"
-    property string cfg_widgetSimpleDetailsOrder: "humidity;pressure;preciprate;precipsum"
-    property string cfg_widgetSimpleDetailsItemIcons: "humidity=1;pressure=1;preciprate=1;precipsum=1"
-    property bool cfg_headerShowLocation: true
-    property bool cfg_headerShowSwitchLocation: true
-    property bool cfg_headerShowPinButton: true
-    property bool cfg_headerShowDetectButton: true
-    property bool cfg_headerShowRefreshButton: true
-    property bool cfg_headerShowLayoutButton: true
-    property bool cfg_headerShowDateTime: false
-    property string cfg_headerDateFormat: "locale-long"
-    property string cfg_headerTimeFormat: "locale"
-    property string cfg_displayDateFormat: ""
-    property string cfg_displayTimeFormat: ""
-    property bool cfg_simpleShowForecast: true
-    property bool cfg_simpleShowSunriseSunset: true
-    property bool cfg_simpleShowForecastCompass: true
-    property bool cfg_simpleShowStatsChips: true
-    property string cfg_simpleForecastLayout: "rows"  // Simple mode forecast: "rows" (Standard) | "graphs"
+    property string st_widgetDetailsOrder: "feelslike;humidity;pressure;wind;dewpoint;visibility;moonphase;suntimes"
+    property string st_widgetDetailsItemIcons: "feelslike=1;humidity=1;pressure=1;wind=1;suntimes=1;dewpoint=1;visibility=1;moonphase=1;preciprate=1;uvindex=1;airquality=1;pollen=1;alerts=1;snowcover=1"
+    property string st_widgetDetailsCustomIcons: ""
+    property string st_widgetDetailsLayout: "cards2"  // "cards2" | "list"
+    property bool st_detailsAnimations: false          // animated scenes in the expanded Details cards
+    property string st_widgetSunTimesMode: "both"   // "both" | "sunrise" | "sunset" | "upcoming"
+    property string st_widgetMoonMode: "full"        // "full" | "upcoming" | "times"
+    property int st_widgetIconSize: 16
+    property string st_widgetIconTheme: "symbolic"   // "kde" | "wi-font" | "flat-color" | "symbolic" | "3d-oxygen" | "meteocons"
+    property string st_conditionIconTheme: "kde"      // controls main hero condition icon in widget popup
+    property string st_widgetConditionCustomIcons: ""   // custom per-condition icons for the widget popup
+    property bool st_iconGlowEnabled: false           // static glow behind weather icons
+    property double st_iconGlowIntensity: 0.85        // glow strength 0.1-1.0
+    property string st_widgetLayoutMode: "advanced"  // "advanced" | "simple"
+    property string st_widgetSimpleDetailsOrder: "humidity;pressure;preciprate;precipsum"
+    property string st_widgetSimpleDetailsItemIcons: "humidity=1;pressure=1;preciprate=1;precipsum=1"
+    property bool st_headerShowLocation: true
+    property bool st_headerShowSwitchLocation: true
+    property bool st_headerShowPinButton: true
+    property bool st_headerShowDetectButton: true
+    property bool st_headerShowRefreshButton: true
+    property bool st_headerShowLayoutButton: true
+    property bool st_headerShowDateTime: false
+    property string st_headerDateFormat: "locale-long"
+    property string st_headerTimeFormat: "locale"
+    property string st_displayDateFormat: ""
+    property string st_displayTimeFormat: ""
+    property bool st_simpleShowForecast: true
+    property bool st_simpleShowSunriseSunset: true
+    property bool st_simpleShowForecastCompass: true
+    property bool st_simpleShowStatsChips: true
+    property string st_simpleForecastLayout: "rows"  // Simple mode forecast: "rows" (Standard) | "graphs"
     // Simple mode, "Graphs" layout: the details shown under the pointer (all on by default)
-    property bool cfg_simpleForecastShowWind: true
-    property bool cfg_simpleForecastShowPressure: true
-    property bool cfg_simpleForecastShowKpIndex: true
-    property bool cfg_simpleForecastShowUvIndex: true
-    property bool cfg_simpleForecastShowVisibility: true
-    property string cfg_widgetDefaultTab: "details"  // "details" | "forecast" | "radar" | "history"
+    property bool st_simpleForecastShowWind: true
+    property bool st_simpleForecastShowPressure: true
+    property bool st_simpleForecastShowKpIndex: true
+    property bool st_simpleForecastShowUvIndex: true
+    property bool st_simpleForecastShowVisibility: true
+    property string st_widgetDefaultTab: "details"  // "details" | "forecast" | "radar" | "history"
     // Semicolon-separated tab ids ("details;forecast;radar;history"), "none" = all hidden.
     // Legacy values "both" (= all) and a single tab id are still understood.
-    property string cfg_widgetVisibleTabs: "details;forecast;radar;history"
+    property string st_widgetVisibleTabs: "details;forecast;radar;history"
     // Where the tab bar sits in the widget: "top" | "bottom"
-    property string cfg_widgetTabsPosition: "top"
+    property string st_widgetTabsPosition: "top"
     // Keep Details / Forecast / History built in the background so the popup opens at once.
-    property bool cfg_popupKeepLoaded: false
+    property bool st_popupKeepLoaded: false
     // Order of ALL tab ids in the tab bar (drag-and-drop list in Widget > General).
-    // Only the order matters here; which tabs are shown is cfg_widgetVisibleTabs.
-    property string cfg_widgetTabOrder: "details;forecast;radar;history"
-    property string cfg_widgetMinWidthMode: "auto"   // "auto" = 750, "manual" = user-set
-    property int cfg_widgetMinWidth: 750
-    property string cfg_widgetMinHeightMode: "auto"
-    property int cfg_widgetMinHeight: 750
+    // Only the order matters here; which tabs are shown is st_widgetVisibleTabs.
+    property string st_widgetTabOrder: "details;forecast;radar;history"
+    property string st_widgetMinWidthMode: "auto"   // "auto" = 750, "manual" = user-set
+    property int st_widgetMinWidth: 750
+    property string st_widgetMinHeightMode: "auto"
+    property int st_widgetMinHeight: 750
 
     // ✦ NEW: Cards height properties ✦
-    property bool cfg_widgetCardsHeightAuto: true
-    property int cfg_widgetCardsHeight: 44
-    property bool cfg_widgetExpandedCardsHeightAuto: false
-    property int cfg_widgetExpandedCardsHeight: 200
+    property bool st_widgetCardsHeightAuto: true
+    property int st_widgetCardsHeight: 44
+    property bool st_widgetExpandedCardsHeightAuto: false
+    property int st_widgetExpandedCardsHeight: 200
 
     // ✦ NEW: Expanded card items visibility ✦
     // Comma-separated lists of visible items in expanded views
-    property string cfg_aqiExpandedItems: "pm2_5,pm10,no2,o3,so2,co"
-    property string cfg_pollenExpandedItems: "alder,birch,grass,mugwort,olive,ragweed"
-    property string cfg_spaceWeatherExpandedItems: "gscale,kp,solarwind,aurora,bz,xray"
+    property string st_aqiExpandedItems: "pm2_5,pm10,no2,o3,so2,co"
+    property string st_pollenExpandedItems: "alder,birch,grass,mugwort,olive,ragweed"
+    property string st_spaceWeatherExpandedItems: "gscale,kp,solarwind,aurora,bz,xray"
 
     // ── Tooltip config aliases ────────────────────────────────────────────
-    property string cfg_tooltipItemOrder: "temperature;wind;humidity;pressure;suntimes"
-    property string cfg_tooltipItemIcons: "temperature=1;condition=1;feelslike=1;wind=1;humidity=1;pressure=1;suntimes=1;moonphase=1;preciprate=1;uvindex=1;airquality=1;pollen=1;alerts=1;snowcover=1"
-    property string cfg_tooltipIconTheme: "symbolic"
-    property int cfg_tooltipIconSize: 22
-    property string cfg_tooltipCustomIcons: ""
-    property bool cfg_tooltipEnabled: true
-    property bool cfg_tooltipUseIcons: true
-    property string cfg_tooltipSunTimesMode: "both" // "both" | "sunrise" | "sunset" | "upcoming"
-    property string cfg_tooltipMoonPhaseMode: "full"  // "full" | "upcoming" | "upcoming-times" | "phase" | "times" | "moonrise" | "moonset"
-    property string cfg_tooltipLocationWrap: "truncate"  // "truncate" | "wrap"
-    property string cfg_tooltipWidthMode: "auto"
-    property int cfg_tooltipWidthManual: 320
-    property string cfg_tooltipHeightMode: "auto"
-    property int cfg_tooltipHeightManual: 300
+    property string st_tooltipItemOrder: "temperature;wind;humidity;pressure;suntimes"
+    property string st_tooltipItemIcons: "temperature=1;condition=1;feelslike=1;wind=1;humidity=1;pressure=1;suntimes=1;moonphase=1;preciprate=1;uvindex=1;airquality=1;pollen=1;alerts=1;snowcover=1"
+    property string st_tooltipIconTheme: "symbolic"
+    property int st_tooltipIconSize: 22
+    property string st_tooltipCustomIcons: ""
+    property bool st_tooltipEnabled: true
+    property bool st_tooltipUseIcons: true
+    property string st_tooltipSunTimesMode: "both" // "both" | "sunrise" | "sunset" | "upcoming"
+    property string st_tooltipMoonPhaseMode: "full"  // "full" | "upcoming" | "upcoming-times" | "phase" | "times" | "moonrise" | "moonset"
+    property string st_tooltipLocationWrap: "truncate"  // "truncate" | "wrap"
+    property string st_tooltipWidthMode: "auto"
+    property int st_tooltipWidthManual: 320
+    property string st_tooltipHeightMode: "auto"
+    property int st_tooltipHeightManual: 300
 
     // ── Calendar first day of week (-1 = region default) ─────────────────
-    property int cfg_calendarFirstDayOfWeek: -1
+    property int st_calendarFirstDayOfWeek: -1
 
 
     // ── Dual temperature display ──────────────────────────────────────────
-    property bool cfg_dualTempEnabled: false
-    property string cfg_dualTempSeparator: " / "
-    property bool cfg_dualTempInWidget: true
-    property bool cfg_dualTempInPanel: true
-    property bool cfg_dualTempInTooltip: true
-    property bool cfg_dualTempSwapOrder: false
+    property bool st_dualTempEnabled: false
+    property string st_dualTempSeparator: " / "
+    property bool st_dualTempInWidget: true
+    property bool st_dualTempInPanel: true
+    property bool st_dualTempInTooltip: true
+    property bool st_dualTempSwapOrder: false
 
     // ── Air pressure level: "sea" (sea level) | "station" (ground level) ──
-    property string cfg_pressureMode: "sea"
+    property string st_pressureMode: "sea"
 
     // ── Units config aliases (Issue #8) ──────────────────────────────────
-    property string cfg_unitsMode: "metric"
-    property string cfg_temperatureUnit: "C"
-    property string cfg_pressureUnit: "hPa"
-    property string cfg_windSpeedUnit: "kmh"
-    property string cfg_precipitationUnit: "mm"
-    property bool cfg_showTempUnit: false
+    property string st_unitsMode: "metric"
+    property string st_temperatureUnit: "C"
+    property string st_pressureUnit: "hPa"
+    property string st_windSpeedUnit: "kmh"
+    property string st_precipitationUnit: "mm"
+    property bool st_showTempUnit: false
 
     // ── Air quality standard override ──────────────────────────────────────
     // "auto" resolves US AQI / European CAQI / Canadian AQHI from the
     // location's country code; otherwise an explicit "us" | "eu" | "ca".
-    property string cfg_aqiStandard: "auto"
+    property string st_aqiStandard: "auto"
     // Show more than one standard side by side instead of the single
     // resolved/overridden one above - any combination of the three. When
-    // any of these is true, cfg_aqiStandard's UI control is read-only
+    // any of these is true, st_aqiStandard's UI control is read-only
     // (ConfigMiscTab.qml), since these switches take over what's shown.
-    property bool cfg_aqiShowUs: false
-    property bool cfg_aqiShowEu: false
-    property bool cfg_aqiShowCa: false
+    property bool st_aqiShowUs: false
+    property bool st_aqiShowEu: false
+    property bool st_aqiShowCa: false
 
     // Debug mode (Misc tab -> Debug), applied live so this dialog's own traces start/stop at once.
-    property bool cfg_debugMode: false
-    onCfg_debugModeChanged: Dbg.setEnabled(cfg_debugMode, "toggled in this dialog")
+    property bool st_debugMode: false
+    onSt_debugModeChanged: Dbg.setEnabled(st_debugMode, "toggled in this dialog")
 
     // ── Font config aliases ───────────────────────────────────────────────
-    property bool cfg_useSystemFont: true
-    property string cfg_fontFamily: "Noto Sans"
-    property int cfg_fontSize: 11
-    property bool cfg_fontBold: false
+    property bool st_useSystemFont: true
+    property string st_fontFamily: "Noto Sans"
+    property int st_fontSize: 11
+    property bool st_fontBold: false
 
     // ── Panel font config aliases ─────────────────────────────────────────
-    property bool cfg_panelUseSystemFont: true
-    property string cfg_panelFontFamily: ""
-    property bool cfg_panelFontBold: false
+    property bool st_panelUseSystemFont: true
+    property string st_panelFontFamily: ""
+    property bool st_panelFontBold: false
 
     // ── Panel icon theme ("wi-font" | "symbolic" | "flat-color" |
     //                     "3d-oxygen" | "meteocons" | "3d-adwaita" | "kde") ─────
-    property string cfg_panelIconTheme: "symbolic"
-    property string cfg_panelSymbolicVariant: "dark"  // "dark" | "light" for symbolic SVG theme
-    property string cfg_panelCustomIcons: ""      // "id=iconName;id=iconName;..." for custom theme
+    property string st_panelIconTheme: "symbolic"
+    property string st_panelSymbolicVariant: "dark"  // "dark" | "light" for symbolic SVG theme
+    property string st_panelCustomIcons: ""      // "id=iconName;id=iconName;..." for custom theme
 
     // Manual size properties for simple mode
-    property string cfg_simpleIconSizeMode: "auto"
-    property int cfg_simpleIconSizeManual: 32
-    property string cfg_simpleFontSizeMode: "auto"
-    property int cfg_simpleFontSizeManual: 14
-    property int cfg_simpleIconAutoSz: 0   // written by CompactView; read-only here
-    property int cfg_simpleFontAutoSz: 0   // written by CompactView; read-only here
+    property string st_simpleIconSizeMode: "auto"
+    property int st_simpleIconSizeManual: 32
+    property string st_simpleFontSizeMode: "auto"
+    property int st_simpleFontSizeManual: 14
+    property int st_simpleIconAutoSz: 0   // written by CompactView; read-only here
+    property int st_simpleFontAutoSz: 0   // written by CompactView; read-only here
     // Panel geometry written back by CompactView so the config page can
     // recompute auto/large sizes for the CURRENTLY SELECTED layout type even
-    // before the user clicks Apply (config dialog buffers cfg_* values).
-    property int cfg_simplePanelDim: 48        // geometry allocated by Plasma
-    property int cfg_simplePanelLargeDim: 0    // reconstructed full panel thickness
-    property bool cfg_simplePanelIsVertical: false
+    // before the user clicks Apply (config dialog buffers st_* values).
+    property int st_simplePanelDim: 48        // geometry allocated by Plasma
+    property int st_simplePanelLargeDim: 0    // reconstructed full panel thickness
+    property bool st_simplePanelIsVertical: false
 
     // Compute auto/large icon size for a given layout type and mode using
     // the matching live panel dim.
     // Mirrors CompactView simpleIconSz formula exactly.
     function _autoIconSz(lt, mode) {
-        var dim = mode === "large" && root.cfg_simplePanelLargeDim > 0 ? root.cfg_simplePanelLargeDim : (root.cfg_simplePanelDim > 0 ? root.cfg_simplePanelDim : 48);
-        if (root.cfg_simplePanelIsVertical)
+        var dim = mode === "large" && root.st_simplePanelLargeDim > 0 ? root.st_simplePanelLargeDim : (root.st_simplePanelDim > 0 ? root.st_simplePanelDim : 48);
+        if (root.st_simplePanelIsVertical)
             return lt === 0 ? Math.max(16, Math.round(dim / 2)) : Math.max(16, dim);
         else
             return lt === 1 ? Math.max(16, Math.round(dim / 2)) : Math.max(16, dim);
@@ -1770,8 +1779,8 @@ KCM.AbstractKCM {
     // the matching live panel dim.
     // Mirrors CompactView simpleFontSz formula exactly.
     function _autoFontSz(lt, mode) {
-        var dim = mode === "large" && root.cfg_simplePanelLargeDim > 0 ? root.cfg_simplePanelLargeDim : (root.cfg_simplePanelDim > 0 ? root.cfg_simplePanelDim : 48);
-        if (root.cfg_simplePanelIsVertical)
+        var dim = mode === "large" && root.st_simplePanelLargeDim > 0 ? root.st_simplePanelLargeDim : (root.st_simplePanelDim > 0 ? root.st_simplePanelDim : 48);
+        if (root.st_simplePanelIsVertical)
             return Math.max(8, Math.round(dim / 3));
         else
             return lt === 1 || lt === 2 ? Math.max(8, Math.round(dim / 3)) : Math.max(8, Math.round(dim * 11 / 24));
@@ -1797,41 +1806,41 @@ KCM.AbstractKCM {
         return parts.join(";");
     }
     function setCustomIcon(itemId, iconName) {
-        var m = parseCustomIcons(root.cfg_panelCustomIcons);
+        var m = parseCustomIcons(root.st_panelCustomIcons);
         if (iconName.length > 0)
             m[itemId] = iconName;
         else
             delete m[itemId];
-        root.cfg_panelCustomIcons = serializeCustomIcons(m);
+        root.st_panelCustomIcons = serializeCustomIcons(m);
     }
     function getCustomIcon(itemId) {
-        var m = parseCustomIcons(root.cfg_panelCustomIcons);
+        var m = parseCustomIcons(root.st_panelCustomIcons);
         return (itemId in m) ? m[itemId] : "";
     }
     // ── Tooltip custom icon map helpers ──────────────────────────────────
     function setTooltipCustomIcon(itemId, iconName) {
-        var m = parseCustomIcons(root.cfg_tooltipCustomIcons);
+        var m = parseCustomIcons(root.st_tooltipCustomIcons);
         if (iconName.length > 0)
             m[itemId] = iconName;
         else
             delete m[itemId];
-        root.cfg_tooltipCustomIcons = serializeCustomIcons(m);
+        root.st_tooltipCustomIcons = serializeCustomIcons(m);
     }
     function getTooltipCustomIcon(itemId) {
-        var m = parseCustomIcons(root.cfg_tooltipCustomIcons);
+        var m = parseCustomIcons(root.st_tooltipCustomIcons);
         return (itemId in m) ? m[itemId] : "";
     }
     // ── Details custom icon map helpers ──────────────────────────────────
     function setDetailsCustomIcon(itemId, iconName) {
-        var m = parseCustomIcons(root.cfg_widgetDetailsCustomIcons);
+        var m = parseCustomIcons(root.st_widgetDetailsCustomIcons);
         if (iconName.length > 0)
             m[itemId] = iconName;
         else
             delete m[itemId];
-        root.cfg_widgetDetailsCustomIcons = serializeCustomIcons(m);
+        root.st_widgetDetailsCustomIcons = serializeCustomIcons(m);
     }
     function getDetailsCustomIcon(itemId) {
-        var m = parseCustomIcons(root.cfg_widgetDetailsCustomIcons);
+        var m = parseCustomIcons(root.st_widgetDetailsCustomIcons);
         return (itemId in m) ? m[itemId] : "";
     }
 
@@ -2232,7 +2241,7 @@ KCM.AbstractKCM {
     // Panel items helpers
     // ─────────────────────────────────────────────────────────────────────
     function parsePanelItemIcons() {
-        var raw = cfg_panelItemIcons || "";
+        var raw = st_panelItemIcons || "";
         var map = {};
         raw.split(";").forEach(function (pair) {
             var kv = pair.split("=");
@@ -2298,7 +2307,7 @@ KCM.AbstractKCM {
 
     function initPanelModel() {
         var iconMap = parsePanelItemIcons();
-        _initItemModel(panelWorkingModel, allPanelItemDefs, cfg_panelItemOrder, function (def, tok) {
+        _initItemModel(panelWorkingModel, allPanelItemDefs, st_panelItemOrder, function (def, tok) {
             return {
                 itemShowIcon: (tok in iconMap) ? iconMap[tok] : true
             };
@@ -2318,8 +2327,8 @@ KCM.AbstractKCM {
             if (item.itemEnabled)
                 ids.push(item.itemId);
         }
-        cfg_panelItemOrder = ids.join(";");
-        cfg_panelItemIcons = serializePanelItemIcons(iconMap);
+        st_panelItemOrder = ids.join(";");
+        st_panelItemIcons = serializePanelItemIcons(iconMap);
     }
 
     // ─────────────────────────────────────────────────────────────────────
@@ -2329,7 +2338,7 @@ KCM.AbstractKCM {
         return ["wind", "moonphase", "condition", "suntimes"].indexOf(d.itemId) < 0;
     })
     function parseSimpleItemIcons() {
-        var raw = cfg_widgetSimpleDetailsItemIcons || "";
+        var raw = st_widgetSimpleDetailsItemIcons || "";
         var map = {};
         raw.split(";").forEach(function (pair) {
             var kv = pair.split("=");
@@ -2345,7 +2354,7 @@ KCM.AbstractKCM {
         }).join(";");
     }
     function initSimpleModel() {
-        var raw = (cfg_widgetSimpleDetailsOrder || "humidity;pressure;preciprate;precipsum").split(";").map(function (t) {
+        var raw = (st_widgetSimpleDetailsOrder || "humidity;pressure;preciprate;precipsum").split(";").map(function (t) {
             return t.trim();
         }).filter(function (t) {
             return t.length > 0;
@@ -2365,8 +2374,8 @@ KCM.AbstractKCM {
             if (item.itemEnabled)
                 ids.push(item.itemId);
         }
-        cfg_widgetSimpleDetailsOrder = ids.join(";");
-        cfg_widgetSimpleDetailsItemIcons = serializeSimpleItemIcons(iconMap);
+        st_widgetSimpleDetailsOrder = ids.join(";");
+        st_widgetSimpleDetailsItemIcons = serializeSimpleItemIcons(iconMap);
     }
     function firstSimpleDisabledIndex() {
         for (var i = 0; i < simpleWorkingModel.count; ++i)
@@ -2379,7 +2388,7 @@ KCM.AbstractKCM {
     // Details items helpers
     // ─────────────────────────────────────────────────────────────────────
     function parseDetailsItemIcons() {
-        var raw = cfg_widgetDetailsItemIcons || "";
+        var raw = st_widgetDetailsItemIcons || "";
         var map = {};
         raw.split(";").forEach(function (pair) {
             var kv = pair.split("=");
@@ -2396,7 +2405,7 @@ KCM.AbstractKCM {
     }
     function initDetailsModel() {
         // Ensure arc cards always present (migrate old configs)
-        var raw = cfg_widgetDetailsOrder.split(";").map(function (t) {
+        var raw = st_widgetDetailsOrder.split(";").map(function (t) {
             return t.trim();
         }).filter(function (t) {
             return t.length > 0;
@@ -2420,8 +2429,8 @@ KCM.AbstractKCM {
             if (item.itemEnabled)
                 ids.push(item.itemId);
         }
-        cfg_widgetDetailsOrder = ids.join(";");
-        cfg_widgetDetailsItemIcons = serializeDetailsItemIcons(iconMap);
+        st_widgetDetailsOrder = ids.join(";");
+        st_widgetDetailsItemIcons = serializeDetailsItemIcons(iconMap);
     }
     function firstDetailsDisabledIndex() {
         for (var i = 0; i < detailsWorkingModel.count; ++i)
@@ -2434,7 +2443,7 @@ KCM.AbstractKCM {
     // Tooltip items helpers
     // ─────────────────────────────────────────────────────────────────────
     function parseTooltipItemIcons() {
-        var raw = cfg_tooltipItemIcons || "";
+        var raw = st_tooltipItemIcons || "";
         var map = {};
         raw.split(";").forEach(function (pair) {
             var kv = pair.split("=");
@@ -2457,7 +2466,7 @@ KCM.AbstractKCM {
     }
     function initTooltipModel() {
         var iconMap = parseTooltipItemIcons();
-        _initItemModel(tooltipWorkingModel, allTooltipDefs, cfg_tooltipItemOrder, function (def, tok) {
+        _initItemModel(tooltipWorkingModel, allTooltipDefs, st_tooltipItemOrder, function (def, tok) {
             return {
                 itemShowIcon: (tok in iconMap) ? iconMap[tok] : true
             };
@@ -2471,8 +2480,8 @@ KCM.AbstractKCM {
             if (item.itemEnabled)
                 ids.push(item.itemId);
         }
-        cfg_tooltipItemOrder = ids.join(";");
-        cfg_tooltipItemIcons = serializeTooltipItemIcons(iconMap);
+        st_tooltipItemOrder = ids.join(";");
+        st_tooltipItemIcons = serializeTooltipItemIcons(iconMap);
     }
 
     // ─────────────────────────────────────────────────────────────────────

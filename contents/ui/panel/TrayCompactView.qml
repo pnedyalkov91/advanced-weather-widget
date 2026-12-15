@@ -9,6 +9,7 @@ import org.kde.plasma.plasmoid
 
 import "../js/core/weather.js" as W
 import "../components"
+import "../store"
 
 Item {
     id: trayRoot
@@ -29,7 +30,7 @@ Item {
             // syncLost: the last synchronisation failed, the values are not current
             if (!weatherRoot || weatherRoot.weatherCode < 0 || weatherRoot.syncLost === true)
                 return "weather-none-available";
-            var style = Plasmoid.configuration.traySimpleIconStyle || "symbolic";
+            var style = Cfg.of(Plasmoid.id).traySimpleIconStyle || "symbolic";
             var isNight = weatherRoot.isNightTime();
             if (style === "symbolic")
                 return W.weatherCodeToIcon(weatherRoot.weatherCode, isNight, true);
@@ -41,11 +42,11 @@ Item {
     TemperatureBadge {
         visible: trayRoot._hasTemp
         temperatureText: trayRoot._trayTemp
-        badgePosition: Plasmoid.configuration.trayCompressedBadgePosition || "bottom-right"
-        badgeSpacing: Plasmoid.configuration.trayCompressedBadgeSpacing || 0
-        badgeColor: Plasmoid.configuration.trayCompressedBadgeColor || ""
-        badgeOpacity: Plasmoid.configuration.trayCompressedBadgeOpacity !== undefined
-            ? Plasmoid.configuration.trayCompressedBadgeOpacity : 0.85
+        badgePosition: Cfg.of(Plasmoid.id).trayCompressedBadgePosition || "bottom-right"
+        badgeSpacing: Cfg.of(Plasmoid.id).trayCompressedBadgeSpacing || 0
+        badgeColor: Cfg.of(Plasmoid.id).trayCompressedBadgeColor || ""
+        badgeOpacity: Cfg.of(Plasmoid.id).trayCompressedBadgeOpacity !== undefined
+            ? Cfg.of(Plasmoid.id).trayCompressedBadgeOpacity : 0.85
         fontPixelSize: Math.max(7, Math.round(trayRoot.height / 3))
     }
 }

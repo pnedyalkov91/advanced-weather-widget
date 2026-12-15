@@ -46,7 +46,7 @@
  *
  * NOTE: this is a .pragma library, so it has no access to Plasmoid. Each QML
  * engine (the applet, and the separate settings dialog) must call
- * Dbg.setEnabled(Plasmoid.configuration.debugMode === true) itself - see
+ * Dbg.setEnabled(Cfg.of(Plasmoid.id).debugMode === true) itself - see
  * main.qml and the config pages.
  */
 .pragma library

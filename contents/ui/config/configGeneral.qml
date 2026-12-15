@@ -28,88 +28,97 @@ import "tabs"
 import "../js/core/debug.js" as Dbg
 import "../js/core/appInfo.js" as AppInfo
 import "../js/core/bbcLocator.js" as BbcLocator
+import "../store"
 
 KCM.AbstractKCM {
     id: root
+
+    // Settings store (2.0.0). The settings are in the widget's database, not in
+    // Plasmoid.configuration, so this page keeps them in st_<key> properties (the
+    // dialog only handles cfg_<key>) and lets the bridge load them, report that
+    // there is something to Apply, and save them. See store/SettingsBridge.qml.
+    signal configurationChanged()
+    SettingsBridge { id: bridge; page: root }
+    function saveConfig() { bridge.save() }
     Kirigami.ColumnView.fillWidth: true
 
     // Debug mode (Settings -> Misc -> Debug). This dialog runs in its own QML
     // engine, so js/core/debug.js has to be told separately from the applet itself.
     QtObject {
-        Component.onCompleted: Dbg.setEnabled(Plasmoid.configuration.debugMode === true, "settings dialog")
+        Component.onCompleted: Dbg.setEnabled(Cfg.of(Plasmoid.id).debugMode === true, "settings dialog")
     }
 
     // ── Config properties ─────────────────────────────────────────────────
-    property string cfg_weatherProvider: "adaptive"
+    property string st_weatherProvider: "adaptive"
     // Last explicitly-chosen (non-adaptive) provider - restored when Adaptive
-    // is turned back off. Kept in sync by onCfg_weatherProviderChanged below.
+    // is turned back off. Kept in sync by onSt_weatherProviderChanged below.
     property string lastManualProvider: ""
-    property string cfg_owApiKey: ""
-    property string cfg_waApiKey: ""
-    property string cfg_pwApiKey: ""
-    property string cfg_vcApiKey: ""
-    property string cfg_tioApiKey: ""
-    property string cfg_sgApiKey: ""
-    property string cfg_wbApiKey: ""
-    property string cfg_qwApiKey: ""
-    property string cfg_qwApiHost: ""
-    property string cfg_aemetApiKey: ""
+    property string st_owApiKey: ""
+    property string st_waApiKey: ""
+    property string st_pwApiKey: ""
+    property string st_vcApiKey: ""
+    property string st_tioApiKey: ""
+    property string st_sgApiKey: ""
+    property string st_wbApiKey: ""
+    property string st_qwApiKey: ""
+    property string st_qwApiHost: ""
+    property string st_aemetApiKey: ""
     // No longer shown in the UI (the Visible tabs setting on the Appearance page decides);
     // kept bound so the KCM does not lose the stored value.
-    property bool cfg_radarEnabled: true
-    property string cfg_radarProvider: "rainviewer"
-    property string cfg_librewxrUrl: "https://api.librewxr.net"
-    property bool cfg_librewxrCompat182: false
-    property string cfg_librewxrWindQuality: "balanced"
-    property int cfg_librewxrNightDepth: 40
-    property int cfg_librewxrGlow: 30
-    property string cfg_librewxrWebcamSourcesOff: ""
-    property string cfg_librewxrWebcamLists: "[]"
-    property string cfg_librewxrUserWebcams: ""
-    property string cfg_librewxrWindPalettes: "[]"
-    property string cfg_librewxrWindPalette: ""
-    property string cfg_librewxrTempPalettes: "[]"
-    property string cfg_librewxrTempPalette: ""
-    property int cfg_librewxrTempOpacity: 45
-    property real cfg_librewxrTempStep: 5
-    property string cfg_weatherMapControlStyle: "plasma"
-    property string cfg_weatherMapIconTheme: "weathermap"
-    property bool cfg_radarGpuWorkaround: false
-    property bool cfg_radarKeepLoaded: false
-    property bool cfg_weatherMapPrepareLayers: false
-    property int cfg_weatherMapCacheMB: 1024
-    property string cfg_alertsProvider: "foss"
-    property string cfg_fossAlertUrl: "https://alerts.kde.org"
-    property bool cfg_alertsLanguageNative: true
-    property string cfg_alertsLanguageByLocation: "{}"
-    property bool cfg_autoRefresh: true
-    property int cfg_refreshIntervalMinutes: 15
+    property bool st_radarEnabled: true
+    property string st_radarProvider: "rainviewer"
+    property string st_librewxrUrl: "https://api.librewxr.net"
+    property bool st_librewxrCompat182: false
+    property string st_librewxrWindQuality: "balanced"
+    property int st_librewxrNightDepth: 40
+    property int st_librewxrGlow: 30
+    property string st_librewxrWebcamSourcesOff: ""
+    property string st_librewxrWebcamLists: "[]"
+    property string st_librewxrUserWebcams: ""
+    property string st_librewxrWindPalettes: "[]"
+    property string st_librewxrWindPalette: ""
+    property string st_librewxrTempPalettes: "[]"
+    property string st_librewxrTempPalette: ""
+    property int st_librewxrTempOpacity: 45
+    property real st_librewxrTempStep: 5
+    property string st_weatherMapControlStyle: "plasma"
+    property string st_weatherMapIconTheme: "weathermap"
+    property bool st_radarGpuWorkaround: false
+    property bool st_radarKeepLoaded: false
+    property bool st_weatherMapPrepareLayers: false
+    property int st_weatherMapCacheMB: 1024
+    property string st_alertsProvider: "foss"
+    property string st_fossAlertUrl: "https://alerts.kde.org"
+    property bool st_alertsLanguageNative: true
+    property string st_alertsLanguageByLocation: "{}"
+    property bool st_autoRefresh: true
+    property int st_refreshIntervalMinutes: 15
 
 
     // ── Derived state ─────────────────────────────────────────────────────
-    readonly property bool isAdaptive: cfg_weatherProvider === "adaptive"
-    readonly property bool isOpenWeather: cfg_weatherProvider === "openWeather"
-    readonly property bool isWeatherApi: cfg_weatherProvider === "weatherApi"
-    readonly property bool isPirateWeather: cfg_weatherProvider === "pirateWeather"
-    readonly property bool isVisualCrossing: cfg_weatherProvider === "visualCrossing"
-    readonly property bool isTomorrowIo: cfg_weatherProvider === "tomorrowIo"
-    readonly property bool isStormGlass: cfg_weatherProvider === "stormGlass"
-    readonly property bool isWeatherbit: cfg_weatherProvider === "weatherbit"
-    readonly property bool isQWeather: cfg_weatherProvider === "qWeather"
-    readonly property bool isAemet: cfg_weatherProvider === "aemet"
+    readonly property bool isAdaptive: st_weatherProvider === "adaptive"
+    readonly property bool isOpenWeather: st_weatherProvider === "openWeather"
+    readonly property bool isWeatherApi: st_weatherProvider === "weatherApi"
+    readonly property bool isPirateWeather: st_weatherProvider === "pirateWeather"
+    readonly property bool isVisualCrossing: st_weatherProvider === "visualCrossing"
+    readonly property bool isTomorrowIo: st_weatherProvider === "tomorrowIo"
+    readonly property bool isStormGlass: st_weatherProvider === "stormGlass"
+    readonly property bool isWeatherbit: st_weatherProvider === "weatherbit"
+    readonly property bool isQWeather: st_weatherProvider === "qWeather"
+    readonly property bool isAemet: st_weatherProvider === "aemet"
     readonly property bool needsKeyUi: isOpenWeather || isWeatherApi || isPirateWeather || isVisualCrossing || isTomorrowIo || isStormGlass || isWeatherbit || isQWeather || isAemet
 
     // Whether the Weather Maps / Radar tab is shown in the widget. That is decided
     // in Appearance -> Widget -> General -> Visible tabs (widgetVisibleTabs: a
     // semicolon-separated list of tab ids; the legacy "both" means all tabs and
     // "none" means all hidden - same reading as ConfigWidgetTab.visibleTabList()).
-    // Read from the saved configuration instead of declaring a cfg_widgetVisibleTabs
+    // Read from the saved configuration instead of declaring a st_widgetVisibleTabs
     // copy here: this page is a separate KCM, so a declared copy would go stale and
     // could write an old value back over the Appearance page's choice on Apply.
     // The flip-side is that a switch changed on the Appearance page shows up here
     // once it has been applied.
     readonly property bool radarTabVisible: {
-        var v = Plasmoid.configuration.widgetVisibleTabs || "both";
+        var v = Cfg.of(Plasmoid.id).widgetVisibleTabs || "both";
         if (v === "both")
             return true;
         if (v === "none")
@@ -122,18 +131,18 @@ KCM.AbstractKCM {
     // Owned by the Location page (not part of this tab set), but declared
     // here too so this page can force it off for AEMET below - kcfg entries
     // can be read/written from any config page that declares the matching
-    // cfg_ property, they all bind to the same on-disk value.
-    property bool cfg_autoDetectLocation: false
+    // st_ property, they all bind to the same on-disk value.
+    property bool st_autoDetectLocation: false
 
-    onCfg_weatherProviderChanged: {
-        if (cfg_weatherProvider !== "adaptive")
-            lastManualProvider = cfg_weatherProvider;
+    onSt_weatherProviderChanged: {
+        if (st_weatherProvider !== "adaptive")
+            lastManualProvider = st_weatherProvider;
         // AEMET needs your exact configured location (Spain-only, resolved
         // to a municipio) - IP-based auto-detect is too imprecise for that,
         // so turn it off the moment AEMET is chosen. Does not turn back on
         // by itself if you switch away from AEMET again.
-        if (cfg_weatherProvider === "aemet")
-            cfg_autoDetectLocation = false;
+        if (st_weatherProvider === "aemet")
+            st_autoDetectLocation = false;
     }
 
     // ── API key test state ────────────────────────────────────────────────
@@ -191,7 +200,7 @@ KCM.AbstractKCM {
         if (root._radarGpuScriptPresent === undefined || root._radarGpuLiveActive === undefined)
             return;
 
-        if (!root.cfg_radarGpuWorkaround) {
+        if (!root.st_radarGpuWorkaround) {
             // The switch is off - the script has already been removed (or
             // never existed). This isn't reporting on the switch itself,
             // just on what's still true for the CURRENTLY RUNNING session,
@@ -318,11 +327,11 @@ KCM.AbstractKCM {
     // instance, so the same countryCode-with-bbox-fallback check is
     // duplicated here rather than shared.
     function _isSpainLocation() {
-        var cc = Plasmoid.configuration.countryCode || "";
+        var cc = Cfg.of(Plasmoid.id).countryCode || "";
         if (cc.length > 0)
             return cc === "ES";
-        var lat = Plasmoid.configuration.latitude;
-        var lon = Plasmoid.configuration.longitude;
+        var lat = Cfg.of(Plasmoid.id).latitude;
+        var lon = Cfg.of(Plasmoid.id).longitude;
         if (isNaN(lat) || isNaN(lon))
             return false;
         if (lat >= 35.8 && lat <= 43.9 && lon >= -9.5 && lon <= 4.4)
@@ -335,13 +344,13 @@ KCM.AbstractKCM {
     function verifyProviderLocation() {
         _locGen++;
         var myGen = _locGen;
-        var lat = Plasmoid.configuration.latitude;
-        var lon = Plasmoid.configuration.longitude;
+        var lat = Cfg.of(Plasmoid.id).latitude;
+        var lon = Cfg.of(Plasmoid.id).longitude;
         if (!lat && !lon) {
             locationCheckState = 0;
             return;
         }
-        var provider = cfg_weatherProvider;
+        var provider = st_weatherProvider;
         if (provider === "adaptive" || provider === "openMeteo") {
             locationCheckState = 0;
             return;  // Open-Meteo/adaptive always works
@@ -352,35 +361,35 @@ KCM.AbstractKCM {
         var req = Dbg.xhr("Config/General", "verifyProviderLocation");
         var url;
         if (provider === "openWeather") {
-            var owKey = (cfg_owApiKey || "").trim();
+            var owKey = (st_owApiKey || "").trim();
             if (!owKey) {
                 locationCheckState = 0;
                 return;
             }
             url = "https://api.openweathermap.org/data/2.5/weather?lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon) + "&units=metric&appid=" + encodeURIComponent(owKey);
         } else if (provider === "weatherApi") {
-            var waKey = (cfg_waApiKey || "").trim();
+            var waKey = (st_waApiKey || "").trim();
             if (!waKey) {
                 locationCheckState = 0;
                 return;
             }
             url = "https://api.weatherapi.com/v1/current.json?key=" + encodeURIComponent(waKey) + "&q=" + encodeURIComponent(lat + "," + lon);
         } else if (provider === "pirateWeather") {
-            var pwKey = (cfg_pwApiKey || "").trim();
+            var pwKey = (st_pwApiKey || "").trim();
             if (!pwKey) {
                 locationCheckState = 0;
                 return;
             }
             url = "https://api.pirateweather.net/forecast/" + encodeURIComponent(pwKey) + "/" + lat + "," + lon + "?units=ca&exclude=minutely,hourly,daily,alerts";
         } else if (provider === "visualCrossing") {
-            var vcKey = (cfg_vcApiKey || "").trim();
+            var vcKey = (st_vcApiKey || "").trim();
             if (!vcKey) {
                 locationCheckState = 0;
                 return;
             }
             url = "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/" + lat + "," + lon + "?key=" + encodeURIComponent(vcKey) + "&unitGroup=metric&include=current";
         } else if (provider === "tomorrowIo") {
-            var tioKey = (cfg_tioApiKey || "").trim();
+            var tioKey = (st_tioApiKey || "").trim();
             if (!tioKey) {
                 locationCheckState = 0;
                 return;
@@ -393,7 +402,7 @@ KCM.AbstractKCM {
             locationCheckState = 0;
             return;
         } else if (provider === "weatherbit") {
-            var wbKey = (cfg_wbApiKey || "").trim();
+            var wbKey = (st_wbApiKey || "").trim();
             if (!wbKey) {
                 locationCheckState = 0;
                 return;
@@ -405,19 +414,19 @@ KCM.AbstractKCM {
             // BBC has no key; verify by resolving the nearest location id.
             url = BbcLocator.locatorUrl(lat, lon);
         } else if (provider === "qWeather") {
-            var qwKey = (cfg_qwApiKey || "").trim();
+            var qwKey = (st_qwApiKey || "").trim();
             if (!qwKey) {
                 locationCheckState = 0;
                 return;
             }
-            var qwHost = (cfg_qwApiHost || "").trim();
+            var qwHost = (st_qwApiHost || "").trim();
             if (!qwHost)
                 qwHost = "https://devapi.qweather.com";
             qwHost = qwHost.replace(/\/+$/, "");
             var qwLoc = encodeURIComponent(lon.toFixed(2) + "," + lat.toFixed(2));
             url = qwHost + "/v7/weather/now?location=" + qwLoc + "&unit=m";
         } else if (provider === "aemet") {
-            var aeKey = (cfg_aemetApiKey || "").trim();
+            var aeKey = (st_aemetApiKey || "").trim();
             if (!aeKey) {
                 locationCheckState = 0;
                 return;
@@ -441,9 +450,9 @@ KCM.AbstractKCM {
         if (provider === "metno")
             req.setRequestHeader("User-Agent", AppInfo.USER_AGENT);
         if (provider === "stormGlass")
-            req.setRequestHeader("Authorization", (cfg_sgApiKey || "").trim());
+            req.setRequestHeader("Authorization", (st_sgApiKey || "").trim());
         if (provider === "qWeather")
-            req.setRequestHeader("X-QW-Api-Key", (cfg_qwApiKey || "").trim());
+            req.setRequestHeader("X-QW-Api-Key", (st_qwApiKey || "").trim());
         req.onreadystatechange = function () {
             if (req.readyState !== XMLHttpRequest.DONE)
                 return;
@@ -541,7 +550,7 @@ KCM.AbstractKCM {
         } else if (root.isWeatherbit) {
             url = "https://api.weatherbit.io/v2.0/current?lat=42.7&lon=23.3&key=" + encodeURIComponent(key) + "&units=M";
         } else if (root.isQWeather) {
-            var qwHost = (root.cfg_qwApiHost || "").trim();
+            var qwHost = (root.st_qwApiHost || "").trim();
             if (!qwHost)
                 qwHost = "https://devapi.qweather.com";
             qwHost = qwHost.replace(/\/+$/, "");
@@ -598,7 +607,7 @@ KCM.AbstractKCM {
                     // hop to the short-lived "datos" URL.
                 }
                 apiTestState = 2;
-                var pLabel = root.providerDisplayName(root.cfg_weatherProvider);
+                var pLabel = root.providerDisplayName(root.st_weatherProvider);
                 apiTestMessage = i18n("Connection successful! %1 key is valid.", pLabel);
                 root.verifyProviderLocation();
             } else if (req.status === 401 || req.status === 403) {
@@ -672,7 +681,7 @@ KCM.AbstractKCM {
     }
 
     // ══════════════════════════════════════════════════════════════════════
-    // TAB BAR - 3 tabs: Provider, Radar, Weather Alerts
+    // TAB BAR - 4 tabs: Provider, Radar, Weather Alerts, Backup
     // ══════════════════════════════════════════════════════════════════════
     header: PlasmaComponents.TabBar {
         id: tabBar
@@ -684,11 +693,15 @@ KCM.AbstractKCM {
         PlasmaComponents.TabButton {
             icon.name: "weather-showers-scattered"
             // Named like the popup's tab: LibreWXR plays the weather maps.
-            text: root.cfg_radarProvider === "librewxr" ? i18n("Weather Maps") : i18n("Radar")
+            text: root.st_radarProvider === "librewxr" ? i18n("Weather Maps") : i18n("Radar")
         }
         PlasmaComponents.TabButton {
             icon.name: "dialog-warning"
             text: i18n("Weather Alerts")
+        }
+        PlasmaComponents.TabButton {
+            icon.name: "document-save"
+            text: i18n("Backup")
         }
     }
 
@@ -736,6 +749,12 @@ KCM.AbstractKCM {
             // TAB 2 - WEATHER ALERTS
             ConfigAlertsTab {
                 visible: tabBar.currentIndex === 2
+                configRoot: root
+            }
+
+            // TAB 3 - BACKUP, RESTORE AND DELETE
+            ConfigBackupTab {
+                visible: tabBar.currentIndex === 3
                 configRoot: root
             }
         }

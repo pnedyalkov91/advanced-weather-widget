@@ -32,7 +32,7 @@
  *
  * Requires a free API key from
  * https://opendata.aemet.es/centrodedescargas/altaUsuario - stored as
- * Plasmoid.configuration.aemetApiKey and read via service._aemetKey().
+ * Cfg.of(Plasmoid.id).aemetApiKey and read via service._aemetKey().
  *
  * TWO QUIRKS THAT ARE EASY TO GET WRONG AND HAVE NO IN-BAND DOCUMENTATION:
  *
@@ -73,7 +73,7 @@
  * entirely (it was the single largest and most failure-prone of the
  * requests a cold-start refresh needed, and cost extra 429-quota on retry).
  * The resolved id itself is additionally cached keyed by rounded
- * coordinates and written through to Plasmoid.configuration (see
+ * coordinates and written through to Cfg.of(Plasmoid.id) (see
  * _resolveMunicipio), so a repeat lookup for the same location doesn't even
  * repeat the (now free, but not instant on ~8,100 entries) nearest-match
  * scan.
@@ -720,7 +720,7 @@ function _withHourlyData(service, key, muniId, cb) {
  *  BBC's _bbcLocId/_bbcLocKey pattern, so repeat refreshes for the same
  *  location skip the nearest-match scan entirely - and, via
  *  service._persistAemetMunicipio(), is written through to
- *  Plasmoid.configuration so it also survives a Plasma restart without
+ *  Cfg.of(Plasmoid.id) so it also survives a Plasma restart without
  *  redoing that scan once more on first refresh.
  *
  *  `gen` is accepted for call-site symmetry but deliberately NOT used as a
@@ -1030,7 +1030,7 @@ function fetchCurrent(service, W, chain, idx, muniData) {
     var gen = service._refreshGen;
     var key = service._aemetKey();
     if (!key) {
-        Dbg.warn("AEMET", "fetchCurrent: no API key configured (Plasmoid.configuration.aemetApiKey is empty) - falling back.");
+        Dbg.warn("AEMET", "fetchCurrent: no API key configured (Cfg.of(Plasmoid.id).aemetApiKey is empty) - falling back.");
         service._tryProvider(chain, idx + 1); return;
     }
     service._aemetRateLimited = false; // fresh attempt - don't judge it by a previous one's rate limit

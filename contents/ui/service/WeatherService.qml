@@ -31,6 +31,7 @@ import "../js/environment/airQuality.js" as AQI
 import "../js/core/debug.js" as Dbg
 import "../js/network/sharedGet.js" as Shared
 import "../js/network/refusals.js" as Refusals
+import "../store"
 
 // NOTE: the 12 provider .js modules are intentionally NOT imported here.
 // They live in Providers.qml, which is created lazily on the first fetch
@@ -70,25 +71,25 @@ QtObject {
     }
 
     // ── Config mirrors (accessible from non-pragma JS providers) ──────────
-    // Read directly from individual Plasmoid.configuration entries.
-    // KCM Apply syncs cfg_* → Plasmoid.configuration.* for these keys.
+    // Read directly from individual Cfg.of(Plasmoid.id) entries.
+    // KCM Apply syncs st_* → Cfg.of(Plasmoid.id).* for these keys.
     // The popup's _applyPendingLocFields() also writes them directly.
     // NOTE: We intentionally do NOT read from activeLocation here because
-    // the KCM framework has no cfg_activeLocation property and therefore
+    // the KCM framework has no st_activeLocation property and therefore
     // never syncs it - the JSON would stay stale after KCM Apply.
-    readonly property real latitude: Plasmoid.configuration.latitude
-    readonly property real longitude: Plasmoid.configuration.longitude
-    readonly property string timezone: (Plasmoid.configuration.timezone || "").trim()
-    readonly property int forecastDays: Plasmoid.configuration.forecastDays
-    readonly property real altitude: Plasmoid.configuration.altitude
-    readonly property string countryCode: (Plasmoid.configuration.countryCode || "").toUpperCase()
+    readonly property real latitude: Cfg.of(Plasmoid.id).latitude
+    readonly property real longitude: Cfg.of(Plasmoid.id).longitude
+    readonly property string timezone: (Cfg.of(Plasmoid.id).timezone || "").trim()
+    readonly property int forecastDays: Cfg.of(Plasmoid.id).forecastDays
+    readonly property real altitude: Cfg.of(Plasmoid.id).altitude
+    readonly property string countryCode: (Cfg.of(Plasmoid.id).countryCode || "").toUpperCase()
     // Air-quality standard: "auto" resolves US AQI/European CAQI/Canadian
     // AQHI from countryCode; otherwise an explicit "us"/"eu"/"ca" override.
-    readonly property string aqiStandardOverride: Plasmoid.configuration.aqiStandard || "auto"
+    readonly property string aqiStandardOverride: Cfg.of(Plasmoid.id).aqiStandard || "auto"
     // Open-Meteo model selection ("auto" = official national high-res model by
     // country; "default" = global best_match; otherwise a literal models= id).
-    readonly property string openMeteoModel: Plasmoid.configuration.openMeteoModel || "auto"
-    readonly property string locationName: Plasmoid.configuration.locationName || ""
+    readonly property string openMeteoModel: Cfg.of(Plasmoid.id).openMeteoModel || "auto"
+    readonly property string locationName: Cfg.of(Plasmoid.id).locationName || ""
     // Alerts source: "foss" (KDE FOSS Public Alert Server - worldwide CAP
     // alerts, the default), "librewxr" (LibreWXR worldwide CAP alerts API), or
     // "provider" (only the alerts the selected weather provider delivers
@@ -96,19 +97,19 @@ QtObject {
     // Anything else - including the removed "native" MeteoAlarm / NOAA NWS
     // value an older config may still hold - resolves to "foss".
     readonly property string alertsProvider: {
-        var p = Plasmoid.configuration.alertsProvider;
+        var p = Cfg.of(Plasmoid.id).alertsProvider;
         return (p === "librewxr" || p === "provider") ? p : "foss";
     }
     // Base URL shared with the LibreWXR radar view (librewxrUrl config entry)
     readonly property string librewxrBaseUrl: {
-        var u = (Plasmoid.configuration.librewxrUrl || "https://api.librewxr.net").trim();
+        var u = (Cfg.of(Plasmoid.id).librewxrUrl || "https://api.librewxr.net").trim();
         u = u.replace(/\/+$/, "");
         return u || "https://api.librewxr.net";
     }
     // Base URL for the FOSS Public Alert Server (self-hostable; default is
     // KDE's public instance at https://alerts.kde.org).
     readonly property string fossBaseUrl: {
-        var u = (Plasmoid.configuration.fossAlertUrl || "https://alerts.kde.org").trim();
+        var u = (Cfg.of(Plasmoid.id).fossAlertUrl || "https://alerts.kde.org").trim();
         u = u.replace(/\/+$/, "");
         return u || "https://alerts.kde.org";
     }
@@ -121,11 +122,11 @@ QtObject {
      * Keys are "lat,lon" with 4 decimals, matching the Alerts settings tab.
      */
     function alertsLanguageForLocation() {
-        if (Plasmoid.configuration.alertsLanguageNative !== false)
+        if (Cfg.of(Plasmoid.id).alertsLanguageNative !== false)
             return "";
         var map;
         try {
-            map = JSON.parse(Plasmoid.configuration.alertsLanguageByLocation || "{}");
+            map = JSON.parse(Cfg.of(Plasmoid.id).alertsLanguageByLocation || "{}");
         } catch (e) {
             return "";
         }
@@ -140,38 +141,38 @@ QtObject {
 
     // ── Private: API key helpers ─────────────────────────────────────────
     function _owKey() {
-        return (Plasmoid.configuration.owApiKey || "").trim();
+        return (Cfg.of(Plasmoid.id).owApiKey || "").trim();
     }
     function _waKey() {
-        return (Plasmoid.configuration.waApiKey || "").trim();
+        return (Cfg.of(Plasmoid.id).waApiKey || "").trim();
     }
     function _pwKey() {
-        return (Plasmoid.configuration.pwApiKey || "").trim();
+        return (Cfg.of(Plasmoid.id).pwApiKey || "").trim();
     }
     function _vcKey() {
-        return (Plasmoid.configuration.vcApiKey || "").trim();
+        return (Cfg.of(Plasmoid.id).vcApiKey || "").trim();
     }
     function _tioKey() {
-        return (Plasmoid.configuration.tioApiKey || "").trim();
+        return (Cfg.of(Plasmoid.id).tioApiKey || "").trim();
     }
     function _sgKey() {
-        return (Plasmoid.configuration.sgApiKey || "").trim();
+        return (Cfg.of(Plasmoid.id).sgApiKey || "").trim();
     }
     function _wbKey() {
-        return (Plasmoid.configuration.wbApiKey || "").trim();
+        return (Cfg.of(Plasmoid.id).wbApiKey || "").trim();
     }
     function _qwKey() {
-        return (Plasmoid.configuration.qwApiKey || "").trim();
+        return (Cfg.of(Plasmoid.id).qwApiKey || "").trim();
     }
     function _qwHost() {
-        var h = (Plasmoid.configuration.qwApiHost || "").trim();
+        var h = (Cfg.of(Plasmoid.id).qwApiHost || "").trim();
         if (!h)
             return "https://devapi.qweather.com";
         // Strip trailing slash
         return h.replace(/\/+$/, "");
     }
     function _aemetKey() {
-        return (Plasmoid.configuration.aemetApiKey || "").trim();
+        return (Cfg.of(Plasmoid.id).aemetApiKey || "").trim();
     }
 
     // ── Private: location helpers ────────────────────────────────────────
@@ -228,8 +229,8 @@ QtObject {
     // Plasma restart doesn't even repeat the nearest-match scan for a
     // location that hasn't changed.
     property var _aemetMunicipios: null
-    property string _aemetMuniId: Plasmoid.configuration.aemetMuniId || ""
-    property string _aemetMuniKey: Plasmoid.configuration.aemetMuniKey || ""
+    property string _aemetMuniId: Cfg.of(Plasmoid.id).aemetMuniId || ""
+    property string _aemetMuniKey: Cfg.of(Plasmoid.id).aemetMuniKey || ""
 
     /** Write-through for the resolved municipio, called by aemet.js's
      *  _resolveMunicipio once a lookup succeeds. Guarded so a config schema
@@ -237,9 +238,9 @@ QtObject {
      *  behaviour) instead of throwing inside a provider callback. */
     function _persistAemetMunicipio(k, id) {
         try {
-            Plasmoid.configuration.aemetMuniKey = k;
-            Plasmoid.configuration.aemetMuniId = id;
-            Plasmoid.configuration.writeConfig();
+            Cfg.of(Plasmoid.id).aemetMuniKey = k;
+            Cfg.of(Plasmoid.id).aemetMuniId = id;
+            Cfg.of(Plasmoid.id).writeConfig();
         } catch (e) {
             Dbg.warn("WeatherService", "Could not persist AEMET municipio:", e);
         }
@@ -339,7 +340,7 @@ QtObject {
         repeat: false
         onTriggered: {
             Dbg.log("WeatherService", "AEMET auto-retry timer fired (attempt " + service._aemetRetryAttempt + ")");
-            if ((Plasmoid.configuration.weatherProvider || "adaptive") === "aemet")
+            if ((Cfg.of(Plasmoid.id).weatherProvider || "adaptive") === "aemet")
                 service.refreshNow(false);
         }
     }
@@ -431,7 +432,7 @@ QtObject {
         _nativeAlertsSetThisGen = false;
         _nativeAqiSetThisGen = false;
 
-        var provider = Plasmoid.configuration.weatherProvider || "adaptive";
+        var provider = Cfg.of(Plasmoid.id).weatherProvider || "adaptive";
         var chain;
         if (provider === "adaptive") {
             // AEMET is intentionally not part of adaptive mode - it's the one
@@ -517,7 +518,7 @@ QtObject {
 
     /** Hourly data fetch for a specific date string (yyyy-MM-dd) */
     function fetchHourlyForDate(dateStr) {
-        var provider = Plasmoid.configuration.weatherProvider || "adaptive";
+        var provider = Cfg.of(Plasmoid.id).weatherProvider || "adaptive";
         var ap = (provider === "adaptive") ? (service._updateProvider || "openMeteo") : provider;
 
         Dbg.log("Hourly", "requesting the hourly forecast for " + dateStr + " via '" + ap + "'");
@@ -530,7 +531,7 @@ QtObject {
 
     /** True when the active provider can deliver all forecast days' hours in one request. */
     function canFetchHourlyAllDays() {
-        var provider = Plasmoid.configuration.weatherProvider || "adaptive";
+        var provider = Cfg.of(Plasmoid.id).weatherProvider || "adaptive";
         var ap = (provider === "adaptive") ? (service._updateProvider || "openMeteo") : provider;
         var _p = _providers();
         return !!_p && _p.hasHourlyAll(ap);
@@ -539,7 +540,7 @@ QtObject {
     /** The hours of every day firstDate..lastDate in one request. callback({ dateStr: [hours] }).
      *  Returns false - and never calls back - when the active provider has no hourly endpoint. */
     function fetchHourlyAllDays(firstDate, lastDate, callback) {
-        var provider = Plasmoid.configuration.weatherProvider || "adaptive";
+        var provider = Cfg.of(Plasmoid.id).weatherProvider || "adaptive";
         var ap = (provider === "adaptive") ? (service._updateProvider || "openMeteo") : provider;
         var _p = _providers();
         if (!_p || !_p.hasHourlyAll(ap))
@@ -559,7 +560,7 @@ QtObject {
      * fetch shares. callback([]) when the provider has no hourly endpoint.
      */
     function fetchHourlyForDateDirect(dateStr, callback) {
-        var provider = Plasmoid.configuration.weatherProvider || "adaptive";
+        var provider = Cfg.of(Plasmoid.id).weatherProvider || "adaptive";
         var ap = (provider === "adaptive") ? (service._updateProvider || "openMeteo") : provider;
         Dbg.log("Hourly", "requesting the hourly forecast for " + dateStr + " via '" + ap + "' (direct / parallel path)");
         var _p = _providers();
@@ -625,7 +626,7 @@ QtObject {
 
     /** Refresh only Pirate Weather's selected native AQ indexes. */
     function refreshPirateWeatherAirQuality() {
-        if ((Plasmoid.configuration.weatherProvider || "adaptive") !== "pirateWeather")
+        if ((Cfg.of(Plasmoid.id).weatherProvider || "adaptive") !== "pirateWeather")
             return false;
         if (!weatherRoot.hasSelectedTown) {
             Dbg.log("Air quality", "no location selected yet - Pirate Weather AQ refresh skipped");
@@ -987,18 +988,18 @@ QtObject {
     function _fetchAirQualityOpenMeteo(pollenOnly) {
         var gen = _refreshGen;
         var r = weatherRoot;
-        var tz = (Plasmoid.configuration.timezone || "").trim();
-        var standard = pollenOnly ? "" : AQI.resolveStandard(Plasmoid.configuration.countryCode, Plasmoid.configuration.aqiStandard || "auto");
+        var tz = (Cfg.of(Plasmoid.id).timezone || "").trim();
+        var standard = pollenOnly ? "" : AQI.resolveStandard(Cfg.of(Plasmoid.id).countryCode, Cfg.of(Plasmoid.id).aqiStandard || "auto");
         // The three "show standards" switches (Misc tab) can request AQHI
         // even when it isn't the single resolved standard above - whenever
         // any of the three is on, they take over from the single-standard
         // selector, so the resolved standard on its own is not enough to
         // decide whether the AQHI hourly block is needed.
-        var multiMode = (Plasmoid.configuration.aqiShowUs === true) || (Plasmoid.configuration.aqiShowEu === true) || (Plasmoid.configuration.aqiShowCa === true);
-        var needsAqhi = !pollenOnly && (multiMode ? (Plasmoid.configuration.aqiShowCa === true) : (standard === "ca"));
+        var multiMode = (Cfg.of(Plasmoid.id).aqiShowUs === true) || (Cfg.of(Plasmoid.id).aqiShowEu === true) || (Cfg.of(Plasmoid.id).aqiShowCa === true);
+        var needsAqhi = !pollenOnly && (multiMode ? (Cfg.of(Plasmoid.id).aqiShowCa === true) : (standard === "ca"));
         var pollenFields = "alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen";
         var currentFields = pollenOnly ? pollenFields : "european_aqi,us_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone," + pollenFields;
-        var url = "https://air-quality-api.open-meteo.com/v1/air-quality" + "?latitude=" + Plasmoid.configuration.latitude + "&longitude=" + Plasmoid.configuration.longitude + "&current=" + currentFields + "&timezone=" + encodeURIComponent(tz.length > 0 ? tz : "auto");
+        var url = "https://air-quality-api.open-meteo.com/v1/air-quality" + "?latitude=" + Cfg.of(Plasmoid.id).latitude + "&longitude=" + Cfg.of(Plasmoid.id).longitude + "&current=" + currentFields + "&timezone=" + encodeURIComponent(tz.length > 0 ? tz : "auto");
         if (needsAqhi)
             url += "&hourly=pm2_5,nitrogen_dioxide,ozone&past_hours=2&forecast_hours=1";
         var req = Dbg.xhr("WeatherService", pollenOnly ? "pollen (Open-Meteo)" : "air quality + pollen (Open-Meteo)");
@@ -1139,8 +1140,8 @@ QtObject {
     property var _sunCache: null
 
     function _sunKey() {
-        var tz = (Plasmoid.configuration.timezone || "").trim();
-        return Number(Plasmoid.configuration.latitude).toFixed(3) + "," + Number(Plasmoid.configuration.longitude).toFixed(3) + "|" + tz + "|" + Qt.formatDate(new Date(), "yyyy-MM-dd");
+        var tz = (Cfg.of(Plasmoid.id).timezone || "").trim();
+        return Number(Cfg.of(Plasmoid.id).latitude).toFixed(3) + "," + Number(Cfg.of(Plasmoid.id).longitude).toFixed(3) + "|" + tz + "|" + Qt.formatDate(new Date(), "yyyy-MM-dd");
     }
 
     function _seedSunTimes(data, stampMs) {
@@ -1178,7 +1179,7 @@ QtObject {
     function _fetchSunTimesOpenMeteo() {
         var gen = _refreshGen;
         var r = weatherRoot;
-        var tz = (Plasmoid.configuration.timezone || "").trim();
+        var tz = (Cfg.of(Plasmoid.id).timezone || "").trim();
         var today = Qt.formatDate(new Date(), "yyyy-MM-dd");
         var cacheKey = _sunKey();
         if (_sunCache && _sunCache.key === cacheKey) {
@@ -1207,7 +1208,7 @@ QtObject {
                 return;
             // seeded from the saved weather: show it now, but still ask once for the real values
         }
-        var url = "https://api.open-meteo.com/v1/forecast" + "?latitude=" + Plasmoid.configuration.latitude + "&longitude=" + Plasmoid.configuration.longitude + "&timezone=" + encodeURIComponent(tz.length > 0 ? tz : "auto") + "&daily=sunrise,sunset" + "&start_date=" + today + "&end_date=" + today;
+        var url = "https://api.open-meteo.com/v1/forecast" + "?latitude=" + Cfg.of(Plasmoid.id).latitude + "&longitude=" + Cfg.of(Plasmoid.id).longitude + "&timezone=" + encodeURIComponent(tz.length > 0 ? tz : "auto") + "&daily=sunrise,sunset" + "&start_date=" + today + "&end_date=" + today;
         var req = Dbg.xhr("WeatherService", "sunrise/sunset backfill (Open-Meteo)");
         req.open("GET", url);
         req.onreadystatechange = function () {
@@ -1252,12 +1253,12 @@ QtObject {
     function _fetchWindUvOpenMeteo() {
         var gen = _refreshGen;
         var r = weatherRoot;
-        var tz = (Plasmoid.configuration.timezone || "").trim();
+        var tz = (Cfg.of(Plasmoid.id).timezone || "").trim();
         // the provider has just STAGED its rows (weatherData only follows a moment later), so count those -
         // after a place change r.dailyData is still empty here and the backfill asked for one day only
         var _rows = (r.weatherDataStaged && r.weatherDataStaged.dailyData) ? r.weatherDataStaged.dailyData : (r.dailyData || []);
         var days = Math.min(Math.max(_rows.length, 1), 16);
-        var url = "https://api.open-meteo.com/v1/forecast" + "?latitude=" + Plasmoid.configuration.latitude + "&longitude=" + Plasmoid.configuration.longitude + "&timezone=" + encodeURIComponent(tz.length > 0 ? tz : "auto") + "&current=wind_speed_10m,wind_direction_10m,uv_index" + "&daily=wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max" + "&forecast_days=" + days;
+        var url = "https://api.open-meteo.com/v1/forecast" + "?latitude=" + Cfg.of(Plasmoid.id).latitude + "&longitude=" + Cfg.of(Plasmoid.id).longitude + "&timezone=" + encodeURIComponent(tz.length > 0 ? tz : "auto") + "&current=wind_speed_10m,wind_direction_10m,uv_index" + "&daily=wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max" + "&forecast_days=" + days;
         var req2 = Dbg.xhr("WeatherService", "wind/UV backfill (Open-Meteo)");
         req2.open("GET", url);
         req2.onreadystatechange = function () {

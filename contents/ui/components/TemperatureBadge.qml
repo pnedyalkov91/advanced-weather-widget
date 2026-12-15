@@ -25,11 +25,11 @@
  * Usage:
  *   TemperatureBadge {
  *       temperatureText: weatherRoot ? weatherRoot.tempValue(weatherRoot.temperatureC) : "--"
- *       badgePosition: Plasmoid.configuration.compressedBadgePosition || "bottom-right"
- *       badgeSpacing: Plasmoid.configuration.compressedBadgeSpacing || 0
- *       badgeColor: Plasmoid.configuration.compressedBadgeColor || ""
- *       badgeOpacity: Plasmoid.configuration.compressedBadgeOpacity !== undefined
- *                     ? Plasmoid.configuration.compressedBadgeOpacity : 0.85
+ *       badgePosition: Cfg.of(Plasmoid.id).compressedBadgePosition || "bottom-right"
+ *       badgeSpacing: Cfg.of(Plasmoid.id).compressedBadgeSpacing || 0
+ *       badgeColor: Cfg.of(Plasmoid.id).compressedBadgeColor || ""
+ *       badgeOpacity: Cfg.of(Plasmoid.id).compressedBadgeOpacity !== undefined
+ *                     ? Cfg.of(Plasmoid.id).compressedBadgeOpacity : 0.85
  *       fontPixelSize: Math.max(7, Math.round(parent.height / 3))
  *   }
  */

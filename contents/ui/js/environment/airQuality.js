@@ -68,9 +68,9 @@ var EEA_COUNTRIES = [
 /**
  * Resolves which air-quality standard to display for a location.
  *   countryCode: ISO 3166-1 alpha-2, e.g. "US", "CA", "DE" (from
- *                Plasmoid.configuration.countryCode)
+ *                Cfg.of(Plasmoid.id).countryCode)
  *   override:    "auto" | "us" | "eu" | "ca" (from
- *                Plasmoid.configuration.aqiStandard)
+ *                Cfg.of(Plasmoid.id).aqiStandard)
  * Returns "us" | "eu" | "ca". The global default - used for the USA, South
  * America, Africa, Asia, and anywhere else not covered by the two regional
  * standards below (including an unresolved/empty country code) - is US AQI.

@@ -41,14 +41,32 @@ import "js/core/debug.js" as Dbg
 import "panel"
 import "service"
 import "views"
+import "store"
 
 PlasmoidItem {
     id: root
 
+    // Settings store (2.0.0): the widget's settings live in a database (see store/).
+    // Evaluated while the widget is made, before anything reads a setting; it also
+    // moves the settings of an older version over. Nothing else may call Cfg.attach
+    // for this widget: everyone else reads Cfg.of(Plasmoid.id).
+    readonly property var _settingsStore: Cfg.attach(Plasmoid.id, Plasmoid.configuration, "widget")
+    // The applet id, kept for Component.onDestruction (Plasmoid is gone by then)
+    readonly property int _settingsId: Plasmoid.id
+
+    // The settings dialog saved something: read the database again. The dialog is
+    // another QML engine, so this counter in Plasmoid.configuration is what tells us.
+    Connections {
+        target: Plasmoid.configuration
+        function onSettingsRevisionChanged() {
+            Cfg.reload(root._settingsId);
+        }
+    }
+
     // In the system tray, do NOT set sizing / switch / preferredRepresentation
     // hints - they confuse Plasma's tray popup manager and cause a rapid
     // expanded toggling loop.  -1 lets Plasma use its own defaults.
-    readonly property bool _isSimpleMode: (Plasmoid.configuration.widgetLayoutMode || "advanced") === "simple"
+    readonly property bool _isSimpleMode: (Cfg.of(Plasmoid.id).widgetLayoutMode || "advanced") === "simple"
     implicitWidth: inTray ? -1 : (_isSimpleMode ? 800 : 540)
     implicitHeight: inTray ? -1 : 550
     switchWidth: inTray ? -1 : 200
@@ -60,17 +78,17 @@ PlasmoidItem {
     // manages compact/full switching on its own.
     preferredRepresentation: inTray ? null : (Plasmoid.formFactor === PlasmaCore.Types.Horizontal || Plasmoid.formFactor === PlasmaCore.Types.Vertical) ? compactRepresentation : fullRepresentation
 
-    hideOnWindowDeactivate: !Plasmoid.configuration.keepOpen
+    hideOnWindowDeactivate: !Cfg.of(Plasmoid.id).keepOpen
 
     // "Keep the radar loaded": build the radar page in the background once
     // Plasma has finished starting up and the first weather data is in, so
     // the network is up for the map too. Plasma may build the full view at
     // startup on its own (applets opened often get preloaded), so FullView
     // waits for radarBackgroundReady rather than for the view to exist.
-    readonly property bool radarKeepLoaded: Plasmoid.configuration.radarKeepLoaded === true && Plasmoid.configuration.radarEnabled !== false
+    readonly property bool radarKeepLoaded: Cfg.of(Plasmoid.id).radarKeepLoaded === true && Cfg.of(Plasmoid.id).radarEnabled !== false
     // "Keep the popup ready": the popup (Forecast, Details, History tabs) is built in the background
     // at the same moment and stays built when it is closed.  above.
-    readonly property bool popupKeepLoaded: Plasmoid.configuration.popupKeepLoaded === true
+    readonly property bool popupKeepLoaded: Cfg.of(Plasmoid.id).popupKeepLoaded === true
     readonly property bool _prepareWanted: radarKeepLoaded || popupKeepLoaded
     readonly property bool _shellStarted: {
         var corona = Plasmoid.containment ? Plasmoid.containment.corona : null;
@@ -214,7 +232,10 @@ PlasmoidItem {
             Qt.callLater(weatherCache._hourlyRestoreIfEmpty);
     }
     // Write what is still pending before the widget goes away (this object outlives its children's callbacks)
-    Component.onDestruction: weatherCache._flushCaches()
+    Component.onDestruction: {
+        weatherCache._flushCaches();
+        Cfg.flush(root._settingsId);
+    }
 
     // While the last synchronisation failed, one small request a minute checks whether the Internet is back and
     // starts a refresh when it is (service/ConnectivityProbe.qml).
@@ -244,7 +265,7 @@ PlasmoidItem {
     readonly property real pressureStationHpa: (weatherData && weatherData.pressureStationHpa !== undefined && weatherData.pressureStationHpa !== null) ? weatherData.pressureStationHpa : NaN
     // "sea" | "station" - the page of the Pressure card (arrows / dots) or Settings -> Appearance -> Misc;
     // one persisted value, so it is remembered across restarts.
-    readonly property bool pressureStationMode: Plasmoid.configuration.pressureMode === "station"
+    readonly property bool pressureStationMode: Cfg.of(Plasmoid.id).pressureMode === "station"
     // Station pressure = sea-level pressure * ratio. From the provider's own pair of values when it sends
     // both, otherwise calculated from the location's altitude and the air temperature.
     readonly property bool pressureStationIsNative: {
@@ -286,7 +307,7 @@ PlasmoidItem {
     // resolveStandard(). Pirate Weather stores its location-selected native
     // scale separately because its regional codes extend beyond these three.
     function airQualityStandard() {
-        return AQI.resolveStandard(Plasmoid.configuration.countryCode, Plasmoid.configuration.aqiStandard || "auto");
+        return AQI.resolveStandard(Cfg.of(Plasmoid.id).countryCode, Cfg.of(Plasmoid.id).aqiStandard || "auto");
     }
     function airQualityDisplay() {
         if (!aqiData)
@@ -317,24 +338,24 @@ PlasmoidItem {
     // standard, so airQualityDisplays() is a superset of airQualityDisplay()
     // rather than a separate concept.
     function airQualityMultiMode() {
-        return (Plasmoid.configuration.aqiShowUs === true) || (Plasmoid.configuration.aqiShowEu === true) || (Plasmoid.configuration.aqiShowCa === true);
+        return (Cfg.of(Plasmoid.id).aqiShowUs === true) || (Cfg.of(Plasmoid.id).aqiShowEu === true) || (Cfg.of(Plasmoid.id).aqiShowCa === true);
     }
     function airQualityActiveStandards() {
         if (!airQualityMultiMode())
             return [airQualityStandard()];
         var list = [];
-        if (Plasmoid.configuration.aqiShowUs === true)
+        if (Cfg.of(Plasmoid.id).aqiShowUs === true)
             list.push("us");
-        if (Plasmoid.configuration.aqiShowEu === true)
+        if (Cfg.of(Plasmoid.id).aqiShowEu === true)
             list.push("eu");
-        if (Plasmoid.configuration.aqiShowCa === true)
+        if (Cfg.of(Plasmoid.id).aqiShowCa === true)
             list.push("ca");
         return list;
     }
     function pirateWeatherStandards() {
         if (airQualityMultiMode())
             return airQualityActiveStandards();
-        return [AQI.pirateWeatherAqiUnits(Plasmoid.configuration.countryCode, Plasmoid.configuration.aqiStandard || "auto")];
+        return [AQI.pirateWeatherAqiUnits(Cfg.of(Plasmoid.id).countryCode, Cfg.of(Plasmoid.id).aqiStandard || "auto")];
     }
     function airQualityDisplays() {
         if (!aqiData)
@@ -379,7 +400,7 @@ PlasmoidItem {
     // notification rain window at once or leaves it to its own schedule.
     property bool _manualRefreshPending: false
     function _effectiveHourlyProvider() {
-        var p = Plasmoid.configuration.weatherProvider || "adaptive";
+        var p = Cfg.of(Plasmoid.id).weatherProvider || "adaptive";
         return p === "adaptive" ? (weatherService._updateProvider || "openMeteo") : p;
     }
     property var pollenDataStaged: []
@@ -409,7 +430,7 @@ PlasmoidItem {
 
     // Parsed activeLocation - staged so the _locName/_locLat/_locLon/hasSelectedTown
     // cascade fires in the next event loop tick (Qt.callLater) rather than synchronously
-    // inside the Plasmoid.configuration write, preventing UI hangs on location switch.
+    // inside the Cfg.of(Plasmoid.id) write, preventing UI hangs on location switch.
     property var activeLocStaged: ({})
     // Individual typed fields - QML detects per-field changes precisely,
     // avoiding the full var-object dirty cascade.
@@ -442,17 +463,17 @@ PlasmoidItem {
         //                   → refreshDebounce.restart()
     }
 
-    // Prefer Plasmoid.configuration (reliably updated by both popup _applyPendingLocFields
-    // and KCM Apply via cfg_* sync) over the in-memory _activeLoc* snapshots which can
+    // Prefer Cfg.of(Plasmoid.id) (reliably updated by both popup _applyPendingLocFields
+    // and KCM Apply via st_* sync) over the in-memory _activeLoc* snapshots which can
     // lag when activeLocation JSON fails to propagate from the KCM context.
     function _locName() {
-        return Plasmoid.configuration.locationName || _activeLocName || "";
+        return Cfg.of(Plasmoid.id).locationName || _activeLocName || "";
     }
     function _locLat() {
-        return Plasmoid.configuration.latitude !== 0 ? Plasmoid.configuration.latitude : _activeLocLat;
+        return Cfg.of(Plasmoid.id).latitude !== 0 ? Cfg.of(Plasmoid.id).latitude : _activeLocLat;
     }
     function _locLon() {
-        return Plasmoid.configuration.longitude !== 0 ? Plasmoid.configuration.longitude : _activeLocLon;
+        return Cfg.of(Plasmoid.id).longitude !== 0 ? Cfg.of(Plasmoid.id).longitude : _activeLocLon;
     }
 
     // Imperative rather than reactive - only notifies subscribers when the
@@ -461,13 +482,13 @@ PlasmoidItem {
     // resize cascades costing ~70ms on every location switch.
     property bool hasSelectedTown: false
     function _updateHasSelectedTown() {
-        var name = Plasmoid.configuration.locationName || _activeLocName || "";
+        var name = Cfg.of(Plasmoid.id).locationName || _activeLocName || "";
         var next;
         if (name.trim().length > 0) {
             next = true;
-        } else if (Plasmoid.configuration.autoDetectLocation) {
-            var lat = Plasmoid.configuration.latitude !== 0 ? Plasmoid.configuration.latitude : _activeLocLat;
-            var lon = Plasmoid.configuration.longitude !== 0 ? Plasmoid.configuration.longitude : _activeLocLon;
+        } else if (Cfg.of(Plasmoid.id).autoDetectLocation) {
+            var lat = Cfg.of(Plasmoid.id).latitude !== 0 ? Cfg.of(Plasmoid.id).latitude : _activeLocLat;
+            var lon = Cfg.of(Plasmoid.id).longitude !== 0 ? Cfg.of(Plasmoid.id).longitude : _activeLocLon;
             next = (lat !== 0.0 || lon !== 0.0);
         } else {
             next = false;
@@ -513,9 +534,9 @@ PlasmoidItem {
                 return 0;
             if (!root.hasSelectedTown)
                 return 280;
-            var isSimple = (Plasmoid.configuration.widgetLayoutMode || "advanced") === "simple";
-            if ((Plasmoid.configuration.widgetMinWidthMode || "auto") === "manual")
-                return Math.max(200, Plasmoid.configuration.widgetMinWidth || (isSimple ? 765 : 800));
+            var isSimple = (Cfg.of(Plasmoid.id).widgetLayoutMode || "advanced") === "simple";
+            if ((Cfg.of(Plasmoid.id).widgetMinWidthMode || "auto") === "manual")
+                return Math.max(200, Cfg.of(Plasmoid.id).widgetMinWidth || (isSimple ? 765 : 800));
             return isSimple ? 765 : 800;
         }
         Layout.minimumHeight: {
@@ -523,9 +544,9 @@ PlasmoidItem {
                 return 0;
             if (!root.hasSelectedTown)
                 return 220;
-            var isSimple = (Plasmoid.configuration.widgetLayoutMode || "advanced") === "simple";
-            if ((Plasmoid.configuration.widgetMinHeightMode || "auto") === "manual")
-                return Math.max(200, Plasmoid.configuration.widgetMinHeight || (isSimple ? 550 : 750));
+            var isSimple = (Cfg.of(Plasmoid.id).widgetLayoutMode || "advanced") === "simple";
+            if ((Cfg.of(Plasmoid.id).widgetMinHeightMode || "auto") === "manual")
+                return Math.max(200, Cfg.of(Plasmoid.id).widgetMinHeight || (isSimple ? 550 : 750));
             return isSimple ? 550 : 750;
         }
     }
@@ -553,13 +574,13 @@ PlasmoidItem {
             text: root._isSimpleMode ? i18n("Switch to advanced view") : i18n("Switch to simple view")
             icon.name: root._isSimpleMode ? "view-list-details-symbolic" : "view-list-icons-symbolic"
             priority: PlasmaCore.Action.HighPriority
-            visible: Plasmoid.configuration.headerShowLayoutButton !== false
+            visible: Cfg.of(Plasmoid.id).headerShowLayoutButton !== false
             onTriggered: {
                 // Through the popup when it exists, so each mode keeps its popup size.
                 if (root.fullRepresentationItem && root.fullRepresentationItem.switchLayoutMode)
                     root.fullRepresentationItem.switchLayoutMode();
                 else
-                    Plasmoid.configuration.widgetLayoutMode = root._isSimpleMode ? "advanced" : "simple";
+                    Cfg.of(Plasmoid.id).widgetLayoutMode = root._isSimpleMode ? "advanced" : "simple";
             }
         }
     ]
@@ -599,8 +620,8 @@ PlasmoidItem {
             return;
         _pendingLoc = null;
         _batchingLocation = true;
-        Plasmoid.configuration.autoDetectLocation = false;
-        Plasmoid.configuration.activeLocation = JSON.stringify({
+        Cfg.of(Plasmoid.id).autoDetectLocation = false;
+        Cfg.of(Plasmoid.id).activeLocation = JSON.stringify({
             name: loc.name || "",
             lat: loc.lat || 0,
             lon: loc.lon || 0,
@@ -608,15 +629,15 @@ PlasmoidItem {
             timezone: loc.timezone || "",
             countryCode: loc.countryCode || ""
         });
-        Plasmoid.configuration.locationName = loc.name || "";
-        Plasmoid.configuration.latitude = loc.lat || 0;
-        Plasmoid.configuration.longitude = loc.lon || 0;
+        Cfg.of(Plasmoid.id).locationName = loc.name || "";
+        Cfg.of(Plasmoid.id).latitude = loc.lat || 0;
+        Cfg.of(Plasmoid.id).longitude = loc.lon || 0;
         if (loc.altitude !== undefined)
-            Plasmoid.configuration.altitude = loc.altitude;
+            Cfg.of(Plasmoid.id).altitude = loc.altitude;
         if (loc.timezone)
-            Plasmoid.configuration.timezone = loc.timezone;
+            Cfg.of(Plasmoid.id).timezone = loc.timezone;
         if (loc.countryCode)
-            Plasmoid.configuration.countryCode = loc.countryCode;
+            Cfg.of(Plasmoid.id).countryCode = loc.countryCode;
         _batchingLocation = false;
         _pendingFullRefresh = true;
         refreshDebounce.restart();
@@ -680,8 +701,8 @@ PlasmoidItem {
     // tooltip, header, Details, Forecast, History, Simple view, alerts) goes
     // through the helpers below, so one setting changes them all. The old
     // header-only keys are the fallback until the new setting has been chosen.
-    readonly property string dateFormatSetting: Plasmoid.configuration.displayDateFormat || Plasmoid.configuration.headerDateFormat || "locale-long"
-    readonly property string timeFormatSetting: Plasmoid.configuration.displayTimeFormat || Plasmoid.configuration.headerTimeFormat || "locale"
+    readonly property string dateFormatSetting: Cfg.of(Plasmoid.id).displayDateFormat || Cfg.of(Plasmoid.id).headerDateFormat || "locale-long"
+    readonly property string timeFormatSetting: Cfg.of(Plasmoid.id).displayTimeFormat || Cfg.of(Plasmoid.id).headerTimeFormat || "locale"
 
     /** True when the chosen time format shows a 24-hour clock. */
     readonly property bool timeIs24h: {
@@ -758,30 +779,30 @@ PlasmoidItem {
 
     // Returns the effective temperature unit, respecting "kde" locale mode.
     function _tempUnit() {
-        if (Plasmoid.configuration.unitsMode === "kde")
+        if (Cfg.of(Plasmoid.id).unitsMode === "kde")
             return Qt.locale().measurementSystem === 1 ? "F" : "C";
-        return Plasmoid.configuration.temperatureUnit || "C";
+        return Cfg.of(Plasmoid.id).temperatureUnit || "C";
     }
     function tempValue(celsius, context) {
         if (W.isNotSupported(celsius))
             return i18n("N/A");
         var unit = _tempUnit();
-        var primary = W.formatTemp(celsius, unit, Plasmoid.configuration.roundValues, Plasmoid.configuration.showTempUnit);
-        if (!Plasmoid.configuration.dualTempEnabled)
+        var primary = W.formatTemp(celsius, unit, Cfg.of(Plasmoid.id).roundValues, Cfg.of(Plasmoid.id).showTempUnit);
+        if (!Cfg.of(Plasmoid.id).dualTempEnabled)
             return primary;
-        var inCtx = (context === "panel" && Plasmoid.configuration.dualTempInPanel) || (context === "tooltip" && Plasmoid.configuration.dualTempInTooltip) || (context !== "panel" && context !== "tooltip" && Plasmoid.configuration.dualTempInWidget);
+        var inCtx = (context === "panel" && Cfg.of(Plasmoid.id).dualTempInPanel) || (context === "tooltip" && Cfg.of(Plasmoid.id).dualTempInTooltip) || (context !== "panel" && context !== "tooltip" && Cfg.of(Plasmoid.id).dualTempInWidget);
         if (!inCtx)
             return primary;
         var altUnit = (unit === "C") ? "F" : "C";
-        var sep = Plasmoid.configuration.dualTempSeparator !== undefined ? Plasmoid.configuration.dualTempSeparator : " / ";
-        var secondary = W.formatTemp(celsius, altUnit, Plasmoid.configuration.roundValues, Plasmoid.configuration.showTempUnit);
-        return Plasmoid.configuration.dualTempSwapOrder ? secondary + sep + primary : primary + sep + secondary;
+        var sep = Cfg.of(Plasmoid.id).dualTempSeparator !== undefined ? Cfg.of(Plasmoid.id).dualTempSeparator : " / ";
+        var secondary = W.formatTemp(celsius, altUnit, Cfg.of(Plasmoid.id).roundValues, Cfg.of(Plasmoid.id).showTempUnit);
+        return Cfg.of(Plasmoid.id).dualTempSwapOrder ? secondary + sep + primary : primary + sep + secondary;
     }
 
     function _windUnit() {
-        if (Plasmoid.configuration.unitsMode === "kde")
+        if (Cfg.of(Plasmoid.id).unitsMode === "kde")
             return Qt.locale().measurementSystem === 1 ? "mph" : "kmh";
-        return Plasmoid.configuration.windSpeedUnit || "kmh";
+        return Cfg.of(Plasmoid.id).windSpeedUnit || "kmh";
     }
     function windValue(kmh) {
         if (isNaN(kmh) || kmh === null || kmh === undefined)
@@ -791,9 +812,9 @@ PlasmoidItem {
     }
 
     function _pressureUnit() {
-        if (Plasmoid.configuration.unitsMode === "kde")
+        if (Cfg.of(Plasmoid.id).unitsMode === "kde")
             return Qt.locale().measurementSystem === 1 ? "inHg" : "hPa";
-        return Plasmoid.configuration.pressureUnit || "hPa";
+        return Cfg.of(Plasmoid.id).pressureUnit || "hPa";
     }
     /** Formats a pressure given in hPa AT SEA LEVEL (current, forecast or history value) for display: as is,
      *  or - with the switch in the Pressure card on "Station" - scaled to the pressure at the location's altitude. */
@@ -808,7 +829,7 @@ PlasmoidItem {
     }
 
     function _isImperial() {
-        if (Plasmoid.configuration.unitsMode === "kde")
+        if (Cfg.of(Plasmoid.id).unitsMode === "kde")
             return Qt.locale().measurementSystem === 1;
         return (_tempUnit() === "F");
     }
@@ -1015,14 +1036,14 @@ PlasmoidItem {
     // ══════════════════════════════════════════════════════════════════════
 
     function wf(pixelSize, bold) {
-        if (Plasmoid.configuration.useSystemFont)
+        if (Cfg.of(Plasmoid.id).useSystemFont)
             return Qt.font({
                 bold: bold || false
             });
         return Qt.font({
-            family: Plasmoid.configuration.fontFamily || "sans-serif",
-            pixelSize: Plasmoid.configuration.fontSize ? Plasmoid.configuration.fontSize + (pixelSize - 11) : pixelSize,
-            bold: (Plasmoid.configuration.fontBold || bold) || false
+            family: Cfg.of(Plasmoid.id).fontFamily || "sans-serif",
+            pixelSize: Cfg.of(Plasmoid.id).fontSize ? Cfg.of(Plasmoid.id).fontSize + (pixelSize - 11) : pixelSize,
+            bold: (Cfg.of(Plasmoid.id).fontBold || bold) || false
         });
     }
 
@@ -1033,17 +1054,17 @@ PlasmoidItem {
     // Platform.FontDialog returns pointSize; Qt.font() needs pixelSize.
     // Standard 96 dpi conversion: 1pt = 4/3 px.
     function wpf(pixelSize, bold) {
-        if (Plasmoid.configuration.panelUseSystemFont)
+        if (Cfg.of(Plasmoid.id).panelUseSystemFont)
             return Qt.font({
                 pixelSize: pixelSize,
                 bold: bold || false
             });
-        var savedPt = Plasmoid.configuration.panelFontSize || 0;
+        var savedPt = Cfg.of(Plasmoid.id).panelFontSize || 0;
         var usePx = (savedPt > 0) ? Math.round(savedPt * 4 / 3) : pixelSize;
         return Qt.font({
-            family: Plasmoid.configuration.panelFontFamily || Kirigami.Theme.defaultFont.family,
+            family: Cfg.of(Plasmoid.id).panelFontFamily || Kirigami.Theme.defaultFont.family,
             pixelSize: usePx,
-            bold: (Plasmoid.configuration.panelFontBold || bold) || false
+            bold: (Cfg.of(Plasmoid.id).panelFontBold || bold) || false
         });
     }
 
@@ -1063,11 +1084,11 @@ PlasmoidItem {
 
     // Auto-refresh weather data
     Timer {
-        interval: Math.max(5, Plasmoid.configuration.refreshIntervalMinutes) * 60000
-        running: Plasmoid.configuration.autoRefresh
+        interval: Math.max(5, Cfg.of(Plasmoid.id).refreshIntervalMinutes) * 60000
+        running: Cfg.of(Plasmoid.id).autoRefresh
         repeat: true
         onTriggered: {
-            Dbg.log("Refresh", "auto-refresh timer fired (every " + Math.max(5, Plasmoid.configuration.refreshIntervalMinutes) + " min)");
+            Dbg.log("Refresh", "auto-refresh timer fired (every " + Math.max(5, Cfg.of(Plasmoid.id).refreshIntervalMinutes) + " min)");
             refreshWeather();
         }
     }
@@ -1087,8 +1108,8 @@ PlasmoidItem {
     }
 
     // Config-change debounce - coalesces rapid-fire signals that occur when
-    // KDE KCM applies all cfg_ values at once on Apply/OK.  latitude, longitude,
-    // timezone and locationName are written to Plasmoid.configuration one by one;
+    // KDE KCM applies all st_ values at once on Apply/OK.  latitude, longitude,
+    // timezone and locationName are written to Cfg.of(Plasmoid.id) one by one;
     // each triggers onXxxChanged → without debouncing, refreshWeather() fires
     // with only the first value updated (e.g. lat written, lon still 0) which
     // sends a bad API request and shows garbage data.  The 350 ms window allows
@@ -1106,7 +1127,7 @@ PlasmoidItem {
     function _scheduleAqiSettingsRefresh() {
         weatherService.invalidateAqiRequests();
         _pendingAqiOnlyRefresh = true;
-        if (Plasmoid.configuration.weatherProvider !== "pirateWeather")
+        if (Cfg.of(Plasmoid.id).weatherProvider !== "pirateWeather")
             _pendingFullRefresh = true;
         refreshDebounce.restart();
     }
@@ -1116,7 +1137,7 @@ PlasmoidItem {
         repeat: false
         onTriggered: {
             var aqOnly = root._pendingAqiOnlyRefresh && !root._pendingFullRefresh
-                && Plasmoid.configuration.weatherProvider === "pirateWeather";
+                && Cfg.of(Plasmoid.id).weatherProvider === "pirateWeather";
             root._pendingAqiOnlyRefresh = false;
             root._pendingFullRefresh = false;
             if (aqOnly) {
@@ -1187,7 +1208,7 @@ PlasmoidItem {
             shellStartupCompleted: _shellStarted,
             hasSelectedTown: hasSelectedTown
         });
-        Dbg.dumpConfig("Startup", Plasmoid.configuration, _debugConfigKeys);
+        Dbg.dumpConfig("Startup", Cfg.of(Plasmoid.id), _debugConfigKeys);
         Dbg.log("Startup", "API keys are never printed - only whether one is set. URLs in the log have their key/appid/token parameters removed.");
     }
     // ── GUI-thread stall detector (debug mode only, first 60 s after the widget starts) ───────
@@ -1199,7 +1220,7 @@ PlasmoidItem {
         id: _stallWatch
         interval: 50
         repeat: true
-        running: Plasmoid.configuration.debugMode === true && root._stallWatchActive
+        running: Cfg.of(Plasmoid.id).debugMode === true && root._stallWatchActive
         onRunningChanged: {
             if (running)
                 root._stallLastTickMs = Dbg.now();
@@ -1224,9 +1245,9 @@ PlasmoidItem {
     function _syncDebugMode(source) {
         // Missing key = the entry was not added to contents/config/main.xml yet, so the
         // Settings switch can never take effect. Say so once instead of staying silent.
-        if (Plasmoid.configuration.debugMode === undefined)
+        if (Cfg.of(Plasmoid.id).debugMode === undefined)
             Dbg.warn("Debug", "config key 'debugMode' does not exist - add the <entry name=\"debugMode\" type=\"Bool\"> to contents/config/main.xml, then restart plasmashell. Debug output stays off until then.");
-        var on = Plasmoid.configuration.debugMode === true;
+        var on = Cfg.of(Plasmoid.id).debugMode === true;
         Dbg.setEnabled(on, source);
         if (on)
             _debugBanner();
@@ -1239,7 +1260,7 @@ PlasmoidItem {
         // No map profile yet in this Plasma session: the settings show the
         // chosen cache size until the map (made later, its tab opened or
         // prepared on a timer) writes the size it really has.
-        Plasmoid.configuration.weatherMapCacheActiveMB = 0;
+        Cfg.of(Plasmoid.id).weatherMapCacheActiveMB = 0;
         // Re-check in case the initial property binding ran before
         // containment was fully wired up.
         if (!inTray) {
@@ -1255,7 +1276,7 @@ PlasmoidItem {
         // the component is fully live - same pattern used by Wunderground and others.
         Plasmoid.backgroundHints = PlasmaCore.Types.DefaultBackground | PlasmaCore.Types.ConfigurableBackground;
         // Populate location fields immediately from saved config (no deferral needed at startup)
-        var s = Plasmoid.configuration.activeLocation || "{}";
+        var s = Cfg.of(Plasmoid.id).activeLocation || "{}";
         try {
             var o = JSON.parse(s);
             if (o && typeof o === "object") {
@@ -1295,7 +1316,7 @@ PlasmoidItem {
         notifier._loadAlertTypeSettings();
         notifier._refreshNotificationRainWindowIfNeeded(true);
         notifier._evaluateNotifications();
-        if (Plasmoid.configuration.autoDetectLocation) {
+        if (Cfg.of(Plasmoid.id).autoDetectLocation) {
             Dbg.log("Location", "automatic location detection is ON → starting tier 1 (GeoClue2)");
             autoLocation._startAutoDetect();
         }
@@ -1303,12 +1324,12 @@ PlasmoidItem {
     }
 
     Connections {
-        target: Plasmoid.configuration
+        target: Cfg.of(Plasmoid.id)
         function onDebugModeChanged() {
             root._syncDebugMode("changed in Settings");
         }
         function onActiveLocationChanged() {
-            var s = Plasmoid.configuration.activeLocation || "{}";
+            var s = Cfg.of(Plasmoid.id).activeLocation || "{}";
             try {
                 var o = JSON.parse(s);
                 if (o && typeof o === "object") {
@@ -1329,7 +1350,7 @@ PlasmoidItem {
         // date) re-fire immediately for the new location even though they
         // already fired today.
         function onLocationNameChanged() {
-            Dbg.log("Refresh", "setting changed: locationName → \"" + Plasmoid.configuration.locationName + "\"" + (root._batchingLocation ? " (batched, refresh follows once)" : " → refresh scheduled"));
+            Dbg.log("Refresh", "setting changed: locationName → \"" + Cfg.of(Plasmoid.id).locationName + "\"" + (root._batchingLocation ? " (batched, refresh follows once)" : " → refresh scheduled"));
             root._updateHasSelectedTown();
             root.weatherAlerts = [];
             if (!root._batchingLocation) {
@@ -1338,7 +1359,7 @@ PlasmoidItem {
             }
         }
         function onLatitudeChanged() {
-            Dbg.log("Refresh", "setting changed: latitude → " + Plasmoid.configuration.latitude + (root._batchingLocation ? " (batched)" : " → refresh scheduled"));
+            Dbg.log("Refresh", "setting changed: latitude → " + Cfg.of(Plasmoid.id).latitude + (root._batchingLocation ? " (batched)" : " → refresh scheduled"));
             root._pendingRainWindowRefresh = true;
             root.weatherAlerts = [];
             if (!root._batchingLocation) {
@@ -1347,7 +1368,7 @@ PlasmoidItem {
             }
         }
         function onLongitudeChanged() {
-            Dbg.log("Refresh", "setting changed: longitude → " + Plasmoid.configuration.longitude + (root._batchingLocation ? " (batched)" : " → refresh scheduled"));
+            Dbg.log("Refresh", "setting changed: longitude → " + Cfg.of(Plasmoid.id).longitude + (root._batchingLocation ? " (batched)" : " → refresh scheduled"));
             root._pendingRainWindowRefresh = true;
             root.weatherAlerts = [];
             if (!root._batchingLocation) {
@@ -1356,7 +1377,7 @@ PlasmoidItem {
             }
         }
         function onTimezoneChanged() {
-            Dbg.log("Refresh", "setting changed: timezone → " + Plasmoid.configuration.timezone);
+            Dbg.log("Refresh", "setting changed: timezone → " + Cfg.of(Plasmoid.id).timezone);
             root._pendingRainWindowRefresh = true;
             if (!root._batchingLocation) {
                 root._pendingFullRefresh = true;
@@ -1364,20 +1385,20 @@ PlasmoidItem {
             }
         }
         function onWeatherProviderChanged() {
-            Dbg.log("Refresh", "setting changed: weather provider → " + Plasmoid.configuration.weatherProvider + " → refresh scheduled");
+            Dbg.log("Refresh", "setting changed: weather provider → " + Cfg.of(Plasmoid.id).weatherProvider + " → refresh scheduled");
             root._pendingRainWindowRefresh = true;
             root._pendingFullRefresh = true;
             weatherService.invalidateAqiRequests();
             refreshDebounce.restart();
         }
         function onForecastDaysChanged() {
-            Dbg.log("Refresh", "setting changed: forecast days → " + Plasmoid.configuration.forecastDays + " → refresh scheduled");
+            Dbg.log("Refresh", "setting changed: forecast days → " + Cfg.of(Plasmoid.id).forecastDays + " → refresh scheduled");
             root._pendingRainWindowRefresh = true;
             root._pendingFullRefresh = true;
             refreshDebounce.restart();
         }
         function onAqiStandardChanged() {
-            Dbg.log("Refresh", "setting changed: air-quality standard → " + Plasmoid.configuration.aqiStandard + " → AQ refresh scheduled");
+            Dbg.log("Refresh", "setting changed: air-quality standard → " + Cfg.of(Plasmoid.id).aqiStandard + " → AQ refresh scheduled");
             root._scheduleAqiSettingsRefresh();
         }
         function onAqiShowUsChanged() {
@@ -1445,7 +1466,7 @@ PlasmoidItem {
         // rather than clearing it (which would make _evaluateNotifications()
         // treat it as never-fired and send right away).
         function onNotificationTodayEnabledChanged() {
-            if (Plasmoid.configuration.notificationTodayEnabled) {
+            if (Cfg.of(Plasmoid.id).notificationTodayEnabled) {
                 var dateKey = (root.dailyData && root.dailyData[0] && root.dailyData[0].dateStr) || Qt.formatDate(new Date(), "yyyy-MM-dd");
                 notifier._markNotificationSentKey("today:" + dateKey);
             }
@@ -1455,7 +1476,7 @@ PlasmoidItem {
             notifier._evaluateNotifications();
         }
         function onNotificationTomorrowEnabledChanged() {
-            if (Plasmoid.configuration.notificationTomorrowEnabled) {
+            if (Cfg.of(Plasmoid.id).notificationTomorrowEnabled) {
                 var d = root.dailyData && root.dailyData[1];
                 if (d && d.dateStr)
                     notifier._markNotificationSentKey("tomorrow:" + d.dateStr);
@@ -1467,13 +1488,13 @@ PlasmoidItem {
             notifier._evaluateNotifications();
         }
         function onNotificationRainEnabledChanged() {
-            if (Plasmoid.configuration.notificationRainEnabled)
+            if (Cfg.of(Plasmoid.id).notificationRainEnabled)
                 notifier._suppressRainNotificationOnce = true;
             notifier._refreshNotificationRainWindowIfNeeded(true);
             notifier._evaluateNotifications();
         }
         function onNotificationSnowEnabledChanged() {
-            if (Plasmoid.configuration.notificationSnowEnabled)
+            if (Cfg.of(Plasmoid.id).notificationSnowEnabled)
                 notifier._suppressSnowNotificationOnce = true;
             notifier._refreshNotificationRainWindowIfNeeded(true);
             notifier._evaluateNotifications();

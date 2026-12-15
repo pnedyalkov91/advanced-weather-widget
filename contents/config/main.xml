@@ -609,8 +609,35 @@
             <label>Verbose debug logging</label>
             <default>false</default>
         </entry>
- 
 
+    <!-- ══ Storage (2.0.0) ═══════════════════════════════════════════════════
+         From 2.0.0 the settings and the other data of the widget are kept in a
+         SQLite database (see contents/ui/store/). Only the three entries below
+         stay in the Plasma configuration, because the widget and its settings
+         dialog have to find the database through them.
+
+         Every other entry in this file is still DECLARED on purpose:
+           - the first start of 2.0.0 reads the values an older version left
+             here, copies them to the database and then resets them to their
+             defaults, which removes them from appletsrc (store/Cfg.qml);
+           - when the database cannot be opened (QtQuick.LocalStorage missing)
+             the widget keeps its settings here, as 1.9.2 did.
+         The declarations also give every setting its default, type and range:
+         scripts/gen_settings_store.py turns this file into store/schema.js and
+         store/SettingsStore.qml. Run it after changing an entry above. -->
+
+    <!-- Identifies this widget in the database (a widget can be added twice, and
+         Plasma can give the id of a removed widget to a new one). Empty = not
+         moved to the database yet. -->
+    <entry name="instanceUid" type="String"><default></default></entry>
+
+    <!-- "database" | "config". Written by the widget so that the settings dialog
+         uses the same storage. "" = decided at the next start. -->
+    <entry name="storageMode" type="String"><default></default></entry>
+
+    <!-- Counts the saves made in the settings dialog. The dialog runs in its own
+         QML engine; changing this tells the widget to read the database again. -->
+    <entry name="settingsRevision" type="Int"><default>0</default></entry>
 
   </group>
 </kcfg>

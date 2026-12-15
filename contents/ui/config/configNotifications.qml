@@ -21,33 +21,43 @@ import QtQuick.Layouts
 import QtQuick.Dialogs
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.plasmoid
 import "shared"
+import "../store"
 
 KCM.SimpleKCM {
     id: root
 
-    property bool cfg_alertNotificationsEnabled: false
-    property bool cfg_alertNotificationsYellowEnabled: false
-    property bool cfg_alertNotificationsOrangeEnabled: true
-    property bool cfg_alertNotificationsRedEnabled: true
-    property bool cfg_alertNotificationsPurpleEnabled: true
-    property bool cfg_alertNotificationsCriticalEnabled: true
-    property bool cfg_alertNotificationsUpcomingEnabled: true
-    property bool cfg_alertNotificationsRepeatEnabled: true
-    property bool cfg_alertNotificationsIncludeTests: false
-    property string cfg_alertNotificationsTypeSettings: "{}"
+    // Settings store (2.0.0). The settings are in the widget's database, not in
+    // Plasmoid.configuration, so this page keeps them in st_<key> properties (the
+    // dialog only handles cfg_<key>) and lets the bridge load them, report that
+    // there is something to Apply, and save them. See store/SettingsBridge.qml.
+    signal configurationChanged()
+    SettingsBridge { id: bridge; page: root }
+    function saveConfig() { bridge.save() }
+
+    property bool st_alertNotificationsEnabled: false
+    property bool st_alertNotificationsYellowEnabled: false
+    property bool st_alertNotificationsOrangeEnabled: true
+    property bool st_alertNotificationsRedEnabled: true
+    property bool st_alertNotificationsPurpleEnabled: true
+    property bool st_alertNotificationsCriticalEnabled: true
+    property bool st_alertNotificationsUpcomingEnabled: true
+    property bool st_alertNotificationsRepeatEnabled: true
+    property bool st_alertNotificationsIncludeTests: false
+    property string st_alertNotificationsTypeSettings: "{}"
 
     // Per-severity sound toggle, independent from the visual severity
     // switches above (but only meaningful when the matching severity is
     // also enabled - see the "Sounds:" row's per-switch enabled binding).
-    property bool cfg_alertNotificationsSoundYellowEnabled: false
-    property bool cfg_alertNotificationsSoundOrangeEnabled: false
-    property bool cfg_alertNotificationsSoundRedEnabled: true
-    property bool cfg_alertNotificationsSoundPurpleEnabled: true
+    property bool st_alertNotificationsSoundYellowEnabled: false
+    property bool st_alertNotificationsSoundOrangeEnabled: false
+    property bool st_alertNotificationsSoundRedEnabled: true
+    property bool st_alertNotificationsSoundPurpleEnabled: true
     // file:// URL of the user-chosen alert sound; empty means "use the
     // bundled default siren" (defaultAlertSoundUrl below, same file
     // NotificationManager.qml's _defaultAlertSoundUrl() falls back to).
-    property string cfg_alertNotificationsSoundFile: ""
+    property string st_alertNotificationsSoundFile: ""
 
     // contents/ui/config/configNotifications.qml → contents/sounds/ is two
     // levels up. Keep in sync with NotificationManager.qml's _defaultAlertSoundUrl(),
@@ -139,28 +149,28 @@ KCM.SimpleKCM {
             minutes: minutes
         };
         alertTypeSettings = copy;
-        cfg_alertNotificationsTypeSettings = JSON.stringify(copy);
+        st_alertNotificationsTypeSettings = JSON.stringify(copy);
     }
 
-    property bool cfg_notificationTodayEnabled: false
-    property string cfg_notificationTodayTime: "08:00"
+    property bool st_notificationTodayEnabled: false
+    property string st_notificationTodayTime: "08:00"
 
-    property bool cfg_notificationTomorrowEnabled: false
-    property string cfg_notificationTomorrowTime: "20:00"
+    property bool st_notificationTomorrowEnabled: false
+    property string st_notificationTomorrowTime: "20:00"
 
-    property bool cfg_notificationRainEnabled: false
+    property bool st_notificationRainEnabled: false
 
-    property bool cfg_notificationSnowEnabled: false
+    property bool st_notificationSnowEnabled: false
 
-    property bool cfg_notificationUvEnabled: false
-    property string cfg_notificationUvTime: "08:00"
+    property bool st_notificationUvEnabled: false
+    property string st_notificationUvTime: "08:00"
 
-    property bool cfg_notificationSpaceWeatherEnabled: false
-    property string cfg_notificationSpaceWeatherTime: "08:00"
+    property bool st_notificationSpaceWeatherEnabled: false
+    property string st_notificationSpaceWeatherTime: "08:00"
 
     Component.onCompleted: {
         try {
-            var o = JSON.parse(cfg_alertNotificationsTypeSettings || "{}");
+            var o = JSON.parse(st_alertNotificationsTypeSettings || "{}");
             alertTypeSettings = (o && typeof o === "object") ? o : ({});
         } catch (e) {
             alertTypeSettings = ({});
@@ -309,8 +319,8 @@ KCM.SimpleKCM {
 
             WrappingSwitch {
                 text: i18n("Enable alert notifications")
-                checked: root.cfg_alertNotificationsEnabled
-                onToggled: root.cfg_alertNotificationsEnabled = checked
+                checked: root.st_alertNotificationsEnabled
+                onToggled: root.st_alertNotificationsEnabled = checked
             }
 
             // Flow (not RowLayout) so the switches wrap onto a second line when
@@ -318,7 +328,7 @@ KCM.SimpleKCM {
             Flow {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
-                enabled: root.cfg_alertNotificationsEnabled
+                enabled: root.st_alertNotificationsEnabled
                 opacity: enabled ? 1.0 : 0.5
                 spacing: 10
                 Label {
@@ -329,23 +339,23 @@ KCM.SimpleKCM {
                 Switch {
                     id: severityYellowSwitch
                     text: i18n("Yellow")
-                    checked: root.cfg_alertNotificationsYellowEnabled
-                    onToggled: root.cfg_alertNotificationsYellowEnabled = checked
+                    checked: root.st_alertNotificationsYellowEnabled
+                    onToggled: root.st_alertNotificationsYellowEnabled = checked
                 }
                 Switch {
                     text: i18n("Orange")
-                    checked: root.cfg_alertNotificationsOrangeEnabled
-                    onToggled: root.cfg_alertNotificationsOrangeEnabled = checked
+                    checked: root.st_alertNotificationsOrangeEnabled
+                    onToggled: root.st_alertNotificationsOrangeEnabled = checked
                 }
                 Switch {
                     text: i18n("Red")
-                    checked: root.cfg_alertNotificationsRedEnabled
-                    onToggled: root.cfg_alertNotificationsRedEnabled = checked
+                    checked: root.st_alertNotificationsRedEnabled
+                    onToggled: root.st_alertNotificationsRedEnabled = checked
                 }
                 Switch {
                     text: i18n("Purple")
-                    checked: root.cfg_alertNotificationsPurpleEnabled
-                    onToggled: root.cfg_alertNotificationsPurpleEnabled = checked
+                    checked: root.st_alertNotificationsPurpleEnabled
+                    onToggled: root.st_alertNotificationsPurpleEnabled = checked
                 }
 
                 // Info button - explains what each severity color means.
@@ -367,7 +377,7 @@ KCM.SimpleKCM {
             Flow {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
-                enabled: root.cfg_alertNotificationsEnabled
+                enabled: root.st_alertNotificationsEnabled
                 opacity: enabled ? 1.0 : 0.5
                 spacing: 10
                 Label {
@@ -378,31 +388,31 @@ KCM.SimpleKCM {
                 Switch {
                     id: soundYellowSwitch
                     text: i18n("Yellow")
-                    enabled: root.cfg_alertNotificationsYellowEnabled
+                    enabled: root.st_alertNotificationsYellowEnabled
                     opacity: enabled ? 1.0 : 0.5
-                    checked: root.cfg_alertNotificationsSoundYellowEnabled
-                    onToggled: root.cfg_alertNotificationsSoundYellowEnabled = checked
+                    checked: root.st_alertNotificationsSoundYellowEnabled
+                    onToggled: root.st_alertNotificationsSoundYellowEnabled = checked
                 }
                 Switch {
                     text: i18n("Orange")
-                    enabled: root.cfg_alertNotificationsOrangeEnabled
+                    enabled: root.st_alertNotificationsOrangeEnabled
                     opacity: enabled ? 1.0 : 0.5
-                    checked: root.cfg_alertNotificationsSoundOrangeEnabled
-                    onToggled: root.cfg_alertNotificationsSoundOrangeEnabled = checked
+                    checked: root.st_alertNotificationsSoundOrangeEnabled
+                    onToggled: root.st_alertNotificationsSoundOrangeEnabled = checked
                 }
                 Switch {
                     text: i18n("Red")
-                    enabled: root.cfg_alertNotificationsRedEnabled
+                    enabled: root.st_alertNotificationsRedEnabled
                     opacity: enabled ? 1.0 : 0.5
-                    checked: root.cfg_alertNotificationsSoundRedEnabled
-                    onToggled: root.cfg_alertNotificationsSoundRedEnabled = checked
+                    checked: root.st_alertNotificationsSoundRedEnabled
+                    onToggled: root.st_alertNotificationsSoundRedEnabled = checked
                 }
                 Switch {
                     text: i18n("Purple")
-                    enabled: root.cfg_alertNotificationsPurpleEnabled
+                    enabled: root.st_alertNotificationsPurpleEnabled
                     opacity: enabled ? 1.0 : 0.5
-                    checked: root.cfg_alertNotificationsSoundPurpleEnabled
-                    onToggled: root.cfg_alertNotificationsSoundPurpleEnabled = checked
+                    checked: root.st_alertNotificationsSoundPurpleEnabled
+                    onToggled: root.st_alertNotificationsSoundPurpleEnabled = checked
                 }
 
                 // Info button - explains the sound switches and how they relate
@@ -425,7 +435,7 @@ KCM.SimpleKCM {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
-                enabled: root.cfg_alertNotificationsEnabled
+                enabled: root.st_alertNotificationsEnabled
                 opacity: enabled ? 1.0 : 0.5
                 spacing: 6
 
@@ -443,7 +453,7 @@ KCM.SimpleKCM {
                         Layout.minimumWidth: 0
                         readOnly: true
                         placeholderText: i18n("Default (built-in siren)")
-                        text: root.soundFileDisplayPath(root.cfg_alertNotificationsSoundFile)
+                        text: root.soundFileDisplayPath(root.st_alertNotificationsSoundFile)
                     }
                 }
 
@@ -463,15 +473,15 @@ KCM.SimpleKCM {
                         text: i18n("Test")
                         icon.name: "media-playback-start"
                         onClicked: {
-                            testSoundLoader.play(root.cfg_alertNotificationsSoundFile.length > 0 ? root.cfg_alertNotificationsSoundFile : root.defaultAlertSoundUrl);
+                            testSoundLoader.play(root.st_alertNotificationsSoundFile.length > 0 ? root.st_alertNotificationsSoundFile : root.defaultAlertSoundUrl);
                         }
                     }
 
                     Button {
                         text: i18n("Reset")
                         icon.name: "edit-undo"
-                        enabled: root.cfg_alertNotificationsSoundFile.length > 0
-                        onClicked: root.cfg_alertNotificationsSoundFile = ""
+                        enabled: root.st_alertNotificationsSoundFile.length > 0
+                        onClicked: root.st_alertNotificationsSoundFile = ""
                     }
                 }
             }
@@ -488,7 +498,7 @@ KCM.SimpleKCM {
                 id: soundFileDialog
                 title: i18n("Choose Alert Sound")
                 nameFilters: [i18n("Audio files (*.wav *.ogg *.oga *.mp3 *.flac)"), i18n("All files (*)")]
-                onAccepted: root.cfg_alertNotificationsSoundFile = selectedFile.toString()
+                onAccepted: root.st_alertNotificationsSoundFile = selectedFile.toString()
             }
 
             // Mirrors NotificationManager.qml's alertSoundLoader: MediaPlayer rather than
@@ -513,73 +523,73 @@ KCM.SimpleKCM {
             }
 
             WrappingSwitch {
-                enabled: root.cfg_alertNotificationsEnabled
+                enabled: root.st_alertNotificationsEnabled
                 opacity: enabled ? 1.0 : 0.5
                 text: i18n("Treat alert notifications as critical")
-                checked: root.cfg_alertNotificationsCriticalEnabled
-                onToggled: root.cfg_alertNotificationsCriticalEnabled = checked
+                checked: root.st_alertNotificationsCriticalEnabled
+                onToggled: root.st_alertNotificationsCriticalEnabled = checked
             }
 
             Kirigami.InlineMessage {
                 Layout.fillWidth: true
                 type: Kirigami.MessageType.Information
                 showCloseButton: true
-                visible: root.cfg_alertNotificationsEnabled && root.cfg_alertNotificationsCriticalEnabled
+                visible: root.st_alertNotificationsEnabled && root.st_alertNotificationsCriticalEnabled
                 text: i18n("Critical notifications are still shown even when Do Not Disturb is enabled, or while you're playing a game or watching a fullscreen video (if those options are enabled in System Settings → Notifications).")
             }
 
             WrappingSwitch {
-                enabled: root.cfg_alertNotificationsEnabled
+                enabled: root.st_alertNotificationsEnabled
                 opacity: enabled ? 1.0 : 0.5
                 text: i18n("Notify about upcoming alerts before they start")
-                checked: root.cfg_alertNotificationsUpcomingEnabled
-                onToggled: root.cfg_alertNotificationsUpcomingEnabled = checked
+                checked: root.st_alertNotificationsUpcomingEnabled
+                onToggled: root.st_alertNotificationsUpcomingEnabled = checked
             }
 
             Kirigami.InlineMessage {
                 Layout.fillWidth: true
                 type: Kirigami.MessageType.Information
                 showCloseButton: true
-                visible: root.cfg_alertNotificationsEnabled && root.cfg_alertNotificationsUpcomingEnabled
+                visible: root.st_alertNotificationsEnabled && root.st_alertNotificationsUpcomingEnabled
                 text: i18n("Sends a single, low-priority heads-up as soon as a future alert is published (e.g. \"Heat warning starts tomorrow at 11:00\"). The normal alert notification above still fires separately once it actually becomes active.")
             }
 
             WrappingSwitch {
-                enabled: root.cfg_alertNotificationsEnabled
+                enabled: root.st_alertNotificationsEnabled
                 opacity: enabled ? 1.0 : 0.5
                 text: i18n("Repeat reminder until dismissed")
-                checked: root.cfg_alertNotificationsRepeatEnabled
-                onToggled: root.cfg_alertNotificationsRepeatEnabled = checked
+                checked: root.st_alertNotificationsRepeatEnabled
+                onToggled: root.st_alertNotificationsRepeatEnabled = checked
             }
 
             Kirigami.InlineMessage {
                 Layout.fillWidth: true
                 type: Kirigami.MessageType.Information
                 showCloseButton: true
-                visible: root.cfg_alertNotificationsEnabled && !root.cfg_alertNotificationsRepeatEnabled
+                visible: root.st_alertNotificationsEnabled && !root.st_alertNotificationsRepeatEnabled
                 text: i18n("Each alert is shown only once, without Dismiss and Postpone buttons.")
             }
 
             WrappingSwitch {
-                enabled: root.cfg_alertNotificationsEnabled
+                enabled: root.st_alertNotificationsEnabled
                 opacity: enabled ? 1.0 : 0.5
                 text: i18n("Also notify about routine test alerts")
-                checked: root.cfg_alertNotificationsIncludeTests
-                onToggled: root.cfg_alertNotificationsIncludeTests = checked
+                checked: root.st_alertNotificationsIncludeTests
+                onToggled: root.st_alertNotificationsIncludeTests = checked
             }
 
             Kirigami.InlineMessage {
                 Layout.fillWidth: true
                 type: Kirigami.MessageType.Information
                 showCloseButton: true
-                visible: root.cfg_alertNotificationsEnabled
-                text: root.cfg_alertNotificationsIncludeTests ? i18n("Routine tests (for example \"Required Weekly Test\") will show a notification, but never play an alert sound.") : i18n("Routine tests (for example \"Required Weekly Test\") are ignored: no notification and no sound.")
+                visible: root.st_alertNotificationsEnabled
+                text: root.st_alertNotificationsIncludeTests ? i18n("Routine tests (for example \"Required Weekly Test\") will show a notification, but never play an alert sound.") : i18n("Routine tests (for example \"Required Weekly Test\") are ignored: no notification and no sound.")
             }
 
             // ── Per-type overrides ─────────────────────────────────────────
             Label {
                 Layout.topMargin: 4
-                enabled: root.cfg_alertNotificationsEnabled
+                enabled: root.st_alertNotificationsEnabled
                 opacity: enabled ? 1.0 : 0.5
                 text: i18n("Per alert type:")
                 font.bold: true
@@ -589,7 +599,7 @@ KCM.SimpleKCM {
                 Layout.fillWidth: true
                 type: Kirigami.MessageType.Information
                 showCloseButton: true
-                visible: root.cfg_alertNotificationsEnabled
+                visible: root.st_alertNotificationsEnabled
                 text: i18n("Disable a type to silence it, or give it its own repeat interval. The interval is used only when 'Repeat reminder until dismissed' is on.")
             }
 
@@ -598,7 +608,7 @@ KCM.SimpleKCM {
                 delegate: RowLayout {
                     required property var modelData
                     Layout.fillWidth: true
-                    enabled: root.cfg_alertNotificationsEnabled
+                    enabled: root.st_alertNotificationsEnabled
                     opacity: enabled ? 1.0 : 0.5
                     spacing: 8
 
@@ -608,7 +618,7 @@ KCM.SimpleKCM {
                         onToggled: root.setAlertType(modelData.type, checked, root.alertTypeMinutes(modelData.type))
                     }
                     SpinBox {
-                        enabled: root.cfg_alertNotificationsRepeatEnabled && root.alertTypeEnabled(modelData.type)
+                        enabled: root.st_alertNotificationsRepeatEnabled && root.alertTypeEnabled(modelData.type)
                         opacity: enabled ? 1.0 : 0.5
                         from: 1
                         to: 720
@@ -634,15 +644,15 @@ KCM.SimpleKCM {
 
             WrappingSwitch {
                 text: i18n("Notify with today's forecast")
-                checked: root.cfg_notificationTodayEnabled
-                onToggled: root.cfg_notificationTodayEnabled = checked
+                checked: root.st_notificationTodayEnabled
+                onToggled: root.st_notificationTodayEnabled = checked
             }
 
             SingleTimeEditor {
-                active: root.cfg_notificationTodayEnabled
-                time: root.cfg_notificationTodayTime
+                active: root.st_notificationTodayEnabled
+                time: root.st_notificationTodayTime
                 onTimeEdited: function (value) {
-                    root.cfg_notificationTodayTime = value;
+                    root.st_notificationTodayTime = value;
                 }
             }
         }
@@ -658,15 +668,15 @@ KCM.SimpleKCM {
 
             WrappingSwitch {
                 text: i18n("Notify with tomorrow's forecast")
-                checked: root.cfg_notificationTomorrowEnabled
-                onToggled: root.cfg_notificationTomorrowEnabled = checked
+                checked: root.st_notificationTomorrowEnabled
+                onToggled: root.st_notificationTomorrowEnabled = checked
             }
 
             SingleTimeEditor {
-                active: root.cfg_notificationTomorrowEnabled
-                time: root.cfg_notificationTomorrowTime
+                active: root.st_notificationTomorrowEnabled
+                time: root.st_notificationTomorrowTime
                 onTimeEdited: function (value) {
-                    root.cfg_notificationTomorrowTime = value;
+                    root.st_notificationTomorrowTime = value;
                 }
             }
         }
@@ -682,8 +692,8 @@ KCM.SimpleKCM {
 
             WrappingSwitch {
                 text: i18n("Notify about upcoming rain/storms")
-                checked: root.cfg_notificationRainEnabled
-                onToggled: root.cfg_notificationRainEnabled = checked
+                checked: root.st_notificationRainEnabled
+                onToggled: root.st_notificationRainEnabled = checked
             }
         }
 
@@ -698,8 +708,8 @@ KCM.SimpleKCM {
 
             WrappingSwitch {
                 text: i18n("Notify about upcoming snow")
-                checked: root.cfg_notificationSnowEnabled
-                onToggled: root.cfg_notificationSnowEnabled = checked
+                checked: root.st_notificationSnowEnabled
+                onToggled: root.st_notificationSnowEnabled = checked
             }
         }
 
@@ -714,15 +724,15 @@ KCM.SimpleKCM {
 
             WrappingSwitch {
                 text: i18n("Notify with today's UV forecast")
-                checked: root.cfg_notificationUvEnabled
-                onToggled: root.cfg_notificationUvEnabled = checked
+                checked: root.st_notificationUvEnabled
+                onToggled: root.st_notificationUvEnabled = checked
             }
 
             SingleTimeEditor {
-                active: root.cfg_notificationUvEnabled
-                time: root.cfg_notificationUvTime
+                active: root.st_notificationUvEnabled
+                time: root.st_notificationUvTime
                 onTimeEdited: function (value) {
-                    root.cfg_notificationUvTime = value;
+                    root.st_notificationUvTime = value;
                 }
             }
         }
@@ -738,15 +748,15 @@ KCM.SimpleKCM {
 
             WrappingSwitch {
                 text: i18n("Notify with today's geomagnetic activity forecast")
-                checked: root.cfg_notificationSpaceWeatherEnabled
-                onToggled: root.cfg_notificationSpaceWeatherEnabled = checked
+                checked: root.st_notificationSpaceWeatherEnabled
+                onToggled: root.st_notificationSpaceWeatherEnabled = checked
             }
 
             SingleTimeEditor {
-                active: root.cfg_notificationSpaceWeatherEnabled
-                time: root.cfg_notificationSpaceWeatherTime
+                active: root.st_notificationSpaceWeatherEnabled
+                time: root.st_notificationSpaceWeatherTime
                 onTimeEdited: function (value) {
-                    root.cfg_notificationSpaceWeatherTime = value;
+                    root.st_notificationSpaceWeatherTime = value;
                 }
             }
         }

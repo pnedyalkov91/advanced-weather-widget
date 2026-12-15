@@ -33,6 +33,7 @@ import "../js/astronomy/moonphase.js" as Moon
 import "../js/astronomy/suncalc.js" as SC
 import "../js/astronomy/sunpath.js" as SunPath
 import "../js/core/iconResolver.js" as IconResolver
+import "../store"
 
 Item {
     id: self
@@ -225,14 +226,14 @@ Item {
     }
 
     function getSimpleModeIconSource() {
-        var theme = Plasmoid.configuration.panelIconTheme || "wi-font";
+        var theme = Cfg.of(Plasmoid.id).panelIconTheme || "wi-font";
         var code = weatherRoot.weatherCode;
         var night = isNightTime();
-        var style = Plasmoid.configuration.panelSimpleIconStyle || "symbolic";
+        var style = Cfg.of(Plasmoid.id).panelSimpleIconStyle || "symbolic";
         // Custom style: use per-condition custom icons from panelCustomIcons
         if (style === "custom") {
             var customMap = {};
-            var raw = Plasmoid.configuration.panelCustomIcons || "";
+            var raw = Cfg.of(Plasmoid.id).panelCustomIcons || "";
             if (raw.length > 0) {
                 raw.split(";").forEach(function (pair) {
                     var kv = pair.split("=");
@@ -256,18 +257,18 @@ Item {
         }
         if (style === "colorful" || theme === "kde" || theme === "custom")
             return W.weatherCodeToIcon(code, night);
-        var iconSz = Plasmoid.configuration.panelIconSize || 22;
-        var resolvedTheme = (theme === "symbolic" && Plasmoid.configuration.panelSymbolicVariant === "light") ? "symbolic-light" : theme;
+        var iconSz = Cfg.of(Plasmoid.id).panelIconSize || 22;
+        var resolvedTheme = (theme === "symbolic" && Cfg.of(Plasmoid.id).panelSymbolicVariant === "light") ? "symbolic-light" : theme;
         return IconResolver.svgUrl(IconResolver._conditionSvgStem(code, night), iconSz, _iconsBaseDir, resolvedTheme);
     }
 
     function getMultilineModeIconSource() {
         var code = weatherRoot.weatherCode;
         var night = isNightTime();
-        var style = Plasmoid.configuration.panelMultilineIconStyle || "colorful";
+        var style = Cfg.of(Plasmoid.id).panelMultilineIconStyle || "colorful";
         if (style === "custom") {
             var customMap = {};
-            var raw = Plasmoid.configuration.panelCustomIcons || "";
+            var raw = Cfg.of(Plasmoid.id).panelCustomIcons || "";
             if (raw.length > 0) {
                 raw.split(";").forEach(function (pair) {
                     var kv = pair.split("=");
@@ -412,8 +413,8 @@ Item {
 
     /** Compute moonrise / moonset using suncalc.js and update root properties */
     function _computeMoonTimes() {
-        var lat = Plasmoid.configuration.latitude;
-        var lon = Plasmoid.configuration.longitude;
+        var lat = Cfg.of(Plasmoid.id).latitude;
+        var lon = Cfg.of(Plasmoid.id).longitude;
         if (isNaN(lat) || isNaN(lon) || (lat === 0 && lon === 0)) {
             weatherRoot.moonriseTimeText = "--";
             weatherRoot.moonsetTimeText = "--";

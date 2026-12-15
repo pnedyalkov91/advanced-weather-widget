@@ -1,0 +1,162 @@
+/*
+ * Copyright 2026  Petar Nedyalkov
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License as
+ * published by the Free Software Foundation; either version 2 of
+ * the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+.pragma library
+
+/*
+ * The SQL of the widget's database. Every function takes the transaction `tx`
+ * that QtQuick.LocalStorage hands out (SettingsDb.qml) and nothing else, so this
+ * file holds no state and can be tested without Qt.
+ *
+ * Tables:
+ *   meta       schema version
+ *   instances  one row per widget that was ever started: uid, Plasma's applet id,
+ *              when it was created and last seen, the widget version, a label
+ *   settings   (uid, key) -> text. `kind` is setting, state or cache (schema.js)
+ *
+ * Values are text; schema.js knows each key's type and converts. A key that has
+ * its default value has no row (like Plasma's own configuration).
+ */
+
+var SCHEMA_VERSION = 1;
+
+function createSchema(tx) {
+    tx.executeSql("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
+    tx.executeSql("CREATE TABLE IF NOT EXISTS instances (" +
+                  "uid TEXT PRIMARY KEY, applet_id INTEGER NOT NULL DEFAULT 0, " +
+                  "created INTEGER NOT NULL, last_seen INTEGER NOT NULL, " +
+                  "version TEXT NOT NULL DEFAULT '', label TEXT NOT NULL DEFAULT '')");
+    tx.executeSql("CREATE TABLE IF NOT EXISTS settings (" +
+                  "uid TEXT NOT NULL, key TEXT NOT NULL, kind TEXT NOT NULL, " +
+                  "value TEXT NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY (uid, key))");
+    tx.executeSql("CREATE INDEX IF NOT EXISTS settings_by_kind ON settings (uid, kind)");
+    var rs = tx.executeSql("SELECT value FROM meta WHERE key = 'schema'");
+    if (rs.rows.length === 0)
+        tx.executeSql("INSERT INTO meta (key, value) VALUES ('schema', ?)", [String(SCHEMA_VERSION)]);
+}
+
+// The schema number the database was made with (0 when there is none yet)
+function schemaVersion(tx) {
+    var rs = tx.executeSql("SELECT value FROM meta WHERE key = 'schema'");
+    return rs.rows.length === 0 ? 0 : parseInt(rs.rows.item(0).value, 10) || 0;
+}
+
+function _instance(row) {
+    return {
+        uid: row.uid,
+        appletId: row.applet_id,
+        created: row.created,
+        lastSeen: row.last_seen,
+        version: row.version,
+        label: row.label
+    };
+}
+
+function getInstance(tx, uid) {
+    var rs = tx.executeSql("SELECT * FROM instances WHERE uid = ?", [uid]);
+    return rs.rows.length === 0 ? null : _instance(rs.rows.item(0));
+}
+
+// Add the widget, or update when it was seen again
+function saveInstance(tx, uid, appletId, version, label, now) {
+    var rs = tx.executeSql("SELECT created FROM instances WHERE uid = ?", [uid]);
+    if (rs.rows.length === 0) {
+        tx.executeSql("INSERT INTO instances (uid, applet_id, created, last_seen, version, label) VALUES (?, ?, ?, ?, ?, ?)",
+                      [uid, appletId, now, now, version, label || ""]);
+    } else {
+        tx.executeSql("UPDATE instances SET applet_id = ?, last_seen = ?, version = ?, label = ? WHERE uid = ?",
+                      [appletId, now, version, label || "", uid]);
+    }
+}
+
+function listInstances(tx) {
+    var out = [];
+    var rs = tx.executeSql("SELECT i.*, (SELECT COUNT(*) FROM settings s WHERE s.uid = i.uid) AS rows_count " +
+                           "FROM instances i ORDER BY i.last_seen DESC");
+    for (var i = 0; i < rs.rows.length; ++i) {
+        var inst = _instance(rs.rows.item(i));
+        inst.rows = rs.rows.item(i).rows_count;
+        out.push(inst);
+    }
+    return out;
+}
+
+function _kindClause(kinds) {
+    if (!kinds || kinds.length === 0)
+        return { sql: "", args: [] };
+    var marks = [];
+    for (var i = 0; i < kinds.length; ++i)
+        marks.push("?");
+    return { sql: " AND kind IN (" + marks.join(", ") + ")", args: kinds.slice() };
+}
+
+// {key: text} of one widget, limited to the kinds given (all when none)
+function loadSettings(tx, uid, kinds) {
+    var k = _kindClause(kinds);
+    var rs = tx.executeSql("SELECT key, value FROM settings WHERE uid = ?" + k.sql, [uid].concat(k.args));
+    var out = {};
+    for (var i = 0; i < rs.rows.length; ++i)
+        out[rs.rows.item(i).key] = rs.rows.item(i).value;
+    return out;
+}
+
+// rows: [{key, kind, text}]; text null removes the row (the value is the default again)
+function saveSettings(tx, uid, rows, now) {
+    for (var i = 0; i < rows.length; ++i) {
+        var r = rows[i];
+        if (r.text === null || r.text === undefined)
+            tx.executeSql("DELETE FROM settings WHERE uid = ? AND key = ?", [uid, r.key]);
+        else
+            tx.executeSql("INSERT OR REPLACE INTO settings (uid, key, kind, value, updated) VALUES (?, ?, ?, ?, ?)",
+                          [uid, r.key, r.kind, r.text, now]);
+    }
+}
+
+// Remove every row of the kinds given (all when none); returns how many there were
+function deleteSettings(tx, uid, kinds) {
+    var k = _kindClause(kinds);
+    var rs = tx.executeSql("DELETE FROM settings WHERE uid = ?" + k.sql, [uid].concat(k.args));
+    return rs.rowsAffected;
+}
+
+function countSettings(tx, uid, kinds) {
+    var k = _kindClause(kinds);
+    var rs = tx.executeSql("SELECT COUNT(*) AS n FROM settings WHERE uid = ?" + k.sql, [uid].concat(k.args));
+    return rs.rows.item(0).n;
+}
+
+// A copy of one widget's rows under another uid (a cloned widget starts as the original)
+function copyInstance(tx, fromUid, toUid, now) {
+    tx.executeSql("INSERT OR REPLACE INTO settings (uid, key, kind, value, updated) " +
+                  "SELECT ?, key, kind, value, ? FROM settings WHERE uid = ?", [toUid, now, fromUid]);
+}
+
+// The widget and all its rows
+function deleteInstance(tx, uid) {
+    tx.executeSql("DELETE FROM settings WHERE uid = ?", [uid]);
+    tx.executeSql("DELETE FROM instances WHERE uid = ?", [uid]);
+}
+
+// Widgets not started for `days` days, except `exceptUid`; returns their uids
+function staleInstances(tx, days, exceptUid, now) {
+    var limit = now - days * 86400;
+    var rs = tx.executeSql("SELECT uid FROM instances WHERE last_seen < ? AND uid <> ?", [limit, exceptUid || ""]);
+    var out = [];
+    for (var i = 0; i < rs.rows.length; ++i)
+        out.push(rs.rows.item(i).uid);
+    return out;
+}

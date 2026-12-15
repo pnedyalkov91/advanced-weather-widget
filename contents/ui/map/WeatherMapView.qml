@@ -17,7 +17,7 @@
  *
  * The page draws the pictures (window.anim*, glue-controls.js); this file
  * reads window.animState() ten times a second for the bar, and keeps the
- * user's choices in Plasmoid.configuration (weatherMap* and librewxr* keys).
+ * user's choices in Cfg.of(Plasmoid.id) (weatherMap* and librewxr* keys).
  * Radar and satellite are layers of the animation, shown while the time is
  * in their range; a double click on one of their icons shows that source
  * alone, on its own range (the "solo" views below).
@@ -36,20 +36,21 @@ import org.kde.plasma.plasmoid
 import "../js/core/configUtils.js" as ConfigUtils
 import "../js/core/debug.js" as Dbg
 import "controls"
+import "../store"
 
 Item {
     id: radarRoot
 
     property var weatherRoot
 
-    readonly property double lat: weatherRoot ? (Plasmoid.configuration.latitude || 0) : 0
-    readonly property double lon: weatherRoot ? (Plasmoid.configuration.longitude || 0) : 0
-    readonly property int initialZoom: Math.min(13, Plasmoid.configuration.radarZoom || 7)
-    readonly property int colorScheme: Plasmoid.configuration.librewxrColorScheme !== undefined ? Plasmoid.configuration.librewxrColorScheme : 10
-    readonly property bool arrowsOn: Plasmoid.configuration.librewxrArrows === true
+    readonly property double lat: weatherRoot ? (Cfg.of(Plasmoid.id).latitude || 0) : 0
+    readonly property double lon: weatherRoot ? (Cfg.of(Plasmoid.id).longitude || 0) : 0
+    readonly property int initialZoom: Math.min(13, Cfg.of(Plasmoid.id).radarZoom || 7)
+    readonly property int colorScheme: Cfg.of(Plasmoid.id).librewxrColorScheme !== undefined ? Cfg.of(Plasmoid.id).librewxrColorScheme : 10
+    readonly property bool arrowsOn: Cfg.of(Plasmoid.id).librewxrArrows === true
     // Frame-rate budget of the wind from the settings: [base fps, ceiling fps].
     readonly property var windRate: {
-        var q = Plasmoid.configuration.librewxrWindQuality || "balanced";
+        var q = Cfg.of(Plasmoid.id).librewxrWindQuality || "balanced";
         if (q === "economy")
             return [8, 10];
         if (q === "smooth")
@@ -59,31 +60,31 @@ Item {
     // Particle width, in CSS px (the page clamps it to 0.5-2), set from the
     // wind layer's options: the map follows the slider, the setting is saved
     // when it is let go.
-    property real windLineWidth: Plasmoid.configuration.librewxrWindLineWidth > 0 ? Plasmoid.configuration.librewxrWindLineWidth : 1
+    property real windLineWidth: Cfg.of(Plasmoid.id).librewxrWindLineWidth > 0 ? Cfg.of(Plasmoid.id).librewxrWindLineWidth : 1
     function setWindLineWidth(v, save) {
         windLineWidth = v;
         if (save)
-            Plasmoid.configuration.librewxrWindLineWidth = v;
+            Cfg.of(Plasmoid.id).librewxrWindLineWidth = v;
     }
     // Particle density factor (0.5-2), from the wind layer's options. A new
     // density starts the particles over, so it is only set once the slider
     // is let go.
-    readonly property real windDensity: Plasmoid.configuration.librewxrWindDensity > 0 ? Plasmoid.configuration.librewxrWindDensity : 1
-    function setWindDensity(v) { Plasmoid.configuration.librewxrWindDensity = v; }
+    readonly property real windDensity: Cfg.of(Plasmoid.id).librewxrWindDensity > 0 ? Cfg.of(Plasmoid.id).librewxrWindDensity : 1
+    function setWindDensity(v) { Cfg.of(Plasmoid.id).librewxrWindDensity = v; }
     // Flat map or globe, switched from the globe button on the map.
-    readonly property string projection: Plasmoid.configuration.librewxrProjection === "globe" ? "globe" : "flat"
+    readonly property string projection: Cfg.of(Plasmoid.id).librewxrProjection === "globe" ? "globe" : "flat"
     // Day and night on the map, switched from the button under the globe one.
-    readonly property bool dayNight: Plasmoid.configuration.librewxrDayNight !== false
+    readonly property bool dayNight: Cfg.of(Plasmoid.id).librewxrDayNight !== false
     // Webcams on the map, switched from the button under the day and night one.
-    readonly property bool webcamsOn: Plasmoid.configuration.librewxrWebcams === true
-    readonly property string webcamSourcesOff: Plasmoid.configuration.librewxrWebcamSourcesOff || ""
+    readonly property bool webcamsOn: Cfg.of(Plasmoid.id).librewxrWebcams === true
+    readonly property string webcamSourcesOff: Cfg.of(Plasmoid.id).librewxrWebcamSourcesOff || ""
     // The user's own webcams (right click on the map, or the settings).
-    readonly property string userWebcams: Plasmoid.configuration.librewxrUserWebcams || "[]"
+    readonly property string userWebcams: Cfg.of(Plasmoid.id).librewxrUserWebcams || "[]"
     // The addresses of the user's webcam lists that are on, as JSON.
     readonly property string webcamLists: {
         var lists = [];
         try {
-            lists = JSON.parse(Plasmoid.configuration.librewxrWebcamLists || "[]");
+            lists = JSON.parse(Cfg.of(Plasmoid.id).librewxrWebcamLists || "[]");
         } catch (e) {
             lists = [];
         }
@@ -107,31 +108,31 @@ Item {
     property var camHist: null
     function camAct(what, value) { call("camHist", what, value === undefined ? null : value); }
     // Glow of the globe's atmosphere, in percent of full strength (Radar settings).
-    readonly property int glow: Plasmoid.configuration.librewxrGlow
+    readonly property int glow: Cfg.of(Plasmoid.id).librewxrGlow
     // Darkness of the deep night, in percent of black (Radar settings).
-    readonly property int nightDepth: Plasmoid.configuration.librewxrNightDepth
+    readonly property int nightDepth: Cfg.of(Plasmoid.id).librewxrNightDepth
     // "Prepare the radar in advance" (Radar settings): kept loaded, the
     // hidden page prepares the latest image.
-    readonly property string prepareMode: Plasmoid.configuration.radarKeepLoaded === true ? "all" : "none"
+    readonly property string prepareMode: Cfg.of(Plasmoid.id).radarKeepLoaded === true ? "all" : "none"
     // "Download the forecast layers in the background" (Radar settings): while
     // the map is kept loaded out of sight, the page reads each new run of
     // its layers as it comes out (window.animSetPrepare).
-    readonly property bool prepareLayers: started && !shown && Plasmoid.configuration.radarKeepLoaded === true
-        && Plasmoid.configuration.weatherMapPrepareLayers === true
+    readonly property bool prepareLayers: started && !shown && Cfg.of(Plasmoid.id).radarKeepLoaded === true
+        && Cfg.of(Plasmoid.id).weatherMapPrepareLayers === true
     onPrepareLayersChanged: call("animSetPrepare", prepareLayers)
     // With it, the layers switched off are read ahead too, as soon as the
     // map starts, so switching one on shows it at once (window.animSetPreload).
-    readonly property var preloadIds: Plasmoid.configuration.weatherMapPrepareLayers === true
+    readonly property var preloadIds: Cfg.of(Plasmoid.id).weatherMapPrepareLayers === true
         ? animLayerIds.filter(function (id) { return layerEnabled(id); }) : []
     onPreloadIdsChanged: if (started) call("animSetPreload", preloadIds)
     // The wind palette in use, in the page's form: 8 "max:rrggbb" (max in
     // m/s, "inf" for the last level). Empty for the default palette, and for
     // an entry that does not read: the page then uses the default one.
     readonly property string windPalette: {
-        var name = Plasmoid.configuration.librewxrWindPalette || "";
+        var name = Cfg.of(Plasmoid.id).librewxrWindPalette || "";
         if (!name)
             return "";
-        var list = radarRoot.jsonOf(Plasmoid.configuration.librewxrWindPalettes, []);
+        var list = radarRoot.jsonOf(Cfg.of(Plasmoid.id).librewxrWindPalettes, []);
         for (var i = 0; i < list.length; i++) {
             var levels = list[i].levels;
             if (list[i].name !== name || !levels || levels.length !== 8)
@@ -144,35 +145,35 @@ Item {
     }
     // The temperature palette in use, in the page's form: "t:rrggbb" points,
     // t in °C; the vivid palette for an entry that does not read.
-    readonly property string tempPalette: ConfigUtils.formatTempPalette(ConfigUtils.tempPaletteStops(Plasmoid.configuration.librewxrTempPalette || "", Plasmoid.configuration.librewxrTempPalettes || "[]"))
+    readonly property string tempPalette: ConfigUtils.formatTempPalette(ConfigUtils.tempPaletteStops(Cfg.of(Plasmoid.id).librewxrTempPalette || "", Cfg.of(Plasmoid.id).librewxrTempPalettes || "[]"))
     // Coasts and borders drawn over the color layers (the settings of the column).
-    readonly property bool mapLinesOn: Plasmoid.configuration.librewxrMapLines !== false
+    readonly property bool mapLinesOn: Cfg.of(Plasmoid.id).librewxrMapLines !== false
     // The names of the big cities over the color layers.
-    readonly property bool mapCitiesOn: Plasmoid.configuration.librewxrMapCities !== false
+    readonly property bool mapCitiesOn: Cfg.of(Plasmoid.id).librewxrMapCities !== false
     // The stars, the Sun and the Moon around the globe (one setting of the column).
-    readonly property bool globeSkyOn: Plasmoid.configuration.librewxrGlobeSky !== false
+    readonly property bool globeSkyOn: Cfg.of(Plasmoid.id).librewxrGlobeSky !== false
     // The box of the layers still loading (LoadBox), at the bottom left.
-    readonly property bool loadBoxOn: Plasmoid.configuration.weatherMapLoadBox !== false
-    readonly property int tempOpacity: Plasmoid.configuration.librewxrTempOpacity >= 0 ? Plasmoid.configuration.librewxrTempOpacity : 45
-    readonly property real tempStep: Plasmoid.configuration.librewxrTempStep
+    readonly property bool loadBoxOn: Cfg.of(Plasmoid.id).weatherMapLoadBox !== false
+    readonly property int tempOpacity: Cfg.of(Plasmoid.id).librewxrTempOpacity >= 0 ? Cfg.of(Plasmoid.id).librewxrTempOpacity : 45
+    readonly property real tempStep: Cfg.of(Plasmoid.id).librewxrTempStep
     // The widget's temperature unit, which the bands and the legend follow.
-    readonly property string tempUnit: ConfigUtils.effectiveTempUnit(Plasmoid.configuration.unitsMode, Plasmoid.configuration.temperatureUnit, Qt.locale().measurementSystem)
+    readonly property string tempUnit: ConfigUtils.effectiveTempUnit(Cfg.of(Plasmoid.id).unitsMode, Cfg.of(Plasmoid.id).temperatureUnit, Qt.locale().measurementSystem)
     // The widget's wind unit and its label, for the readout under the pointer (Ctrl).
-    readonly property string windUnit: Plasmoid.configuration.windSpeedUnit || "kmh"
+    readonly property string windUnit: Cfg.of(Plasmoid.id).windSpeedUnit || "kmh"
     readonly property string windUnitLabel: ({
             "kmh": i18n("km/h"),
             "ms": i18n("m/s"),
             "kn": i18n("kn"),
             "mph": i18n("mph")
         })[windUnit] || i18n("km/h")
-    readonly property string activeCells: Plasmoid.configuration.librewxrCells || ""
-    readonly property bool alertsOn: Plasmoid.configuration.librewxrAlerts === true
-    readonly property bool smoothOn: Plasmoid.configuration.librewxrSmooth !== false
-    readonly property bool snowOn: Plasmoid.configuration.librewxrSnow !== false
-    readonly property string tileFormat: Plasmoid.configuration.librewxrFormat || "webp"
-    readonly property string tileSizeChoice: Plasmoid.configuration.librewxrTileSize || "auto"
+    readonly property string activeCells: Cfg.of(Plasmoid.id).librewxrCells || ""
+    readonly property bool alertsOn: Cfg.of(Plasmoid.id).librewxrAlerts === true
+    readonly property bool smoothOn: Cfg.of(Plasmoid.id).librewxrSmooth !== false
+    readonly property bool snowOn: Cfg.of(Plasmoid.id).librewxrSnow !== false
+    readonly property string tileFormat: Cfg.of(Plasmoid.id).librewxrFormat || "webp"
+    readonly property string tileSizeChoice: Cfg.of(Plasmoid.id).librewxrTileSize || "auto"
     readonly property string serverUrl: {
-        var u = (Plasmoid.configuration.librewxrUrl || "https://api.librewxr.net").trim();
+        var u = (Cfg.of(Plasmoid.id).librewxrUrl || "https://api.librewxr.net").trim();
         while (u.length > 1 && u.charAt(u.length - 1) === "/")
             u = u.substring(0, u.length - 1);
         return u || "https://api.librewxr.net";
@@ -184,7 +185,7 @@ Item {
         return (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) < 0.5;
     }
     readonly property string mapTheme: {
-        var t = Plasmoid.configuration.librewxrTheme || "auto";
+        var t = Cfg.of(Plasmoid.id).librewxrTheme || "auto";
         if (t === "light" || t === "dark")
             return t;
         return isDark ? "dark" : "light";
@@ -195,7 +196,7 @@ Item {
     // with relief in light, OSM Eclipse in dark); any other id pins one
     // background regardless of the theme. The page re-resolves "auto" itself on theme
     // switches, so themeHint only seeds the initial load.
-    readonly property string mapBackground: backgroundChoices.normalize(Plasmoid.configuration.mapBackground)
+    readonly property string mapBackground: backgroundChoices.normalize(Cfg.of(Plasmoid.id).mapBackground)
     /** Set while the in-map picker is what changed the background. */
     property bool _backgroundFromMap: false
 
@@ -236,16 +237,16 @@ Item {
             Dbg.log("Weather Map", "ignoring theme read during startup settle");
             return;
         }
-        if ((Plasmoid.configuration.librewxrTheme || "auto") !== "auto") {
+        if ((Cfg.of(Plasmoid.id).librewxrTheme || "auto") !== "auto") {
             Dbg.log("Weather Map", "Plasma theme changed; clearing manual dark-map override");
-            Plasmoid.configuration.librewxrTheme = "auto";
+            Cfg.of(Plasmoid.id).librewxrTheme = "auto";
         }
     }
 
     function setDarkMap(on) {
         // A manual choice overrides following the Plasma theme until the
         // Plasma theme itself changes (see onIsDarkChanged).
-        Plasmoid.configuration.librewxrTheme = on ? "dark" : "light";
+        Cfg.of(Plasmoid.id).librewxrTheme = on ? "dark" : "light";
         call("setTheme", on ? "dark" : "light");
     }
 
@@ -351,7 +352,7 @@ Item {
     Loader {
         id: mapProfileLoader
         Component.onCompleted: {
-            var mb = [250, 500, 1024, 2048].indexOf(Plasmoid.configuration.weatherMapCacheMB) >= 0 ? Plasmoid.configuration.weatherMapCacheMB : 1024;
+            var mb = [250, 500, 1024, 2048].indexOf(Cfg.of(Plasmoid.id).weatherMapCacheMB) >= 0 ? Cfg.of(Plasmoid.id).weatherMapCacheMB : 1024;
             setSource("MapWebProfile.qml", {
                 httpCacheMaximumSize: mb * 1024 * 1024
             });
@@ -374,7 +375,7 @@ Item {
         _mapProfileSet = true;
         Dbg.log("Weather Map", "map profile:", p.storageName, "cache max MB:", p.httpCacheMaximumSize / 1048576);
         // The size in force until Plasma restarts, for the settings.
-        Plasmoid.configuration.weatherMapCacheActiveMB = Math.round(p.httpCacheMaximumSize / 1048576);
+        Cfg.of(Plasmoid.id).weatherMapCacheActiveMB = Math.round(p.httpCacheMaximumSize / 1048576);
         // A request left from the settings is handled before the first page.
         _clearCacheIfAsked();
     }
@@ -383,14 +384,14 @@ Item {
     // Only the view that holds the profile can do it: the settings cannot
     // open a second profile on the same storage. Done once per request,
     // weatherMapCacheClearDone keeps the last one handled across restarts.
-    readonly property string _cacheClearAsked: Plasmoid.configuration.weatherMapCacheClearAt || ""
+    readonly property string _cacheClearAsked: Cfg.of(Plasmoid.id).weatherMapCacheClearAt || ""
     on_CacheClearAskedChanged: _clearCacheIfAsked()
     property bool _cacheClearing: false
     property bool _loadAfterClear: false
     property string _cacheClearRequest: ""
     function _clearCacheIfAsked() {
         var asked = radarRoot._cacheClearAsked;
-        if (!asked || asked === (Plasmoid.configuration.weatherMapCacheClearDone || "") || radarRoot._cacheClearing || !radarRoot._mapProfileSet)
+        if (!asked || asked === (Cfg.of(Plasmoid.id).weatherMapCacheClearDone || "") || radarRoot._cacheClearing || !radarRoot._mapProfileSet)
             return;
         radarRoot._cacheClearing = true;
         radarRoot._cacheClearRequest = asked;
@@ -418,7 +419,7 @@ Item {
         if (!radarRoot._cacheClearing)
             return;
         radarRoot._cacheClearing = false;
-        Plasmoid.configuration.weatherMapCacheClearDone = radarRoot._cacheClearRequest;
+        Cfg.of(Plasmoid.id).weatherMapCacheClearDone = radarRoot._cacheClearRequest;
         Dbg.log("Weather Map", "map cache emptied");
         // A page already open keeps tiles in memory that are gone from the
         // disk: load it again. A first load held back runs now.
@@ -576,16 +577,16 @@ Item {
 
     // The tab's buttons, sliders and choices drawn by the Plasma theme, or
     // with the clean look (weatherMapControlStyle "custom", "Clean style").
-    readonly property bool ownControls: Plasmoid.configuration.weatherMapControlStyle === "custom"
+    readonly property bool ownControls: Cfg.of(Plasmoid.id).weatherMapControlStyle === "custom"
 
     // Pictures per second at most, resolution while playing.
-    readonly property int maxFps: [4, 8, 15].indexOf(Plasmoid.configuration.weatherMapFps) >= 0 ? Plasmoid.configuration.weatherMapFps : 8
-    readonly property int resolution: [1, 2, 4].indexOf(Plasmoid.configuration.weatherMapResolution) >= 0 ? Plasmoid.configuration.weatherMapResolution : 1
+    readonly property int maxFps: [4, 8, 15].indexOf(Cfg.of(Plasmoid.id).weatherMapFps) >= 0 ? Cfg.of(Plasmoid.id).weatherMapFps : 8
+    readonly property int resolution: [1, 2, 4].indexOf(Cfg.of(Plasmoid.id).weatherMapResolution) >= 0 ? Cfg.of(Plasmoid.id).weatherMapResolution : 1
     // The layer column and the time bar over the map: how opaque their tint
     // (%), how blurred the map under them (px). Shown while a slider moves,
     // saved once it is let go.
-    property int panelOpacity: Plasmoid.configuration.weatherMapPanelOpacity
-    property int panelBlur: Plasmoid.configuration.weatherMapPanelBlur
+    property int panelOpacity: Cfg.of(Plasmoid.id).weatherMapPanelOpacity
+    property int panelBlur: Cfg.of(Plasmoid.id).weatherMapPanelBlur
     // Whether the base map is a dark one (its entry's `dark`, "auto" resolved
     // by the theme).
     readonly property bool mapIsDark: {
@@ -611,52 +612,52 @@ Item {
     function setPanelOpacity(v, save) {
         panelOpacity = v;
         if (save)
-            Plasmoid.configuration.weatherMapPanelOpacity = v;
+            Cfg.of(Plasmoid.id).weatherMapPanelOpacity = v;
     }
     function setPanelBlur(v, save) {
         panelBlur = v;
         if (save)
-            Plasmoid.configuration.weatherMapPanelBlur = v;
+            Cfg.of(Plasmoid.id).weatherMapPanelBlur = v;
     }
     onPanelBlurChanged: if (started) call("animSetPanelBlur", panelBlur)
     function setMaxFps(v) {
-        Plasmoid.configuration.weatherMapFps = v;
+        Cfg.of(Plasmoid.id).weatherMapFps = v;
         call("animSetMaxFps", v);
     }
     function setResolution(v) {
-        Plasmoid.configuration.weatherMapResolution = v;
+        Cfg.of(Plasmoid.id).weatherMapResolution = v;
         call("animSetResolution", v);
     }
     function setMapLines(on) {
-        Plasmoid.configuration.librewxrMapLines = on;
+        Cfg.of(Plasmoid.id).librewxrMapLines = on;
         call("setMapLines", on);
     }
     function setMapCities(on) {
-        Plasmoid.configuration.librewxrMapCities = on;
+        Cfg.of(Plasmoid.id).librewxrMapCities = on;
         call("setMapCities", on);
     }
     // Their width, a factor on the one drawn by default (0.5 to 3).
-    property real mapLinesWidth: Plasmoid.configuration.librewxrMapLinesWidth > 0 ? Plasmoid.configuration.librewxrMapLinesWidth : 1
+    property real mapLinesWidth: Cfg.of(Plasmoid.id).librewxrMapLinesWidth > 0 ? Cfg.of(Plasmoid.id).librewxrMapLinesWidth : 1
     function setMapLinesWidth(v, save) {
         mapLinesWidth = v;
         call("setMapLinesWidth", v);
         if (save)
-            Plasmoid.configuration.librewxrMapLinesWidth = v;
+            Cfg.of(Plasmoid.id).librewxrMapLinesWidth = v;
     }
-    function setLoadBox(on) { Plasmoid.configuration.weatherMapLoadBox = on; }
+    function setLoadBox(on) { Cfg.of(Plasmoid.id).weatherMapLoadBox = on; }
     function setGlobeSky(on) {
-        Plasmoid.configuration.librewxrGlobeSky = on;
+        Cfg.of(Plasmoid.id).librewxrGlobeSky = on;
         call("setGlobeSky", on);
     }
     // The lights of the towns at night, percent (0 for none): shown while
     // the slider moves, saved once it is let go.
     // How bright the Sun's light through the air at the globe's edge, percent.
-    property int rimGlow: Plasmoid.configuration.librewxrRimGlow
+    property int rimGlow: Cfg.of(Plasmoid.id).librewxrRimGlow
     function setRimGlow(v, save) {
         rimGlow = v;
         call("setRimGlow", v);
         if (save)
-            Plasmoid.configuration.librewxrRimGlow = v;
+            Cfg.of(Plasmoid.id).librewxrRimGlow = v;
     }
     // The Moon around the globe: its distance in Earth radii and its size
     // as a multiple of the real Moon's (the same bounds as glue-earth.js),
@@ -668,43 +669,43 @@ Item {
     readonly property real moonMaxSize: 10
     // The size drawn: close in, the Moon is kept off the globe (moonDiameter).
     readonly property real moonShownSize: Math.min(moonSize, 1.8 * (moonDistance - 1) / 0.5454)
-    property bool moonCustom: Plasmoid.configuration.librewxrMoonCustom
+    property bool moonCustom: Cfg.of(Plasmoid.id).librewxrMoonCustom
     function setMoonCustom(on) {
         moonCustom = on;
         call("setMoonOrbit", on ? moonDistance : moonDrawnDistance);
         call("setMoonSize", on ? moonSize : moonDrawnSize);
-        Plasmoid.configuration.librewxrMoonCustom = on;
+        Cfg.of(Plasmoid.id).librewxrMoonCustom = on;
     }
-    property real moonDistance: Plasmoid.configuration.librewxrMoonDistance
+    property real moonDistance: Cfg.of(Plasmoid.id).librewxrMoonDistance
     function setMoonDistance(v, save) {
         moonDistance = v;
         if (moonCustom)
             call("setMoonOrbit", v);
         if (save)
-            Plasmoid.configuration.librewxrMoonDistance = v;
+            Cfg.of(Plasmoid.id).librewxrMoonDistance = v;
     }
-    property real moonSize: Plasmoid.configuration.librewxrMoonSize
+    property real moonSize: Cfg.of(Plasmoid.id).librewxrMoonSize
     function setMoonSize(v, save) {
         moonSize = v;
         if (moonCustom)
             call("setMoonSize", v);
         if (save)
-            Plasmoid.configuration.librewxrMoonSize = v;
+            Cfg.of(Plasmoid.id).librewxrMoonSize = v;
     }
-    property int nightLights: Plasmoid.configuration.librewxrNightLights
+    property int nightLights: Cfg.of(Plasmoid.id).librewxrNightLights
     function setNightLights(v, save) {
         nightLights = v;
         call("setNightLights", v);
         if (save)
-            Plasmoid.configuration.librewxrNightLights = v;
+            Cfg.of(Plasmoid.id).librewxrNightLights = v;
     }
     // How many points the lights get: those of a cell of full light, 1 to 6.
-    property real nightLightsDensity: Plasmoid.configuration.librewxrNightLightsDensity
+    property real nightLightsDensity: Cfg.of(Plasmoid.id).librewxrNightLightsDensity
     function setNightLightsDensity(v, save) {
         nightLightsDensity = v;
         call("setNightLightsDensity", v);
         if (save)
-            Plasmoid.configuration.librewxrNightLightsDensity = v;
+            Cfg.of(Plasmoid.id).librewxrNightLightsDensity = v;
     }
 
     // The palettes of the wind and the temperature, those of the Radar
@@ -715,45 +716,45 @@ Item {
         var list = jsonOf(json, []);
         return Array.isArray(list) ? list.map(function (p) { return p.name; }).filter(function (n) { return !!n; }) : [];
     }
-    readonly property var windPaletteChoices: [["", i18n("Default")]].concat(_paletteNames(Plasmoid.configuration.librewxrWindPalettes).map(function (n) { return [n, n]; }))
-    readonly property string windPaletteId: Plasmoid.configuration.librewxrWindPalette || ""
-    function setWindPaletteId(id) { Plasmoid.configuration.librewxrWindPalette = id; }
+    readonly property var windPaletteChoices: [["", i18n("Default")]].concat(_paletteNames(Cfg.of(Plasmoid.id).librewxrWindPalettes).map(function (n) { return [n, n]; }))
+    readonly property string windPaletteId: Cfg.of(Plasmoid.id).librewxrWindPalette || ""
+    function setWindPaletteId(id) { Cfg.of(Plasmoid.id).librewxrWindPalette = id; }
     readonly property var tempPaletteChoices: [["", i18n("Vivid")], ["builtin:muted", i18n("Muted")], ["builtin:bluered", i18n("Blue-red")]]
-        .concat(_paletteNames(Plasmoid.configuration.librewxrTempPalettes).map(function (n) { return [n, n]; }))
-    readonly property string tempPaletteId: Plasmoid.configuration.librewxrTempPalette || ""
-    function setTempPaletteId(id) { Plasmoid.configuration.librewxrTempPalette = id; }
+        .concat(_paletteNames(Cfg.of(Plasmoid.id).librewxrTempPalettes).map(function (n) { return [n, n]; }))
+    readonly property string tempPaletteId: Cfg.of(Plasmoid.id).librewxrTempPalette || ""
+    function setTempPaletteId(id) { Cfg.of(Plasmoid.id).librewxrTempPalette = id; }
 
     // The temperature's bands, shared with the Radar settings.
     readonly property var tempStepChoices: [[0, i18n("Smooth")], [2, "2 °"], [2.5, Number(2.5).toLocaleString(Qt.locale(), "f", 1) + " °"], [5, "5 °"], [10, "10 °"]]
     function setTempStep(v) {
-        Plasmoid.configuration.librewxrTempStep = v;   // the page follows (onTempStepChanged)
+        Cfg.of(Plasmoid.id).librewxrTempStep = v;   // the page follows (onTempStepChanged)
     }
 
     // The layers drawn with the global model alone (their "Regional models" option off).
-    readonly property var regionalOff: jsonOf(Plasmoid.configuration.weatherMapRegionalOff, [])
+    readonly property var regionalOff: jsonOf(Cfg.of(Plasmoid.id).weatherMapRegionalOff, [])
     function regionalOn(id) { return regionalOff.indexOf(id) < 0; }
     function setRegional(id, on) {
         var off = regionalOff.filter(function (x) { return x !== id; });
         if (!on)
             off.push(id);
-        Plasmoid.configuration.weatherMapRegionalOff = JSON.stringify(off);
+        Cfg.of(Plasmoid.id).weatherMapRegionalOff = JSON.stringify(off);
         call("animSetRegional", off);
     }
 
     // The wind's height.
     readonly property var windLevelChoices: [["10m", i18n("10 m")], ["700hPa", i18n("700 hPa")]]
-    readonly property string windLevel: Plasmoid.configuration.librewxrWindLevel === "700hPa" ? "700hPa" : "10m"
+    readonly property string windLevel: Cfg.of(Plasmoid.id).librewxrWindLevel === "700hPa" ? "700hPa" : "10m"
     function setWindLevel(v) {
-        Plasmoid.configuration.librewxrWindLevel = v;
+        Cfg.of(Plasmoid.id).librewxrWindLevel = v;
         call("animSetWindLevel", v);
     }
 
     // The layers switched on, kept in weatherMapLayers.
     readonly property var layerIds: ["radar", "satellite"].concat(animLayerIds)
     readonly property var animLayerIds: ["wind", "temperature", "precipitation", "clouds", "pressure", "isobars", "humidity", "dewpoint", "airquality"]
-    readonly property var layersSaved: jsonOf(Plasmoid.configuration.weatherMapLayers, {})
+    readonly property var layersSaved: jsonOf(Cfg.of(Plasmoid.id).weatherMapLayers, {})
     // The layers taken out of the column (the radar always stays).
-    readonly property var disabledLayers: jsonOf(Plasmoid.configuration.weatherMapDisabledLayers, [])
+    readonly property var disabledLayers: jsonOf(Cfg.of(Plasmoid.id).weatherMapDisabledLayers, [])
     function layerEnabled(id) {
         return id === "radar" || disabledLayers.indexOf(id) < 0;
     }
@@ -763,13 +764,13 @@ Item {
         var d = disabledLayers.filter(function (x) { return x !== id; });
         if (!on)
             d.push(id);
-        Plasmoid.configuration.weatherMapDisabledLayers = JSON.stringify(d);
+        Cfg.of(Plasmoid.id).weatherMapDisabledLayers = JSON.stringify(d);
     }
     // The stack of the layers, top first, chosen in the settings: the map
     // draws them so (the wind, a canvas over the map, over all wherever it
     // is) and the column lists them so.
-    readonly property var layerOrder: ConfigUtils.weatherStackOrder(Plasmoid.configuration.weatherMapLayerOrder)
-    function setLayerOrder(json) { Plasmoid.configuration.weatherMapLayerOrder = json; }
+    readonly property var layerOrder: ConfigUtils.weatherStackOrder(Cfg.of(Plasmoid.id).weatherMapLayerOrder)
+    function setLayerOrder(json) { Cfg.of(Plasmoid.id).weatherMapLayerOrder = json; }
     onLayerOrderChanged: if (started) call("setLayerOrder", layerOrder)
     // A layer taken out while on goes off.
     onDisabledLayersChanged: {
@@ -788,8 +789,8 @@ Item {
         for (var i = 0; i < layerIds.length; i++)
             o[layerIds[i]] = layerIds[i] === id ? on : layerOn(layerIds[i]);
         var j = JSON.stringify(o);
-        if (j !== Plasmoid.configuration.weatherMapLayers)
-            Plasmoid.configuration.weatherMapLayers = j;
+        if (j !== Cfg.of(Plasmoid.id).weatherMapLayers)
+            Cfg.of(Plasmoid.id).weatherMapLayers = j;
     }
     function setLayer(id, on) {
         // A layer changed by hand: the solo is over, as it stands (the page
@@ -884,7 +885,7 @@ Item {
     // (radar) or hour.
     property string rangeKind: ""
     property bool _kindPending: false    // a source's range kept, set once its images are known
-    readonly property string savedRangeKind: Plasmoid.configuration.weatherMapRangeKind || ""
+    readonly property string savedRangeKind: Cfg.of(Plasmoid.id).weatherMapRangeKind || ""
     readonly property bool forecastOn: animLayerIds.some(function (id) { return layerOn(id); })
     function _rangeTo(kind, forecast) {
         rangeKind = kind;
@@ -972,15 +973,15 @@ Item {
         var all = choices.map(function (c) { return c[0]; }), v = jsonOf(json, null);
         return Array.isArray(v) ? all.filter(function (x) { return v.indexOf(x) >= 0; }) : all;
     }
-    readonly property var precipKinds: _list(Plasmoid.configuration.weatherMapPrecipKinds, precipChoices)
-    readonly property var cloudLevels: _list(Plasmoid.configuration.weatherMapCloudLevels, cloudChoices)
-    readonly property string pollutant: aqChoices.some(function (c) { return c[0] === Plasmoid.configuration.weatherMapPollutant; }) ? Plasmoid.configuration.weatherMapPollutant : "pm2_5"
+    readonly property var precipKinds: _list(Cfg.of(Plasmoid.id).weatherMapPrecipKinds, precipChoices)
+    readonly property var cloudLevels: _list(Cfg.of(Plasmoid.id).weatherMapCloudLevels, cloudChoices)
+    readonly property string pollutant: aqChoices.some(function (c) { return c[0] === Cfg.of(Plasmoid.id).weatherMapPollutant; }) ? Cfg.of(Plasmoid.id).weatherMapPollutant : "pm2_5"
     function setPrecipKinds(values) {
-        Plasmoid.configuration.weatherMapPrecipKinds = JSON.stringify(values);
+        Cfg.of(Plasmoid.id).weatherMapPrecipKinds = JSON.stringify(values);
         call("precipSetKinds", values);
     }
     function setCloudLevels(values) {
-        Plasmoid.configuration.weatherMapCloudLevels = JSON.stringify(values);
+        Cfg.of(Plasmoid.id).weatherMapCloudLevels = JSON.stringify(values);
         call("cloudSetLevels", values);
     }
     // The isobars' settings: the width of the lines (times the usual one),
@@ -991,7 +992,7 @@ Item {
     // "" follows the theme (white on dark, near black on light).
     readonly property var isoColorChoices: [["", i18nc("color", "Theme")], ["#ffffff", i18nc("color", "White")], ["#000000", i18nc("color", "Black")], ["#4aa3ff", i18nc("color", "Blue")], ["#ffd23f", i18nc("color", "Yellow")], ["#ff6b6b", i18nc("color", "Red")], ["#7ee07e", i18nc("color", "Green")]]
     readonly property var isobars: {
-        var o = jsonOf(Plasmoid.configuration.weatherMapIsobars, {});
+        var o = jsonOf(Cfg.of(Plasmoid.id).weatherMapIsobars, {});
         if (o.color === "#1a1a24")      // the black of before
             o.color = "#000000";
         return {
@@ -1006,13 +1007,13 @@ Item {
     function setIsobars(key, value) {
         var o = Object.assign({}, isobars);
         o[key] = value;
-        Plasmoid.configuration.weatherMapIsobars = JSON.stringify(o);
+        Cfg.of(Plasmoid.id).weatherMapIsobars = JSON.stringify(o);
         var one = {};
         one[key] = value;
         call("isoSetOptions", one);
     }
     function setPollutant(v) {
-        Plasmoid.configuration.weatherMapPollutant = v;
+        Cfg.of(Plasmoid.id).weatherMapPollutant = v;
         call("aqSetPollutant", v);
     }
     // What the layers show, told to the page before it starts: the
@@ -1026,15 +1027,15 @@ Item {
     // The opacity of each layer, in percent: the temperature's is the
     // Radar settings' one, the others are kept in weatherMapOpacities.
     readonly property var opacityDefaults: ({ radar: 80, satellite: 60, wind: 100, precipitation: 80, clouds: 70, pressure: 60, isobars: 80, humidity: 60, dewpoint: 60, airquality: 60 })
-    readonly property var opacities: Object.assign({}, opacityDefaults, jsonOf(Plasmoid.configuration.weatherMapOpacities, {}), { temperature: tempOpacity })
+    readonly property var opacities: Object.assign({}, opacityDefaults, jsonOf(Cfg.of(Plasmoid.id).weatherMapOpacities, {}), { temperature: tempOpacity })
     function setOpacity(id, pct) {
         if (id === "temperature") {
-            Plasmoid.configuration.librewxrTempOpacity = pct;   // the page follows (onTempOpacityChanged)
+            Cfg.of(Plasmoid.id).librewxrTempOpacity = pct;   // the page follows (onTempOpacityChanged)
             return;
         }
-        var o = jsonOf(Plasmoid.configuration.weatherMapOpacities, {});
+        var o = jsonOf(Cfg.of(Plasmoid.id).weatherMapOpacities, {});
         o[id] = pct;
-        Plasmoid.configuration.weatherMapOpacities = JSON.stringify(o);
+        Cfg.of(Plasmoid.id).weatherMapOpacities = JSON.stringify(o);
         call("animSetOpacity", id, pct);
     }
 
@@ -1042,24 +1043,24 @@ Item {
     // open, it floats over the map's right and the time bar over its
     // bottom (the map does not move): the page's buttons there slide out
     // of their way.
-    readonly property bool panelFolded: Plasmoid.configuration.weatherMapPanelFolded === true
+    readonly property bool panelFolded: Cfg.of(Plasmoid.id).weatherMapPanelFolded === true
     function panelInset(folded) { return folded ? layerPanel.foldedWidth : layerPanel.openWidth; }
     function setFolded(on) {
-        Plasmoid.configuration.weatherMapPanelFolded = on;
+        Cfg.of(Plasmoid.id).weatherMapPanelFolded = on;
         call("animSetRightInset", panelInset(on));
     }
     onBottomInsetChanged: if (started) call("animSetBottomInset", bottomInset)
     readonly property real bottomInset: timeBar.height
 
     // The color legends hidden, by layer id.
-    readonly property var legendsHidden: jsonOf(Plasmoid.configuration.weatherMapLegendsHidden, {})
+    readonly property var legendsHidden: jsonOf(Cfg.of(Plasmoid.id).weatherMapLegendsHidden, {})
     function setLegend(id, on) {
         var h = Object.assign({}, legendsHidden);
         if (on)
             delete h[id];
         else
             h[id] = true;
-        Plasmoid.configuration.weatherMapLegendsHidden = JSON.stringify(h);
+        Cfg.of(Plasmoid.id).weatherMapLegendsHidden = JSON.stringify(h);
         call("animSetLegend", id, on);
     }
 
@@ -1085,7 +1086,7 @@ Item {
         var keys = { color: "librewxrColorScheme", smooth: "librewxrSmooth", snow: "librewxrSnow", arrows: "librewxrArrows",
             alerts: "librewxrAlerts", format: "librewxrFormat", tileSize: "librewxrTileSize", cells: "librewxrCells", lightning: "weatherMapLightning" };
         if (keys[key])
-            Plasmoid.configuration[keys[key]] = value;
+            Cfg.of(Plasmoid.id)[keys[key]] = value;
         var o = Object.assign({}, radarOptions);
         o[key] = value;
         radarOptions = o;
@@ -1097,8 +1098,8 @@ Item {
     readonly property var sourceChoices: [["radar", i18n("Radar")]].concat(layerEnabled("satellite") ? [["satellite", i18n("Satellite")]] : [])
     readonly property var pastChoices: sourceChoices.concat([[0, i18n("0 h")], [12, i18n("12 h")], [24, i18n("1 d")], [48, i18n("2 d")], [72, i18n("3 d")], [120, i18n("5 d")], [192, i18n("8 d")]])
     readonly property var futureChoices: sourceChoices.concat([[12, i18n("12 h")], [24, i18n("1 d")], [48, i18n("2 d")], [72, i18n("3 d")], [96, i18n("4 d")], [144, i18n("6 d")]])
-    readonly property real savedPastH: Plasmoid.configuration.weatherMapPastHours >= 0 ? Plasmoid.configuration.weatherMapPastHours : 24
-    readonly property real savedFutureH: Plasmoid.configuration.weatherMapFutureHours > 0 ? Plasmoid.configuration.weatherMapFutureHours : 48
+    readonly property real savedPastH: Cfg.of(Plasmoid.id).weatherMapPastHours >= 0 ? Cfg.of(Plasmoid.id).weatherMapPastHours : 24
+    readonly property real savedFutureH: Cfg.of(Plasmoid.id).weatherMapFutureHours > 0 ? Cfg.of(Plasmoid.id).weatherMapFutureHours : 48
     property real pastH: savedPastH
     property real futureH: savedFutureH
     function _goRange(p, f) {
@@ -1143,33 +1144,33 @@ Item {
         }
         // "radar" or "satellite" from either clock: that source's range.
         var kind = typeof p === "string" ? p : typeof f === "string" ? f : "";
-        Plasmoid.configuration.weatherMapRangeKind = kind;
+        Cfg.of(Plasmoid.id).weatherMapRangeKind = kind;
         if (kind) {
             _rangeTo(kind, forecastOn);
             return;
         }
         rangeKind = "";
         stepH = 3;
-        Plasmoid.configuration.weatherMapPastHours = p;
-        Plasmoid.configuration.weatherMapFutureHours = f;
+        Cfg.of(Plasmoid.id).weatherMapPastHours = p;
+        Cfg.of(Plasmoid.id).weatherMapFutureHours = f;
         _goRange(p, f);
     }
 
     // x1, x2, x3: 3 hours of weather in 1.5 s, 0.75 s, 0.5 s.
-    readonly property int speed: Math.max(1, Math.min(3, Plasmoid.configuration.weatherMapSpeed || 1))
+    readonly property int speed: Math.max(1, Math.min(3, Cfg.of(Plasmoid.id).weatherMapSpeed || 1))
     function setSpeed(s) {
-        Plasmoid.configuration.weatherMapSpeed = s;
+        Cfg.of(Plasmoid.id).weatherMapSpeed = s;
         call("animSetStep", Math.round(1500 / s));
     }
-    readonly property bool loop: Plasmoid.configuration.weatherMapLoop !== false
+    readonly property bool loop: Cfg.of(Plasmoid.id).weatherMapLoop !== false
     function setLoop(on) {
-        Plasmoid.configuration.weatherMapLoop = on;
+        Cfg.of(Plasmoid.id).weatherMapLoop = on;
         call("animSetLoop", on);
     }
     // The pictures in between, or the play and the time line on real images only.
-    readonly property bool interpolate: Plasmoid.configuration.weatherMapInterpolate !== false
+    readonly property bool interpolate: Cfg.of(Plasmoid.id).weatherMapInterpolate !== false
     function setInterpolate(on) {
-        Plasmoid.configuration.weatherMapInterpolate = on;
+        Cfg.of(Plasmoid.id).weatherMapInterpolate = on;
         call("animSetInterpolate", on);
     }
 
@@ -1232,7 +1233,7 @@ Item {
         // "order:temperature,radar": the stack of the layers, as set in the settings ("order:" the default).
         if (what.indexOf("order:") === 0) {
             var ord = what.slice(6);
-            Plasmoid.configuration.weatherMapLayerOrder = JSON.stringify(ord ? ord.split(",") : []);
+            Cfg.of(Plasmoid.id).weatherMapLayerOrder = JSON.stringify(ord ? ord.split(",") : []);
             return;
         }
         // "regional-wind:off", "regional-temperature:on": a layer's "Regional models" option.
@@ -1253,8 +1254,8 @@ Item {
         // "place-45.9,6.87": the widget's place changed, as from its settings.
         if (what.indexOf("place-") === 0) {
             var ll = what.slice(6).split(",");
-            Plasmoid.configuration.latitude = +ll[0];
-            Plasmoid.configuration.longitude = +ll[1];
+            Cfg.of(Plasmoid.id).latitude = +ll[0];
+            Cfg.of(Plasmoid.id).longitude = +ll[1];
             return;
         }
         if (what.indexOf("layer-") === 0) {
@@ -1317,7 +1318,7 @@ Item {
         for (var l in legendsHidden)
             code.push(jsCall("animSetLegend", l, false));
         code.push(jsCall("animSetRightInset", panelInset(panelFolded)), jsCall("animSetBottomInset", bottomInset), jsCall("animSetPanelBlur", panelBlur), jsCall("animSetLegendTop", legendTop), jsCall("animSetDateBox", dateRect[0], dateRect[1], dateRect[2], dateRect[3], dateRect[4]), jsCall("animSetLoadBox", loadRect[0], loadRect[1], loadRect[2], loadRect[3], loadRect[4], loadRect[5]), jsCall("animSetEdges", edgeX, edgeTop, overlayScale));
-        if (Plasmoid.configuration.weatherMapLightning === true)
+        if (Cfg.of(Plasmoid.id).weatherMapLightning === true)
             code.push(jsCall("animSetRadarOption", "lightning", true));
         code.push(jsCall("animSetRadar", !!layersSaved.radar), jsCall("animSetSatellite", !!layersSaved.satellite && layerEnabled("satellite")));
         code.push(jsCall("animSetPreload", preloadIds));
@@ -1873,7 +1874,7 @@ Item {
                             radarRoot.readWebcamPage(message.slice(14));
                         } else if (message.indexOf("[webcams] ") === 0) {
                             // The user's webcams, after one was added or removed on the map.
-                            Plasmoid.configuration.librewxrUserWebcams = message.slice(10);
+                            Cfg.of(Plasmoid.id).librewxrUserWebcams = message.slice(10);
                         } else if (message.indexOf("[credits] ") === 0) {
                             var cr = message.slice(10).split(" ").map(Number);
                             radarRoot.creditsRect = cr.length === 5 ? cr.slice(1) : null;
@@ -1961,18 +1962,18 @@ Item {
                             }
                         } else if (title.indexOf("zoom:") === 0) {
                             var z = parseInt(title.substring(5));
-                            if (!isNaN(z) && z !== Plasmoid.configuration.radarZoom)
-                                Plasmoid.configuration.radarZoom = z;
+                            if (!isNaN(z) && z !== Cfg.of(Plasmoid.id).radarZoom)
+                                Cfg.of(Plasmoid.id).radarZoom = z;
                         } else if (title.indexOf("proj:") === 0) {
                             // Switched with the globe button: the page already shows it.
                             var proj = title.substring(5) === "globe" ? "globe" : "flat";
-                            if (proj !== Plasmoid.configuration.librewxrProjection)
-                                Plasmoid.configuration.librewxrProjection = proj;
+                            if (proj !== Cfg.of(Plasmoid.id).librewxrProjection)
+                                Cfg.of(Plasmoid.id).librewxrProjection = proj;
                         } else if (title.indexOf("night:") === 0) {
                             // Switched with the day and night button: the page already shows it.
                             var night = title.substring(6) === "1";
-                            if (night !== (Plasmoid.configuration.librewxrDayNight !== false))
-                                Plasmoid.configuration.librewxrDayNight = night;
+                            if (night !== (Cfg.of(Plasmoid.id).librewxrDayNight !== false))
+                                Cfg.of(Plasmoid.id).librewxrDayNight = night;
                         } else if (title.indexOf("camview:") === 0) {
                             // The large webcam picture opened or closed on the page.
                             radarRoot.camViewer = title.substring(8) === "1";
@@ -1982,14 +1983,14 @@ Item {
                             // Switched with the webcam button: the page already shows it.
                             var cams = title.substring(5) === "1";
                             if (cams !== radarRoot.webcamsOn)
-                                Plasmoid.configuration.librewxrWebcams = cams;
+                                Cfg.of(Plasmoid.id).librewxrWebcams = cams;
                         } else if (title.indexOf("bg:") === 0) {
                             // Picked from the in-map picker: the page already swapped
                             // its tiles, so persist the choice without reloading.
                             var bg = title.substring(3);
-                            if (bg.length > 0 && bg !== Plasmoid.configuration.mapBackground) {
+                            if (bg.length > 0 && bg !== Cfg.of(Plasmoid.id).mapBackground) {
                                 radarRoot._backgroundFromMap = true;
-                                Plasmoid.configuration.mapBackground = bg;
+                                Cfg.of(Plasmoid.id).mapBackground = bg;
                             }
                         }
                     }

@@ -26,6 +26,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import "../shared"
+import "../../store"
 
 GridLayout {
     id: alertsTab
@@ -41,19 +42,19 @@ GridLayout {
     columnSpacing: Kirigami.Units.largeSpacing
     rowSpacing: columns === 1 ? Kirigami.Units.smallSpacing : Kirigami.Units.smallSpacing * 2
 
-    /** Reference to the root KCM (configGeneral) for cfg_* properties */
+    /** Reference to the root KCM (configGeneral) for st_* properties */
     required property var configRoot
 
     // The selected alerts provider: "foss" (default), "librewxr" or "provider".
     // Anything else, such as the removed "native" MeteoAlarm / NOAA NWS value
     // an older config may still hold, is shown (and used) as "foss".
     readonly property string _alertsProvider: {
-        var p = alertsTab.configRoot.cfg_alertsProvider;
+        var p = alertsTab.configRoot.st_alertsProvider;
         return (p === "librewxr" || p === "provider") ? p : "foss";
     }
     // Weather providers that deliver alerts themselves. Adaptive Mode tries
     // Open-Meteo first, which has none, so it is not on this list.
-    readonly property bool _weatherProviderHasAlerts: ["pirateWeather", "weatherApi", "visualCrossing"].indexOf(alertsTab.configRoot.cfg_weatherProvider) >= 0
+    readonly property bool _weatherProviderHasAlerts: ["pirateWeather", "weatherApi", "visualCrossing"].indexOf(alertsTab.configRoot.st_weatherProvider) >= 0
 
     // ── Alert language ────────────────────────────────────────────────────
     // Alerts are CAP documents with one <info> block per language, so the
@@ -66,7 +67,7 @@ GridLayout {
     // config; a location added in the same dialog shows up after Apply).
     readonly property var _savedLocations: {
         try {
-            var a = JSON.parse(Plasmoid.configuration.savedLocations || "[]");
+            var a = JSON.parse(Cfg.of(Plasmoid.id).savedLocations || "[]");
             return Array.isArray(a) ? a : [];
         } catch (e) {
             return [];
@@ -242,7 +243,7 @@ GridLayout {
 
     function _languageMap() {
         try {
-            var m = JSON.parse(alertsTab.configRoot.cfg_alertsLanguageByLocation || "{}");
+            var m = JSON.parse(alertsTab.configRoot.st_alertsLanguageByLocation || "{}");
             return (m && typeof m === "object") ? m : {};
         } catch (e) {
             return {};
@@ -263,7 +264,7 @@ GridLayout {
             m[key] = code;
         else
             delete m[key];
-        alertsTab.configRoot.cfg_alertsLanguageByLocation = JSON.stringify(m);
+        alertsTab.configRoot.st_alertsLanguageByLocation = JSON.stringify(m);
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -305,7 +306,7 @@ GridLayout {
                     return i;
             return 0;
         }
-        onActivated: alertsTab.configRoot.cfg_alertsProvider = model[currentIndex].value
+        onActivated: alertsTab.configRoot.st_alertsProvider = model[currentIndex].value
     }
 
     Kirigami.InlineMessage {
@@ -371,8 +372,8 @@ GridLayout {
         id: nativeLanguageSwitch
         visible: alertsTab._alertsProvider === "foss"
         text: i18n("Use the alert's native language")
-        checked: alertsTab.configRoot.cfg_alertsLanguageNative
-        onToggled: alertsTab.configRoot.cfg_alertsLanguageNative = checked
+        checked: alertsTab.configRoot.st_alertsLanguageNative
+        onToggled: alertsTab.configRoot.st_alertsLanguageNative = checked
     }
 
     Label {
@@ -381,11 +382,11 @@ GridLayout {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         opacity: 0.7
-        text: alertsTab.configRoot.cfg_alertsLanguageNative ? i18n("Alerts are shown in the language the issuing authority uses for your country.") : i18n("Choose the alert language for each saved location. If an alert is not published in that language, its native language is shown instead.")
+        text: alertsTab.configRoot.st_alertsLanguageNative ? i18n("Alerts are shown in the language the issuing authority uses for your country.") : i18n("Choose the alert language for each saved location. If an alert is not published in that language, its native language is shown instead.")
     }
 
     Label {
-        visible: alertsTab._alertsProvider === "foss" && !alertsTab.configRoot.cfg_alertsLanguageNative && alertsTab._savedLocations.length === 0
+        visible: alertsTab._alertsProvider === "foss" && !alertsTab.configRoot.st_alertsLanguageNative && alertsTab._savedLocations.length === 0
         Layout.columnSpan: alertsTab.columns
         Layout.fillWidth: true
         wrapMode: Text.Wrap
@@ -393,7 +394,7 @@ GridLayout {
     }
 
     Repeater {
-        model: (alertsTab._alertsProvider === "foss" && !alertsTab.configRoot.cfg_alertsLanguageNative) ? alertsTab._savedLocations : []
+        model: (alertsTab._alertsProvider === "foss" && !alertsTab.configRoot.st_alertsLanguageNative) ? alertsTab._savedLocations : []
 
         delegate: RowLayout {
             id: locRow

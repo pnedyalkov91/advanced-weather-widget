@@ -29,6 +29,7 @@ import org.kde.plasma.plasmoid
 import "../../js/core/debug.js" as Dbg
 import "../../js/core/appInfo.js" as AppInfo
 import "../../js/core/bbcLocator.js" as BbcLocator
+import "../../store"
 
 Item {
     id: manualSubPageRoot
@@ -43,7 +44,7 @@ Item {
 
     // ── Edit mode ──────────────────────────────────────────────────────
     // When >= 0, the form is editing an existing saved-location entry at
-    // that index in cfg_savedLocations. `_applyToConfig()` then updates
+    // that index in st_savedLocations. `_applyToConfig()` then updates
     // that entry in place instead of creating a new pending entry.
     // -1 = "Add new location" mode (default).
     property int editingIndex: -1
@@ -59,7 +60,7 @@ Item {
     readonly property bool _altValid: mAlt.length === 0 || !isNaN(_altNum)
     readonly property bool _formValid: _latValid && _lonValid && _altValid && mName.trim().length > 0
 
-    // ── Auto-stage to cfg_* - KCM Apply handles the final commit ───────
+    // ── Auto-stage to st_* - KCM Apply handles the final commit ───────
     // Debounced so we don't thrash on every keystroke.
     Timer {
         id: stageTimer
@@ -188,7 +189,7 @@ Item {
 
     function _buildProviderUrl(p, lat, lon) {
         // Returns { url, useAuthHeader, authKey, rawKey, missingKey }
-        var cfg = Plasmoid.configuration;
+        var cfg = Cfg.of(Plasmoid.id);
         if (p === "openMeteo")
             return {
                 url: "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m"
@@ -388,13 +389,13 @@ Item {
         var lon = _lonNum;
         var alt = (mAlt.length > 0 && !isNaN(_altNum)) ? _altNum : 0;
         var name = mName.trim();
-        // Empty mTimezone means "Auto" - leave cfg_timezone unchanged so the
+        // Empty mTimezone means "Auto" - leave st_timezone unchanged so the
         // existing auto-detect flow on refresh fills it in.
         var tz = mTimezone;
 
         var locs;
         try {
-            locs = JSON.parse(configRoot.cfg_savedLocations || "[]");
+            locs = JSON.parse(configRoot.st_savedLocations || "[]");
             if (!Array.isArray(locs))
                 locs = [];
         } catch (e) {
@@ -408,7 +409,7 @@ Item {
         // changed - that's fine, we just overwrite in place.
         if (isEditMode && editingIndex >= 0 && editingIndex < locs.length) {
             var prev = locs[editingIndex] || {};
-            var wasActive = Math.abs(configRoot.cfg_latitude - (prev.lat || 0)) < 0.01 && Math.abs(configRoot.cfg_longitude - (prev.lon || 0)) < 0.01;
+            var wasActive = Math.abs(configRoot.st_latitude - (prev.lat || 0)) < 0.01 && Math.abs(configRoot.st_longitude - (prev.lon || 0)) < 0.01;
             var updated = {
                 name: name,
                 lat: lat,
@@ -425,18 +426,18 @@ Item {
             if (prev.starred)
                 updated.starred = true;
             locs[editingIndex] = updated;
-            configRoot.cfg_savedLocations = JSON.stringify(locs);
+            configRoot.st_savedLocations = JSON.stringify(locs);
 
             // If the edited entry is the currently-active location, also
-            // update the live cfg_* so KCM Apply syncs it to Plasmoid.
+            // update the live st_* so KCM Apply syncs it to Plasmoid.
             if (wasActive) {
-                configRoot.cfg_autoDetectLocation = false;
-                configRoot.cfg_locationName = name;
-                configRoot.cfg_latitude = lat;
-                configRoot.cfg_longitude = lon;
-                configRoot.cfg_altitude = alt;
+                configRoot.st_autoDetectLocation = false;
+                configRoot.st_locationName = name;
+                configRoot.st_latitude = lat;
+                configRoot.st_longitude = lon;
+                configRoot.st_altitude = alt;
                 if (tz && tz.length > 0)
-                    configRoot.cfg_timezone = tz;
+                    configRoot.st_timezone = tz;
             }
             configRoot._pendingEntry = null;
             return;
@@ -447,13 +448,13 @@ Item {
             return Math.abs(l.lat - lat) < 0.01 && Math.abs(l.lon - lon) < 0.01;
         });
 
-        configRoot.cfg_autoDetectLocation = false;
-        configRoot.cfg_locationName = name;
-        configRoot.cfg_latitude = lat;
-        configRoot.cfg_longitude = lon;
-        configRoot.cfg_altitude = alt;
+        configRoot.st_autoDetectLocation = false;
+        configRoot.st_locationName = name;
+        configRoot.st_latitude = lat;
+        configRoot.st_longitude = lon;
+        configRoot.st_altitude = alt;
         if (tz.length > 0)
-            configRoot.cfg_timezone = tz;
+            configRoot.st_timezone = tz;
 
         if (isNew) {
             configRoot._pendingEntry = {
@@ -461,8 +462,8 @@ Item {
                 lat: lat,
                 lon: lon,
                 altitude: alt,
-                timezone: tz.length > 0 ? tz : (configRoot.cfg_timezone || ""),
-                countryCode: configRoot.cfg_countryCode || ""
+                timezone: tz.length > 0 ? tz : (configRoot.st_timezone || ""),
+                countryCode: configRoot.st_countryCode || ""
             };
         } else {
             configRoot._pendingEntry = null;
@@ -573,7 +574,7 @@ Item {
 
                     TextField {
                         id: altField
-                        Kirigami.FormData.label: i18n("Altitude (%1):", configRoot.cfg_altitudeUnit === "ft" ? i18n("feet") : i18n("meters"))
+                        Kirigami.FormData.label: i18n("Altitude (%1):", configRoot.st_altitudeUnit === "ft" ? i18n("feet") : i18n("meters"))
                         Layout.fillWidth: true
                         Layout.preferredWidth: 320
                         placeholderText: i18n("Recommended - e.g. 560")

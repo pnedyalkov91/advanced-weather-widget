@@ -28,6 +28,7 @@ import QtQuick.Controls
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import "../../components"
+import "../../store"
 
 Item {
     id: datetimeCard
@@ -174,7 +175,7 @@ Item {
             readonly property int _firstDow: _viewDate.getDay()   // 0=Sun
             readonly property int _daysInMonth: new Date(_viewYear, _viewMonth + 1, 0).getDate()
             readonly property int _fdo: {
-                var cfg = Plasmoid.configuration.calendarFirstDayOfWeek;
+                var cfg = Cfg.of(Plasmoid.id).calendarFirstDayOfWeek;
                 var firstDow = (cfg >= 0) ? cfg : Qt.locale().firstDayOfWeek;
                 return (_firstDow - firstDow + 7) % 7;
             }
@@ -249,7 +250,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: {
                                     var loc = Qt.locale();
-                                    var cfg = Plasmoid.configuration.calendarFirstDayOfWeek;
+                                    var cfg = Cfg.of(Plasmoid.id).calendarFirstDayOfWeek;
                                     var firstDow = (cfg >= 0) ? cfg : loc.firstDayOfWeek;
                                     var d = (index + firstDow) % 7;
                                     return loc.dayName(d === 0 ? 7 : d, Locale.NarrowFormat);

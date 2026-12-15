@@ -21,12 +21,12 @@
  * Renders the panel bar: wi-font icon + value chips separated by a bullet.
  * Also hosts the custom tooltip popup (TooltipContent).
  *
- * Display modes (Plasmoid.configuration.panelInfoMode):
+ * Display modes (Cfg.of(Plasmoid.id).panelInfoMode):
  *   "single"    - all items in one row
  *   "multiline" - large weather icon left + scrolling item rows right
  *   "simple"    - icon + temperature only
  *
- * Simple mode layout types (Plasmoid.configuration.panelSimpleLayoutType):
+ * Simple mode layout types (Cfg.of(Plasmoid.id).panelSimpleLayoutType):
  *   0 = side-by-side  (icon | temp)
  *   1 = stacked       (icon over temp, or temp over icon)
  *   2 = compressed    (temp badge overlapping bottom-right of icon)
@@ -61,13 +61,14 @@ import "../js/core/weather.js" as W
 import "../js/core/iconResolver.js" as IconResolver
 import "../js/core/tempColors.js" as TempColorsJS
 import "../components"
+import "../store"
 
 PlasmaCore.ToolTipArea {
     id: compactRoot
     // Inactive while the full view is open: this also cancels a pending
     // show timer, so a quick hover-then-click does not pop the tooltip
     // over the freshly opened popup.
-    active: Plasmoid.configuration.tooltipEnabled !== false && !(weatherRoot && weatherRoot.expanded)
+    active: Cfg.of(Plasmoid.id).tooltipEnabled !== false && !(weatherRoot && weatherRoot.expanded)
 
     // ── Public interface - bound from main.qml ────────────────────────────
     property var weatherRoot
@@ -78,45 +79,45 @@ PlasmaCore.ToolTipArea {
 
     // ── Shared sizing ─────────────────────────────────────────────────────
     readonly property int leftRightMargin: 4
-    readonly property int itemSpacing: Plasmoid.configuration.panelItemSpacing !== undefined ? Plasmoid.configuration.panelItemSpacing : 5
+    readonly property int itemSpacing: Cfg.of(Plasmoid.id).panelItemSpacing !== undefined ? Cfg.of(Plasmoid.id).panelItemSpacing : 5
 
     readonly property int panelFontPx: {
-        if (!Plasmoid.configuration.panelUseSystemFont && Plasmoid.configuration.panelFontSize > 0)
-            return Math.round(Plasmoid.configuration.panelFontSize * 4 / 3);
+        if (!Cfg.of(Plasmoid.id).panelUseSystemFont && Cfg.of(Plasmoid.id).panelFontSize > 0)
+            return Math.round(Cfg.of(Plasmoid.id).panelFontSize * 4 / 3);
         return Kirigami.Theme.defaultFont.pixelSize;
     }
     // Wi-font glyphs rendered slightly larger than normal text
     readonly property int glyphSize: Math.max(12, Math.round(panelFontPx * 1.3))
     readonly property int svgIconPx: {
-        var th = Plasmoid.configuration.panelIconTheme || "wi-font";
-        return th === "wi-font" ? glyphSize : (Plasmoid.configuration.panelIconSize || 22);
+        var th = Cfg.of(Plasmoid.id).panelIconTheme || "wi-font";
+        return th === "wi-font" ? glyphSize : (Cfg.of(Plasmoid.id).panelIconSize || 22);
     }
 
     // ── Mode helpers ──────────────────────────────────────────────────────
-    readonly property bool isMultiLine: Plasmoid.configuration.panelInfoMode === "multiline"
-    readonly property bool isSimpleMode: Plasmoid.configuration.panelInfoMode === "simple"
+    readonly property bool isMultiLine: Cfg.of(Plasmoid.id).panelInfoMode === "multiline"
+    readonly property bool isSimpleMode: Cfg.of(Plasmoid.id).panelInfoMode === "simple"
 
-    readonly property int simpleLayoutType: Plasmoid.configuration.panelSimpleLayoutType || 0
-    readonly property int simpleWidgetOrder: Plasmoid.configuration.panelSimpleWidgetOrder || 0
-    readonly property string simpleIconStyle: Plasmoid.configuration.panelSimpleIconStyle || "symbolic"
+    readonly property int simpleLayoutType: Cfg.of(Plasmoid.id).panelSimpleLayoutType || 0
+    readonly property int simpleWidgetOrder: Cfg.of(Plasmoid.id).panelSimpleWidgetOrder || 0
+    readonly property string simpleIconStyle: Cfg.of(Plasmoid.id).panelSimpleIconStyle || "symbolic"
     // Bundled SVG icon themes shipped under contents/icons/. They render like the
     // colorful style (full cell, no color mask), only the artwork differs.
     readonly property bool simpleIconIsBundled: compactRoot.simpleIconStyle === "symbolic-bundled" || compactRoot.simpleIconStyle === "flat-color" || compactRoot.simpleIconStyle === "3d-oxygen" || compactRoot.simpleIconStyle === "meteocons"
-    readonly property string simpleClickAreaMode: Plasmoid.configuration.panelSimpleClickAreaMode || "auto"
-    readonly property int simpleClickAreaSize: Math.max(20, Plasmoid.configuration.panelSimpleClickAreaSize || 96)
-    readonly property bool simpleTempShadowEnabled: Plasmoid.configuration.panelSimpleTempShadowEnabled === true
-    readonly property real simpleTempShadowIntensity: Math.max(0.1, Math.min(1.0, Plasmoid.configuration.panelSimpleTempShadowIntensity !== undefined ? Plasmoid.configuration.panelSimpleTempShadowIntensity : 0.8))
+    readonly property string simpleClickAreaMode: Cfg.of(Plasmoid.id).panelSimpleClickAreaMode || "auto"
+    readonly property int simpleClickAreaSize: Math.max(20, Cfg.of(Plasmoid.id).panelSimpleClickAreaSize || 96)
+    readonly property bool simpleTempShadowEnabled: Cfg.of(Plasmoid.id).panelSimpleTempShadowEnabled === true
+    readonly property real simpleTempShadowIntensity: Math.max(0.1, Math.min(1.0, Cfg.of(Plasmoid.id).panelSimpleTempShadowIntensity !== undefined ? Cfg.of(Plasmoid.id).panelSimpleTempShadowIntensity : 0.8))
     readonly property color simpleTempShadowColor: {
-        var c = Plasmoid.configuration.panelSimpleTempShadowColor;
+        var c = Cfg.of(Plasmoid.id).panelSimpleTempShadowColor;
         return (c && c.length > 0) ? c : Kirigami.Theme.backgroundColor;
     }
     // Follows the same cold-to-hot scale as the forecast curve when enabled,
     // so the panel reading and the curve below it speak the same language.
-    readonly property bool simpleTempColorDynamic: Plasmoid.configuration.simpleTempColorDynamic === true
+    readonly property bool simpleTempColorDynamic: Cfg.of(Plasmoid.id).simpleTempColorDynamic === true
     readonly property color simpleTempColor: {
         if (compactRoot.simpleTempColorDynamic && weatherRoot && weatherRoot.temperatureC !== undefined && weatherRoot.temperatureC !== null)
             return TempColorsJS.colorForTemperature(weatherRoot.temperatureC, TempColorsJS.isDarkBackground(Kirigami.Theme.backgroundColor));
-        var c = Plasmoid.configuration.simpleTempColor;
+        var c = Cfg.of(Plasmoid.id).simpleTempColor;
         return (c && c.length > 0) ? c : Kirigami.Theme.textColor;
     }
 
@@ -126,7 +127,7 @@ PlasmaCore.ToolTipArea {
     //   "icon_only" - weather icon only, temperature hidden
     //   "temp_only" - temperature only, icon hidden
     // Has no effect on vertical / compressed layouts.
-    readonly property string simpleHorizContent: Plasmoid.configuration.panelSimpleHorizontalContent || "both"
+    readonly property string simpleHorizContent: Cfg.of(Plasmoid.id).panelSimpleHorizontalContent || "both"
 
     // Whether a location has been configured
     readonly property bool _hasLocation: weatherRoot && weatherRoot.hasSelectedTown
@@ -134,7 +135,7 @@ PlasmaCore.ToolTipArea {
     // ── Vertical-panel size scale factors ────────────────────────────────
     // Change these two values to resize icon and temperature in vertical panels.
     // 1.0 = natural size (auto-fits panel thickness).  > 1.0 = larger, < 1.0 = smaller.
-    // ── Simple-mode sizing (reads from Plasmoid.configuration) ──────────────
+    // ── Simple-mode sizing (reads from Cfg.of(Plasmoid.id)) ──────────────
     // Icon size: auto = based on geometry allocated by Plasma
     //            large = based on reconstructed full panel thickness
     //            manual = fixed pixel size set in settings (Icon Size spinner)
@@ -142,18 +143,18 @@ PlasmaCore.ToolTipArea {
     //            large = based on reconstructed full panel thickness
     //            manual = fixed pixel size set in settings (Font Size spinner)
     // Icon and font size modes are independent.
-    readonly property string simpleIconSizeMode: Plasmoid.configuration.simpleIconSizeMode || "auto"
+    readonly property string simpleIconSizeMode: Cfg.of(Plasmoid.id).simpleIconSizeMode || "auto"
     readonly property bool simpleIconLarge: compactRoot.simpleIconSizeMode === "large"
     readonly property bool simpleIconManual: compactRoot.simpleIconSizeMode === "manual"
     readonly property bool simpleIconAuto: !compactRoot.simpleIconLarge && !compactRoot.simpleIconManual
     readonly property bool simpleIconUsesPanelSize: compactRoot.simpleIconAuto || compactRoot.simpleIconLarge
-    readonly property int simpleIconPx: Plasmoid.configuration.simpleIconSizeManual || 32
-    readonly property string simpleFontSizeMode: Plasmoid.configuration.simpleFontSizeMode || "auto"
+    readonly property int simpleIconPx: Cfg.of(Plasmoid.id).simpleIconSizeManual || 32
+    readonly property string simpleFontSizeMode: Cfg.of(Plasmoid.id).simpleFontSizeMode || "auto"
     readonly property bool simpleFontLarge: compactRoot.simpleFontSizeMode === "large"
     readonly property bool simpleFontManual: compactRoot.simpleFontSizeMode === "manual"
     readonly property bool simpleFontAuto: !compactRoot.simpleFontLarge && !compactRoot.simpleFontManual
     readonly property bool simpleFontUsesPanelSize: compactRoot.simpleFontAuto || compactRoot.simpleFontLarge
-    readonly property int simpleFontPx: Plasmoid.configuration.simpleFontSizeManual || 14
+    readonly property int simpleFontPx: Cfg.of(Plasmoid.id).simpleFontSizeManual || 14
 
     // ── Plasma-allocated compact geometry ────────────────────────────────
     // Plasma applies the panel-theme margins before assigning this geometry.
@@ -271,39 +272,39 @@ PlasmaCore.ToolTipArea {
     readonly property int _simplePanelDim: compactRoot.vertical ? compactRoot._allocatedPanelW : compactRoot._allocatedPanelH
     readonly property int _simplePanelLargeDim: compactRoot.vertical ? compactRoot._fullPanelW : compactRoot._fullPanelH
     on_SimplePanelDimChanged: {
-        Plasmoid.configuration.simplePanelDim = compactRoot._simplePanelDim;
-        Plasmoid.configuration.simplePanelIsVertical = compactRoot.vertical;
+        Cfg.of(Plasmoid.id).simplePanelDim = compactRoot._simplePanelDim;
+        Cfg.of(Plasmoid.id).simplePanelIsVertical = compactRoot.vertical;
     }
     on_SimplePanelLargeDimChanged: {
-        Plasmoid.configuration.simplePanelLargeDim = compactRoot._simplePanelLargeDim;
+        Cfg.of(Plasmoid.id).simplePanelLargeDim = compactRoot._simplePanelLargeDim;
     }
     onVerticalChanged: {
-        Plasmoid.configuration.simplePanelIsVertical = compactRoot.vertical;
+        Cfg.of(Plasmoid.id).simplePanelIsVertical = compactRoot.vertical;
     }
     onSimpleIconSzChanged: {
         if (compactRoot.simpleIconUsesPanelSize)
-            Plasmoid.configuration.simpleIconAutoSz = compactRoot.simpleIconSz;
+            Cfg.of(Plasmoid.id).simpleIconAutoSz = compactRoot.simpleIconSz;
     }
     onSimpleFontSzChanged: {
         if (compactRoot.simpleFontUsesPanelSize)
-            Plasmoid.configuration.simpleFontAutoSz = compactRoot.simpleFontSz;
+            Cfg.of(Plasmoid.id).simpleFontAutoSz = compactRoot.simpleFontSz;
     }
     Component.onCompleted: {
         if (compactRoot.simpleIconUsesPanelSize)
-            Plasmoid.configuration.simpleIconAutoSz = compactRoot.simpleIconSz;
+            Cfg.of(Plasmoid.id).simpleIconAutoSz = compactRoot.simpleIconSz;
         if (compactRoot.simpleFontUsesPanelSize)
-            Plasmoid.configuration.simpleFontAutoSz = compactRoot.simpleFontSz;
-        Plasmoid.configuration.simplePanelDim = compactRoot._simplePanelDim;
-        Plasmoid.configuration.simplePanelLargeDim = compactRoot._simplePanelLargeDim;
-        Plasmoid.configuration.simplePanelIsVertical = compactRoot.vertical;
+            Cfg.of(Plasmoid.id).simpleFontAutoSz = compactRoot.simpleFontSz;
+        Cfg.of(Plasmoid.id).simplePanelDim = compactRoot._simplePanelDim;
+        Cfg.of(Plasmoid.id).simplePanelLargeDim = compactRoot._simplePanelLargeDim;
+        Cfg.of(Plasmoid.id).simplePanelIsVertical = compactRoot.vertical;
     }
 
     // ── Multiline options ─────────────────────────────────────────────────
-    readonly property string mlIconStyle: Plasmoid.configuration.panelMultilineIconStyle || "colorful"
-    readonly property int multiLines: Math.max(1, Plasmoid.configuration.panelMultiLines || 2)
-    readonly property bool multiAnimate: Plasmoid.configuration.panelMultiAnimate !== false
+    readonly property string mlIconStyle: Cfg.of(Plasmoid.id).panelMultilineIconStyle || "colorful"
+    readonly property int multiLines: Math.max(1, Cfg.of(Plasmoid.id).panelMultiLines || 2)
+    readonly property bool multiAnimate: Cfg.of(Plasmoid.id).panelMultiAnimate !== false
     // 0 = auto-fit panel height; >0 = user-specified px (from settings spinner)
-    readonly property int _mlIconSizeCfg: Plasmoid.configuration.panelMultilineIconSize || 0
+    readonly property int _mlIconSizeCfg: Cfg.of(Plasmoid.id).panelMultilineIconSize || 0
     readonly property int mlIconSize: _mlIconSizeCfg > 0 ? _mlIconSizeCfg : Math.min(compactRoot._fullPanelH, 64)
     // Vertical multiline sizing (panel width drives icon; font drives rows)
     readonly property int mlVertIconSz: _mlIconSizeCfg > 0 ? _mlIconSizeCfg : Math.min(Math.max(16, width - 4), 64)
@@ -336,10 +337,10 @@ PlasmaCore.ToolTipArea {
     // grow into slack space; Layout.preferredWidth/Height still report the
     // real content size as a floor (see notes below) so the widget never
     // collapses when a competing flexible panel item is also present.
-    readonly property bool vertFill: vertical && !isSimpleMode && !isMultiLine && Plasmoid.configuration.panelFillWidth
+    readonly property bool vertFill: vertical && !isSimpleMode && !isMultiLine && Cfg.of(Plasmoid.id).panelFillWidth
 
     Layout.fillHeight: !vertical || compactRoot.vertFill || (compactRoot.isSimpleMode && compactRoot.vertical && compactRoot.simpleClickAreaMode === "fill")
-    Layout.fillWidth: vertical || Plasmoid.configuration.panelFillWidth || (compactRoot.isSimpleMode && !compactRoot.vertical && compactRoot.simpleClickAreaMode === "fill")
+    Layout.fillWidth: vertical || Cfg.of(Plasmoid.id).panelFillWidth || (compactRoot.isSimpleMode && !compactRoot.vertical && compactRoot.simpleClickAreaMode === "fill")
 
     Layout.preferredWidth: (compactRoot.isSimpleMode && !compactRoot.vertical) ? (compactRoot.simpleClickAreaMode === "fill" ? -1 : (compactRoot.simpleClickAreaMode === "manual" ? compactRoot.simpleClickAreaSize : implicitWidth)) :
     // NOTE: panelFillWidth intentionally does NOT map to -1 here. A -1
@@ -352,7 +353,7 @@ PlasmaCore.ToolTipArea {
     // the full weather info as a floor; Layout.fillWidth (still driven
     // by panelFillWidth below) is what lets it additionally grow into
     // any real slack space.
-    vertical ? -1 : isMultiLine ? mlIconSize + 6 + (Plasmoid.configuration.panelWidth || 110) + 2 * leftRightMargin : implicitWidth
+    vertical ? -1 : isMultiLine ? mlIconSize + 6 + (Cfg.of(Plasmoid.id).panelWidth || 110) + 2 * leftRightMargin : implicitWidth
     Layout.preferredHeight: {
         if (compactRoot.isSimpleMode && compactRoot.vertical) {
             if (compactRoot.simpleClickAreaMode === "fill")
@@ -397,7 +398,7 @@ PlasmaCore.ToolTipArea {
         source: Qt.resolvedUrl("../../fonts/weathericons-regular-webfont.ttf")
     }
 
-    readonly property string iconTheme: Plasmoid.configuration.panelIconTheme || "wi-font"
+    readonly property string iconTheme: Cfg.of(Plasmoid.id).panelIconTheme || "wi-font"
     // The last synchronisation failed: values are shown as "--" and the icon as "no data"
     readonly property bool _lost: weatherRoot ? weatherRoot.syncLost === true : false
     readonly property string _cvTemp: (weatherRoot && !_lost) ? weatherRoot.tempValue(weatherRoot.temperatureC, "panel") : "--"
@@ -407,7 +408,7 @@ PlasmaCore.ToolTipArea {
     Timer {
         id: dateTimeTimer
         interval: 1000
-        running: (Plasmoid.configuration.panelItemOrder || "").indexOf("datetime") >= 0 || (Plasmoid.configuration.tooltipItemOrder || "").indexOf("datetime") >= 0
+        running: (Cfg.of(Plasmoid.id).panelItemOrder || "").indexOf("datetime") >= 0 || (Cfg.of(Plasmoid.id).tooltipItemOrder || "").indexOf("datetime") >= 0
         repeat: true
         onTriggered: compactRoot._dateTimeTick++
     }
@@ -424,7 +425,7 @@ PlasmaCore.ToolTipArea {
         // chip showing e.g. the condition icon or moon phase only updates on the
         // next weatherData refresh, not at the actual sunrise/sunset/moonrise/
         // moonset moment (moon phase: not even then - see main.qml).
-        var _deps = (weatherRoot.weatherData || "") + weatherRoot.panelScrollIndex + (weatherRoot.sunriseTimeText || "") + (weatherRoot.sunsetTimeText || "") + (weatherRoot.moonriseTimeText || "") + (weatherRoot.moonsetTimeText || "") + Plasmoid.configuration.panelItemOrder + Plasmoid.configuration.panelItemIcons + Plasmoid.configuration.panelInfoMode + Plasmoid.configuration.panelSeparator + Plasmoid.configuration.panelSunTimesMode + Plasmoid.configuration.panelMoonPhaseMode + compactRoot.iconTheme + Plasmoid.configuration.panelIconSize + compactRoot._dateTimeTick + weatherRoot._nowTick + (weatherRoot.syncLost ? 1 : 0);
+        var _deps = (weatherRoot.weatherData || "") + weatherRoot.panelScrollIndex + (weatherRoot.sunriseTimeText || "") + (weatherRoot.sunsetTimeText || "") + (weatherRoot.moonriseTimeText || "") + (weatherRoot.moonsetTimeText || "") + Cfg.of(Plasmoid.id).panelItemOrder + Cfg.of(Plasmoid.id).panelItemIcons + Cfg.of(Plasmoid.id).panelInfoMode + Cfg.of(Plasmoid.id).panelSeparator + Cfg.of(Plasmoid.id).panelSunTimesMode + Cfg.of(Plasmoid.id).panelMoonPhaseMode + compactRoot.iconTheme + Cfg.of(Plasmoid.id).panelIconSize + compactRoot._dateTimeTick + weatherRoot._nowTick + (weatherRoot.syncLost ? 1 : 0);
         return _buildItems();
     }
 
@@ -442,7 +443,7 @@ PlasmaCore.ToolTipArea {
 
     Timer {
         id: mlScrollTimer
-        interval: Math.max(1, Plasmoid.configuration.panelScrollSeconds || 4) * 1000
+        interval: Math.max(1, Cfg.of(Plasmoid.id).panelScrollSeconds || 4) * 1000
         running: compactRoot.isMultiLine && compactRoot.multiLineItemsData.length > compactRoot.multiLines
         repeat: true
         onTriggered: {
@@ -612,7 +613,7 @@ PlasmaCore.ToolTipArea {
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                             Layout.maximumWidth: {
-                                var w = Plasmoid.configuration.panelWidth || 0;
+                                var w = Cfg.of(Plasmoid.id).panelWidth || 0;
                                 return w > 0 ? w : Number.MAX_VALUE;
                             }
                         }
@@ -685,8 +686,8 @@ PlasmaCore.ToolTipArea {
                     // Use _fullPanelH so each row fills the true panel height / N lines
                     readonly property real rowH: compactRoot._fullPanelH > 0 ? Math.max(12, compactRoot._fullPanelH / compactRoot.multiLines) : Math.max(12, compactRoot.panelFontPx + 8)
                     readonly property int rowFontPx: {
-                        var sys = Plasmoid.configuration.panelUseSystemFont;
-                        var savedP = Plasmoid.configuration.panelFontSize || 0;
+                        var sys = Cfg.of(Plasmoid.id).panelUseSystemFont;
+                        var savedP = Cfg.of(Plasmoid.id).panelFontSize || 0;
                         var maxR = Math.max(8, Math.floor(rowH * 0.72));
                         if (!sys && savedP > 0)
                             return Math.min(maxR, Math.round(savedP * 4 / 3));
@@ -773,8 +774,8 @@ PlasmaCore.ToolTipArea {
                     width: parent.width
                     readonly property real rowH: compactRoot.mlVertRowH
                     readonly property int rowFontPx: {
-                        var sys = Plasmoid.configuration.panelUseSystemFont;
-                        var savedP = Plasmoid.configuration.panelFontSize || 0;
+                        var sys = Cfg.of(Plasmoid.id).panelUseSystemFont;
+                        var savedP = Cfg.of(Plasmoid.id).panelFontSize || 0;
                         var maxR = Math.max(8, Math.floor(rowH * 0.72));
                         if (!sys && savedP > 0)
                             return Math.min(maxR, Math.round(savedP * 4 / 3));
@@ -1125,8 +1126,8 @@ PlasmaCore.ToolTipArea {
                 // Temperature badge - position, spacing and color are configurable
                 Rectangle {
                     id: compressedBadgeRect
-                    readonly property string _pos: Plasmoid.configuration.compressedBadgePosition || "bottom-right"
-                    readonly property int _spacing: Plasmoid.configuration.compressedBadgeSpacing || 0
+                    readonly property string _pos: Cfg.of(Plasmoid.id).compressedBadgePosition || "bottom-right"
+                    readonly property int _spacing: Cfg.of(Plasmoid.id).compressedBadgeSpacing || 0
 
                     // Use computed x/y instead of anchors to avoid QML sticky-anchor issues
                     x: {
@@ -1148,8 +1149,8 @@ PlasmaCore.ToolTipArea {
                     height: compressedBadge.implicitHeight + 2
                     radius: height / 2
                     color: {
-                        var cc = Plasmoid.configuration.compressedBadgeColor || "";
-                        var op = Plasmoid.configuration.compressedBadgeOpacity !== undefined ? Plasmoid.configuration.compressedBadgeOpacity : 0.85;
+                        var cc = Cfg.of(Plasmoid.id).compressedBadgeColor || "";
+                        var op = Cfg.of(Plasmoid.id).compressedBadgeOpacity !== undefined ? Cfg.of(Plasmoid.id).compressedBadgeOpacity : 0.85;
                         if (cc.length > 0) {
                             var parsed = Qt.color(cc);
                             return Qt.rgba(parsed.r, parsed.g, parsed.b, op);
@@ -1208,13 +1209,13 @@ PlasmaCore.ToolTipArea {
             ];
 
         var iconMap = r.panelItems.parsePanelItemIcons();
-        var sep = Plasmoid.configuration.panelSeparator;
+        var sep = Cfg.of(Plasmoid.id).panelSeparator;
         if (sep === undefined || sep === null)
             sep = "\u2022";
-        var tokens = (Plasmoid.configuration.panelItemOrder || "condition;temperature").split(";").filter(function (t) {
+        var tokens = (Cfg.of(Plasmoid.id).panelItemOrder || "condition;temperature").split(";").filter(function (t) {
             return t.trim().length > 0;
         });
-        var theme = Plasmoid.configuration.panelIconTheme || "wi-font";
+        var theme = Cfg.of(Plasmoid.id).panelIconTheme || "wi-font";
         var result = [];
         var lost = r.syncLost === true;
         var lostTokens = ["condition", "temperature", "feelslike", "humidity", "pressure", "wind", "dewpoint", "visibility", "preciprate", "precipsum", "uvindex", "airquality", "pollen", "snowcover"];
@@ -1260,12 +1261,12 @@ PlasmaCore.ToolTipArea {
             var iconInfo = r.panelItems.panelItemIconInfo(tok);
 
             if (tok === "suntimes") {
-                var sunMode = Plasmoid.configuration.panelSunTimesMode || "upcoming";
+                var sunMode = Cfg.of(Plasmoid.id).panelSunTimesMode || "upcoming";
 
                 if (sunMode === "both") {
                     // Both sunrise and sunset on the same line
-                    var iconSz = Plasmoid.configuration.panelIconSize || 22;
-                    var svgTheme = (theme === "symbolic" && Plasmoid.configuration.panelSymbolicVariant === "light") ? "symbolic-light" : theme;
+                    var iconSz = Cfg.of(Plasmoid.id).panelIconSize || 22;
+                    var svgTheme = (theme === "symbolic" && Cfg.of(Plasmoid.id).panelSymbolicVariant === "light") ? "symbolic-light" : theme;
 
                     var rInfo, sInfo;
                     if (theme === "wi-font") {
@@ -1283,7 +1284,7 @@ PlasmaCore.ToolTipArea {
                         };
                     } else if (theme === "custom") {
                         var cmap = {};
-                        (Plasmoid.configuration.panelCustomIcons || "").split(";").forEach(function (p) {
+                        (Cfg.of(Plasmoid.id).panelCustomIcons || "").split(";").forEach(function (p) {
                             var kv = p.split("=");
                             if (kv.length === 2)
                                 cmap[kv[0].trim()] = kv[1].trim();
@@ -1324,12 +1325,12 @@ PlasmaCore.ToolTipArea {
             }
 
             if (tok === "moonphase") {
-                var moonMode = Plasmoid.configuration.panelMoonPhaseMode || "full";
+                var moonMode = Cfg.of(Plasmoid.id).panelMoonPhaseMode || "full";
 
                 // Multi-chip modes: "full" = phase + rise + set, "times" = rise + set, "upcoming" = phase + upcoming
                 if (moonMode === "full" || moonMode === "times" || moonMode === "upcoming") {
-                    var iconSzM = Plasmoid.configuration.panelIconSize || 22;
-                    var svgThemeM = (theme === "symbolic" && Plasmoid.configuration.panelSymbolicVariant === "light") ? "symbolic-light" : theme;
+                    var iconSzM = Cfg.of(Plasmoid.id).panelIconSize || 22;
+                    var svgThemeM = (theme === "symbolic" && Cfg.of(Plasmoid.id).panelSymbolicVariant === "light") ? "symbolic-light" : theme;
 
                     if (result.length > 0)
                         pushSep();
@@ -1363,7 +1364,7 @@ PlasmaCore.ToolTipArea {
                             };
                         } else if (theme === "custom") {
                             var cmapM = {};
-                            (Plasmoid.configuration.panelCustomIcons || "").split(";").forEach(function (p) {
+                            (Cfg.of(Plasmoid.id).panelCustomIcons || "").split(";").forEach(function (p) {
                                 var kv = p.split("=");
                                 if (kv.length === 2)
                                     cmapM[kv[0].trim()] = kv[1].trim();

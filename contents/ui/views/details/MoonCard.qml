@@ -31,6 +31,7 @@ import "../../js/astronomy/moonphase.js" as Moon
 import "../../js/astronomy/moonpath.js" as MoonPath
 import "../../js/astronomy/suncalc.js" as SC
 import "../../components"
+import "../../store"
 
 Item {
     id: moonCard
@@ -186,8 +187,8 @@ Item {
     property string _moonsetText: "--"
 
     function _computeTimes() {
-        var lat = Plasmoid.configuration.latitude;
-        var lon = Plasmoid.configuration.longitude;
+        var lat = Cfg.of(Plasmoid.id).latitude;
+        var lon = Cfg.of(Plasmoid.id).longitude;
         if (isNaN(lat) || isNaN(lon) || (lat === 0 && lon === 0)) {
             _moonriseText = "--";
             _moonsetText = "--";

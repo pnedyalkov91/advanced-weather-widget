@@ -25,14 +25,23 @@ import "../js/core/debug.js" as Dbg
 import "../js/core/appInfo.js" as AppInfo
 import "../js/core/bbcLocator.js" as BbcLocator
 import "../js/core/configUtils.js" as ConfigUtils
+import "../store"
 
 KCM.SimpleKCM {
     id: root
 
+    // Settings store (2.0.0). The settings are in the widget's database, not in
+    // Plasmoid.configuration, so this page keeps them in st_<key> properties (the
+    // dialog only handles cfg_<key>) and lets the bridge load them, report that
+    // there is something to Apply, and save them. See store/SettingsBridge.qml.
+    signal configurationChanged()
+    SettingsBridge { id: bridge; page: root }
+    function saveConfig() { bridge.save() }
+
     // Debug mode (Settings -> Misc -> Debug). This dialog runs in its own QML
     // engine, so js/core/debug.js has to be told separately from the applet itself.
     QtObject {
-        Component.onCompleted: Dbg.setEnabled(Plasmoid.configuration.debugMode === true, "settings dialog")
+        Component.onCompleted: Dbg.setEnabled(Cfg.of(Plasmoid.id).debugMode === true, "settings dialog")
     }
 
     // Probed at startup - true only when the QtPositioning package is installed.
@@ -67,24 +76,24 @@ KCM.SimpleKCM {
             root._qtLocationAvailable = false;
         }
 
-        if (!cfg_locationName || cfg_locationName.trim().length === 0)
-            cfg_autoDetectLocation = true;
+        if (!st_locationName || st_locationName.trim().length === 0)
+            st_autoDetectLocation = true;
         _rebuildSavedLocModel();
     }
 
     // Called when user clicks KCM Apply button.
     // Writes activeLocation so main.qml's onActiveLocationChanged can update
     // display fields (_activeLocName, etc.).  WeatherService reads individual
-    // Plasmoid.configuration.* entries (synced by KCM via cfg_*), NOT this JSON.
+    // Cfg.of(Plasmoid.id).* entries (synced by KCM via st_*), NOT this JSON.
     function save() {
-        if (!root.cfg_autoDetectLocation) {
-            Plasmoid.configuration.activeLocation = JSON.stringify({
-                name: root.cfg_locationName || "",
-                lat: root.cfg_latitude || 0,
-                lon: root.cfg_longitude || 0,
-                altitude: root.cfg_altitude || 0,
-                timezone: root.cfg_timezone || "",
-                countryCode: root.cfg_countryCode || ""
+        if (!root.st_autoDetectLocation) {
+            Cfg.of(Plasmoid.id).activeLocation = JSON.stringify({
+                name: root.st_locationName || "",
+                lat: root.st_latitude || 0,
+                lon: root.st_longitude || 0,
+                altitude: root.st_altitude || 0,
+                timezone: root.st_timezone || "",
+                countryCode: root.st_countryCode || ""
             });
         }
         Qt.callLater(function () {
@@ -92,16 +101,16 @@ KCM.SimpleKCM {
         });
     }
 
-    property bool cfg_autoDetectLocation: true
-    property string cfg_locationName: ""
-    property real cfg_latitude: 0.0
-    property real cfg_longitude: 0.0
-    property int cfg_altitude: 0
-    property string cfg_timezone: ""
-    property string cfg_countryCode: ""
-    property string cfg_altitudeUnit: "m"
-    property string cfg_weatherProvider: "adaptive"
-    property string cfg_savedLocations: "[]"
+    property bool st_autoDetectLocation: true
+    property string st_locationName: ""
+    property real st_latitude: 0.0
+    property real st_longitude: 0.0
+    property int st_altitude: 0
+    property string st_timezone: ""
+    property string st_countryCode: ""
+    property string st_altitudeUnit: "m"
+    property string st_weatherProvider: "adaptive"
+    property string st_savedLocations: "[]"
 
     property string duplicateWarning: ""
     property bool autoDetectBusy: false
@@ -116,12 +125,12 @@ KCM.SimpleKCM {
     property bool showDetectedLocationDialog: false
     // Set to true once the user clicks "Apply" in the confirm dialog.
     // Allows late-arriving metadata (timezone, elevation) from Open-Meteo
-    // to be written directly to Plasmoid.configuration.
+    // to be written directly to Cfg.of(Plasmoid.id).
     property bool _detectedLocationApplied: false
 
-    // Set by subpages when a brand-new location is selected and staged to cfg_*.
+    // Set by subpages when a brand-new location is selected and staged to st_*.
     // Returns to main view. Back button calls this; it does NOT save the location -
-    // saving happens when the user clicks Apply (detected via Plasmoid.configuration change).
+    // saving happens when the user clicks Apply (detected via Cfg.of(Plasmoid.id) change).
     function _goBack() {
         stack.currentIndex = 0;
         searchPageLoader.active = false;
@@ -130,14 +139,14 @@ KCM.SimpleKCM {
     }
 
     // Called directly (e.g. _pendingEntry set after navigating back) or via the
-    // Connections block below when Apply causes Plasmoid.configuration.latitude to change.
+    // Connections block below when Apply causes Cfg.of(Plasmoid.id).latitude to change.
     function _commitPending() {
         if (!root._pendingEntry)
             return;
         var entry = root._pendingEntry;
         var locs;
         try {
-            locs = JSON.parse(Plasmoid.configuration.savedLocations || "[]");
+            locs = JSON.parse(Cfg.of(Plasmoid.id).savedLocations || "[]");
             if (!Array.isArray(locs))
                 locs = [];
         } catch (e) {
@@ -155,8 +164,8 @@ KCM.SimpleKCM {
             // First location ever - auto-star, save immediately
             entry.starred = true;
             locs.push(entry);
-            Plasmoid.configuration.savedLocations = JSON.stringify(locs);
-            root.cfg_savedLocations = Plasmoid.configuration.savedLocations;
+            Cfg.of(Plasmoid.id).savedLocations = JSON.stringify(locs);
+            root.st_savedLocations = Cfg.of(Plasmoid.id).savedLocations;
             root._pendingEntry = null;
         } else {
             // Ask the user whether to set it as default (dialog stays visible after Apply)
@@ -165,22 +174,22 @@ KCM.SimpleKCM {
     }
 
     // Detect when location changes via Apply: either through save() or via
-    // Plasmoid.configuration.latitude update. Both trigger _commitPending()
+    // Cfg.of(Plasmoid.id).latitude update. Both trigger _commitPending()
     // to show the setDefaultDialog for new locations.
     Connections {
-        target: Plasmoid.configuration
+        target: Cfg.of(Plasmoid.id)
         function onLatitudeChanged() {
             root._commitPending();
         }
         function onAutoDetectLocationChanged() {
             // Auto-detect toggled: clear any stale pending entry
-            if (Plasmoid.configuration.autoDetectLocation)
+            if (Cfg.of(Plasmoid.id).autoDetectLocation)
                 root._pendingEntry = null;
         }
     }
 
     // Staged by sub-pages when the user selects a new location.
-    // NOT written to cfg_savedLocations until Apply fires the Connections above.
+    // NOT written to st_savedLocations until Apply fires the Connections above.
     property var _pendingEntry: null
 
     // Always show the confirmation dialog when auto-detecting via the
@@ -188,7 +197,7 @@ KCM.SimpleKCM {
     property bool _forceConfirmAutoDetect: false
 
     // ── Saved-locations ListModel (drives the drag-and-drop ListView) ───
-    // `cfg_savedLocations` (JSON string) remains the source of truth.
+    // `st_savedLocations` (JSON string) remains the source of truth.
     // We mirror it into `savedLocWorkingModel` so `Kirigami.ListItemDragHandle`
     // can use `.move()` on a ListModel for live visual reordering.
     ListModel {
@@ -202,7 +211,7 @@ KCM.SimpleKCM {
         savedLocWorkingModel.clear();
         var locs;
         try {
-            locs = JSON.parse(cfg_savedLocations || "[]");
+            locs = JSON.parse(st_savedLocations || "[]");
             if (!Array.isArray(locs))
                 locs = [];
         } catch (e) {
@@ -241,10 +250,10 @@ KCM.SimpleKCM {
             locs.push(entry);
         }
         _savedLocApplying = true;
-        cfg_savedLocations = JSON.stringify(locs);
+        st_savedLocations = JSON.stringify(locs);
         _savedLocApplying = false;
     }
-    onCfg_savedLocationsChanged: _rebuildSavedLocModel()
+    onSt_savedLocationsChanged: _rebuildSavedLocModel()
     // Note: the initial rebuild happens from the single Component.onCompleted
     // at the top of the file (declaring it a second time here would raise
     // "Property value set multiple times").
@@ -268,7 +277,7 @@ KCM.SimpleKCM {
     }
 
     function shouldConfirmAutoDetectedLocation() {
-        return _forceConfirmAutoDetect || (!cfg_locationName || cfg_locationName.length === 0);
+        return _forceConfirmAutoDetect || (!st_locationName || st_locationName.length === 0);
     }
     function stageDetectedLocation(lat, lon, altitude, timezone, name) {
         _detectedLocationApplied = false;
@@ -291,7 +300,7 @@ KCM.SimpleKCM {
         // clearing any previously starred entry.
         var locs;
         try {
-            locs = JSON.parse(cfg_savedLocations || "[]");
+            locs = JSON.parse(st_savedLocations || "[]");
             if (!Array.isArray(locs))
                 locs = [];
         } catch (e) {
@@ -327,12 +336,12 @@ KCM.SimpleKCM {
             root.duplicateWarning = "";
             locs.unshift(detected);
         }
-        cfg_savedLocations = JSON.stringify(locs);
-        Plasmoid.configuration.savedLocations = cfg_savedLocations;
+        st_savedLocations = JSON.stringify(locs);
+        Cfg.of(Plasmoid.id).savedLocations = st_savedLocations;
 
         // Always apply as the active location - write once to activeLocation,
         // then keep individual entries in sync (suppressed from triggering refreshDebounce).
-        Plasmoid.configuration.activeLocation = JSON.stringify({
+        Cfg.of(Plasmoid.id).activeLocation = JSON.stringify({
             name: detectedLocationName || "",
             lat: detectedLatitude || 0,
             lon: detectedLongitude || 0,
@@ -340,39 +349,39 @@ KCM.SimpleKCM {
             timezone: detectedTimezone || "",
             countryCode: detectedCountryCode || ""
         });
-        Plasmoid.configuration.autoDetectLocation = true;
-        Plasmoid.configuration.latitude = detectedLatitude;
-        Plasmoid.configuration.longitude = detectedLongitude;
+        Cfg.of(Plasmoid.id).autoDetectLocation = true;
+        Cfg.of(Plasmoid.id).latitude = detectedLatitude;
+        Cfg.of(Plasmoid.id).longitude = detectedLongitude;
         if (detectedTimezone && detectedTimezone.length > 0)
-            Plasmoid.configuration.timezone = detectedTimezone;
+            Cfg.of(Plasmoid.id).timezone = detectedTimezone;
         if (!isNaN(detectedAltitude) && detectedAltitude !== 0)
-            Plasmoid.configuration.altitude = detectedAltitude;
+            Cfg.of(Plasmoid.id).altitude = detectedAltitude;
         if (detectedLocationName && detectedLocationName.length > 0)
-            Plasmoid.configuration.locationName = detectedLocationName;
+            Cfg.of(Plasmoid.id).locationName = detectedLocationName;
         if (detectedCountryCode && detectedCountryCode.length > 0)
-            Plasmoid.configuration.countryCode = detectedCountryCode;
-        cfg_autoDetectLocation = Plasmoid.configuration.autoDetectLocation;
-        cfg_latitude = Plasmoid.configuration.latitude;
-        cfg_longitude = Plasmoid.configuration.longitude;
-        cfg_timezone = Plasmoid.configuration.timezone;
-        cfg_altitude = Plasmoid.configuration.altitude;
-        cfg_locationName = Plasmoid.configuration.locationName;
-        cfg_countryCode = Plasmoid.configuration.countryCode;
+            Cfg.of(Plasmoid.id).countryCode = detectedCountryCode;
+        st_autoDetectLocation = Cfg.of(Plasmoid.id).autoDetectLocation;
+        st_latitude = Cfg.of(Plasmoid.id).latitude;
+        st_longitude = Cfg.of(Plasmoid.id).longitude;
+        st_timezone = Cfg.of(Plasmoid.id).timezone;
+        st_altitude = Cfg.of(Plasmoid.id).altitude;
+        st_locationName = Cfg.of(Plasmoid.id).locationName;
+        st_countryCode = Cfg.of(Plasmoid.id).countryCode;
 
         verifyProviderLocation(detectedLatitude, detectedLongitude);
     }
     function chooseManualLocation() {
         _forceConfirmAutoDetect = false;
-        cfg_autoDetectLocation = false;
+        st_autoDetectLocation = false;
         showDetectedLocationDialog = false;
         openSearchPage();
     }
 
-    // Apply current cfg_ values to Plasmoid.configuration immediately
+    // Apply current st_ values to Cfg.of(Plasmoid.id) immediately
     // (bypasses KCM Apply button) and open the save dialog if a pending
     // entry is waiting.
     //
-    // Uses a short Timer to defer the Plasmoid.configuration writes to the
+    // Uses a short Timer to defer the Cfg.of(Plasmoid.id) writes to the
     // next event-loop iteration.  This avoids timing conflicts with the KCM
     // framework's own dirty-detection which can intercept synchronous writes.
     Timer {
@@ -380,24 +389,24 @@ KCM.SimpleKCM {
         interval: 50
         repeat: false
         onTriggered: {
-            Plasmoid.configuration.activeLocation = JSON.stringify({
-                name: root.cfg_locationName || "",
-                lat: root.cfg_latitude || 0,
-                lon: root.cfg_longitude || 0,
-                altitude: root.cfg_altitude || 0,
-                timezone: root.cfg_timezone || "",
-                countryCode: root.cfg_countryCode || ""
+            Cfg.of(Plasmoid.id).activeLocation = JSON.stringify({
+                name: root.st_locationName || "",
+                lat: root.st_latitude || 0,
+                lon: root.st_longitude || 0,
+                altitude: root.st_altitude || 0,
+                timezone: root.st_timezone || "",
+                countryCode: root.st_countryCode || ""
             });
-            Plasmoid.configuration.autoDetectLocation = root.cfg_autoDetectLocation;
-            Plasmoid.configuration.latitude = root.cfg_latitude;
-            Plasmoid.configuration.longitude = root.cfg_longitude;
-            Plasmoid.configuration.locationName = root.cfg_locationName;
-            Plasmoid.configuration.timezone = root.cfg_timezone;
-            Plasmoid.configuration.altitude = root.cfg_altitude;
-            Plasmoid.configuration.countryCode = root.cfg_countryCode;
-            Plasmoid.configuration.savedLocations = root.cfg_savedLocations;
-            if (typeof Plasmoid.configuration.writeConfig === "function")
-                Plasmoid.configuration.writeConfig();
+            Cfg.of(Plasmoid.id).autoDetectLocation = root.st_autoDetectLocation;
+            Cfg.of(Plasmoid.id).latitude = root.st_latitude;
+            Cfg.of(Plasmoid.id).longitude = root.st_longitude;
+            Cfg.of(Plasmoid.id).locationName = root.st_locationName;
+            Cfg.of(Plasmoid.id).timezone = root.st_timezone;
+            Cfg.of(Plasmoid.id).altitude = root.st_altitude;
+            Cfg.of(Plasmoid.id).countryCode = root.st_countryCode;
+            Cfg.of(Plasmoid.id).savedLocations = root.st_savedLocations;
+            if (typeof Cfg.of(Plasmoid.id).writeConfig === "function")
+                Cfg.of(Plasmoid.id).writeConfig();
         }
     }
 
@@ -409,7 +418,7 @@ KCM.SimpleKCM {
     property string locationCheckMessage: ""
 
     function verifyProviderLocation(lat, lon) {
-        var provider = cfg_weatherProvider;
+        var provider = st_weatherProvider;
         if (provider === "adaptive" || provider === "openMeteo") {
             locationCheckState = 0;
             return;  // Open-Meteo always works
@@ -420,21 +429,21 @@ KCM.SimpleKCM {
         var req = Dbg.xhr("Config/Location", "verifyProviderLocation");
         var url;
         if (provider === "openWeather") {
-            var owKey = (Plasmoid.configuration.owApiKey || "").trim();
+            var owKey = (Cfg.of(Plasmoid.id).owApiKey || "").trim();
             if (!owKey) {
                 locationCheckState = 0;
                 return;
             }
             url = "https://api.openweathermap.org/data/2.5/weather?lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon) + "&units=metric&appid=" + encodeURIComponent(owKey);
         } else if (provider === "weatherApi") {
-            var waKey = (Plasmoid.configuration.waApiKey || "").trim();
+            var waKey = (Cfg.of(Plasmoid.id).waApiKey || "").trim();
             if (!waKey) {
                 locationCheckState = 0;
                 return;
             }
             url = "https://api.weatherapi.com/v1/current.json?key=" + encodeURIComponent(waKey) + "&q=" + encodeURIComponent(lat + "," + lon);
         } else if (provider === "pirateWeather") {
-            var pwKey = (Plasmoid.configuration.pwApiKey || "").trim();
+            var pwKey = (Cfg.of(Plasmoid.id).pwApiKey || "").trim();
             if (!pwKey) {
                 locationCheckState = 0;
                 return;
@@ -445,12 +454,12 @@ KCM.SimpleKCM {
         } else if (provider === "bbc") {
             url = BbcLocator.locatorUrl(lat, lon);
         } else if (provider === "qWeather") {
-            var qwKey = (Plasmoid.configuration.qwApiKey || "").trim();
+            var qwKey = (Cfg.of(Plasmoid.id).qwApiKey || "").trim();
             if (!qwKey) {
                 locationCheckState = 0;
                 return;
             }
-            var qwHost = (Plasmoid.configuration.qwApiHost || "").trim();
+            var qwHost = (Cfg.of(Plasmoid.id).qwApiHost || "").trim();
             if (!qwHost)
                 qwHost = "https://devapi.qweather.com";
             qwHost = qwHost.replace(/\/+$/, "");
@@ -462,7 +471,7 @@ KCM.SimpleKCM {
         }
         req.open("GET", url);
         if (provider === "qWeather") {
-            var _qwKey = (Plasmoid.configuration.qwApiKey || "").trim();
+            var _qwKey = (Cfg.of(Plasmoid.id).qwApiKey || "").trim();
             req.setRequestHeader("X-QW-Api-Key", _qwKey);
         } else if (provider === "metno")
             req.setRequestHeader("User-Agent", AppInfo.USER_AGENT);
@@ -546,17 +555,17 @@ KCM.SimpleKCM {
         return formatResultTitle(item);
     }
     function selectedProviderDisplayName() {
-        if (cfg_weatherProvider === "adaptive")
+        if (st_weatherProvider === "adaptive")
             return "Adaptive";
-        if (cfg_weatherProvider === "openWeather")
+        if (st_weatherProvider === "openWeather")
             return "OpenWeather";
-        if (cfg_weatherProvider === "weatherApi")
+        if (st_weatherProvider === "weatherApi")
             return "WeatherAPI.com";
-        if (cfg_weatherProvider === "pirateWeather")
+        if (st_weatherProvider === "pirateWeather")
             return "Pirate Weather";
-        if (cfg_weatherProvider === "metno")
+        if (st_weatherProvider === "metno")
             return "met.no";
-        if (cfg_weatherProvider === "bbc")
+        if (st_weatherProvider === "bbc")
             return "BBC Weather";
         return "Open-Meteo";
     }
@@ -599,8 +608,8 @@ KCM.SimpleKCM {
                 root.detectedLocationName = name;
                 root.showDetectedLocationDialog = true;
             } else {
-                cfg_locationName = name;
-                Plasmoid.configuration.locationName = name;
+                st_locationName = name;
+                Cfg.of(Plasmoid.id).locationName = name;
             }
         }
         var cc = (countryCode || "").toUpperCase();
@@ -608,8 +617,8 @@ KCM.SimpleKCM {
             if (shouldConfirmAutoDetectedLocation()) {
                 root.detectedCountryCode = cc;
             } else {
-                cfg_countryCode = cc;
-                Plasmoid.configuration.countryCode = cc;
+                st_countryCode = cc;
+                Cfg.of(Plasmoid.id).countryCode = cc;
             }
         }
     }
@@ -630,12 +639,12 @@ KCM.SimpleKCM {
                     // The user already clicked "Apply" before this response
                     // arrived - write directly to config so it’s not lost.
                     if (meta.timezone && meta.timezone.length > 0) {
-                        cfg_timezone = meta.timezone;
-                        Plasmoid.configuration.timezone = meta.timezone;
+                        st_timezone = meta.timezone;
+                        Cfg.of(Plasmoid.id).timezone = meta.timezone;
                     }
                     if (meta.elevation !== undefined && !isNaN(meta.elevation)) {
-                        cfg_altitude = Math.round(meta.elevation);
-                        Plasmoid.configuration.altitude = Math.round(meta.elevation);
+                        st_altitude = Math.round(meta.elevation);
+                        Cfg.of(Plasmoid.id).altitude = Math.round(meta.elevation);
                     }
                 } else if (shouldConfirmAutoDetectedLocation()) {
                     if (meta.timezone)
@@ -646,12 +655,12 @@ KCM.SimpleKCM {
                     // Persist directly so the widget sees the new values even
                     // if the config dialog is closed before this callback fires.
                     if (meta.timezone) {
-                        cfg_timezone = meta.timezone;
-                        Plasmoid.configuration.timezone = meta.timezone;
+                        st_timezone = meta.timezone;
+                        Cfg.of(Plasmoid.id).timezone = meta.timezone;
                     }
                     if (meta.elevation !== undefined && !isNaN(meta.elevation)) {
-                        cfg_altitude = Math.round(meta.elevation);
-                        Plasmoid.configuration.altitude = Math.round(meta.elevation);
+                        st_altitude = Math.round(meta.elevation);
+                        Cfg.of(Plasmoid.id).altitude = Math.round(meta.elevation);
                     }
                 }
             }
@@ -715,8 +724,8 @@ KCM.SimpleKCM {
                             root.detectedLocationName = name;
                             root.showDetectedLocationDialog = true;
                         } else {
-                            cfg_locationName = name;
-                            Plasmoid.configuration.locationName = name;
+                            st_locationName = name;
+                            Cfg.of(Plasmoid.id).locationName = name;
                         }
                     }
                     // Capture the country code (AQI standard, Open-Meteo model, ...)
@@ -725,8 +734,8 @@ KCM.SimpleKCM {
                         if (shouldConfirmAutoDetectedLocation()) {
                             root.detectedCountryCode = cc;
                         } else {
-                            cfg_countryCode = cc;
-                            Plasmoid.configuration.countryCode = cc;
+                            st_countryCode = cc;
+                            Cfg.of(Plasmoid.id).countryCode = cc;
                         }
                     }
                 }
@@ -763,21 +772,21 @@ KCM.SimpleKCM {
         if (root.shouldConfirmAutoDetectedLocation()) {
             root.stageDetectedLocation(lat, lon, alt, "", "");
         } else {
-            root.cfg_latitude = lat;
-            root.cfg_longitude = lon;
-            Plasmoid.configuration.activeLocation = JSON.stringify({
-                name: root.cfg_locationName || "",
+            root.st_latitude = lat;
+            root.st_longitude = lon;
+            Cfg.of(Plasmoid.id).activeLocation = JSON.stringify({
+                name: root.st_locationName || "",
                 lat: lat || 0,
                 lon: lon || 0,
-                altitude: (!isNaN(alt) && alt > 0) ? Math.round(alt) : (root.cfg_altitude || 0),
-                timezone: root.cfg_timezone || "",
-                countryCode: root.cfg_countryCode || ""
+                altitude: (!isNaN(alt) && alt > 0) ? Math.round(alt) : (root.st_altitude || 0),
+                timezone: root.st_timezone || "",
+                countryCode: root.st_countryCode || ""
             });
-            Plasmoid.configuration.latitude = lat;
-            Plasmoid.configuration.longitude = lon;
+            Cfg.of(Plasmoid.id).latitude = lat;
+            Cfg.of(Plasmoid.id).longitude = lon;
             if (!isNaN(alt) && alt > 0) {
-                root.cfg_altitude = Math.round(alt);
-                Plasmoid.configuration.altitude = Math.round(alt);
+                root.st_altitude = Math.round(alt);
+                Cfg.of(Plasmoid.id).altitude = Math.round(alt);
             }
         }
         autoDetectStatus = i18n("Requesting location… (%1)", tierLabel);
@@ -785,7 +794,7 @@ KCM.SimpleKCM {
     }
 
     function refreshAutoDetectedLocation() {
-        if (!cfg_autoDetectLocation) {
+        if (!st_autoDetectLocation) {
             autoDetectBusy = false;
             return;
         }
@@ -872,7 +881,7 @@ KCM.SimpleKCM {
         onLoaded: {
             // Tier 1 - GeoClue2
             item.geoclue2PositionAcquired.connect(function (lat, lon, alt) {
-                if (!root.cfg_autoDetectLocation)
+                if (!root.st_autoDetectLocation)
                     return;
                 _cfgGeoclue2Timer.stop();
                 _cfgLocationTier = 0;
@@ -888,7 +897,7 @@ KCM.SimpleKCM {
             });
             // Tier 2 - generic Qt Positioning plugin
             item.genericPositionAcquired.connect(function (lat, lon, alt) {
-                if (!root.cfg_autoDetectLocation)
+                if (!root.st_autoDetectLocation)
                     return;
                 _cfgGenericTimer.stop();
                 _cfgLocationTier = 0;
@@ -964,18 +973,18 @@ KCM.SimpleKCM {
 
         var lat = parseFloat(item.latitude);
         var lon = parseFloat(item.longitude);
-        var newTimezone = item.timezone || cfg_timezone;
-        var newCountryCode = (item.countryCode && item.countryCode.length > 0) ? item.countryCode.toUpperCase() : cfg_countryCode;
+        var newTimezone = item.timezone || st_timezone;
+        var newCountryCode = (item.countryCode && item.countryCode.length > 0) ? item.countryCode.toUpperCase() : st_countryCode;
 
-        // Stage active location - committed to Plasmoid.configuration only on KCM Apply
-        cfg_autoDetectLocation = false;
-        cfg_locationName = newName;
-        cfg_latitude = lat;
-        cfg_longitude = lon;
-        cfg_timezone = newTimezone;
-        cfg_countryCode = newCountryCode;
+        // Stage active location - committed to Cfg.of(Plasmoid.id) only on KCM Apply
+        st_autoDetectLocation = false;
+        st_locationName = newName;
+        st_latitude = lat;
+        st_longitude = lon;
+        st_timezone = newTimezone;
+        st_countryCode = newCountryCode;
 
-        // Fetch accurate elevation - updates cfg_altitude only, no Plasmoid.configuration write
+        // Fetch accurate elevation - updates st_altitude only, no Cfg.of(Plasmoid.id) write
         var elevReq = Dbg.xhr("Config/Location", "applySearchResult");
         elevReq.open("GET", "https://api.open-meteo.com/v1/elevation?latitude=" + encodeURIComponent(lat) + "&longitude=" + encodeURIComponent(lon));
         elevReq.onreadystatechange = function () {
@@ -984,12 +993,12 @@ KCM.SimpleKCM {
             if (elevReq.status === 200) {
                 var data = JSON.parse(elevReq.responseText);
                 if (data.elevation && data.elevation.length > 0 && !isNaN(data.elevation[0]))
-                    cfg_altitude = Math.round(data.elevation[0]);
+                    st_altitude = Math.round(data.elevation[0]);
             }
         };
         elevReq.send();
 
-        // Fetch timezone - updates cfg_timezone only, no Plasmoid.configuration write
+        // Fetch timezone - updates st_timezone only, no Cfg.of(Plasmoid.id) write
         var tzReq = Dbg.xhr("Config/Location", "applySearchResult");
         tzReq.open("GET", "https://api.open-meteo.com/v1/forecast?latitude=" + encodeURIComponent(lat) + "&longitude=" + encodeURIComponent(lon) + "&current=temperature_2m&timezone=auto");
         tzReq.onreadystatechange = function () {
@@ -998,7 +1007,7 @@ KCM.SimpleKCM {
             if (tzReq.status === 200) {
                 var meta = JSON.parse(tzReq.responseText);
                 if (meta.timezone && meta.timezone.length > 0)
-                    cfg_timezone = meta.timezone;
+                    st_timezone = meta.timezone;
             }
         };
         tzReq.send();
@@ -1006,8 +1015,8 @@ KCM.SimpleKCM {
         verifyProviderLocation(lat, lon);
     }
 
-    onCfg_autoDetectLocationChanged: {
-        if (cfg_autoDetectLocation)
+    onSt_autoDetectLocationChanged: {
+        if (st_autoDetectLocation)
             refreshAutoDetectedLocation();
         else {
             autoDetectBusy = false;
@@ -1149,7 +1158,7 @@ KCM.SimpleKCM {
                             onClicked: {
                                 root.showDetectedLocationDialog = false;
                                 root._forceConfirmAutoDetect = false;
-                                root.cfg_autoDetectLocation = false;
+                                root.st_autoDetectLocation = false;
                                 root.openManualPage();
                             }
                         }
@@ -1159,7 +1168,7 @@ KCM.SimpleKCM {
                             onClicked: {
                                 root.showDetectedLocationDialog = false;
                                 root._forceConfirmAutoDetect = false;
-                                root.cfg_autoDetectLocation = false;
+                                root.st_autoDetectLocation = false;
                                 root.openMapPage();
                             }
                         }
@@ -1182,7 +1191,7 @@ KCM.SimpleKCM {
     // ── Set as default dialog (shown on KCM Apply for new locations) ──────
     Kirigami.Dialog {
         id: setDefaultDialog
-        // Buttons write directly to Plasmoid.configuration so the save is
+        // Buttons write directly to Cfg.of(Plasmoid.id) so the save is
         // immediate and does not require a second Apply click.
         title: i18n("Set as default?")
         standardButtons: Kirigami.Dialog.NoButton
@@ -1233,7 +1242,7 @@ KCM.SimpleKCM {
                             root._pendingEntry = null;
                             var locs;
                             try {
-                                locs = JSON.parse(Plasmoid.configuration.savedLocations || "[]");
+                                locs = JSON.parse(Cfg.of(Plasmoid.id).savedLocations || "[]");
                                 if (!Array.isArray(locs))
                                     locs = [];
                             } catch (e) {
@@ -1251,15 +1260,15 @@ KCM.SimpleKCM {
                                 starred: true
                             });
                             var newJson = JSON.stringify(locs);
-                            // Write Plasmoid.configuration first, then cfg_ to the same
-                            // value. When KCM evaluates dirty (cfg_ vs Plasmoid.configuration),
+                            // Write Cfg.of(Plasmoid.id) first, then st_ to the same
+                            // value. When KCM evaluates dirty (st_ vs Cfg.of(Plasmoid.id)),
                             // they are already equal → Apply button stays inactive.
-                            // Writing cfg_ also refreshes savedLocWorkingModel immediately.
-                            Plasmoid.configuration.savedLocations = newJson;
-                            root.cfg_savedLocations = newJson;
+                            // Writing st_ also refreshes savedLocWorkingModel immediately.
+                            Cfg.of(Plasmoid.id).savedLocations = newJson;
+                            root.st_savedLocations = newJson;
                             // Do NOT re-write latitude, longitude, locationName, etc. here.
-                            // KCM Apply already synced all those from cfg_* to
-                            // Plasmoid.configuration.*. Re-writing them triggers
+                            // KCM Apply already synced all those from st_* to
+                            // Cfg.of(Plasmoid.id).*. Re-writing them triggers
                             // onLatitudeChanged and Plasma widget reload a second time,
                             // which is what causes the perceived hang.
                             setDefaultDialog.close();
@@ -1278,7 +1287,7 @@ KCM.SimpleKCM {
                             root._pendingEntry = null;
                             var locs;
                             try {
-                                locs = JSON.parse(Plasmoid.configuration.savedLocations || "[]");
+                                locs = JSON.parse(Cfg.of(Plasmoid.id).savedLocations || "[]");
                                 if (!Array.isArray(locs))
                                     locs = [];
                             } catch (e) {
@@ -1293,11 +1302,11 @@ KCM.SimpleKCM {
                                 countryCode: entry.countryCode || ""
                             });
                             var newJson = JSON.stringify(locs);
-                            // Same pattern as Yes: Plasmoid.configuration first, then cfg_
+                            // Same pattern as Yes: Cfg.of(Plasmoid.id) first, then st_
                             // to the same value so KCM sees them equal (not dirty) and
                             // savedLocWorkingModel updates immediately.
-                            Plasmoid.configuration.savedLocations = newJson;
-                            root.cfg_savedLocations = newJson;
+                            Cfg.of(Plasmoid.id).savedLocations = newJson;
+                            root.st_savedLocations = newJson;
                             setDefaultDialog.close();
                         }
                     }
@@ -1351,16 +1360,16 @@ KCM.SimpleKCM {
                         text: i18n("Yes, remove it")
                         icon.name: "edit-delete"
                         onClicked: {
-                            root.cfg_savedLocations = "[]";
-                            root.cfg_locationName = "";
-                            root.cfg_latitude = 0.0;
-                            root.cfg_longitude = 0.0;
-                            root.cfg_altitude = 0;
-                            root.cfg_timezone = "";
-                            root.cfg_countryCode = "";
-                            root.cfg_autoDetectLocation = false;
+                            root.st_savedLocations = "[]";
+                            root.st_locationName = "";
+                            root.st_latitude = 0.0;
+                            root.st_longitude = 0.0;
+                            root.st_altitude = 0;
+                            root.st_timezone = "";
+                            root.st_countryCode = "";
+                            root.st_autoDetectLocation = false;
                             // Clear activeLocation so hasSelectedTown becomes false and weather stops showing
-                            Plasmoid.configuration.activeLocation = "{}";
+                            Cfg.of(Plasmoid.id).activeLocation = "{}";
                             root._deleteLocIndex = -1;
                             deleteLastLocDialog.close();
                         }
@@ -1469,11 +1478,11 @@ KCM.SimpleKCM {
 
                             RadioButton {
                                 text: i18n("Automatically detect location")
-                                checked: root.cfg_autoDetectLocation
+                                checked: root.st_autoDetectLocation
                                 ButtonGroup.group: locationModeGroup
                                 onClicked: {
                                     root._forceConfirmAutoDetect = true;
-                                    root.cfg_autoDetectLocation = true;
+                                    root.st_autoDetectLocation = true;
                                 }
                             }
 
@@ -1504,8 +1513,8 @@ KCM.SimpleKCM {
                             }
                             Button {
                                 text: i18n("Refresh")
-                                visible: root.cfg_autoDetectLocation && root._positioningAvailable
-                                enabled: root.cfg_autoDetectLocation && !root.autoDetectBusy
+                                visible: root.st_autoDetectLocation && root._positioningAvailable
+                                enabled: root.st_autoDetectLocation && !root.autoDetectBusy
                                 onClicked: {
                                     root._forceConfirmAutoDetect = true;
                                     root.refreshAutoDetectedLocation();
@@ -1520,9 +1529,9 @@ KCM.SimpleKCM {
                     }
                     RadioButton {
                         text: i18n("Use manual location")
-                        checked: !root.cfg_autoDetectLocation || !root._positioningAvailable
+                        checked: !root.st_autoDetectLocation || !root._positioningAvailable
                         ButtonGroup.group: locationModeGroup
-                        onClicked: root.cfg_autoDetectLocation = false
+                        onClicked: root.st_autoDetectLocation = false
                     }
                     GridLayout {
                         id: manualLocRow
@@ -1531,7 +1540,7 @@ KCM.SimpleKCM {
                         Layout.leftMargin: 24
                         columnSpacing: 8
                         rowSpacing: 6
-                        visible: !root.cfg_autoDetectLocation
+                        visible: !root.st_autoDetectLocation
                         // Hint on its own line with the three buttons right below it
                         // (the buttons wrap onto extra lines in a narrow window).
                         columns: 1
@@ -1551,7 +1560,7 @@ KCM.SimpleKCM {
                             Button {
                                 text: i18n("Search Location")
                                 icon.name: "edit-find"
-                                enabled: !root.cfg_autoDetectLocation
+                                enabled: !root.st_autoDetectLocation
                                 ToolTip.visible: hovered
                                 ToolTip.text: i18n("Search by city or place name. Results show the location name, region, and country, and are suitable for general city-level forecasts rather than exact street-level placement.")
                                 onClicked: root.openSearchPage()
@@ -1559,7 +1568,7 @@ KCM.SimpleKCM {
                             Button {
                                 text: i18n("Choose on Map")
                                 icon.name: "map-flat"
-                                enabled: !root.cfg_autoDetectLocation
+                                enabled: !root.st_autoDetectLocation
                                 ToolTip.visible: hovered
                                 ToolTip.text: i18n("Pick an exact spot on the map for a more local forecast, such as your neighborhood block or a specific landmark.")
                                 onClicked: {
@@ -1573,7 +1582,7 @@ KCM.SimpleKCM {
                             Button {
                                 text: i18n("Enter Manually")
                                 icon.name: "document-edit"
-                                enabled: !root.cfg_autoDetectLocation
+                                enabled: !root.st_autoDetectLocation
                                 ToolTip.visible: hovered
                                 ToolTip.text: i18n("Enter exact latitude, longitude, and optional elevation for a more local forecast. You can copy coordinates from OpenStreetMap, GeoNames, or Google Maps.")
                                 onClicked: root.openManualPage()
@@ -1651,7 +1660,7 @@ KCM.SimpleKCM {
                             implicitHeight: savedLocDelegate.implicitHeight
 
                             property bool _renaming: false
-                            readonly property bool _isActive: Math.abs(root.cfg_latitude - lat) < 0.01 && Math.abs(root.cfg_longitude - lon) < 0.01
+                            readonly property bool _isActive: Math.abs(root.st_latitude - lat) < 0.01 && Math.abs(root.st_longitude - lon) < 0.01
 
                             function _commitRename() {
                                 var newName = renameField.text.trim();
@@ -1661,7 +1670,7 @@ KCM.SimpleKCM {
                                 }
                                 var locs;
                                 try {
-                                    locs = JSON.parse(root.cfg_savedLocations || "[]");
+                                    locs = JSON.parse(root.st_savedLocations || "[]");
                                     if (!Array.isArray(locs))
                                         locs = [];
                                 } catch (e) {
@@ -1672,8 +1681,8 @@ KCM.SimpleKCM {
                                     locs[index].name = newName;
 
                                     if (wasActive)
-                                        root.cfg_locationName = newName;
-                                    root.cfg_savedLocations = JSON.stringify(locs);
+                                        root.st_locationName = newName;
+                                    root.st_savedLocations = JSON.stringify(locs);
                                 }
                                 _renaming = false;
                             }
@@ -1698,16 +1707,16 @@ KCM.SimpleKCM {
                                 onClicked: {
                                     if (savedLocDelegateRoot._renaming)
                                         return;
-                                    root.cfg_autoDetectLocation = false;
-                                    root.cfg_locationName = savedLocDelegateRoot.name;
-                                    root.cfg_latitude = savedLocDelegateRoot.lat;
-                                    root.cfg_longitude = savedLocDelegateRoot.lon;
+                                    root.st_autoDetectLocation = false;
+                                    root.st_locationName = savedLocDelegateRoot.name;
+                                    root.st_latitude = savedLocDelegateRoot.lat;
+                                    root.st_longitude = savedLocDelegateRoot.lon;
                                     if (savedLocDelegateRoot.altitude !== 0)
-                                        root.cfg_altitude = savedLocDelegateRoot.altitude;
+                                        root.st_altitude = savedLocDelegateRoot.altitude;
                                     if (savedLocDelegateRoot.timezone && savedLocDelegateRoot.timezone.length > 0)
-                                        root.cfg_timezone = savedLocDelegateRoot.timezone;
+                                        root.st_timezone = savedLocDelegateRoot.timezone;
                                     if (savedLocDelegateRoot.countryCode && savedLocDelegateRoot.countryCode.length > 0)
-                                        root.cfg_countryCode = savedLocDelegateRoot.countryCode;
+                                        root.st_countryCode = savedLocDelegateRoot.countryCode;
                                 }
 
                                 contentItem: RowLayout {
@@ -1808,7 +1817,7 @@ KCM.SimpleKCM {
                                         onClicked: {
                                             var locs;
                                             try {
-                                                locs = JSON.parse(root.cfg_savedLocations || "[]");
+                                                locs = JSON.parse(root.st_savedLocations || "[]");
                                                 if (!Array.isArray(locs))
                                                     locs = [];
                                             } catch (e) {
@@ -1819,7 +1828,7 @@ KCM.SimpleKCM {
                                                 delete locs[i].starred;
                                             if (!wasStarred && savedLocDelegateRoot.index >= 0 && savedLocDelegateRoot.index < locs.length)
                                                 locs[savedLocDelegateRoot.index].starred = true;
-                                            root.cfg_savedLocations = JSON.stringify(locs);
+                                            root.st_savedLocations = JSON.stringify(locs);
                                         }
                                     }
 
@@ -1881,7 +1890,7 @@ KCM.SimpleKCM {
                                         onClicked: {
                                             var locs;
                                             try {
-                                                locs = JSON.parse(root.cfg_savedLocations || "[]");
+                                                locs = JSON.parse(root.st_savedLocations || "[]");
                                                 if (!Array.isArray(locs))
                                                     locs = [];
                                             } catch (e) {
@@ -1892,7 +1901,7 @@ KCM.SimpleKCM {
                                                 deleteLastLocDialog.open();
                                             } else {
                                                 locs.splice(savedLocDelegateRoot.index, 1);
-                                                root.cfg_savedLocations = JSON.stringify(locs);
+                                                root.st_savedLocations = JSON.stringify(locs);
                                             }
                                         }
                                     }

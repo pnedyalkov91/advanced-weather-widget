@@ -15,6 +15,7 @@ import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import "mapIcons.js" as MapIcons
+import "../../store"
 
 // The options of the radar (the wheel of the radar's line; the opacities
 // are on the lines): its colors, its switches (snow, smoothing, lightning,
@@ -58,7 +59,7 @@ PlasmaComponents.Popup {
         // Follows the map's icon theme (all but smoothing, a drawing of the map's own).
         property bool themed: true
         readonly property var themedIcon: themed
-            ? MapIcons.resolve(key, Plasmoid.configuration.weatherMapIconTheme || "weathermap", 22, Qt.resolvedUrl("../../../icons/"))
+            ? MapIcons.resolve(key, Cfg.of(Plasmoid.id).weatherMapIconTheme || "weathermap", 22, Qt.resolvedUrl("../../../icons/"))
             : null
         readonly property bool iconMask: themedIcon ? themedIcon.mask : mask
         readonly property bool kdeIcon: themedIcon !== null && themedIcon.source !== "" && themedIcon.source.indexOf("/") < 0

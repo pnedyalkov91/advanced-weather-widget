@@ -31,6 +31,17 @@ A modern, highly customizable weather widget built specifically for KDE Plasma 6
 ## ⚠️ Prerequisites & Dependencies
 For the full functionality of this widget, please ensure you have the following Qt6 modules installed for your distribution:
 
+### 💾 Settings database (new in 2.0.0)
+*Required for the settings database. Without it the widget still works, but keeps its settings in `plasma-org.kde.plasma.desktop-appletsrc` as before, and the Backup tab says so.*
+
+The module is `QtQuick.LocalStorage`, part of Qt 6 Declarative (Qt Quick). Most distributions install it with Plasma; on some it is a separate package:
+
+| Distribution | Package Name |
+|---|---|
+| **Debian / Kubuntu / KDE Neon** | `qml6-module-qtquick-localstorage` |
+| **Fedora / RHEL** | `qt6-qtdeclarative` |
+| **Arch Linux** | `qt6-declarative` |
+
 ### 📍 Location & Search
 *Required for the Location map screen and GeoClue2 auto-detection.*
 
@@ -201,6 +212,18 @@ python3 scripts/build_librewxr_map.py --librewxr /path/to/LibreWXR
 - **Map Picker:** Integrated OpenStreetMap preview to pin your exact location.
 - **Smart Data:** Automatic timezone, altitude detection, and localized city names.
 
+### 💾 Settings database, backup and restore
+Since 2.0.0 the widget keeps its settings, remembered state (popup size, open cards, notifications already sent) and cache in an SQLite database made with `QtQuick.LocalStorage`, in the Plasma data folder (`QML/OfflineStorage`), and no longer in `plasma-org.kde.plasma.desktop-appletsrc`. Only three small values stay there: the widget's database id, the storage mode and a counter that tells the widget the settings dialog saved something.
+
+The **Backup** tab in General settings has:
+- **Backup**: saves your settings to a JSON file. API keys are left out unless you switch on *Include API keys* (they are then saved as plain text).
+- **Restore**: reads a backup file, shows what it holds and asks before replacing anything. API keys that are not in the file stay as they are.
+- **Reset and delete**: clear the cache and remembered items, reset all settings to the defaults, or delete all the data of the widget. The data of other copies of the widget, or of widgets you removed, can be deleted from the same page.
+
+**Updating from 1.9.2:** nothing to do. When the 2.0.0 widget starts for the first time it moves every setting that differs from its default from the Plasma configuration into the database, checks that it was saved, and only then removes it from `plasma-org.kde.plasma.desktop-appletsrc`. If the database cannot be used, the settings stay where they were and the widget works as 1.9.2 did. Each widget on the desktop or in a panel is migrated on its own.
+
+**Going back to 1.9.2** is not supported: the older version does not read the database and starts with the defaults. Your settings stay in the database, so 2.0.0 finds them again. Save a backup first if you plan to try it.
+
 ### 🌦 Weather Providers & Adaptive Mode
 - Choose from **12 different providers**, including free options (Open-Meteo, BBC Weather, met.no) and Key-required providers.
 - **Adaptive Failover:** Automatically cycles through providers if one goes offline, ensuring you never have a widget without data.
@@ -248,6 +271,11 @@ For providers that require an API key, you can enter it in the widget's settings
 - **Visuals:** Fully interactive weather maps (RainViewer or LibreWXR), 16-day daily forecast, hourly weather forecast, and interactive History charts.
 
 ---
+
+### 🧩 For developers: settings access (2.0.0)
+- Read and write settings through `Cfg.of(Plasmoid.id).<key>` (`import "<path to>/store"`), not `Plasmoid.configuration`. Every key is still declared in `contents/config/main.xml`, because an older version's values are read from there once, when they are migrated.
+- The settings dialog is another QML engine. Its pages keep the values in `st_<key>` properties (not `cfg_<key>`, which Plasma would load and save itself) and use `SettingsBridge`; see `contents/ui/store/SettingsBridge.qml`.
+- After adding or removing an `<entry>` in `main.xml`, run `python3 scripts/gen_settings_store.py` to regenerate `store/schema.js` and `store/SettingsStore.qml`. New keys are settings by default; caches and remembered state are listed in that script.
 
 ## 💻 Code Contributors
 
@@ -429,13 +457,13 @@ The weather map and the location map picker load their open-source map libraries
 If you enable **Automatically detect location**, the widget asks your system's location service (GeoClue2) first and then any other Qt Positioning source. Only if both fail does it use an IP-based lookup ([ipwho.is](https://ipwho.is), over HTTPS), which sends only your IP address, as every web request does. To avoid any IP-based lookup, you can enter your location manually.
 
 ### What is stored on your computer
-- Your settings, **including any API keys you enter**, in your Plasma configuration. They are stored as plain text, like all KDE Plasma widget settings.
+- Your settings, **including any API keys you enter**, in the widget's database in your Plasma data folder (`QML/OfflineStorage`, an SQLite file; before 2.0.0: in your Plasma configuration, `plasma-org.kde.plasma.desktop-appletsrc`). They are stored as plain text, like all KDE Plasma widget settings. The database also holds the cache of weather and history data. Backup files do not contain API keys unless you ask for them, and the *Backup* tab in General settings can delete all of it.
 - Some provider APIs require the key in the request URL, so the key is also sent to that provider as part of the web address. Use keys that are meant for personal use and revoke them if they leak.
 - The weather map keeps a browser cache of map tiles and wind data in its own storage (named `advanced-weather-widget-map`; with QtWebEngine 6.9 or later the HTTP cache is limited to 150 MB, older versions keep it in memory only).
 - Debug mode is off by default. When on, it writes to the system log only. API keys are never printed and key parameters are removed from logged URLs, but the log does show your location (name and coordinates) and settings, so check it before posting it publicly.
 
 ### What the widget does not do
-It does not collect personal data, use tracking cookies, access your camera, microphone or contacts, read your personal files, or send anything to the developer. The only file it writes outside its own settings is the optional GPU workaround script described under [Prerequisites](#-weather-maps), and the only other file outside its own folder that it reads is the notification sound (the bundled default or one you choose).
+It does not collect personal data, use tracking cookies, access your camera, microphone or contacts, read your personal files, or send anything to the developer. The only files it writes outside its own settings are the optional GPU workaround script described under [Prerequisites](#-weather-maps) and a backup file, when you save one from the *Backup* tab (to the place you choose), and the only other files outside its own folder that it reads are the notification sound (the bundled default or one you choose) and a backup file you ask it to restore.
 
 The widget is open source, so you can verify all of the above in the code.
 

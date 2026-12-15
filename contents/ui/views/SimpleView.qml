@@ -34,6 +34,7 @@ import "../js/core/iconResolver.js" as IconResolver
 import "../js/gauges/windCompass.js" as WindCompass
 import "../components"
 import "../js/core/debug.js" as Dbg
+import "../store"
 
 ColumnLayout {
     id: simpleView
@@ -107,8 +108,8 @@ ColumnLayout {
     readonly property string _svCond:      weatherRoot ? weatherRoot.weatherCodeToText(weatherRoot.weatherCode, weatherRoot.isNightTime()) : ""
     readonly property string _svFeels:     weatherRoot ? i18n("Feels like: %1", weatherRoot.tempValue(weatherRoot.apparentC)) : ""
     readonly property var    _svCondIcon:  weatherRoot ? resolveConditionIconFn(weatherRoot.weatherCode, weatherRoot.isNightTime(), 128) : null
-    readonly property int    forecastDays: Plasmoid.configuration.forecastDays || 5
-    readonly property bool   showToday:    Plasmoid.configuration.forecastShowToday !== false
+    readonly property int    forecastDays: Cfg.of(Plasmoid.id).forecastDays || 5
+    readonly property bool   showToday:    Cfg.of(Plasmoid.id).forecastShowToday !== false
 
     // ── Weather alerts (the icon next to the condition icon, its tooltip) ─────────
     // weatherRoot.weatherAlerts as the Details tab reads it. The alerts that have not expired yet,
@@ -175,7 +176,7 @@ ColumnLayout {
     }
     // The town of the location and the area of the alert: the heading of an alert in the tooltip
     function _alertTooltipTitle(a) {
-        var town = (Plasmoid.configuration.locationName || "").split(",")[0].trim();
+        var town = (Cfg.of(Plasmoid.id).locationName || "").split(",")[0].trim();
         var area = a ? (a.area || "") : "";
         if (town && area)
             return town + ", " + area;
@@ -319,22 +320,22 @@ ColumnLayout {
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 spacing: 4
-                visible: Plasmoid.configuration.simpleShowSunriseSunset !== false
+                visible: Cfg.of(Plasmoid.id).simpleShowSunriseSunset !== false
 
                 Text {
                     visible: simpleView._useWiFont
                     Layout.alignment: Qt.AlignVCenter
                     text: "\uF051"
                     font.family: simpleView.wiFontFamily
-                    font.pixelSize: Plasmoid.configuration.widgetIconSize || 16
+                    font.pixelSize: Cfg.of(Plasmoid.id).widgetIconSize || 16
                     color: Kirigami.Theme.textColor
                     opacity: 0.75
                 }
                 WeatherIcon {
                     visible: !simpleView._useWiFont
                     Layout.alignment: Qt.AlignVCenter
-                    iconInfo: IconResolver.resolve("suntimes-sunrise", Plasmoid.configuration.widgetIconSize || 16, simpleView._iconsBase, simpleView._iconTheme)
-                    iconSize: Plasmoid.configuration.widgetIconSize || 16
+                    iconInfo: IconResolver.resolve("suntimes-sunrise", Cfg.of(Plasmoid.id).widgetIconSize || 16, simpleView._iconsBase, simpleView._iconTheme)
+                    iconSize: Cfg.of(Plasmoid.id).widgetIconSize || 16
                     opacity: 0.75
                 }
                 Label {
@@ -354,15 +355,15 @@ ColumnLayout {
                     Layout.alignment: Qt.AlignVCenter
                     text: "\uF052"
                     font.family: simpleView.wiFontFamily
-                    font.pixelSize: Plasmoid.configuration.widgetIconSize || 16
+                    font.pixelSize: Cfg.of(Plasmoid.id).widgetIconSize || 16
                     color: Kirigami.Theme.textColor
                     opacity: 0.75
                 }
                 WeatherIcon {
                     visible: !simpleView._useWiFont
                     Layout.alignment: Qt.AlignVCenter
-                    iconInfo: IconResolver.resolve("suntimes-sunset", Plasmoid.configuration.widgetIconSize || 16, simpleView._iconsBase, simpleView._iconTheme)
-                    iconSize: Plasmoid.configuration.widgetIconSize || 16
+                    iconInfo: IconResolver.resolve("suntimes-sunset", Cfg.of(Plasmoid.id).widgetIconSize || 16, simpleView._iconsBase, simpleView._iconTheme)
+                    iconSize: Cfg.of(Plasmoid.id).widgetIconSize || 16
                     opacity: 0.75
                 }
                 Label {
@@ -410,11 +411,11 @@ ColumnLayout {
 
     // Normalise icon theme (mirrors DetailsView)
     readonly property string _iconTheme: {
-        var t = Plasmoid.configuration.widgetIconTheme || "symbolic";
+        var t = Cfg.of(Plasmoid.id).widgetIconTheme || "symbolic";
         return (t === "wi-font") ? "symbolic" : t;
     }
     readonly property url _iconsBase: Qt.resolvedUrl("../../icons/")
-    readonly property bool _useWiFont: (Plasmoid.configuration.widgetIconTheme || "symbolic") === "wi-font" && wiFontReady
+    readonly property bool _useWiFont: (Cfg.of(Plasmoid.id).widgetIconTheme || "symbolic") === "wi-font" && wiFontReady
 
     // wi-font glyphs - matches _wiGlyphs in iconResolver.js
     readonly property var _wiChars: ({
@@ -435,13 +436,13 @@ ColumnLayout {
 
     // Enabled chip IDs from the simple-mode config key (order preserved)
     readonly property var _chipIds: {
-        var raw = Plasmoid.configuration.widgetSimpleDetailsOrder || "humidity;pressure;preciprate;precipsum";
+        var raw = Cfg.of(Plasmoid.id).widgetSimpleDetailsOrder || "humidity;pressure;preciprate;precipsum";
         return raw.split(";").map(function(s) { return s.trim(); }).filter(function(s) { return s.length > 0; });
     }
 
     // Per-item icon visibility (mirrors widgetDetailsItemIcons logic)
     readonly property var _chipShowIcon: {
-        var raw = Plasmoid.configuration.widgetSimpleDetailsItemIcons || "";
+        var raw = Cfg.of(Plasmoid.id).widgetSimpleDetailsItemIcons || "";
         var map = {};
         raw.split(";").forEach(function(pair) {
             var kv = pair.split("=");
@@ -476,7 +477,7 @@ ColumnLayout {
     property int _dateTimeTick: 0
     Timer {
         interval: 1000
-        running: simpleView._chipIds.indexOf("datetime") >= 0 && Plasmoid.configuration.simpleShowStatsChips !== false
+        running: simpleView._chipIds.indexOf("datetime") >= 0 && Cfg.of(Plasmoid.id).simpleShowStatsChips !== false
         repeat: true
         onTriggered: simpleView._dateTimeTick++
     }
@@ -514,7 +515,7 @@ ColumnLayout {
         // room for the scrollbar is reserved only while the chips overflow
         readonly property bool overflow: chipsFlick.contentWidth > chipsFlick.width + 1
         implicitHeight: chipsRow.implicitHeight + (overflow ? chipsBar.implicitHeight + 2 : 0)
-        visible: Plasmoid.configuration.simpleShowStatsChips !== false
+        visible: Cfg.of(Plasmoid.id).simpleShowStatsChips !== false
 
         Flickable {
             id: chipsFlick
@@ -554,7 +555,7 @@ ColumnLayout {
                     readonly property string chipId: modelData
                     readonly property bool showIcon: !(chipId in simpleView._chipShowIcon) || simpleView._chipShowIcon[chipId]
                     readonly property int _iconSz: {
-                        var s = Plasmoid.configuration.widgetIconSize || 22;
+                        var s = Cfg.of(Plasmoid.id).widgetIconSize || 22;
                         if (s <= 16) return 16;
                         if (s <= 22) return 22;
                         if (s <= 24) return 24;
@@ -644,7 +645,7 @@ ColumnLayout {
     // temperature graph with high / low lines, a weather icon for every day and the precipitation
     // strip). Pointing at a day lists its wind, pressure, Kp, UV and visibility in a card; which
     // ones is chosen with the "Show in forecast" switches of the settings.
-    readonly property bool _graphsLayout: Plasmoid.configuration.simpleForecastLayout === "graphs"
+    readonly property bool _graphsLayout: Cfg.of(Plasmoid.id).simpleForecastLayout === "graphs"
 
     // Chart files, resolved from this file. Qt Graphs first; when that module is missing the
     // Loader fails and HistoryChartKQC.qml (KQuickCharts) takes over, as in the Forecast tab.
@@ -666,11 +667,11 @@ ColumnLayout {
 
     // The details listed for the day under the pointer ("Show in forecast" switches of the settings;
     // all on by default). Own settings, separate from the Advanced mode's.
-    readonly property bool _fcWind: Plasmoid.configuration.simpleForecastShowWind !== false
-    readonly property bool _fcPressure: Plasmoid.configuration.simpleForecastShowPressure !== false
-    readonly property bool _fcKp: Plasmoid.configuration.simpleForecastShowKpIndex !== false
-    readonly property bool _fcUv: Plasmoid.configuration.simpleForecastShowUvIndex !== false
-    readonly property bool _fcVis: Plasmoid.configuration.simpleForecastShowVisibility !== false
+    readonly property bool _fcWind: Cfg.of(Plasmoid.id).simpleForecastShowWind !== false
+    readonly property bool _fcPressure: Cfg.of(Plasmoid.id).simpleForecastShowPressure !== false
+    readonly property bool _fcKp: Cfg.of(Plasmoid.id).simpleForecastShowKpIndex !== false
+    readonly property bool _fcUv: Cfg.of(Plasmoid.id).simpleForecastShowUvIndex !== false
+    readonly property bool _fcVis: Cfg.of(Plasmoid.id).simpleForecastShowVisibility !== false
 
     function _isNum(v) {
         return typeof v === "number" && isFinite(v);
@@ -791,7 +792,7 @@ ColumnLayout {
         Layout.fillHeight: true
         Layout.minimumHeight: forecastGraphs.implicitHeight
         implicitHeight: forecastGraphs.implicitHeight
-        visible: Plasmoid.configuration.simpleShowForecast !== false && simpleView._graphsLayout && simpleView._graphDays.length > 1
+        visible: Cfg.of(Plasmoid.id).simpleShowForecast !== false && simpleView._graphsLayout && simpleView._graphDays.length > 1
 
         // What the chart asks its "view" for: value, date and day texts
         QtObject {
@@ -927,7 +928,7 @@ ColumnLayout {
         id: squaresArea
         Layout.fillWidth: true
         Layout.fillHeight: true
-        visible: Plasmoid.configuration.simpleShowForecast !== false && !simpleView._graphsLayout && weatherRoot && weatherRoot.dailyData && weatherRoot.dailyData.length > 0
+        visible: Cfg.of(Plasmoid.id).simpleShowForecast !== false && !simpleView._graphsLayout && weatherRoot && weatherRoot.dailyData && weatherRoot.dailyData.length > 0
 
         readonly property int cardSpacing: 4
         readonly property int cardCount: {
@@ -1069,7 +1070,7 @@ ColumnLayout {
                         Column {
                             Layout.alignment: Qt.AlignHCenter
                             spacing: 1
-                            visible: Plasmoid.configuration.simpleShowForecastCompass !== false && day && !isNaN(day.windKmh)
+                            visible: Cfg.of(Plasmoid.id).simpleShowForecastCompass !== false && day && !isNaN(day.windKmh)
 
                             Label {
                                 anchors.horizontalCenter: parent.horizontalCenter

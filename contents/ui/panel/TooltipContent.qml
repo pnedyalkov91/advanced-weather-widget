@@ -37,6 +37,7 @@ import "../js/core/iconResolver.js" as IconResolver
 import "../js/core/configUtils.js" as ConfigUtils
 import "../components"
 import "../js/astronomy/sunpath.js" as SunPath
+import "../store"
 
 Item {
     id: ttRoot
@@ -49,16 +50,16 @@ Item {
     // Respect the global tooltipEnabled setting: collapse to nothing when off.
     // (CompactView also sets active:false on the ToolTipArea, so the popup
     //  never opens at all.  This guard is a belt-and-suspenders fallback.)
-    visible: Plasmoid.configuration.tooltipEnabled !== false
+    visible: Cfg.of(Plasmoid.id).tooltipEnabled !== false
 
     // When truncating, cap tooltip width so the Label elide actually fires.
     // When wrapping, still cap at a reasonable max so very long names wrap
     // rather than making the tooltip absurdly wide.
     // ── Size config helpers ───────────────────────────────────────────
-    readonly property bool ttWidthAuto: (Plasmoid.configuration.tooltipWidthMode || "auto") === "auto"
-    readonly property bool ttHeightAuto: (Plasmoid.configuration.tooltipHeightMode || "auto") === "auto"
-    readonly property int ttWidthManual: Plasmoid.configuration.tooltipWidthManual || 320
-    readonly property int ttHeightManual: Plasmoid.configuration.tooltipHeightManual || 300
+    readonly property bool ttWidthAuto: (Cfg.of(Plasmoid.id).tooltipWidthMode || "auto") === "auto"
+    readonly property bool ttHeightAuto: (Cfg.of(Plasmoid.id).tooltipHeightMode || "auto") === "auto"
+    readonly property int ttWidthManual: Cfg.of(Plasmoid.id).tooltipWidthManual || 320
+    readonly property int ttHeightManual: Cfg.of(Plasmoid.id).tooltipHeightManual || 300
     // Auto width: fit content, min 280, max 480
     readonly property int ttMaxWidth: ttWidthAuto ? 480 : Math.max(200, ttWidthManual)
 
@@ -76,8 +77,8 @@ Item {
 
     // Using an Item root (not ColumnLayout) ensures implicitWidth/Height
     // are NOT overridden by the layout engine, so manual tooltip sizing works.
-    implicitWidth: (Plasmoid.configuration.tooltipEnabled !== false) ? (ttWidthAuto ? Math.min(ttMaxWidth, _ttAutoWidth) : ttWidthManual) : 0
-    implicitHeight: (Plasmoid.configuration.tooltipEnabled !== false) ? (ttHeightAuto ? Math.max(40, ttDataCol.implicitHeight + _headerHeight + 32) : ttHeightManual) : 0
+    implicitWidth: (Cfg.of(Plasmoid.id).tooltipEnabled !== false) ? (ttWidthAuto ? Math.min(ttMaxWidth, _ttAutoWidth) : ttWidthManual) : 0
+    implicitHeight: (Cfg.of(Plasmoid.id).tooltipEnabled !== false) ? (ttHeightAuto ? Math.max(40, ttDataCol.implicitHeight + _headerHeight + 32) : ttHeightManual) : 0
 
     // Sum of header labels + separator - used in manual-height calculation
     readonly property int _headerHeight: _ttHeaderLabel.implicitHeight + ((_ttTimestamp.visible ? _ttTimestamp.implicitHeight : 0)) + ((_ttNoLocHint.visible ? _ttNoLocHint.implicitHeight : 0)) + 6 /* separator + margins */
@@ -89,11 +90,11 @@ Item {
     }
 
     // ── Tooltip icon/font config helpers ─────────────────────────────────
-    readonly property string ttIconTheme: Plasmoid.configuration.tooltipIconTheme || "wi-font"
-    readonly property int ttIconSize: Plasmoid.configuration.tooltipIconSize || 22
-    readonly property bool ttUseIcons: Plasmoid.configuration.tooltipUseIcons !== false
-    readonly property string ttSunTimesMode: Plasmoid.configuration.tooltipSunTimesMode || "both"
-    readonly property string ttMoonPhaseMode: Plasmoid.configuration.tooltipMoonPhaseMode || "full"
+    readonly property string ttIconTheme: Cfg.of(Plasmoid.id).tooltipIconTheme || "wi-font"
+    readonly property int ttIconSize: Cfg.of(Plasmoid.id).tooltipIconSize || 22
+    readonly property bool ttUseIcons: Cfg.of(Plasmoid.id).tooltipUseIcons !== false
+    readonly property string ttSunTimesMode: Cfg.of(Plasmoid.id).tooltipSunTimesMode || "both"
+    readonly property string ttMoonPhaseMode: Cfg.of(Plasmoid.id).tooltipMoonPhaseMode || "full"
 
     readonly property string iconsBaseDir: Qt.resolvedUrl("../../icons/")
 
@@ -102,7 +103,7 @@ Item {
 
     // Custom icon map helper - delegates to ConfigUtils.parseConfigMap()
     function getTooltipCustomIcon(itemId) {
-        var m = ConfigUtils.parseConfigMap(Plasmoid.configuration.tooltipCustomIcons || "");
+        var m = ConfigUtils.parseConfigMap(Cfg.of(Plasmoid.id).tooltipCustomIcons || "");
         return (itemId in m) ? m[itemId] : "";
     }
 
@@ -225,13 +226,13 @@ Item {
             id: _ttHeaderLabel
             Layout.fillWidth: true
             Layout.maximumWidth: ttRoot.ttMaxWidth - 24
-            text: ttRoot.weatherRoot && ttRoot.weatherRoot.hasSelectedTown ? Plasmoid.configuration.locationName : i18n("Weather Widget")
+            text: ttRoot.weatherRoot && ttRoot.weatherRoot.hasSelectedTown ? Cfg.of(Plasmoid.id).locationName : i18n("Weather Widget")
             font.bold: true
             font.pixelSize: ttRoot.ttFont.pixelSize + 2
             font.family: ttRoot.ttFont.family
             color: Kirigami.Theme.textColor
-            wrapMode: (Plasmoid.configuration.tooltipLocationWrap || "truncate") === "wrap" ? Text.WordWrap : Text.NoWrap
-            elide: (Plasmoid.configuration.tooltipLocationWrap || "truncate") === "truncate" ? Text.ElideRight : Text.ElideNone
+            wrapMode: (Cfg.of(Plasmoid.id).tooltipLocationWrap || "truncate") === "wrap" ? Text.WordWrap : Text.NoWrap
+            elide: (Cfg.of(Plasmoid.id).tooltipLocationWrap || "truncate") === "truncate" ? Text.ElideRight : Text.ElideNone
         }
 
         // ── Update timestamp ─────────────────────────────────────────────────
@@ -366,8 +367,8 @@ Item {
     function _buildTooltipItems() {
         if (!weatherRoot || !weatherRoot.hasSelectedTown)
             return [];
-        var iconMap = ConfigUtils.parseBoolMap(Plasmoid.configuration.tooltipItemIcons || "");
-        var order = (Plasmoid.configuration.tooltipItemOrder || "temperature;wind;humidity;pressure;suntimes").split(";").filter(function (t) {
+        var iconMap = ConfigUtils.parseBoolMap(Cfg.of(Plasmoid.id).tooltipItemIcons || "");
+        var order = (Cfg.of(Plasmoid.id).tooltipItemOrder || "temperature;wind;humidity;pressure;suntimes").split(";").filter(function (t) {
             return t.trim().length > 0;
         });
         var rows = [];

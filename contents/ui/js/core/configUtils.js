@@ -36,7 +36,7 @@
  * @returns {Object} - Parsed key-value map
  *
  * Usage:
- *   var map = ConfigUtils.parseConfigMap(Plasmoid.configuration.panelCustomIcons || "");
+ *   var map = ConfigUtils.parseConfigMap(Cfg.of(Plasmoid.id).panelCustomIcons || "");
  *   if ("temperature" in map) { ... }
  */
 function parseConfigMap(raw) {
@@ -60,7 +60,7 @@ function parseConfigMap(raw) {
  * @returns {Object} - Parsed key-boolean map
  *
  * Usage:
- *   var iconMap = ConfigUtils.parseBoolMap(Plasmoid.configuration.panelItemIcons || "");
+ *   var iconMap = ConfigUtils.parseBoolMap(Cfg.of(Plasmoid.id).panelItemIcons || "");
  *   var showIcon = (tok in iconMap) ? iconMap[tok] : true;
  */
 function parseBoolMap(raw) {

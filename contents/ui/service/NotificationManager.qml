@@ -31,6 +31,7 @@ import org.kde.plasma.plasmoid
 import "../js/core/weather.js" as W
 import "../js/core/debug.js" as Dbg
 import org.kde.notification
+import "../store"
 
 Item {
     id: manager
@@ -39,7 +40,7 @@ Item {
     // Per-alert notification state, keyed by alert fingerprint (identity -
     // not location), so dismiss/postpone survive switching locations:
     //   fingerprint -> { dismissed: bool, nextDueMs: number, expiresMs: number }
-    // Persisted to Plasmoid.configuration.alertNotificationState.
+    // Persisted to Cfg.of(Plasmoid.id).alertNotificationState.
     property var _alertNotificationState: ({})
     // The fingerprint of the alert currently shown in weatherAlertNotification -
     // lets the Dismiss/Postpone actions know which entry to update.
@@ -215,7 +216,7 @@ Item {
     property var _alertTypeSettings: ({})
     function _loadAlertTypeSettings() {
         try {
-            var o = JSON.parse(Plasmoid.configuration.alertNotificationsTypeSettings || "{}");
+            var o = JSON.parse(Cfg.of(Plasmoid.id).alertNotificationsTypeSettings || "{}");
             _alertTypeSettings = (o && typeof o === "object") ? o : ({});
         } catch (e) {
             _alertTypeSettings = ({});
@@ -246,7 +247,7 @@ Item {
 
     function _resetAlertNotificationState() {
         _alertNotificationState = ({});
-        Plasmoid.configuration.alertNotificationState = "{}";
+        Cfg.of(Plasmoid.id).alertNotificationState = "{}";
     }
 
     /** Marks a once-per-day key as already sent (without actually sending a
@@ -276,19 +277,19 @@ Item {
     function _notificationTypeEnabled(type) {
         switch (type) {
         case "alerts":
-            return Plasmoid.configuration.alertNotificationsEnabled === true;
+            return Cfg.of(Plasmoid.id).alertNotificationsEnabled === true;
         case "today":
-            return Plasmoid.configuration.notificationTodayEnabled === true;
+            return Cfg.of(Plasmoid.id).notificationTodayEnabled === true;
         case "tomorrow":
-            return Plasmoid.configuration.notificationTomorrowEnabled === true;
+            return Cfg.of(Plasmoid.id).notificationTomorrowEnabled === true;
         case "rain":
-            return Plasmoid.configuration.notificationRainEnabled === true;
+            return Cfg.of(Plasmoid.id).notificationRainEnabled === true;
         case "snow":
-            return Plasmoid.configuration.notificationSnowEnabled === true;
+            return Cfg.of(Plasmoid.id).notificationSnowEnabled === true;
         case "uv":
-            return Plasmoid.configuration.notificationUvEnabled === true;
+            return Cfg.of(Plasmoid.id).notificationUvEnabled === true;
         case "space":
-            return Plasmoid.configuration.notificationSpaceWeatherEnabled === true;
+            return Cfg.of(Plasmoid.id).notificationSpaceWeatherEnabled === true;
         default:
             return false;
         }
@@ -357,7 +358,7 @@ Item {
 
     /** Whether test/exercise alerts should be delivered at all (default: no). */
     function _alertTestsAllowed() {
-        return Plasmoid.configuration.alertNotificationsIncludeTests === true;
+        return Cfg.of(Plasmoid.id).alertNotificationsIncludeTests === true;
     }
 
     function _alertColorAllowed(color, severity) {
@@ -367,14 +368,14 @@ Item {
         // so distinguish it by severity here. When the purple switch is absent
         // (older config), fall through to the red switch so extreme alerts are
         // never silently dropped.
-        if (s === "extreme" && Plasmoid.configuration.alertNotificationsPurpleEnabled !== undefined)
-            return Plasmoid.configuration.alertNotificationsPurpleEnabled === true;
+        if (s === "extreme" && Cfg.of(Plasmoid.id).alertNotificationsPurpleEnabled !== undefined)
+            return Cfg.of(Plasmoid.id).alertNotificationsPurpleEnabled === true;
         if (c === "red")
-            return Plasmoid.configuration.alertNotificationsRedEnabled === true;
+            return Cfg.of(Plasmoid.id).alertNotificationsRedEnabled === true;
         if (c === "orange")
-            return Plasmoid.configuration.alertNotificationsOrangeEnabled === true;
+            return Cfg.of(Plasmoid.id).alertNotificationsOrangeEnabled === true;
         if (c === "yellow")
-            return Plasmoid.configuration.alertNotificationsYellowEnabled === true;
+            return Cfg.of(Plasmoid.id).alertNotificationsYellowEnabled === true;
         return true;
     }
 
@@ -389,13 +390,13 @@ Item {
         var c = (color || "").toLowerCase();
         var s = (severity || "").toLowerCase();
         if (s === "extreme")
-            return Plasmoid.configuration.alertNotificationsSoundPurpleEnabled === true;
+            return Cfg.of(Plasmoid.id).alertNotificationsSoundPurpleEnabled === true;
         if (c === "red")
-            return Plasmoid.configuration.alertNotificationsSoundRedEnabled === true;
+            return Cfg.of(Plasmoid.id).alertNotificationsSoundRedEnabled === true;
         if (c === "orange")
-            return Plasmoid.configuration.alertNotificationsSoundOrangeEnabled === true;
+            return Cfg.of(Plasmoid.id).alertNotificationsSoundOrangeEnabled === true;
         if (c === "yellow")
-            return Plasmoid.configuration.alertNotificationsSoundYellowEnabled === true;
+            return Cfg.of(Plasmoid.id).alertNotificationsSoundYellowEnabled === true;
         return false;
     }
 
@@ -424,7 +425,7 @@ Item {
             return;
         if (!_alertSoundAllowed(alert.color, alert.severity))
             return;
-        var file = Plasmoid.configuration.alertNotificationsSoundFile || "";
+        var file = Cfg.of(Plasmoid.id).alertNotificationsSoundFile || "";
         alertSoundLoader.play(file.length > 0 ? file : _defaultAlertSoundUrl());
     }
 
@@ -445,7 +446,7 @@ Item {
     /** Whether the persistent alert notification should repeat (and offer
      *  Dismiss/Postpone). When false, each alert is shown exactly once. */
     function _alertNotificationRepeatEnabled() {
-        return Plasmoid.configuration.alertNotificationsRepeatEnabled !== false;
+        return Cfg.of(Plasmoid.id).alertNotificationsRepeatEnabled !== false;
     }
 
     /** Looks up (or lazily creates) the per-alert state entry for a fingerprint. */
@@ -653,7 +654,7 @@ Item {
         weatherAlertNotification.title = _alertNotificationTitle(alert, location);
         weatherAlertNotification.text = _alertNotificationBody(alert);
         weatherAlertNotification.iconName = _alertNotificationIconName(alert);
-        if (Plasmoid.configuration.alertNotificationsCriticalEnabled) {
+        if (Cfg.of(Plasmoid.id).alertNotificationsCriticalEnabled) {
             weatherAlertNotification.urgency = Notification.CriticalUrgency;
         } else {
             var p = weatherRoot.alertColorPriority(alert.color);
@@ -742,7 +743,7 @@ Item {
     /** Load the persisted once-per-day keys so dedup survives a plasmashell restart. */
     function _loadNotificationSentKeys() {
         try {
-            var o = JSON.parse(Plasmoid.configuration.notificationSentKeys || "{}");
+            var o = JSON.parse(Cfg.of(Plasmoid.id).notificationSentKeys || "{}");
             _notificationSentKeys = (o && typeof o === "object") ? o : ({});
         } catch (e) {
             _notificationSentKeys = ({});
@@ -752,7 +753,7 @@ Item {
     /** Load the persisted per-alert dismiss/postpone state so it survives a restart. */
     function _loadAlertNotificationState() {
         try {
-            var o = JSON.parse(Plasmoid.configuration.alertNotificationState || "{}");
+            var o = JSON.parse(Cfg.of(Plasmoid.id).alertNotificationState || "{}");
             _alertNotificationState = (o && typeof o === "object") ? o : ({});
         } catch (e) {
             _alertNotificationState = ({});
@@ -771,7 +772,7 @@ Item {
                 pruned[k] = entry;
         }
         _alertNotificationState = pruned;
-        Plasmoid.configuration.alertNotificationState = JSON.stringify(pruned);
+        Cfg.of(Plasmoid.id).alertNotificationState = JSON.stringify(pruned);
     }
 
     /** Prune stale keys, then write the map back to config. */
@@ -783,7 +784,7 @@ Item {
                 pruned[k] = _notificationSentKeys[k];
         }
         _notificationSentKeys = pruned;
-        Plasmoid.configuration.notificationSentKeys = JSON.stringify(pruned);
+        Cfg.of(Plasmoid.id).notificationSentKeys = JSON.stringify(pruned);
     }
 
     /**
@@ -801,7 +802,7 @@ Item {
      * (or to a different location under the same regional warning).
      */
     function _processAlertNotifications(now) {
-        if (!Plasmoid.configuration.alertNotificationsEnabled) {
+        if (!Cfg.of(Plasmoid.id).alertNotificationsEnabled) {
             _resetAlertNotificationState();
             return;
         }
@@ -812,7 +813,7 @@ Item {
 
         var nowMs = now.getTime();
         var repeatEnabled = _alertNotificationRepeatEnabled();
-        var upcomingEnabled = Plasmoid.configuration.alertNotificationsUpcomingEnabled !== false;
+        var upcomingEnabled = Cfg.of(Plasmoid.id).alertNotificationsUpcomingEnabled !== false;
         var didChange = false;
 
         for (var i = 0; i < alerts.length; i++) {
@@ -913,7 +914,7 @@ Item {
     function _processTodayNotification(now) {
         if (!_notificationTypeEnabled("today"))
             return;
-        if (!_dailyTimeAllows(Plasmoid.configuration.notificationTodayTime, now))
+        if (!_dailyTimeAllows(Cfg.of(Plasmoid.id).notificationTodayTime, now))
             return;
         if (!weatherRoot.dailyData || weatherRoot.dailyData.length === 0)
             return;
@@ -1065,7 +1066,7 @@ Item {
     function _processTomorrowNotification(now) {
         if (!_notificationTypeEnabled("tomorrow"))
             return;
-        if (!_dailyTimeAllows(Plasmoid.configuration.notificationTomorrowTime, now))
+        if (!_dailyTimeAllows(Cfg.of(Plasmoid.id).notificationTomorrowTime, now))
             return;
         if (!weatherRoot.dailyData || weatherRoot.dailyData.length < 2)
             return;
@@ -1200,7 +1201,7 @@ Item {
     }
 
     function _processRainNotifications(now) {
-        if (!Plasmoid.configuration.notificationRainEnabled)
+        if (!Cfg.of(Plasmoid.id).notificationRainEnabled)
             return;
         if ((_notificationHourlyWindow || []).length === 0)
             return;
@@ -1233,7 +1234,7 @@ Item {
     }
 
     function _processSnowNotifications(now) {
-        if (!Plasmoid.configuration.notificationSnowEnabled)
+        if (!Cfg.of(Plasmoid.id).notificationSnowEnabled)
             return;
         if ((_notificationHourlyWindow || []).length === 0)
             return;
@@ -1293,9 +1294,9 @@ Item {
     }
 
     function _processUvNotification(now) {
-        if (!Plasmoid.configuration.notificationUvEnabled)
+        if (!Cfg.of(Plasmoid.id).notificationUvEnabled)
             return;
-        if (!_dailyTimeAllows(Plasmoid.configuration.notificationUvTime, now))
+        if (!_dailyTimeAllows(Cfg.of(Plasmoid.id).notificationUvTime, now))
             return;
         if (!weatherRoot.dailyData || weatherRoot.dailyData.length === 0)
             return;
@@ -1306,7 +1307,7 @@ Item {
         if (uvMax === null || isNaN(uvMax))
             return;
         var todayStr = d.dateStr || Qt.formatDate(now, "yyyy-MM-dd");
-        var trend = _trendText(uvMax, Plasmoid.configuration.notificationUvLastValue, Plasmoid.configuration.notificationUvLastDate, todayStr);
+        var trend = _trendText(uvMax, Cfg.of(Plasmoid.id).notificationUvLastValue, Cfg.of(Plasmoid.id).notificationUvLastDate, todayStr);
         var valueText = (Math.round(uvMax * 10) / 10).toString();
         var msg = i18n("UV index will be %1 (%2)", _uvLevelText(uvMax), valueText);
         if (trend.length > 0)
@@ -1315,8 +1316,8 @@ Item {
         var title = i18n("UV index");
         var fired = _sendNotificationOnce("uv-today:" + todayStr, title, msg, Notification.NormalUrgency, "weather-clear");
         if (fired) {
-            Plasmoid.configuration.notificationUvLastDate = todayStr;
-            Plasmoid.configuration.notificationUvLastValue = uvMax;
+            Cfg.of(Plasmoid.id).notificationUvLastDate = todayStr;
+            Cfg.of(Plasmoid.id).notificationUvLastValue = uvMax;
         }
     }
 
@@ -1344,9 +1345,9 @@ Item {
     }
 
     function _processSpaceWeatherNotification(now) {
-        if (!Plasmoid.configuration.notificationSpaceWeatherEnabled)
+        if (!Cfg.of(Plasmoid.id).notificationSpaceWeatherEnabled)
             return;
-        if (!_dailyTimeAllows(Plasmoid.configuration.notificationSpaceWeatherTime, now))
+        if (!_dailyTimeAllows(Cfg.of(Plasmoid.id).notificationSpaceWeatherTime, now))
             return;
         var sw = weatherRoot.spaceWeather;
         var todayStr = Qt.formatDate(now, "yyyy-MM-dd");
@@ -1357,7 +1358,7 @@ Item {
         var gVal = (fc && fc.gScale) ? fc.gScale : ((sw && sw.gScale) ? sw.gScale : "G0");
         if (isNaN(kpVal))
             return;
-        var trend = _trendText(kpVal, Plasmoid.configuration.notificationSpaceWeatherLastKp, Plasmoid.configuration.notificationSpaceWeatherLastDate, todayStr);
+        var trend = _trendText(kpVal, Cfg.of(Plasmoid.id).notificationSpaceWeatherLastKp, Cfg.of(Plasmoid.id).notificationSpaceWeatherLastDate, todayStr);
         var msg = i18n("Geomagnetic activity is expected to be %1 (Kp %2)", _kpLevelText(gVal), kpVal.toFixed(1));
         if (trend.length > 0)
             msg = msg + ", " + trend;
@@ -1365,8 +1366,8 @@ Item {
         var title = i18n("Geomagnetic activity");
         var fired = _sendNotificationOnce("space-today:" + todayStr, title, msg, Notification.NormalUrgency, "weather-clear-night");
         if (fired) {
-            Plasmoid.configuration.notificationSpaceWeatherLastDate = todayStr;
-            Plasmoid.configuration.notificationSpaceWeatherLastKp = kpVal;
+            Cfg.of(Plasmoid.id).notificationSpaceWeatherLastDate = todayStr;
+            Cfg.of(Plasmoid.id).notificationSpaceWeatherLastKp = kpVal;
         }
     }
 
@@ -1401,7 +1402,7 @@ Item {
             return;
         }
         var nowMs = Date.now();
-        var pollMs = Math.max(5, Plasmoid.configuration.refreshIntervalMinutes || 15) * 60000;
+        var pollMs = Math.max(5, Cfg.of(Plasmoid.id).refreshIntervalMinutes || 15) * 60000;
         if (!force && (nowMs - _notificationHourlyLastFetchMs) < pollMs)
             return;
         _notificationHourlyLastFetchMs = nowMs;

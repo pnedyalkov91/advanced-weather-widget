@@ -31,6 +31,7 @@ import "../../js/core/configUtils.js" as ConfigUtils
 import "../../js/core/weather.js" as W
 import "../../map/web/vendor/webcams-sources.js" as CamSources
 import "../shared"
+import "../../store"
 
 GridLayout {
     id: radarTab
@@ -46,13 +47,13 @@ GridLayout {
     columnSpacing: Kirigami.Units.largeSpacing
     rowSpacing: columns === 1 ? Kirigami.Units.smallSpacing : Kirigami.Units.smallSpacing * 2
 
-    /** Reference to the root KCM (configGeneral) for cfg_* properties, functions and state */
+    /** Reference to the root KCM (configGeneral) for st_* properties, functions and state */
     required property var configRoot
 
     /** The LibreWXR provider with the newer map. In LibreWXR 1.8.x compatibility mode
         the map of widget version 1.8.x is shown, so the settings only the newer map
         reads are hidden. */
-    readonly property bool newMapSettings: configRoot.cfg_radarProvider === "librewxr" && !configRoot.cfg_librewxrCompat182
+    readonly property bool newMapSettings: configRoot.st_radarProvider === "librewxr" && !configRoot.st_librewxrCompat182
 
     /** The default wind palette (the Beaufort scale grouped), upper bounds in
         m/s as the map page has them; the last level is open. */
@@ -65,13 +66,13 @@ GridLayout {
     /** The wind palettes made here: [{ name, levels: [{ max, color }] x 8 }]. */
     readonly property var windPalettes: {
         try {
-            var list = JSON.parse(radarTab.configRoot.cfg_librewxrWindPalettes || "[]");
+            var list = JSON.parse(radarTab.configRoot.st_librewxrWindPalettes || "[]");
             return Array.isArray(list) ? list : [];
         } catch (e) {
             return [];
         }
     }
-    readonly property string windUnit: Plasmoid.configuration.windSpeedUnit || "kmh"
+    readonly property string windUnit: Cfg.of(Plasmoid.id).windSpeedUnit || "kmh"
 
     /** A wind speed in m/s, in the wind unit of the settings; and back. */
     function windToUnit(ms) {
@@ -84,7 +85,7 @@ GridLayout {
     /** The temperature palettes made here: [{ name, stops: [{ t (°C), color }] }]. */
     readonly property var tempPalettes: {
         try {
-            var list = JSON.parse(radarTab.configRoot.cfg_librewxrTempPalettes || "[]");
+            var list = JSON.parse(radarTab.configRoot.st_librewxrTempPalettes || "[]");
             return Array.isArray(list) ? list : [];
         } catch (e) {
             return [];
@@ -92,14 +93,14 @@ GridLayout {
     }
     /** Names of the temperature palettes that come with the widget, in TEMP_BUILTINS order. */
     readonly property var tempBuiltinNames: [i18n("Vivid"), i18n("Muted"), i18n("Blue-red")]
-    readonly property string tempUnit: ConfigUtils.effectiveTempUnit(Plasmoid.configuration.unitsMode, Plasmoid.configuration.temperatureUnit, Qt.locale().measurementSystem)
+    readonly property string tempUnit: ConfigUtils.effectiveTempUnit(Cfg.of(Plasmoid.id).unitsMode, Cfg.of(Plasmoid.id).temperatureUnit, Qt.locale().measurementSystem)
     function saveTempPalettes(list, selected) {
-        radarTab.configRoot.cfg_librewxrTempPalettes = JSON.stringify(list);
-        radarTab.configRoot.cfg_librewxrTempPalette = selected;
+        radarTab.configRoot.st_librewxrTempPalettes = JSON.stringify(list);
+        radarTab.configRoot.st_librewxrTempPalette = selected;
     }
     function saveWindPalettes(list, selected) {
-        radarTab.configRoot.cfg_librewxrWindPalettes = JSON.stringify(list);
-        radarTab.configRoot.cfg_librewxrWindPalette = selected;
+        radarTab.configRoot.st_librewxrWindPalettes = JSON.stringify(list);
+        radarTab.configRoot.st_librewxrWindPalette = selected;
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -128,8 +129,8 @@ GridLayout {
         WrappingSwitch {
             objectName: "radarPrepareSwitch"
             text: i18n("Prepare the radar in advance")
-            checked: radarTab.configRoot.cfg_radarKeepLoaded
-            onToggled: radarTab.configRoot.cfg_radarKeepLoaded = checked
+            checked: radarTab.configRoot.st_radarKeepLoaded
+            onToggled: radarTab.configRoot.st_radarKeepLoaded = checked
         }
 
         Label {
@@ -142,10 +143,10 @@ GridLayout {
         WrappingSwitch {
             objectName: "weatherMapPrepareLayersSwitch"
             visible: radarTab.newMapSettings
-            enabled: radarTab.configRoot.cfg_radarKeepLoaded
+            enabled: radarTab.configRoot.st_radarKeepLoaded
             text: i18n("Download the forecast layers in the background")
-            checked: radarTab.configRoot.cfg_weatherMapPrepareLayers
-            onToggled: radarTab.configRoot.cfg_weatherMapPrepareLayers = checked
+            checked: radarTab.configRoot.st_weatherMapPrepareLayers
+            onToggled: radarTab.configRoot.st_weatherMapPrepareLayers = checked
         }
 
         Label {
@@ -170,9 +171,9 @@ GridLayout {
     WrappingSwitch {
         Layout.columnSpan: radarTab.columns
         text: i18n("Workaround radar map crashes on hybrid-GPU systems (EXPERIMENTAL)")
-        checked: radarTab.configRoot.cfg_radarGpuWorkaround
+        checked: radarTab.configRoot.st_radarGpuWorkaround
         onToggled: {
-            radarTab.configRoot.cfg_radarGpuWorkaround = checked;
+            radarTab.configRoot.st_radarGpuWorkaround = checked;
             radarTab.configRoot.radarGpuWorkaroundExec.apply(checked);
             // Re-check either way: turning it on shows whether it needs a
             // logout to become active, turning it off shows whether it's
@@ -185,7 +186,7 @@ GridLayout {
     Kirigami.InlineMessage {
         Layout.columnSpan: radarTab.columns
         Layout.fillWidth: true
-        visible: radarTab.configRoot.cfg_radarGpuWorkaround
+        visible: radarTab.configRoot.st_radarGpuWorkaround
         showCloseButton: false
         type: Kirigami.MessageType.Warning
         text: i18n("<b>Hybrid-GPU / NVIDIA PRIME + Wayland crash workaround</b><br/><br/>" + "On some hybrid-GPU laptops running Wayland, the Radar tab's embedded browser view can crash the whole Plasma shell the moment it first paints, due to a driver-level conflict between the two GPUs. This option disables GPU-accelerated compositing inside that browser view to avoid it.<br/><br/>" + "Only enable this if you're actually experiencing that crash - it costs some rendering performance on the radar map.<br/><br/>" + `<b>This needs a log out and back in to take effect</b>, since it has to be set before Plasma starts. It also applies to the whole session, so any other app that embeds a Chromium-based browser view will pick up the same setting. Turning it back off later needs the same log out/in to fully clear it too.
@@ -201,12 +202,12 @@ GridLayout {
 
     Item {
         // empty label cell: keeps the control in the second column
-        visible: radarTab.columns === 2 && radarTab.configRoot.cfg_radarGpuWorkaround
+        visible: radarTab.columns === 2 && radarTab.configRoot.st_radarGpuWorkaround
         implicitWidth: 0
         implicitHeight: 0
     }
     RowLayout {
-        visible: radarTab.configRoot.cfg_radarGpuWorkaround
+        visible: radarTab.configRoot.st_radarGpuWorkaround
         Layout.fillWidth: true
 
         Button {
@@ -288,14 +289,14 @@ GridLayout {
             }
         ]
         textRole: "text"
-        currentIndex: radarTab.configRoot.cfg_radarProvider === "librewxr" ? 1 : 0
-        onActivated: radarTab.configRoot.cfg_radarProvider = model[currentIndex].value
+        currentIndex: radarTab.configRoot.st_radarProvider === "librewxr" ? 1 : 0
+        onActivated: radarTab.configRoot.st_radarProvider = model[currentIndex].value
     }
 
     Kirigami.InlineMessage {
         Layout.columnSpan: radarTab.columns
         Layout.fillWidth: true
-        visible: radarTab.configRoot.cfg_radarProvider !== "librewxr"
+        visible: radarTab.configRoot.st_radarProvider !== "librewxr"
         showCloseButton: true
         type: Kirigami.MessageType.Information
         text: i18n("Radar provider: <a href='https://www.rainviewer.com/'>Rain Viewer</a><br/><br/>" + "The widget uses the free RainViewer API, which provides the past 2 hours of weather radar data in 10-minute intervals. Radar forecast is not supported.<br/><br/>" + "Rain Viewer does not guarantee the availability of radar data. " + "They do not conclude contracts with owners of this data. " + "The reason is that the owners can ask them to remove their data from Rain Viewer, " + "change the format, or stop sharing the data. " + "They are trying to keep radar data for as long as possible, " + "but sometimes the owners just stop providing the images.")
@@ -305,7 +306,7 @@ GridLayout {
     Kirigami.InlineMessage {
         Layout.columnSpan: radarTab.columns
         Layout.fillWidth: true
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.configRoot.st_radarProvider === "librewxr"
         showCloseButton: true
         type: Kirigami.MessageType.Information
         text: i18n("Radar provider: <a href='https://librewxr.net/'>LibreWXR</a><br/><br/>" + "LibreWXR is a free, open-source weather radar API. It combines real radar composites from NOAA, Canadian, and European sources with a global model fallback, and provides the past 2 hours of radar data plus a short nowcast. It also offers a free satellite (infrared) layer.<br/><br/>" + "Layer mode, radar color scheme, and motion arrows are selected directly in the Radar tab. The map follows your Plasma light/dark theme automatically.")
@@ -316,7 +317,7 @@ GridLayout {
     // alerts provider at their own instance instead of the public API.
     Label {
         text: i18n("LibreWXR server:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.configRoot.st_radarProvider === "librewxr"
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
@@ -325,16 +326,16 @@ GridLayout {
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.configRoot.st_radarProvider === "librewxr"
 
         TextField {
             id: librewxrUrlField
             Layout.fillWidth: true
             placeholderText: "https://api.librewxr.net"
-            text: radarTab.configRoot.cfg_librewxrUrl
+            text: radarTab.configRoot.st_librewxrUrl
             selectByMouse: true
-            onTextEdited: radarTab.configRoot.cfg_librewxrUrl = text
-            onEditingFinished: radarTab.configRoot.cfg_librewxrUrl = text.trim()
+            onTextEdited: radarTab.configRoot.st_librewxrUrl = text
+            onEditingFinished: radarTab.configRoot.st_librewxrUrl = text.trim()
         }
 
         Label {
@@ -352,7 +353,7 @@ GridLayout {
     // which needs fewer, keeps working.
     Label {
         text: i18n("Compatibility:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.configRoot.st_radarProvider === "librewxr"
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
@@ -361,13 +362,13 @@ GridLayout {
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.configRoot.st_radarProvider === "librewxr"
 
         WrappingSwitch {
             objectName: "librewxrCompat182Switch"
             text: i18n("Advanced Weather Widget 1.8.x compatibility mode")
-            checked: radarTab.configRoot.cfg_librewxrCompat182
-            onToggled: radarTab.configRoot.cfg_librewxrCompat182 = checked
+            checked: radarTab.configRoot.st_librewxrCompat182
+            onToggled: radarTab.configRoot.st_librewxrCompat182 = checked
         }
 
         Label {
@@ -379,7 +380,7 @@ GridLayout {
 
         Kirigami.InlineMessage {
             Layout.fillWidth: true
-            visible: radarTab.configRoot.cfg_librewxrCompat182
+            visible: radarTab.configRoot.st_librewxrCompat182
             showCloseButton: false
             type: Kirigami.MessageType.Information
             text: i18n("In this mode the map has the radar, satellite, wind, storm cell and alert layers of version 1.8.x. The forecast layers, the globe and the other settings of the newer map are not available, so their settings are hidden.")
@@ -417,11 +418,11 @@ GridLayout {
                 from: 10
                 to: 80
                 stepSize: 5
-                value: radarTab.configRoot.cfg_librewxrNightDepth
-                onMoved: radarTab.configRoot.cfg_librewxrNightDepth = Math.round(value)
+                value: radarTab.configRoot.st_librewxrNightDepth
+                onMoved: radarTab.configRoot.st_librewxrNightDepth = Math.round(value)
             }
             Label {
-                text: i18n("%1 %", radarTab.configRoot.cfg_librewxrNightDepth)
+                text: i18n("%1 %", radarTab.configRoot.st_librewxrNightDepth)
             }
         }
 
@@ -457,11 +458,11 @@ GridLayout {
                 from: 0
                 to: 100
                 stepSize: 5
-                value: radarTab.configRoot.cfg_librewxrGlow
-                onMoved: radarTab.configRoot.cfg_librewxrGlow = Math.round(value)
+                value: radarTab.configRoot.st_librewxrGlow
+                onMoved: radarTab.configRoot.st_librewxrGlow = Math.round(value)
             }
             Label {
-                text: i18n("%1 %", radarTab.configRoot.cfg_librewxrGlow)
+                text: i18n("%1 %", radarTab.configRoot.st_librewxrGlow)
             }
         }
 
@@ -477,7 +478,7 @@ GridLayout {
         title: i18n("Wind")
         Layout.columnSpan: radarTab.columns
         Layout.topMargin: Kirigami.Units.largeSpacing
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.configRoot.st_radarProvider === "librewxr"
     }
 
     // The animated wind layer of the LibreWXR map. Its data comes from
@@ -486,7 +487,7 @@ GridLayout {
     // depends on; the rate rises with the wind speed inside the range.
     Label {
         text: i18n("Wind animation:")
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.configRoot.st_radarProvider === "librewxr"
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
@@ -495,7 +496,7 @@ GridLayout {
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
-        visible: radarTab.configRoot.cfg_radarProvider === "librewxr"
+        visible: radarTab.configRoot.st_radarProvider === "librewxr"
 
         ComboBox {
             id: windQualityCombo
@@ -515,8 +516,8 @@ GridLayout {
                 }
             ]
             textRole: "text"
-            currentIndex: radarTab.configRoot.cfg_librewxrWindQuality === "economy" ? 0 : (radarTab.configRoot.cfg_librewxrWindQuality === "smooth" ? 2 : 1)
-            onActivated: radarTab.configRoot.cfg_librewxrWindQuality = model[currentIndex].value
+            currentIndex: radarTab.configRoot.st_librewxrWindQuality === "economy" ? 0 : (radarTab.configRoot.st_librewxrWindQuality === "smooth" ? 2 : 1)
+            onActivated: radarTab.configRoot.st_librewxrWindQuality = model[currentIndex].value
         }
 
         Label {
@@ -548,14 +549,14 @@ GridLayout {
                 return p.name;
             }))
             currentIndex: {
-                var name = radarTab.configRoot.cfg_librewxrWindPalette;
+                var name = radarTab.configRoot.st_librewxrWindPalette;
                 for (var i = 0; i < radarTab.windPalettes.length; i++) {
                     if (radarTab.windPalettes[i].name === name)
                         return i + 1;
                 }
                 return 0;
             }
-            onActivated: radarTab.configRoot.cfg_librewxrWindPalette = currentIndex === 0 ? "" : radarTab.windPalettes[currentIndex - 1].name
+            onActivated: radarTab.configRoot.st_librewxrWindPalette = currentIndex === 0 ? "" : radarTab.windPalettes[currentIndex - 1].name
         }
         Button {
             icon.name: "list-add"
@@ -609,7 +610,7 @@ GridLayout {
                 return p.name;
             }))
             currentIndex: {
-                var sel = radarTab.configRoot.cfg_librewxrTempPalette || "";
+                var sel = radarTab.configRoot.st_librewxrTempPalette || "";
                 for (var i = 0; i < builtins; i++) {
                     if (ConfigUtils.TEMP_BUILTINS[i].id === sel)
                         return i;
@@ -620,7 +621,7 @@ GridLayout {
                 }
                 return 0;
             }
-            onActivated: radarTab.configRoot.cfg_librewxrTempPalette = currentIndex < builtins ? ConfigUtils.TEMP_BUILTINS[currentIndex].id : radarTab.tempPalettes[currentIndex - builtins].name
+            onActivated: radarTab.configRoot.st_librewxrTempPalette = currentIndex < builtins ? ConfigUtils.TEMP_BUILTINS[currentIndex].id : radarTab.tempPalettes[currentIndex - builtins].name
         }
         Button {
             icon.name: "list-add"
@@ -629,7 +630,7 @@ GridLayout {
                 tempPaletteDialog.takenNames = radarTab.tempBuiltinNames.concat(radarTab.tempPalettes.map(function (p) {
                     return p.name;
                 }));
-                tempPaletteDialog.openFor(-1, "", ConfigUtils.tempPaletteStops(radarTab.configRoot.cfg_librewxrTempPalette, radarTab.configRoot.cfg_librewxrTempPalettes));
+                tempPaletteDialog.openFor(-1, "", ConfigUtils.tempPaletteStops(radarTab.configRoot.st_librewxrTempPalette, radarTab.configRoot.st_librewxrTempPalettes));
             }
         }
         Button {
@@ -643,7 +644,7 @@ GridLayout {
                 }).map(function (p) {
                     return p.name;
                 }));
-                tempPaletteDialog.openFor(k, radarTab.tempPalettes[k].name, ConfigUtils.tempPaletteStops(radarTab.tempPalettes[k].name, radarTab.configRoot.cfg_librewxrTempPalettes));
+                tempPaletteDialog.openFor(k, radarTab.tempPalettes[k].name, ConfigUtils.tempPaletteStops(radarTab.tempPalettes[k].name, radarTab.configRoot.st_librewxrTempPalettes));
             }
         }
         Button {
@@ -676,11 +677,11 @@ GridLayout {
             from: 0
             to: 100
             stepSize: 5
-            value: radarTab.configRoot.cfg_librewxrTempOpacity
-            onMoved: radarTab.configRoot.cfg_librewxrTempOpacity = Math.round(value)
+            value: radarTab.configRoot.st_librewxrTempOpacity
+            onMoved: radarTab.configRoot.st_librewxrTempOpacity = Math.round(value)
         }
         Label {
-            text: i18n("%1 %", radarTab.configRoot.cfg_librewxrTempOpacity)
+            text: i18n("%1 %", radarTab.configRoot.st_librewxrTempOpacity)
         }
     }
 
@@ -700,8 +701,8 @@ GridLayout {
             // 2.5 written the local way (2,5 in French)
             return n === 0 ? i18n("Smooth") : Number(n).toLocaleString(Qt.locale(), "f", n % 1 ? 1 : 0) + " °" + radarTab.tempUnit;
         })
-        currentIndex: Math.max(0, steps.indexOf(radarTab.configRoot.cfg_librewxrTempStep))
-        onActivated: radarTab.configRoot.cfg_librewxrTempStep = steps[currentIndex]
+        currentIndex: Math.max(0, steps.indexOf(radarTab.configRoot.st_librewxrTempStep))
+        onActivated: radarTab.configRoot.st_librewxrTempStep = steps[currentIndex]
     }
 
     SectionHeader {
@@ -762,7 +763,7 @@ GridLayout {
             { ct: "oc", name: i18n("Oceania") },
             { ct: "an", name: i18n("Antarctica") }
         ]
-        readonly property var off: (radarTab.configRoot.cfg_librewxrWebcamSourcesOff || "").split(",").filter(function (s) {
+        readonly property var off: (radarTab.configRoot.st_librewxrWebcamSourcesOff || "").split(",").filter(function (s) {
             return s !== "";
         })
         function count(ct, n) {
@@ -804,7 +805,7 @@ GridLayout {
                 else if (!shown && i < 0)
                     next.push(t);
             });
-            radarTab.configRoot.cfg_librewxrWebcamSourcesOff = next.sort().join(",");
+            radarTab.configRoot.st_librewxrWebcamSourcesOff = next.sort().join(",");
         }
 
         Repeater {
@@ -893,7 +894,7 @@ GridLayout {
         readonly property var cams: {
             var l = [];
             try {
-                l = JSON.parse(radarTab.configRoot.cfg_librewxrUserWebcams || "[]");
+                l = JSON.parse(radarTab.configRoot.st_librewxrUserWebcams || "[]");
             } catch (e) {
                 l = [];
             }
@@ -902,7 +903,7 @@ GridLayout {
             }) : [];
         }
         function save(next) {
-            radarTab.configRoot.cfg_librewxrUserWebcams = JSON.stringify(next);
+            radarTab.configRoot.st_librewxrUserWebcams = JSON.stringify(next);
         }
 
         Repeater {
@@ -1067,7 +1068,7 @@ GridLayout {
         readonly property var lists: {
             var l = [];
             try {
-                l = JSON.parse(radarTab.configRoot.cfg_librewxrWebcamLists || "[]");
+                l = JSON.parse(radarTab.configRoot.st_librewxrWebcamLists || "[]");
             } catch (e) {
                 l = [];
             }
@@ -1076,7 +1077,7 @@ GridLayout {
             }) : [];
         }
         function save(next) {
-            radarTab.configRoot.cfg_librewxrWebcamLists = JSON.stringify(next);
+            radarTab.configRoot.st_librewxrWebcamLists = JSON.stringify(next);
         }
         function nameOf(url) {
             return decodeURIComponent(url.split(/[?#]/)[0].split("/").pop() || url);
@@ -1520,8 +1521,8 @@ GridLayout {
         visible: radarTab.newMapSettings
         Layout.preferredWidth: 200
         model: [i18n("Plasma theme"), i18n("Clean style")]
-        currentIndex: Math.max(0, styles.indexOf(radarTab.configRoot.cfg_weatherMapControlStyle))
-        onActivated: radarTab.configRoot.cfg_weatherMapControlStyle = styles[currentIndex]
+        currentIndex: Math.max(0, styles.indexOf(radarTab.configRoot.st_weatherMapControlStyle))
+        onActivated: radarTab.configRoot.st_weatherMapControlStyle = styles[currentIndex]
     }
 
     // Icons of the Weather Maps' layers and radar menu.
@@ -1537,25 +1538,25 @@ GridLayout {
         visible: radarTab.newMapSettings
         Layout.preferredWidth: 200
         model: [i18n("Weather Map (Bundled)"), i18n("Symbolic (Bundled)"), i18n("Flat Color (Bundled)"), i18n("3D Oxygen (Bundled)"), i18n("Meteocons (Bundled)"), i18n("KDE Icon Theme")]
-        currentIndex: Math.max(0, themes.indexOf(radarTab.configRoot.cfg_weatherMapIconTheme))
-        onActivated: radarTab.configRoot.cfg_weatherMapIconTheme = themes[currentIndex]
+        currentIndex: Math.max(0, themes.indexOf(radarTab.configRoot.st_weatherMapIconTheme))
+        onActivated: radarTab.configRoot.st_weatherMapIconTheme = themes[currentIndex]
     }
 
     // ── Map cache: the tiles the map keeps on disk (its web profile's HTTP
     // cache, see MapWebProfile.qml), LibreWXR only.
-    readonly property bool cacheShown: radarTab.configRoot.cfg_radarEnabled && radarTab.newMapSettings
+    readonly property bool cacheShown: radarTab.configRoot.st_radarEnabled && radarTab.newMapSettings
     readonly property var cacheSizes: [250, 500, 1024, 2048]
     // The size in force: the one the map's profile was made with in this
     // Plasma session, else (no map yet) the one chosen. The alert and the
     // space used go by it; a new choice waits for the next Plasma start.
-    readonly property int cacheActiveMB: Plasmoid.configuration.weatherMapCacheActiveMB || 0
-    readonly property real cacheMaxBytes: (radarTab.cacheActiveMB > 0 ? radarTab.cacheActiveMB : radarTab.configRoot.cfg_weatherMapCacheMB) * 1048576
-    readonly property bool cacheSizeWaits: radarTab.cacheActiveMB > 0 && radarTab.cacheActiveMB !== radarTab.configRoot.cfg_weatherMapCacheMB
+    readonly property int cacheActiveMB: Cfg.of(Plasmoid.id).weatherMapCacheActiveMB || 0
+    readonly property real cacheMaxBytes: (radarTab.cacheActiveMB > 0 ? radarTab.cacheActiveMB : radarTab.configRoot.st_weatherMapCacheMB) * 1048576
+    readonly property bool cacheSizeWaits: radarTab.cacheActiveMB > 0 && radarTab.cacheActiveMB !== radarTab.configRoot.st_weatherMapCacheMB
     /** "" | "asked" (sent, no answer yet) | "done" (the map emptied it) |
         "waiting" (no map to empty it yet: done when it next opens) */
     property string cacheClearState: ""
     property string _cacheClearSent: ""
-    readonly property string _cacheClearDone: Plasmoid.configuration.weatherMapCacheClearDone || ""
+    readonly property string _cacheClearDone: Cfg.of(Plasmoid.id).weatherMapCacheClearDone || ""
     on_CacheClearDoneChanged: {
         if (radarTab._cacheClearSent !== "" && radarTab._cacheClearDone === radarTab._cacheClearSent) {
             radarTab.cacheClearState = "done";
@@ -1585,7 +1586,7 @@ GridLayout {
         var at = new Date().toISOString();
         radarTab._cacheClearSent = at;
         radarTab.cacheClearState = "asked";
-        Plasmoid.configuration.weatherMapCacheClearAt = at;
+        Cfg.of(Plasmoid.id).weatherMapCacheClearAt = at;
         cacheClearWait.restart();
     }
     Timer {
@@ -1623,8 +1624,8 @@ GridLayout {
             model: radarTab.cacheSizes.map(function (mb) {
                 return radarTab.sizeText(mb * 1048576);
             })
-            currentIndex: Math.max(0, radarTab.cacheSizes.indexOf(radarTab.configRoot.cfg_weatherMapCacheMB))
-            onActivated: radarTab.configRoot.cfg_weatherMapCacheMB = radarTab.cacheSizes[currentIndex]
+            currentIndex: Math.max(0, radarTab.cacheSizes.indexOf(radarTab.configRoot.st_weatherMapCacheMB))
+            onActivated: radarTab.configRoot.st_weatherMapCacheMB = radarTab.cacheSizes[currentIndex]
         }
         Label {
             Layout.fillWidth: true
@@ -1980,7 +1981,7 @@ GridLayout {
         Layout.columnSpan: radarTab.columns
         Layout.fillWidth: true
         showCloseButton: true
-        visible: radarTab.configRoot.cfg_radarProvider !== "librewxr" && (radarTab.configRoot.cfg_owApiKey || "").trim() === ""
+        visible: radarTab.configRoot.st_radarProvider !== "librewxr" && (radarTab.configRoot.st_owApiKey || "").trim() === ""
         type: Kirigami.MessageType.Information
         text: i18n("To unlock additional map layers (Rain, Clouds, Temperature, Wind, Pressure): " + "disable Adaptive mode from the 'Provider' tab, select OpenWeatherMap as your weather provider, and enter your API key above. When you are ready, you can enable Adaptive mode again.")
     }
@@ -1989,7 +1990,7 @@ GridLayout {
         Layout.columnSpan: radarTab.columns
         Layout.fillWidth: true
         showCloseButton: true
-        visible: radarTab.configRoot.cfg_radarProvider !== "librewxr" && (radarTab.configRoot.cfg_owApiKey || "").trim() !== ""
+        visible: radarTab.configRoot.st_radarProvider !== "librewxr" && (radarTab.configRoot.st_owApiKey || "").trim() !== ""
         type: Kirigami.MessageType.Warning
         text: i18n("<b>Why OWM layers may not match RainViewer radar</b><br/><br/>" + "OWM precipitation/cloud layers are <b>static model tiles</b> - they show a smoothed NWP (Numerical Weather Prediction) output, not actual radar returns. " + "They represent where the model <i>thinks</i> it is raining based on interpolation between weather stations and model runs.<br/><br/>" + "RainViewer uses <b>real weather radar composites</b> from radar stations - actual measured reflectivity updated every 2-10 minutes. " + "This discrepancy is expected and known.")
     }

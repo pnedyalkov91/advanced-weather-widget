@@ -32,6 +32,7 @@ import "../js/core/iconResolver.js" as IconResolver
 import "../js/core/configUtils.js" as ConfigUtils
 import "../components"
 import "../js/core/debug.js" as Dbg
+import "../store"
 
 Rectangle {
     id: fullView
@@ -53,7 +54,7 @@ Rectangle {
     readonly property bool _hasLocation: weatherRoot && weatherRoot.hasSelectedTown
     readonly property bool _isRadarTab: _hasLocation && activeTab === 2 && showRadarTab
     readonly property bool _isHistoryTab: _hasLocation && activeTab === 3 && showHistoryTab
-    readonly property bool isSimpleMode: (Plasmoid.configuration.widgetLayoutMode || "advanced") === "simple"
+    readonly property bool isSimpleMode: (Cfg.of(Plasmoid.id).widgetLayoutMode || "advanced") === "simple"
     Layout.preferredWidth: _hasLocation ? (isSimpleMode ? 800 : 540) : 280
     Layout.preferredHeight: _hasLocation ? (isSimpleMode ? 550 : ((_isRadarTab || _isHistoryTab) ? 680 : 550)) : 220
     width: _hasLocation ? (isSimpleMode ? 800 : 540) : 280
@@ -65,7 +66,7 @@ Rectangle {
 
     // Condition icon theme for the hero icon - "kde" uses system icons, others use SVGs
     readonly property string conditionIconTheme: {
-        var t = Plasmoid.configuration.conditionIconTheme || "kde";
+        var t = Cfg.of(Plasmoid.id).conditionIconTheme || "kde";
         return (t === "wi-font") ? "symbolic" : t;
     }
     readonly property url iconsBaseDir: Qt.resolvedUrl("../../icons/")
@@ -73,7 +74,7 @@ Rectangle {
     /** Resolve a condition icon, handling the "custom" theme with per-condition overrides.
      *  Delegates to ConfigUtils.resolveCustomConditionIcon() - single source of truth. */
     function resolveConditionIcon(code, isNight, iconSize) {
-        return ConfigUtils.resolveCustomConditionIcon(code, isNight, iconSize, fullView.iconsBaseDir, fullView.conditionIconTheme, Plasmoid.configuration.widgetConditionCustomIcons || "", W.weatherCodeToIcon, IconResolver.resolveCondition);
+        return ConfigUtils.resolveCustomConditionIcon(code, isNight, iconSize, fullView.iconsBaseDir, fullView.conditionIconTheme, Cfg.of(Plasmoid.id).widgetConditionCustomIcons || "", W.weatherCodeToIcon, IconResolver.resolveCondition);
     }
 
     // Always transparent - Plasma draws the background via backgroundHints
@@ -96,7 +97,7 @@ Rectangle {
     // widgetVisibleTabs is a semicolon-separated list ("details;forecast;radar;history").
     // Legacy values are still understood: "both" = all tabs, "none" = no tabs,
     // and a single tab id ("details", "forecast", ...) = just that tab.
-    readonly property string visibleTabs: Plasmoid.configuration.widgetVisibleTabs || "both"
+    readonly property string visibleTabs: Cfg.of(Plasmoid.id).widgetVisibleTabs || "both"
     readonly property var _visibleTabList: {
         var v = visibleTabs;
         if (v === "both")
@@ -109,7 +110,7 @@ Rectangle {
     }
     readonly property bool showDetailsTab: _visibleTabList.indexOf("details") >= 0
     readonly property bool showForecastTab: _visibleTabList.indexOf("forecast") >= 0
-    readonly property bool showRadarTab: (Plasmoid.configuration.radarEnabled !== false) && _visibleTabList.indexOf("radar") >= 0
+    readonly property bool showRadarTab: (Cfg.of(Plasmoid.id).radarEnabled !== false) && _visibleTabList.indexOf("radar") >= 0
     readonly property bool showHistoryTab: _visibleTabList.indexOf("history") >= 0
     readonly property bool showAnyTab: showDetailsTab || showForecastTab || showRadarTab || showHistoryTab
 
@@ -128,7 +129,7 @@ Rectangle {
         })
     readonly property var _tabOrder: {
         var all = ["details", "forecast", "radar", "history"];
-        var raw = String(Plasmoid.configuration.widgetTabOrder || "").split(";");
+        var raw = String(Cfg.of(Plasmoid.id).widgetTabOrder || "").split(";");
         var out = [];
         for (var i = 0; i < raw.length; ++i) {
             var k = raw[i].trim();
@@ -144,7 +145,7 @@ Rectangle {
     readonly property var _tabBarModel: {
         var shown = [showDetailsTab, showForecastTab, showRadarTab, showHistoryTab];
         // LibreWXR's map plays the weather's layers: the Weather Map.
-        var mapLabel = (Plasmoid.configuration.radarProvider || "rainviewer") === "librewxr" ? i18n("Weather Maps") : i18n("Radar");
+        var mapLabel = (Cfg.of(Plasmoid.id).radarProvider || "rainviewer") === "librewxr" ? i18n("Weather Maps") : i18n("Radar");
         var labels = [i18n("Details"), i18n("Forecast"), mapLabel, i18n("History")];
         var tabs = [];
         for (var i = 0; i < _tabOrder.length; ++i) {
@@ -160,14 +161,14 @@ Rectangle {
     // The bar is only worth showing when there is something to switch between.
     readonly property bool _showTabBar: !isSimpleMode && _tabBarModel.length > 1
     // "top" (default) or "bottom"; anything else reads as "top".
-    readonly property bool _tabsAtBottom: (Plasmoid.configuration.widgetTabsPosition || "top") === "bottom"
+    readonly property bool _tabsAtBottom: (Cfg.of(Plasmoid.id).widgetTabsPosition || "top") === "bottom"
 
     // Resolve the default tab, falling back if the preferred tab is hidden.
     // Returns 0 = Details, 1 = Forecast, 2 = Radar, 3 = History
     function _resolvedDefaultTab() {
         var shown = [fullView.showDetailsTab, fullView.showForecastTab, fullView.showRadarTab, fullView.showHistoryTab];
         var want = 0;
-        var pref = Plasmoid.configuration.widgetDefaultTab || "details";
+        var pref = Cfg.of(Plasmoid.id).widgetDefaultTab || "details";
         if (pref === "forecast")
             want = 1;
         else if (pref === "radar")
@@ -187,19 +188,19 @@ Rectangle {
     // placement rules (tray / desktop / saved locations) still apply on top.
     readonly property bool _hasMultipleLocations: {
         try {
-            var locs = JSON.parse(Plasmoid.configuration.savedLocations || "[]");
+            var locs = JSON.parse(Cfg.of(Plasmoid.id).savedLocations || "[]");
             return Array.isArray(locs) && locs.length > 1;
         } catch (e) {
             return false;
         }
     }
-    readonly property bool _hdrShowLocation: Plasmoid.configuration.headerShowLocation !== false
-    readonly property bool _hdrShowDateTime: Plasmoid.configuration.headerShowDateTime === true
-    readonly property bool _hdrShowSwitcher: Plasmoid.configuration.headerShowSwitchLocation !== false && _hasMultipleLocations
-    readonly property bool _hdrShowPin: Plasmoid.configuration.headerShowPinButton !== false && !inSystemTray && Plasmoid.formFactor !== 0
-    readonly property bool _hdrShowDetect: Plasmoid.configuration.headerShowDetectButton !== false && !inSystemTray
-    readonly property bool _hdrShowRefresh: Plasmoid.configuration.headerShowRefreshButton !== false && !inSystemTray
-    readonly property bool _hdrShowLayout: Plasmoid.configuration.headerShowLayoutButton !== false && !inSystemTray
+    readonly property bool _hdrShowLocation: Cfg.of(Plasmoid.id).headerShowLocation !== false
+    readonly property bool _hdrShowDateTime: Cfg.of(Plasmoid.id).headerShowDateTime === true
+    readonly property bool _hdrShowSwitcher: Cfg.of(Plasmoid.id).headerShowSwitchLocation !== false && _hasMultipleLocations
+    readonly property bool _hdrShowPin: Cfg.of(Plasmoid.id).headerShowPinButton !== false && !inSystemTray && Plasmoid.formFactor !== 0
+    readonly property bool _hdrShowDetect: Cfg.of(Plasmoid.id).headerShowDetectButton !== false && !inSystemTray
+    readonly property bool _hdrShowRefresh: Cfg.of(Plasmoid.id).headerShowRefreshButton !== false && !inSystemTray
+    readonly property bool _hdrShowLayout: Cfg.of(Plasmoid.id).headerShowLayoutButton !== false && !inSystemTray
     // ── Popup size per layout mode ───────────────────────────────────
     // Plasma keeps one popup size for the applet. The two layouts need
     // different room, so each one keeps its own size: saved while the user
@@ -216,13 +217,13 @@ Rectangle {
         var w = fullView._popupWindow;
         if (!w || !w.visible || w.width <= 0 || w.height <= 0)
             return;
-        Plasmoid.configuration[_popupSizeKey(simple)] = Math.round(w.width) + "x" + Math.round(w.height);
+        Cfg.of(Plasmoid.id)[_popupSizeKey(simple)] = Math.round(w.width) + "x" + Math.round(w.height);
     }
     function _applyPopupSize() {
         var w = fullView._popupWindow;
         if (!w)
             return;
-        var m = /^(\d+)x(\d+)$/.exec(String(Plasmoid.configuration[_popupSizeKey(isSimpleMode)] || ""));
+        var m = /^(\d+)x(\d+)$/.exec(String(Cfg.of(Plasmoid.id)[_popupSizeKey(isSimpleMode)] || ""));
         if (!m)
             return;
         var pw = parseInt(m[1], 10), ph = parseInt(m[2], 10);
@@ -236,7 +237,7 @@ Rectangle {
     function switchLayoutMode() {
         _popupSizeSaveTimer.stop();
         _savePopupSize(isSimpleMode);
-        Plasmoid.configuration.widgetLayoutMode = isSimpleMode ? "advanced" : "simple";
+        Cfg.of(Plasmoid.id).widgetLayoutMode = isSimpleMode ? "advanced" : "simple";
     }
     onIsSimpleModeChanged: {
         _popupSizeSaveTimer.stop();
@@ -271,7 +272,7 @@ Rectangle {
     // Expand / collapse all cards: only on the Details tab of the Advanced layout,
     // and only while the (lazily-built) Details view has expandable cards.
     readonly property var _detailsView: detailsLoader.item
-    readonly property bool _hdrShowToggleAll: Plasmoid.configuration.headerShowExpandAllButton !== false && !isSimpleMode && showDetailsTab && activeTab === 0 && !!_detailsView && _detailsView.canToggleAll === true
+    readonly property bool _hdrShowToggleAll: Cfg.of(Plasmoid.id).headerShowExpandAllButton !== false && !isSimpleMode && showDetailsTab && activeTab === 0 && !!_detailsView && _detailsView.canToggleAll === true
     readonly property bool _detailsAllExpanded: !!_detailsView && _detailsView.allExpanded === true
     readonly property bool _headerHasContent: _hdrShowLocation || _hdrShowDateTime || _hdrShowSwitcher || _hdrShowToggleAll || _hdrShowPin || _hdrShowDetect || _hdrShowRefresh || _hdrShowLayout || _hdrShowUpdating
 
@@ -334,7 +335,7 @@ Rectangle {
 
         var locs;
         try {
-            locs = JSON.parse(Plasmoid.configuration.savedLocations || "[]");
+            locs = JSON.parse(Cfg.of(Plasmoid.id).savedLocations || "[]");
             if (!Array.isArray(locs))
                 locs = [];
         } catch (e) {
@@ -351,8 +352,8 @@ Rectangle {
         if (!starred)
             return;
 
-        var curLat = Plasmoid.configuration.latitude || 0;
-        var curLon = Plasmoid.configuration.longitude || 0;
+        var curLat = Cfg.of(Plasmoid.id).latitude || 0;
+        var curLon = Cfg.of(Plasmoid.id).longitude || 0;
         if (Math.abs(starred.lat - curLat) < 0.01 && Math.abs(starred.lon - curLon) < 0.01)
             return; // already on the default location
 
@@ -360,7 +361,7 @@ Rectangle {
             weatherRoot.applyLocation(starred);
     }
 
-    // Small delay lets weatherRoot and Plasmoid.configuration fully initialise
+    // Small delay lets weatherRoot and Cfg.of(Plasmoid.id) fully initialise
     // before the restore runs.
     Timer {
         id: _startupRestoreTimer
@@ -460,7 +461,7 @@ Rectangle {
                 id: headerLocationLabel
                 visible: fullView._hdrShowLocation
                 Layout.fillWidth: !headerDateTimeLabel.visible
-                text: weatherRoot ? (weatherRoot._activeLocName, weatherRoot._locName()) : (Plasmoid.configuration.locationName || "")
+                text: weatherRoot ? (weatherRoot._activeLocName, weatherRoot._locName()) : (Cfg.of(Plasmoid.id).locationName || "")
                 // #2
                 color: Kirigami.Theme.textColor
                 font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
@@ -537,7 +538,7 @@ Rectangle {
                     Repeater {
                         model: {
                             try {
-                                var locs = JSON.parse(Plasmoid.configuration.savedLocations || "[]");
+                                var locs = JSON.parse(Cfg.of(Plasmoid.id).savedLocations || "[]");
                                 return Array.isArray(locs) ? locs : [];
                             } catch (e) {
                                 return [];
@@ -547,8 +548,8 @@ Rectangle {
                             required property var modelData
                             required property int index
                             readonly property bool isActive: {
-                                var dLat = Math.abs((modelData.lat || 0) - (Plasmoid.configuration.latitude || 0));
-                                var dLon = Math.abs((modelData.lon || 0) - (Plasmoid.configuration.longitude || 0));
+                                var dLat = Math.abs((modelData.lat || 0) - (Cfg.of(Plasmoid.id).latitude || 0));
+                                var dLon = Math.abs((modelData.lon || 0) - (Cfg.of(Plasmoid.id).longitude || 0));
                                 return dLat < 0.01 && dLon < 0.01;
                             }
                             text: modelData.name || i18n("Unknown")
@@ -566,7 +567,7 @@ Rectangle {
             PlasmaComponents.ToolButton {
                 id: pinButton
                 checkable: true
-                checked: Plasmoid.configuration.keepOpen || false
+                checked: Cfg.of(Plasmoid.id).keepOpen || false
                 icon.name: "window-pin"
                 flat: true
                 display: AbstractButton.IconOnly
@@ -576,7 +577,7 @@ Rectangle {
                 ToolTip.visible: hovered
                 ToolTip.text: checked ? i18n("Unpin widget") : i18n("Keep widget open")
                 onToggled: {
-                    Plasmoid.configuration.keepOpen = checked;
+                    Cfg.of(Plasmoid.id).keepOpen = checked;
                 }
             }
 
@@ -995,11 +996,11 @@ Rectangle {
         }
         Label {
             Layout.fillWidth: true
-            visible: Plasmoid.configuration.showUpdateText !== false && weatherRoot && !weatherRoot.loading && (weatherRoot.updateText || "").length > 0
+            visible: Cfg.of(Plasmoid.id).showUpdateText !== false && weatherRoot && !weatherRoot.loading && (weatherRoot.updateText || "").length > 0
             text: {
                 var t = weatherRoot ? weatherRoot.updateText : "";
                 if (fullView._isRadarTab) {
-                    if ((Plasmoid.configuration.radarProvider || "rainviewer") === "librewxr")
+                    if ((Cfg.of(Plasmoid.id).radarProvider || "rainviewer") === "librewxr")
                         t += " · " + i18n("Radar:") + " <a href='https://librewxr.net/'>LibreWXR</a>";
                     else
                         t += " · " + i18n("Radar:") + " <a href='https://www.rainviewer.com/'>Rain Viewer</a>";

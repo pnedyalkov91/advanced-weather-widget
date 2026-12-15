@@ -27,6 +27,7 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import org.kde.plasma.plasmoid
 import "../../components"
+import "../../store"
 
 Item {
     id: graphsRoot
@@ -62,7 +63,7 @@ Item {
     readonly property var _metrics: fview._metricList(_data.items, true)
     // the temperature graph (with its icons and precipitation strip) can be
     // switched off; it stays when there is no other graph
-    readonly property bool _showMain: Plasmoid.configuration.forecastHourlyShowTemp !== false || _metrics.length === 0
+    readonly property bool _showMain: Cfg.of(Plasmoid.id).forecastHourlyShowTemp !== false || _metrics.length === 0
     readonly property int _mainIndex: fview._mainIndexFor(_metrics, true)
     // what the combined graph lists on hover (the amount is left out when the strip shows it)
     readonly property var _detailMetrics: _metrics.filter(function (m) {
@@ -158,7 +159,7 @@ Item {
         opacity: ready ? 1 : 0
         chartSource: fview._chartSource
         glyphFont: fview._wiFontFamily
-        dotsEnabled: Plasmoid.configuration.forecastHourlyGraphDots
+        dotsEnabled: Cfg.of(Plasmoid.id).forecastHourlyGraphDots
         view: hourlyAdapter
         days: graphsRoot._data.items
         metrics: graphsRoot._metrics

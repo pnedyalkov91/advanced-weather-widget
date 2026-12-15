@@ -30,6 +30,7 @@ import org.kde.plasma.plasmoid
 import "../../js/core/weather.js" as W
 import "../../js/gauges/barometerGauge.js" as BarometerGauge
 import "../../components"
+import "../../store"
 
 Item {
     id: pressureCard
@@ -153,7 +154,7 @@ Item {
         })
     readonly property real prevHpa: (tend.ok && !isNaN(hpa)) ? hpa - tend.d3 : NaN
     // Two pages: sea level or station / ground level. The page is the persisted setting
-    // Plasmoid.configuration.pressureMode (see root._setPressureStationMode), so it is
+    // Cfg.of(Plasmoid.id).pressureMode (see root._setPressureStationMode), so it is
     // kept across restarts. The dial itself (position, colours, Low / Normal / High)
     // always works on the sea-level pressure so it means the same at any altitude; on
     // the station page the numbers shown - value, scale labels, tendency - are scaled
@@ -178,7 +179,7 @@ Item {
         var s = i18n("Showing station pressure: the air pressure at your location's altitude, like a barometer on your wall would read. The dial and the Low / Normal / High label still follow the sea-level equivalent.");
         if (wr.pressureStationIsNative)
             return s + "<br><br>" + i18n("The value comes straight from the weather provider.");
-        var alt = Math.round(Plasmoid.configuration.altitude);
+        var alt = Math.round(Cfg.of(Plasmoid.id).altitude);
         if (alt === 0)
             return s + "<br><br>" + i18n("Your altitude is not set (0 m), so it is the same as the sea-level pressure. Set the altitude in the location settings.");
         return s + "<br><br>" + i18n("Calculated from the sea-level pressure for your altitude (%1 m).", alt);

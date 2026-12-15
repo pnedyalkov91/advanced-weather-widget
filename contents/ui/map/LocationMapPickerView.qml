@@ -12,7 +12,7 @@
  *
  * Used by ConfigMapSubPage.qml through a Loader, so a missing QtWebEngine only disables
  * the map (Loader error) instead of the whole page. Same approach as the radar views:
- * the base map follows Plasmoid.configuration.mapBackground, resolved through
+ * the base map follows Cfg.of(Plasmoid.id).mapBackground, resolved through
  * MapBackgroundChoices (the same list the radar views use).
  *
  *   start(lat, lon, zoom)          creates the page (call once)
@@ -25,6 +25,7 @@ import QtWebEngine
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import "../js/core/debug.js" as Dbg
+import "../store"
 
 Item {
     id: pickerRoot
@@ -50,7 +51,7 @@ Item {
     onThemeChanged: _run("window.setTheme(" + JSON.stringify(theme) + ");")
 
     function start(lat, lon, zoom) {
-        var bg = backgroundChoices.normalize(Plasmoid.configuration.mapBackground);
+        var bg = backgroundChoices.normalize(Cfg.of(Plasmoid.id).mapBackground);
         var list = backgroundChoices.toJson();
         webView.url = Qt.resolvedUrl("web/location-map-picker.html") + "?lat=" + lat + "&lon=" + lon + "&zoom=" + zoom + "&theme=" + theme + "&bg=" + encodeURIComponent(bg) + "&bglist=" + encodeURIComponent(list) + "&font=" + encodeURIComponent(Kirigami.Theme.defaultFont.family || "") + "&zin=" + encodeURIComponent(i18n("Zoom in")) + "&zout=" + encodeURIComponent(i18n("Zoom out"));
     }

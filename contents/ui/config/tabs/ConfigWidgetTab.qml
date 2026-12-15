@@ -26,25 +26,26 @@ import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import "../shared"
+import "../../store"
 
 ColumnLayout {
     id: widgetTab
     spacing: 0
 
-    /** Reference to the root KCM (configAppearance) for cfg_* properties */
+    /** Reference to the root KCM (configAppearance) for st_* properties */
     required property var configRoot
 
     // How a "Graphs" layout arranges its graphs (the dropdown under the Daily / Hourly layout):
     //   Separated - one graph for each detail that is switched on, with a shared pointer: pointing
     //               at a day / hour shows its value in every graph at once
     //   Compact   - ONE graph; the other details are shown for the day / hour under the pointer
-    // `modeProp` names the cfg_* property that holds the choice.
+    // `modeProp` names the st_* property that holds the choice.
     component GraphsModeBox: ColumnLayout {
         id: gm
-        /** The KCM root that owns the cfg_* properties */
+        /** The KCM root that owns the st_* properties */
         required property var cfgRoot
         required property string modeProp
-        /** Name of the cfg_* bool property of the "dots for every day / hour" switch ("" = no switch) */
+        /** Name of the st_* bool property of the "dots for every day / hour" switch ("" = no switch) */
         property string dotsProp: ""
         /** true: the hourly forecast (the hint says "hour" instead of "day") */
         required property bool hourly
@@ -107,7 +108,7 @@ ColumnLayout {
     // on - for the "Graphs" layout - so they can be dragged into order and given their colors.
     component StatSwitches: ColumnLayout {
         id: ss
-        /** The KCM root that owns the cfg_* properties */
+        /** The KCM root that owns the st_* properties */
         required property var cfgRoot
         /** [{key, label, cfg, defaultColor?, colors?, orderable?, graphsOnly?, missingFirst?}]
          *   colors:       [{key, label, defaultColor, cfg?}] for a graph that is drawn with more than one
@@ -119,9 +120,9 @@ ColumnLayout {
          *   missingFirst: true = a saved order that lacks this graph puts it on top (the temperature
          *                 graph was always on top before it could be moved) */
         property var defs: []
-        /** Name of the cfg_* string property that holds the graph order ("temp;wind;pressure;...") */
+        /** Name of the st_* string property that holds the graph order ("temp;wind;pressure;...") */
         property string orderProp: ""
-        /** Name of the cfg_* string property that holds the graph colors ("wind=#66bb6a;uv=#ffb300") */
+        /** Name of the st_* string property that holds the graph colors ("wind=#66bb6a;uv=#ffb300") */
         property string colorsProp: ""
         /** True while the "Graphs" layout is chosen */
         property bool reorderable: false
@@ -225,7 +226,7 @@ ColumnLayout {
 
     // Drag-and-drop list of the graphs of a StatSwitches: the order they are stacked in, and
     // (edit button) the colors of each graph. Same approach as ConfigTooltipSubPage.qml: a working
-    // ListModel is moved live while dragging, and the order is written back to cfg_ once the
+    // ListModel is moved live while dragging, and the order is written back to st_ once the
     // item is dropped. A graph with more than one line (the temperature graph) is ONE row with a
     // swatch per color; its edit button opens a small dialog where each color is chosen on its own.
     // It hides itself unless the "Graphs" layout is chosen and at least one graph is on.
@@ -654,14 +655,14 @@ ColumnLayout {
     }
 
     // ── Visible tabs ──────────────────────────────────────────────────────
-    // cfg_widgetVisibleTabs holds a semicolon-separated list of tab ids
+    // st_widgetVisibleTabs holds a semicolon-separated list of tab ids
     // ("details;forecast;radar;history", or "none"). Older configs may still
     // hold "both" (= all tabs) or a single tab id; those are read as-is and
     // rewritten in the list form on the next toggle.
     readonly property var tabIds: ["details", "forecast", "radar", "history"]
 
     function visibleTabList() {
-        var v = configRoot.cfg_widgetVisibleTabs || "both";
+        var v = configRoot.st_widgetVisibleTabs || "both";
         if (v === "both")
             return tabIds.slice();
         if (v === "none")
@@ -684,17 +685,17 @@ ColumnLayout {
         var out = tabIds.filter(function (t) {
             return cur.indexOf(t) >= 0;
         });
-        configRoot.cfg_widgetVisibleTabs = out.length === 0 ? "none" : out.join(";");
+        configRoot.st_widgetVisibleTabs = out.length === 0 ? "none" : out.join(";");
     }
 
     // ── Tab order ─────────────────────────────────────────────────────────
-    // cfg_widgetTabOrder holds ALL tab ids in the order the tab bar shows them
+    // st_widgetTabOrder holds ALL tab ids in the order the tab bar shows them
     // ("details;forecast;radar;history"). Which tabs are shown is still decided
-    // by cfg_widgetVisibleTabs; hidden tabs just keep their place in the order.
+    // by st_widgetVisibleTabs; hidden tabs just keep their place in the order.
     // Unknown ids are dropped and missing ones appended, so a damaged value is
     // repaired the first time the list is dragged (FullView.qml reads it the same way).
     function tabOrderList() {
-        var raw = String(configRoot.cfg_widgetTabOrder || "").split(";");
+        var raw = String(configRoot.st_widgetTabOrder || "").split(";");
         var out = [];
         for (var i = 0; i < raw.length; ++i) {
             var k = raw[i].trim();
@@ -714,7 +715,7 @@ ColumnLayout {
             return i18n("Forecast");
         case "radar":
             // LibreWXR's map plays the weather's layers: the Weather Map.
-            return (Plasmoid.configuration.radarProvider || "rainviewer") === "librewxr" ? i18n("Weather Maps") : i18n("Radar");
+            return (Cfg.of(Plasmoid.id).radarProvider || "rainviewer") === "librewxr" ? i18n("Weather Maps") : i18n("Radar");
         case "history":
             return i18n("History");
         }
@@ -727,8 +728,8 @@ ColumnLayout {
     Connections {
         target: widgetTab.configRoot
         function onIconThemesSynced() {
-            conditionIconThemeCombo.currentIndex = widgetTab.findConditionThemeIndex(widgetTab.configRoot.cfg_conditionIconTheme);
-            widgetIconThemeCombo.currentIndex = widgetTab.findThemeIndex(widgetTab.configRoot.cfg_widgetIconTheme);
+            conditionIconThemeCombo.currentIndex = widgetTab.findConditionThemeIndex(widgetTab.configRoot.st_conditionIconTheme);
+            widgetIconThemeCombo.currentIndex = widgetTab.findThemeIndex(widgetTab.configRoot.st_widgetIconTheme);
         }
     }
 
@@ -817,9 +818,9 @@ ColumnLayout {
                         }
                     ]
                     Component.onCompleted: {
-                        currentIndex = (widgetTab.configRoot.cfg_widgetLayoutMode === "simple") ? 1 : 0;
+                        currentIndex = (widgetTab.configRoot.st_widgetLayoutMode === "simple") ? 1 : 0;
                     }
-                    onActivated: widgetTab.configRoot.cfg_widgetLayoutMode = model[currentIndex].value
+                    onActivated: widgetTab.configRoot.st_widgetLayoutMode = model[currentIndex].value
                 }
             }
 
@@ -856,7 +857,7 @@ ColumnLayout {
                     Layout.preferredWidth: 200
                     textRole: "text"
                     model: widgetTab.conditionIconThemeModel
-                    Component.onCompleted: currentIndex = widgetTab.findConditionThemeIndex(widgetTab.configRoot.cfg_conditionIconTheme)
+                    Component.onCompleted: currentIndex = widgetTab.findConditionThemeIndex(widgetTab.configRoot.st_conditionIconTheme)
                     // Asks "Apply everywhere / only here / Cancel" when the theme also
                     // exists in other icon theme settings (see configAppearance.qml).
                     // "KDE Symbolic" and "Custom…" are specific to this combo and
@@ -866,12 +867,12 @@ ColumnLayout {
             }
             Item {
                 // empty label cell: keeps the control in the second column
-                visible: _form1.columns === 2 && (widgetTab.configRoot.cfg_conditionIconTheme === "custom")
+                visible: _form1.columns === 2 && (widgetTab.configRoot.st_conditionIconTheme === "custom")
                 implicitWidth: 0
                 implicitHeight: 0
             }
             Button {
-                visible: widgetTab.configRoot.cfg_conditionIconTheme === "custom"
+                visible: widgetTab.configRoot.st_conditionIconTheme === "custom"
                 text: i18n("Configure weather icons…")
                 icon.name: "configure"
                 onClicked: widgetTab.configRoot.conditionIconDialog.openWithContext("widget")
@@ -887,39 +888,39 @@ ColumnLayout {
             RowLayout {
                 spacing: Kirigami.Units.largeSpacing
                 Switch {
-                    checked: widgetTab.configRoot.cfg_iconGlowEnabled
-                    onToggled: widgetTab.configRoot.cfg_iconGlowEnabled = checked
+                    checked: widgetTab.configRoot.st_iconGlowEnabled
+                    onToggled: widgetTab.configRoot.st_iconGlowEnabled = checked
                 }
                 Label {
-                    text: widgetTab.configRoot.cfg_iconGlowEnabled ? i18n("Enabled") : i18n("Disabled")
+                    text: widgetTab.configRoot.st_iconGlowEnabled ? i18n("Enabled") : i18n("Disabled")
                     opacity: 0.8
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: widgetTab.configRoot.cfg_iconGlowEnabled = !widgetTab.configRoot.cfg_iconGlowEnabled
+                        onClicked: widgetTab.configRoot.st_iconGlowEnabled = !widgetTab.configRoot.st_iconGlowEnabled
                     }
                 }
             }
             Label {
                 text: i18n("Glow intensity:")
-                visible: widgetTab.configRoot.cfg_iconGlowEnabled
+                visible: widgetTab.configRoot.st_iconGlowEnabled
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.topMargin: _form1.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
             }
             RowLayout {
-                visible: widgetTab.configRoot.cfg_iconGlowEnabled
+                visible: widgetTab.configRoot.st_iconGlowEnabled
                 spacing: Kirigami.Units.largeSpacing
                 Slider {
                     Layout.preferredWidth: 160
                     from: 0.1
                     to: 1.0
                     stepSize: 0.05
-                    value: widgetTab.configRoot.cfg_iconGlowIntensity
-                    onMoved: widgetTab.configRoot.cfg_iconGlowIntensity = value
+                    value: widgetTab.configRoot.st_iconGlowIntensity
+                    onMoved: widgetTab.configRoot.st_iconGlowIntensity = value
                 }
                 Label {
-                    text: Math.round(widgetTab.configRoot.cfg_iconGlowIntensity * 100) + "%"
+                    text: Math.round(widgetTab.configRoot.st_iconGlowIntensity * 100) + "%"
                     opacity: 0.65
                     Layout.preferredWidth: 40
                 }
@@ -935,8 +936,8 @@ ColumnLayout {
             RowLayout {
                 Switch {
                     id: footerSwitch
-                    checked: widgetTab.configRoot.cfg_showUpdateText
-                    onToggled: widgetTab.configRoot.cfg_showUpdateText = checked
+                    checked: widgetTab.configRoot.st_showUpdateText
+                    onToggled: widgetTab.configRoot.st_showUpdateText = checked
                 }
                 Label {
                     text: i18n("Show update time and provider")
@@ -970,25 +971,25 @@ ColumnLayout {
 
             Label {
                 text: i18n("Prepare widget in advance:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                 Layout.topMargin: _form1.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
             }
             ColumnLayout {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
                 Switch {
-                    text: widgetTab.configRoot.cfg_popupKeepLoaded ? i18n("Enabled") : i18n("Disabled")
-                    checked: widgetTab.configRoot.cfg_popupKeepLoaded
-                    onToggled: widgetTab.configRoot.cfg_popupKeepLoaded = checked
+                    text: widgetTab.configRoot.st_popupKeepLoaded ? i18n("Enabled") : i18n("Disabled")
+                    checked: widgetTab.configRoot.st_popupKeepLoaded
+                    onToggled: widgetTab.configRoot.st_popupKeepLoaded = checked
                 }
                 // Shown only while the switch above is on.
                 Kirigami.InlineMessage {
                     Layout.fillWidth: true
-                    visible: widgetTab.configRoot.cfg_popupKeepLoaded
+                    visible: widgetTab.configRoot.st_popupKeepLoaded
                     type: Kirigami.MessageType.Information
                     showCloseButton: true
                     text: i18n("The Details, Forecast and History tabs are built in the background after startup and stay built when the widget is closed, so it opens at once. This uses more memory for the whole session, and the History tab loads its data at startup.")
@@ -997,14 +998,14 @@ ColumnLayout {
 
             Label {
                 text: i18n("Default tab:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.topMargin: _form1.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
             }
             RowLayout {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 spacing: Kirigami.Units.largeSpacing
                 ComboBox {
                     id: defaultTabCombo
@@ -1029,7 +1030,7 @@ ColumnLayout {
                         }
                     ]
                     Component.onCompleted: {
-                        var v = widgetTab.configRoot.cfg_widgetDefaultTab || "details";
+                        var v = widgetTab.configRoot.st_widgetDefaultTab || "details";
                         if (v === "forecast")
                             currentIndex = 1;
                         else if (v === "radar")
@@ -1039,19 +1040,19 @@ ColumnLayout {
                         else
                             currentIndex = 0;
                     }
-                    onActivated: widgetTab.configRoot.cfg_widgetDefaultTab = model[currentIndex].value
+                    onActivated: widgetTab.configRoot.st_widgetDefaultTab = model[currentIndex].value
                 }
             }
             Label {
                 text: i18n("Visible tabs:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.topMargin: _form1.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
             }
             Flow {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.largeSpacing
                 Switch {
@@ -1077,14 +1078,14 @@ ColumnLayout {
             }
             Label {
                 text: i18n("Tabs position:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.topMargin: _form1.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
             }
             RowLayout {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 spacing: Kirigami.Units.largeSpacing
                 ComboBox {
                     id: tabsPositionCombo
@@ -1100,25 +1101,25 @@ ColumnLayout {
                             value: "bottom"
                         }
                     ]
-                    currentIndex: widgetTab.configRoot.cfg_widgetTabsPosition === "bottom" ? 1 : 0
-                    onActivated: widgetTab.configRoot.cfg_widgetTabsPosition = model[currentIndex].value
+                    currentIndex: widgetTab.configRoot.st_widgetTabsPosition === "bottom" ? 1 : 0
+                    onActivated: widgetTab.configRoot.st_widgetTabsPosition = model[currentIndex].value
                 }
             }
 
             Label {
                 text: i18n("Tabs order:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                 Layout.topMargin: _form1.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
             }
             // Drag-and-drop list of the tabs. Same approach as GraphOrderList above: a working
-            // ListModel is moved live while dragging, and the order is written back to cfg_
+            // ListModel is moved live while dragging, and the order is written back to st_
             // once the item is dropped.
             ColumnLayout {
                 id: tabOrderBox
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 Layout.fillWidth: true
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 20
                 spacing: 0
@@ -1126,7 +1127,7 @@ ColumnLayout {
                 // True while WE write the order, so the model is not rebuilt under the user's hands.
                 property bool _applyingOrder: false
                 // The saved order; changes from outside (config loaded, reset...) rebuild the list.
-                readonly property string _saved: widgetTab.configRoot.cfg_widgetTabOrder
+                readonly property string _saved: widgetTab.configRoot.st_widgetTabOrder
 
                 ListModel {
                     id: tabOrderModel
@@ -1147,7 +1148,7 @@ ColumnLayout {
                     for (var i = 0; i < tabOrderModel.count; ++i)
                         ids.push(tabOrderModel.get(i).tabId);
                     tabOrderBox._applyingOrder = true;
-                    widgetTab.configRoot.cfg_widgetTabOrder = ids.join(";");
+                    widgetTab.configRoot.st_widgetTabOrder = ids.join(";");
                     tabOrderBox._applyingOrder = false;
                 }
                 on_SavedChanged: {
@@ -1233,17 +1234,17 @@ ColumnLayout {
 
             Label {
                 text: i18n("Sunrise / Sunset:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode === "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.topMargin: _form1.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
             }
             RowLayout {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode === "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
                 Switch {
-                    checked: widgetTab.configRoot.cfg_simpleShowSunriseSunset
-                    onToggled: widgetTab.configRoot.cfg_simpleShowSunriseSunset = checked
+                    checked: widgetTab.configRoot.st_simpleShowSunriseSunset
+                    onToggled: widgetTab.configRoot.st_simpleShowSunriseSunset = checked
                 }
             }
 
@@ -1260,38 +1261,38 @@ ColumnLayout {
                 Switch {
                     id: headerDateTimeSwitch
                     text: i18n("Date and time")
-                    checked: widgetTab.configRoot.cfg_headerShowDateTime
-                    onToggled: widgetTab.configRoot.cfg_headerShowDateTime = checked
+                    checked: widgetTab.configRoot.st_headerShowDateTime
+                    onToggled: widgetTab.configRoot.st_headerShowDateTime = checked
                 }
                 Switch {
                     text: i18n("Location name")
-                    checked: widgetTab.configRoot.cfg_headerShowLocation
-                    onToggled: widgetTab.configRoot.cfg_headerShowLocation = checked
+                    checked: widgetTab.configRoot.st_headerShowLocation
+                    onToggled: widgetTab.configRoot.st_headerShowLocation = checked
                 }
                 Switch {
                     text: i18n("Switch location")
-                    checked: widgetTab.configRoot.cfg_headerShowSwitchLocation
-                    onToggled: widgetTab.configRoot.cfg_headerShowSwitchLocation = checked
+                    checked: widgetTab.configRoot.st_headerShowSwitchLocation
+                    onToggled: widgetTab.configRoot.st_headerShowSwitchLocation = checked
                 }
                 Switch {
                     text: i18n("Keep widget open")
-                    checked: widgetTab.configRoot.cfg_headerShowPinButton
-                    onToggled: widgetTab.configRoot.cfg_headerShowPinButton = checked
+                    checked: widgetTab.configRoot.st_headerShowPinButton
+                    onToggled: widgetTab.configRoot.st_headerShowPinButton = checked
                 }
                 Switch {
                     text: i18n("Detect location")
-                    checked: widgetTab.configRoot.cfg_headerShowDetectButton
-                    onToggled: widgetTab.configRoot.cfg_headerShowDetectButton = checked
+                    checked: widgetTab.configRoot.st_headerShowDetectButton
+                    onToggled: widgetTab.configRoot.st_headerShowDetectButton = checked
                 }
                 Switch {
                     text: i18n("Refresh")
-                    checked: widgetTab.configRoot.cfg_headerShowRefreshButton
-                    onToggled: widgetTab.configRoot.cfg_headerShowRefreshButton = checked
+                    checked: widgetTab.configRoot.st_headerShowRefreshButton
+                    onToggled: widgetTab.configRoot.st_headerShowRefreshButton = checked
                 }
                 Switch {
                     text: i18n("Simple / advanced view")
-                    checked: widgetTab.configRoot.cfg_headerShowLayoutButton
-                    onToggled: widgetTab.configRoot.cfg_headerShowLayoutButton = checked
+                    checked: widgetTab.configRoot.st_headerShowLayoutButton
+                    onToggled: widgetTab.configRoot.st_headerShowLayoutButton = checked
                 }
             }
 
@@ -1353,21 +1354,21 @@ ColumnLayout {
                             value: "manual"
                         }
                     ]
-                    currentIndex: widgetTab.configRoot.cfg_widgetMinWidthMode === "manual" ? 1 : 0
-                    onActivated: widgetTab.configRoot.cfg_widgetMinWidthMode = model[currentIndex].value
+                    currentIndex: widgetTab.configRoot.st_widgetMinWidthMode === "manual" ? 1 : 0
+                    onActivated: widgetTab.configRoot.st_widgetMinWidthMode = model[currentIndex].value
                 }
                 SpinBox {
-                    enabled: widgetTab.configRoot.cfg_widgetMinWidthMode === "manual"
+                    enabled: widgetTab.configRoot.st_widgetMinWidthMode === "manual"
                     from: 200
                     to: 2000
                     stepSize: 10
                     // Auto placeholder mirrors the actual auto-mode value computed
                     // in main.qml's fullRepresentation block - keep these in sync.
-                    value: widgetTab.configRoot.cfg_widgetMinWidthMode === "manual" ? widgetTab.configRoot.cfg_widgetMinWidth : (widgetTab.configRoot.cfg_widgetLayoutMode === "simple" ? 765 : 800)
-                    onValueModified: widgetTab.configRoot.cfg_widgetMinWidth = value
+                    value: widgetTab.configRoot.st_widgetMinWidthMode === "manual" ? widgetTab.configRoot.st_widgetMinWidth : (widgetTab.configRoot.st_widgetLayoutMode === "simple" ? 765 : 800)
+                    onValueModified: widgetTab.configRoot.st_widgetMinWidth = value
                 }
                 Label {
-                    visible: widgetTab.configRoot.cfg_widgetMinWidthMode === "manual"
+                    visible: widgetTab.configRoot.st_widgetMinWidthMode === "manual"
                     text: "px"
                     opacity: 0.65
                 }
@@ -1395,21 +1396,21 @@ ColumnLayout {
                             value: "manual"
                         }
                     ]
-                    currentIndex: widgetTab.configRoot.cfg_widgetMinHeightMode === "manual" ? 1 : 0
-                    onActivated: widgetTab.configRoot.cfg_widgetMinHeightMode = model[currentIndex].value
+                    currentIndex: widgetTab.configRoot.st_widgetMinHeightMode === "manual" ? 1 : 0
+                    onActivated: widgetTab.configRoot.st_widgetMinHeightMode = model[currentIndex].value
                 }
                 SpinBox {
-                    enabled: widgetTab.configRoot.cfg_widgetMinHeightMode === "manual"
+                    enabled: widgetTab.configRoot.st_widgetMinHeightMode === "manual"
                     from: 200
                     to: 2000
                     stepSize: 10
                     // Auto placeholder mirrors the actual auto-mode value computed
                     // in main.qml's fullRepresentation block - keep these in sync.
-                    value: widgetTab.configRoot.cfg_widgetMinHeightMode === "manual" ? widgetTab.configRoot.cfg_widgetMinHeight : (widgetTab.configRoot.cfg_widgetLayoutMode === "simple" ? 550 : 750)
-                    onValueModified: widgetTab.configRoot.cfg_widgetMinHeight = value
+                    value: widgetTab.configRoot.st_widgetMinHeightMode === "manual" ? widgetTab.configRoot.st_widgetMinHeight : (widgetTab.configRoot.st_widgetLayoutMode === "simple" ? 550 : 750)
+                    onValueModified: widgetTab.configRoot.st_widgetMinHeight = value
                 }
                 Label {
-                    visible: widgetTab.configRoot.cfg_widgetMinHeightMode === "manual"
+                    visible: widgetTab.configRoot.st_widgetMinHeightMode === "manual"
                     text: "px"
                     opacity: 0.65
                 }
@@ -1476,7 +1477,7 @@ ColumnLayout {
                     Layout.preferredWidth: 200
                     textRole: "text"
                     model: widgetTab.iconThemeModel
-                    Component.onCompleted: currentIndex = widgetTab.findThemeIndex(widgetTab.configRoot.cfg_widgetIconTheme)
+                    Component.onCompleted: currentIndex = widgetTab.findThemeIndex(widgetTab.configRoot.st_widgetIconTheme)
                     // Asks "Apply everywhere / only here / Cancel" when the theme also
                     // exists in other icon theme settings (see configAppearance.qml).
                     onActivated: widgetTab.configRoot.requestIconTheme("details", model[currentIndex].value)
@@ -1509,14 +1510,14 @@ ColumnLayout {
                     ]
                     Component.onCompleted: {
                         for (var i = 0; i < model.length; ++i)
-                            if (model[i].value === widgetTab.configRoot.cfg_widgetIconSize) {
+                            if (model[i].value === widgetTab.configRoot.st_widgetIconSize) {
                                 currentIndex = i;
                                 break;
                             }
                         if (currentIndex < 0)
                             currentIndex = 0;
                     }
-                    onActivated: widgetTab.configRoot.cfg_widgetIconSize = model[currentIndex].value
+                    onActivated: widgetTab.configRoot.st_widgetIconSize = model[currentIndex].value
                 }
             }
 
@@ -1534,7 +1535,7 @@ ColumnLayout {
             Kirigami.InlineMessage {
                 Layout.columnSpan: _form2.columns
                 Layout.fillWidth: true
-                visible: widgetTab.configRoot.cfg_widgetIconTheme === "kde"
+                visible: widgetTab.configRoot.st_widgetIconTheme === "kde"
                 type: Kirigami.MessageType.Warning
                 text: i18n("KDE icon themes don't fully support many item icons. You can set your own icons by clicking \"Set your own icons\".")
                 showCloseButton: true
@@ -1552,13 +1553,13 @@ ColumnLayout {
 
             Item {
                 // empty label cell: keeps the control in the second column
-                visible: _form2.columns === 2 && (widgetTab.configRoot.cfg_widgetLayoutMode !== "simple")
+                visible: _form2.columns === 2 && (widgetTab.configRoot.st_widgetLayoutMode !== "simple")
                 implicitWidth: 0
                 implicitHeight: 0
             }
             Item {
                 Layout.preferredHeight: Kirigami.Units.largeSpacing
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
             }
 
             // ═══════════════════════════════════════════════════════════════
@@ -1568,29 +1569,29 @@ ColumnLayout {
                 title: i18n("Layout")
                 Layout.columnSpan: _form2.columns
                 Layout.topMargin: Kirigami.Units.largeSpacing
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
             }
             Item {
                 // empty label cell: keeps the control in the second column
-                visible: _form2.columns === 2 && (widgetTab.configRoot.cfg_widgetLayoutMode !== "simple")
+                visible: _form2.columns === 2 && (widgetTab.configRoot.st_widgetLayoutMode !== "simple")
                 implicitWidth: 0
                 implicitHeight: 0
             }
             Item {
                 Layout.preferredHeight: Kirigami.Units.smallSpacing
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
             }
 
             Label {
                 text: i18n("Details layout:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.topMargin: _form2.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
             }
             RowLayout {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 ComboBox {
                     id: detailsLayoutCombo
                     Layout.preferredWidth: 160
@@ -1605,15 +1606,15 @@ ColumnLayout {
                             value: "list"
                         }
                     ]
-                    currentIndex: widgetTab.configRoot.cfg_widgetDetailsLayout === "list" ? 1 : 0
-                    onActivated: widgetTab.configRoot.cfg_widgetDetailsLayout = model[currentIndex].value
+                    currentIndex: widgetTab.configRoot.st_widgetDetailsLayout === "list" ? 1 : 0
+                    onActivated: widgetTab.configRoot.st_widgetDetailsLayout = model[currentIndex].value
                 }
             }
 
             // Cards animation (hidden in list mode or simple mode)
             Label {
                 text: i18n("Animations:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple" && widgetTab.configRoot.cfg_widgetDetailsLayout !== "list"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple" && widgetTab.configRoot.st_widgetDetailsLayout !== "list"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
@@ -1623,12 +1624,12 @@ ColumnLayout {
                 spacing: Kirigami.Units.largeSpacing
                 Switch {
                     id: detailsAnimSwitch
-                    visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple" && widgetTab.configRoot.cfg_widgetDetailsLayout !== "list"
-                    checked: widgetTab.configRoot.cfg_detailsAnimations
-                    onToggled: widgetTab.configRoot.cfg_detailsAnimations = checked
+                    visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple" && widgetTab.configRoot.st_widgetDetailsLayout !== "list"
+                    checked: widgetTab.configRoot.st_detailsAnimations
+                    onToggled: widgetTab.configRoot.st_detailsAnimations = checked
                 }
                 Label {
-                    visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple" && widgetTab.configRoot.cfg_widgetDetailsLayout !== "list"
+                    visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple" && widgetTab.configRoot.st_widgetDetailsLayout !== "list"
                     text: detailsAnimSwitch.checked ? i18n("Animate the scenes of the expanded cards") : i18n("Static scenes")
                     opacity: 0.8
                     MouseArea {
@@ -1642,14 +1643,14 @@ ColumnLayout {
 
             Label {
                 text: i18n("Cards height:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple" && widgetTab.configRoot.cfg_widgetDetailsLayout !== "list"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple" && widgetTab.configRoot.st_widgetDetailsLayout !== "list"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.topMargin: _form2.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
             }
             RowLayout {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple" && widgetTab.configRoot.cfg_widgetDetailsLayout !== "list"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple" && widgetTab.configRoot.st_widgetDetailsLayout !== "list"
                 spacing: Kirigami.Units.largeSpacing
                 ComboBox {
                     id: cardsHeightModeCombo
@@ -1665,22 +1666,22 @@ ColumnLayout {
                             value: false
                         }
                     ]
-                    currentIndex: widgetTab.configRoot.cfg_widgetCardsHeightAuto ? 0 : 1
+                    currentIndex: widgetTab.configRoot.st_widgetCardsHeightAuto ? 0 : 1
                     onActivated: {
                         var newMode = model[currentIndex].value;
-                        if (widgetTab.configRoot.cfg_widgetCardsHeightAuto !== newMode)
-                            widgetTab.configRoot.cfg_widgetCardsHeightAuto = newMode;
+                        if (widgetTab.configRoot.st_widgetCardsHeightAuto !== newMode)
+                            widgetTab.configRoot.st_widgetCardsHeightAuto = newMode;
                     }
                 }
                 SpinBox {
-                    enabled: !widgetTab.configRoot.cfg_widgetCardsHeightAuto
+                    enabled: !widgetTab.configRoot.st_widgetCardsHeightAuto
                     from: 30
                     to: 120
-                    value: widgetTab.configRoot.cfg_widgetCardsHeight
-                    onValueModified: widgetTab.configRoot.cfg_widgetCardsHeight = value
+                    value: widgetTab.configRoot.st_widgetCardsHeight
+                    onValueModified: widgetTab.configRoot.st_widgetCardsHeight = value
                 }
                 Label {
-                    visible: !widgetTab.configRoot.cfg_widgetCardsHeightAuto
+                    visible: !widgetTab.configRoot.st_widgetCardsHeightAuto
                     text: "px"
                     opacity: 0.65
                 }
@@ -1689,14 +1690,14 @@ ColumnLayout {
             // Expanded cards height (hidden in list mode or simple mode)
             Label {
                 text: i18n("Expanded cards height:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple" && widgetTab.configRoot.cfg_widgetDetailsLayout !== "list"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple" && widgetTab.configRoot.st_widgetDetailsLayout !== "list"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.topMargin: _form2.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
             }
             RowLayout {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple" && widgetTab.configRoot.cfg_widgetDetailsLayout !== "list"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple" && widgetTab.configRoot.st_widgetDetailsLayout !== "list"
                 spacing: Kirigami.Units.largeSpacing
                 ComboBox {
                     id: expandedCardsHeightModeCombo
@@ -1712,22 +1713,22 @@ ColumnLayout {
                             value: false
                         }
                     ]
-                    currentIndex: widgetTab.configRoot.cfg_widgetExpandedCardsHeightAuto ? 0 : 1
+                    currentIndex: widgetTab.configRoot.st_widgetExpandedCardsHeightAuto ? 0 : 1
                     onActivated: {
                         var newMode = model[currentIndex].value;
-                        if (widgetTab.configRoot.cfg_widgetExpandedCardsHeightAuto !== newMode)
-                            widgetTab.configRoot.cfg_widgetExpandedCardsHeightAuto = newMode;
+                        if (widgetTab.configRoot.st_widgetExpandedCardsHeightAuto !== newMode)
+                            widgetTab.configRoot.st_widgetExpandedCardsHeightAuto = newMode;
                     }
                 }
                 SpinBox {
-                    enabled: !widgetTab.configRoot.cfg_widgetExpandedCardsHeightAuto
+                    enabled: !widgetTab.configRoot.st_widgetExpandedCardsHeightAuto
                     from: 120
                     to: 500
-                    value: widgetTab.configRoot.cfg_widgetExpandedCardsHeight
-                    onValueModified: widgetTab.configRoot.cfg_widgetExpandedCardsHeight = value
+                    value: widgetTab.configRoot.st_widgetExpandedCardsHeight
+                    onValueModified: widgetTab.configRoot.st_widgetExpandedCardsHeight = value
                 }
                 Label {
-                    visible: !widgetTab.configRoot.cfg_widgetExpandedCardsHeightAuto
+                    visible: !widgetTab.configRoot.st_widgetExpandedCardsHeightAuto
                     text: "px"
                     opacity: 0.65
                 }
@@ -1735,20 +1736,20 @@ ColumnLayout {
 
             Item {
                 // empty label cell: keeps the control in the second column
-                visible: _form2.columns === 2 && (widgetTab.configRoot.cfg_widgetLayoutMode !== "simple")
+                visible: _form2.columns === 2 && (widgetTab.configRoot.st_widgetLayoutMode !== "simple")
                 implicitWidth: 0
                 implicitHeight: 0
             }
             Item {
                 Layout.preferredHeight: Kirigami.Units.largeSpacing
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
             }
 
             // ═══════════════════════════════════════════════════════════════
             // SECTION: Items - switches between advanced and simple mode
             // ═══════════════════════════════════════════════════════════════
             SectionHeader {
-                title: widgetTab.configRoot.cfg_widgetLayoutMode === "simple" ? i18n("Simple Mode Items") : i18n("Details Items")
+                title: widgetTab.configRoot.st_widgetLayoutMode === "simple" ? i18n("Simple Mode Items") : i18n("Details Items")
                 Layout.columnSpan: _form2.columns
                 Layout.topMargin: Kirigami.Units.largeSpacing
             }
@@ -1765,14 +1766,14 @@ ColumnLayout {
             // Advanced mode: details items preview + Configure
             Label {
                 text: i18n("Details items:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                 Layout.topMargin: _form2.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
             }
             Item {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 implicitWidth: detailsPreviewRow.implicitWidth
                 implicitHeight: detailsPreviewRow.implicitHeight
                 RowLayout {
@@ -1782,7 +1783,7 @@ ColumnLayout {
                         spacing: 4
                         Layout.maximumWidth: 260
                         Repeater {
-                            model: widgetTab.configRoot.cfg_widgetDetailsOrder.split(";").filter(function (t) {
+                            model: widgetTab.configRoot.st_widgetDetailsOrder.split(";").filter(function (t) {
                                 return t.length > 0;
                             })
                             delegate: Rectangle {
@@ -1817,14 +1818,14 @@ ColumnLayout {
             // Simple mode: simple chips preview + Configure
             Label {
                 text: i18n("Simple chips:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode === "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                 Layout.topMargin: _form2.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
             }
             Item {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode === "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
                 implicitWidth: simplePreviewRow.implicitWidth
                 implicitHeight: simplePreviewRow.implicitHeight
                 RowLayout {
@@ -1834,7 +1835,7 @@ ColumnLayout {
                         spacing: 4
                         Layout.maximumWidth: 260
                         Repeater {
-                            model: widgetTab.configRoot.cfg_widgetSimpleDetailsOrder.split(";").filter(function (t) {
+                            model: widgetTab.configRoot.st_widgetSimpleDetailsOrder.split(";").filter(function (t) {
                                 return t.length > 0;
                             })
                             delegate: Rectangle {
@@ -1868,17 +1869,17 @@ ColumnLayout {
 
             Label {
                 text: i18n("Stats items:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode === "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.topMargin: _form2.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
             }
             RowLayout {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode === "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
                 Switch {
-                    checked: widgetTab.configRoot.cfg_simpleShowStatsChips
-                    onToggled: widgetTab.configRoot.cfg_simpleShowStatsChips = checked
+                    checked: widgetTab.configRoot.st_simpleShowStatsChips
+                    onToggled: widgetTab.configRoot.st_simpleShowStatsChips = checked
                 }
             }
 
@@ -1940,8 +1941,8 @@ ColumnLayout {
             SpinBox {
                 from: 3
                 to: 16
-                value: widgetTab.configRoot.cfg_forecastDays
-                onValueModified: widgetTab.configRoot.cfg_forecastDays = value
+                value: widgetTab.configRoot.st_forecastDays
+                onValueModified: widgetTab.configRoot.st_forecastDays = value
             }
             Label {
                 text: i18n("Show Today:")
@@ -1952,8 +1953,8 @@ ColumnLayout {
             }
             RowLayout {
                 Switch {
-                    checked: widgetTab.configRoot.cfg_forecastShowToday
-                    onToggled: widgetTab.configRoot.cfg_forecastShowToday = checked
+                    checked: widgetTab.configRoot.st_forecastShowToday
+                    onToggled: widgetTab.configRoot.st_forecastShowToday = checked
                 }
             }
             // Simple mode only: how the forecast of the Simple widget is drawn. (The Advanced mode
@@ -1961,14 +1962,14 @@ ColumnLayout {
             // modes do not change each other's layout.
             Label {
                 text: i18n("Forecast layout:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode === "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.topMargin: _form3.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
             }
             ComboBox {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode === "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
                 textRole: "text"
                 readonly property var _opts: [
                     {
@@ -1981,8 +1982,8 @@ ColumnLayout {
                     }
                 ]
                 model: _opts
-                currentIndex: widgetTab.configRoot.cfg_simpleForecastLayout === "graphs" ? 1 : 0
-                onActivated: widgetTab.configRoot.cfg_simpleForecastLayout = _opts[currentIndex].value
+                currentIndex: widgetTab.configRoot.st_simpleForecastLayout === "graphs" ? 1 : 0
+                onActivated: widgetTab.configRoot.st_simpleForecastLayout = _opts[currentIndex].value
             }
             // Simple mode, "Graphs" layout: what the graph shows for the day under the pointer (the
             // Advanced mode's "Compact" graph style). The same switches as "Show in daily forecast",
@@ -1990,58 +1991,58 @@ ColumnLayout {
             // not change each other's.
             Label {
                 text: i18n("Show in forecast:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode === "simple" && widgetTab.configRoot.cfg_simpleForecastLayout === "graphs"
+                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple" && widgetTab.configRoot.st_simpleForecastLayout === "graphs"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                 Layout.topMargin: _form3.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
             }
             StatSwitches {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode === "simple" && widgetTab.configRoot.cfg_simpleForecastLayout === "graphs"
+                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple" && widgetTab.configRoot.st_simpleForecastLayout === "graphs"
                 Layout.fillWidth: true
                 cfgRoot: widgetTab.configRoot
                 defs: [
                     {
                         key: "wind",
                         label: i18n("Wind"),
-                        cfg: "cfg_simpleForecastShowWind"
+                        cfg: "st_simpleForecastShowWind"
                     },
                     {
                         key: "pressure",
                         label: i18n("Pressure"),
-                        cfg: "cfg_simpleForecastShowPressure"
+                        cfg: "st_simpleForecastShowPressure"
                     },
                     {
                         key: "kp",
                         label: i18n("Kp index/G"),
-                        cfg: "cfg_simpleForecastShowKpIndex"
+                        cfg: "st_simpleForecastShowKpIndex"
                     },
                     {
                         key: "uv",
                         label: i18n("UV index"),
-                        cfg: "cfg_simpleForecastShowUvIndex"
+                        cfg: "st_simpleForecastShowUvIndex"
                     },
                     {
                         key: "vis",
                         label: i18n("Visibility"),
-                        cfg: "cfg_simpleForecastShowVisibility"
+                        cfg: "st_simpleForecastShowVisibility"
                     }
                 ]
             }
             Label {
                 text: i18n("Auto-open hourly forecast:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.topMargin: _form3.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
             }
             RowLayout {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 Switch {
                     id: forecastAutoOpenSwitch
-                    checked: widgetTab.configRoot.cfg_forecastAutoOpen
-                    onToggled: widgetTab.configRoot.cfg_forecastAutoOpen = checked
+                    checked: widgetTab.configRoot.st_forecastAutoOpen
+                    onToggled: widgetTab.configRoot.st_forecastAutoOpen = checked
                 }
                 Label {
                     text: forecastAutoOpenSwitch.checked ? i18n("Opens today's hourly forecast automatically (or the next available day)") : i18n("All days start collapsed")
@@ -2052,18 +2053,18 @@ ColumnLayout {
             }
             Label {
                 text: i18n("Expand all days:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.topMargin: _form3.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
             }
             RowLayout {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 Switch {
                     id: forecastExpandAllSwitch
-                    checked: widgetTab.configRoot.cfg_forecastExpandAll
-                    onToggled: widgetTab.configRoot.cfg_forecastExpandAll = checked
+                    checked: widgetTab.configRoot.st_forecastExpandAll
+                    onToggled: widgetTab.configRoot.st_forecastExpandAll = checked
                 }
                 Label {
                     text: forecastExpandAllSwitch.checked ? i18n("All days show hourly forecast when opening the tab") : i18n("Only the clicked day expands")
@@ -2074,18 +2075,18 @@ ColumnLayout {
             }
             Label {
                 text: i18n("Show past weather info for today:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.topMargin: _form3.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
             }
             RowLayout {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 Switch {
                     id: forecastShowPastHoursSwitch
-                    checked: widgetTab.configRoot.cfg_forecastShowPastHours
-                    onToggled: widgetTab.configRoot.cfg_forecastShowPastHours = checked
+                    checked: widgetTab.configRoot.st_forecastShowPastHours
+                    onToggled: widgetTab.configRoot.st_forecastShowPastHours = checked
                 }
                 Label {
                     text: forecastShowPastHoursSwitch.checked ? i18n("Already-passed hours for today stay in place, greyed out, instead of being removed") : i18n("Already-passed hours are removed from today's hourly forecast")
@@ -2104,23 +2105,23 @@ ColumnLayout {
                 title: i18n("Daily Forecast Settings")
                 Layout.columnSpan: _form3.columns
                 Layout.topMargin: Kirigami.Units.largeSpacing
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
             }
 
             Item {
                 // empty label cell: keeps the control in the second column
-                visible: _form3.columns === 2 && (widgetTab.configRoot.cfg_widgetLayoutMode !== "simple")
+                visible: _form3.columns === 2 && (widgetTab.configRoot.st_widgetLayoutMode !== "simple")
                 implicitWidth: 0
                 implicitHeight: 0
             }
             Item {
                 Layout.preferredHeight: Kirigami.Units.smallSpacing
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
             }
 
             Label {
                 text: i18n("Daily layout:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
@@ -2139,36 +2140,36 @@ ColumnLayout {
                     }
                 ]
                 model: _opts
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 currentIndex: {
-                    var v = widgetTab.configRoot.cfg_forecastLayout;
+                    var v = widgetTab.configRoot.st_forecastLayout;
                     for (var i = 0; i < _opts.length; i++)
                         if (_opts[i].value === v)
                             return i;
                     return 0;
                 }
-                onActivated: widgetTab.configRoot.cfg_forecastLayout = _opts[currentIndex].value
+                onActivated: widgetTab.configRoot.st_forecastLayout = _opts[currentIndex].value
             }
             // how the graphs are arranged (only with the "Graphs" layout)
             Label {
                 text: i18n("Graphs style:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple" && widgetTab.configRoot.cfg_forecastLayout === "graphs"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple" && widgetTab.configRoot.st_forecastLayout === "graphs"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                 Layout.topMargin: _form3.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
             }
             GraphsModeBox {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple" && widgetTab.configRoot.cfg_forecastLayout === "graphs"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple" && widgetTab.configRoot.st_forecastLayout === "graphs"
                 Layout.fillWidth: true
                 cfgRoot: widgetTab.configRoot
-                modeProp: "cfg_forecastGraphsMode"
-                dotsProp: "cfg_forecastGraphDots"
+                modeProp: "st_forecastGraphsMode"
+                dotsProp: "st_forecastGraphDots"
                 hourly: false
             }
             Label {
                 text: i18n("Show in daily forecast:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
@@ -2178,19 +2179,19 @@ ColumnLayout {
                 id: dailyStats
                 // Advanced mode only. GraphOrderList hides itself with its StatSwitches, so the
                 // "Daily graph order" title and list disappear in Simple mode too.
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 // in the second column, next to the title (the switches wrap only when the page is too narrow)
                 Layout.fillWidth: true
                 cfgRoot: widgetTab.configRoot
-                orderProp: "cfg_forecastGraphOrder"
-                colorsProp: "cfg_forecastGraphColors"
-                reorderable: widgetTab.configRoot.cfg_forecastLayout === "graphs"
+                orderProp: "st_forecastGraphOrder"
+                colorsProp: "st_forecastGraphColors"
+                reorderable: widgetTab.configRoot.st_forecastLayout === "graphs"
                 defs: [
                     {
                         // high and low are ONE row of the order list, each with its own color
                         key: "temp",
                         label: i18n("Temperature low/high"),
-                        cfg: "cfg_forecastShowTemp",
+                        cfg: "st_forecastShowTemp",
                         graphsOnly: true,
                         missingFirst: true,
                         colors: [
@@ -2209,37 +2210,37 @@ ColumnLayout {
                     {
                         key: "wind",
                         label: i18n("Wind"),
-                        cfg: "cfg_forecastShowWind",
+                        cfg: "st_forecastShowWind",
                         defaultColor: "#66bb6a"
                     },
                     {
                         key: "pressure",
                         label: i18n("Pressure"),
-                        cfg: "cfg_forecastShowPressure",
+                        cfg: "st_forecastShowPressure",
                         defaultColor: "#ab47bc"
                     },
                     {
                         key: "kp",
                         label: i18n("Kp index/G"),
-                        cfg: "cfg_forecastShowKpIndex",
+                        cfg: "st_forecastShowKpIndex",
                         defaultColor: "#ffa726"
                     },
                     {
                         key: "uv",
                         label: i18n("UV index"),
-                        cfg: "cfg_forecastShowUvIndex",
+                        cfg: "st_forecastShowUvIndex",
                         defaultColor: "#ffb300"
                     },
                     {
                         key: "precip",
                         label: i18n("Precip sum"),
-                        cfg: "cfg_forecastShowPrecipSum",
+                        cfg: "st_forecastShowPrecipSum",
                         defaultColor: "#26c6da"
                     },
                     {
                         key: "vis",
                         label: i18n("Visibility"),
-                        cfg: "cfg_forecastShowVisibility",
+                        cfg: "st_forecastShowVisibility",
                         defaultColor: "#90a4ae"
                     }
                 ]
@@ -2266,30 +2267,30 @@ ColumnLayout {
                 title: i18n("Hourly Forecast Settings")
                 Layout.columnSpan: _form3.columns
                 Layout.topMargin: Kirigami.Units.largeSpacing
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
             }
 
             Item {
                 // empty label cell: keeps the control in the second column
-                visible: _form3.columns === 2 && (widgetTab.configRoot.cfg_widgetLayoutMode !== "simple")
+                visible: _form3.columns === 2 && (widgetTab.configRoot.st_widgetLayoutMode !== "simple")
                 implicitWidth: 0
                 implicitHeight: 0
             }
             Item {
                 Layout.preferredHeight: Kirigami.Units.smallSpacing
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
             }
 
             Label {
                 text: i18n("Hourly layout:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.topMargin: _form3.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
             }
             ComboBox {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 textRole: "text"
                 readonly property var _opts: [
                     {
@@ -2307,72 +2308,72 @@ ColumnLayout {
                 ]
                 model: _opts
                 currentIndex: {
-                    var v = widgetTab.configRoot.cfg_forecastHourlyLayout;
+                    var v = widgetTab.configRoot.st_forecastHourlyLayout;
                     for (var i = 0; i < _opts.length; i++)
                         if (_opts[i].value === v)
                             return i;
                     return 0;
                 }
-                onActivated: widgetTab.configRoot.cfg_forecastHourlyLayout = _opts[currentIndex].value
+                onActivated: widgetTab.configRoot.st_forecastHourlyLayout = _opts[currentIndex].value
             }
             // how the graphs are arranged (only with the "Graphs" layout)
             Label {
                 text: i18n("Graphs style:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple" && widgetTab.configRoot.cfg_forecastHourlyLayout === "graphs"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple" && widgetTab.configRoot.st_forecastHourlyLayout === "graphs"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                 Layout.topMargin: _form3.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
             }
             GraphsModeBox {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple" && widgetTab.configRoot.cfg_forecastHourlyLayout === "graphs"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple" && widgetTab.configRoot.st_forecastHourlyLayout === "graphs"
                 Layout.fillWidth: true
                 cfgRoot: widgetTab.configRoot
-                modeProp: "cfg_forecastHourlyGraphsMode"
-                dotsProp: "cfg_forecastHourlyGraphDots"
+                modeProp: "st_forecastHourlyGraphsMode"
+                dotsProp: "st_forecastHourlyGraphDots"
                 hourly: true
             }
             Label {
                 text: i18n("Sunrise/sunset markers:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.topMargin: _form3.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
             }
             RowLayout {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 Switch {
-                    checked: widgetTab.configRoot.cfg_forecastShowSunEvents
-                    onToggled: widgetTab.configRoot.cfg_forecastShowSunEvents = checked
+                    checked: widgetTab.configRoot.st_forecastShowSunEvents
+                    onToggled: widgetTab.configRoot.st_forecastShowSunEvents = checked
                 }
             }
 
             Item {
                 // empty label cell: keeps the control in the second column
-                visible: _form3.columns === 2 && (widgetTab.configRoot.cfg_widgetLayoutMode !== "simple")
+                visible: _form3.columns === 2 && (widgetTab.configRoot.st_widgetLayoutMode !== "simple")
                 implicitWidth: 0
                 implicitHeight: 0
             }
             Item {
                 Layout.preferredHeight: Kirigami.Units.smallSpacing
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
             }
 
             Item {
                 // empty label cell: keeps the control in the second column
-                visible: _form3.columns === 2 && (widgetTab.configRoot.cfg_widgetLayoutMode !== "simple")
+                visible: _form3.columns === 2 && (widgetTab.configRoot.st_widgetLayoutMode !== "simple")
                 implicitWidth: 0
                 implicitHeight: 0
             }
             Item {
                 Layout.preferredHeight: Kirigami.Units.smallSpacing
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
             }
 
             Label {
                 text: i18n("Show in hourly forecast:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
@@ -2381,19 +2382,19 @@ ColumnLayout {
             StatSwitches {
                 id: hourlyStats
                 // in the second column, next to the title (the switches wrap only when the page is too narrow)
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 Layout.fillWidth: true
                 cfgRoot: widgetTab.configRoot
-                orderProp: "cfg_forecastHourlyGraphOrder"
-                colorsProp: "cfg_forecastHourlyGraphColors"
-                reorderable: widgetTab.configRoot.cfg_forecastHourlyLayout === "graphs"
+                orderProp: "st_forecastHourlyGraphOrder"
+                colorsProp: "st_forecastHourlyGraphColors"
+                reorderable: widgetTab.configRoot.st_forecastHourlyLayout === "graphs"
                 defs: [
                     {
                         // the temperature and the chance of precipitation are ONE row of the order list
                         // (the chance of precipitation is drawn with the temperature graph), each with its own color
                         key: "temp",
                         label: i18n("Temperature and chance of precip."),
-                        cfg: "cfg_forecastHourlyShowTemp",
+                        cfg: "st_forecastHourlyShowTemp",
                         graphsOnly: true,
                         missingFirst: true,
                         colors: [
@@ -2406,7 +2407,7 @@ ColumnLayout {
                                 key: "precipprob",
                                 label: i18n("Chance of precip."),
                                 defaultColor: "#26c6da",
-                                cfg: "cfg_forecastHourlyShowPrecipProb"
+                                cfg: "st_forecastHourlyShowPrecipProb"
                             }
                         ]
                     },
@@ -2414,43 +2415,43 @@ ColumnLayout {
                         // a switch only: its color is the second color of the temperature row
                         key: "precipprob",
                         label: i18n("Chance of precip."),
-                        cfg: "cfg_forecastHourlyShowPrecipProb",
+                        cfg: "st_forecastHourlyShowPrecipProb",
                         orderable: false
                     },
                     {
                         key: "wind",
                         label: i18n("Wind"),
-                        cfg: "cfg_forecastHourlyShowWind",
+                        cfg: "st_forecastHourlyShowWind",
                         defaultColor: "#66bb6a"
                     },
                     {
                         key: "pressure",
                         label: i18n("Pressure"),
-                        cfg: "cfg_forecastHourlyShowPressure",
+                        cfg: "st_forecastHourlyShowPressure",
                         defaultColor: "#ab47bc"
                     },
                     {
                         key: "kp",
                         label: i18n("Kp index/G"),
-                        cfg: "cfg_forecastHourlyShowKpIndex",
+                        cfg: "st_forecastHourlyShowKpIndex",
                         defaultColor: "#ffa726"
                     },
                     {
                         key: "uv",
                         label: i18n("UV index"),
-                        cfg: "cfg_forecastHourlyShowUvIndex",
+                        cfg: "st_forecastHourlyShowUvIndex",
                         defaultColor: "#ffb300"
                     },
                     {
                         key: "precip",
                         label: i18n("Precip sum"),
-                        cfg: "cfg_forecastHourlyShowPrecipSum",
+                        cfg: "st_forecastHourlyShowPrecipSum",
                         defaultColor: "#26c6da"
                     },
                     {
                         key: "vis",
                         label: i18n("Visibility"),
-                        cfg: "cfg_forecastHourlyShowVisibility",
+                        cfg: "st_forecastHourlyShowVisibility",
                         defaultColor: "#90a4ae"
                     }
                 ]
@@ -2472,13 +2473,13 @@ ColumnLayout {
 
             Item {
                 // empty label cell: keeps the control in the second column
-                visible: _form3.columns === 2 && (widgetTab.configRoot.cfg_widgetLayoutMode === "simple")
+                visible: _form3.columns === 2 && (widgetTab.configRoot.st_widgetLayoutMode === "simple")
                 implicitWidth: 0
                 implicitHeight: 0
             }
             Item {
                 Layout.preferredHeight: Kirigami.Units.largeSpacing
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode === "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
             }
 
             // ═══════════════════════════════════════════════════════════════
@@ -2488,51 +2489,51 @@ ColumnLayout {
                 title: i18n("Simple Widget")
                 Layout.columnSpan: _form3.columns
                 Layout.topMargin: Kirigami.Units.largeSpacing
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode === "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
             }
 
             Item {
                 // empty label cell: keeps the control in the second column
-                visible: _form3.columns === 2 && (widgetTab.configRoot.cfg_widgetLayoutMode === "simple")
+                visible: _form3.columns === 2 && (widgetTab.configRoot.st_widgetLayoutMode === "simple")
                 implicitWidth: 0
                 implicitHeight: 0
             }
             Item {
                 Layout.preferredHeight: Kirigami.Units.smallSpacing
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode === "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
             }
 
             Label {
                 text: i18n("Forecast:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode === "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.topMargin: _form3.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
             }
             RowLayout {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode === "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
                 Switch {
-                    checked: widgetTab.configRoot.cfg_simpleShowForecast
-                    onToggled: widgetTab.configRoot.cfg_simpleShowForecast = checked
+                    checked: widgetTab.configRoot.st_simpleShowForecast
+                    onToggled: widgetTab.configRoot.st_simpleShowForecast = checked
                 }
             }
 
             Label {
                 text: i18n("Compass in forecast:")
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode === "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.topMargin: _form3.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
             }
             RowLayout {
-                visible: widgetTab.configRoot.cfg_widgetLayoutMode === "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
                 // the compass belongs to the Standard layout (the Graphs layout has no compasses)
-                enabled: widgetTab.configRoot.cfg_simpleShowForecast && widgetTab.configRoot.cfg_simpleForecastLayout !== "graphs"
+                enabled: widgetTab.configRoot.st_simpleShowForecast && widgetTab.configRoot.st_simpleForecastLayout !== "graphs"
                 Switch {
-                    checked: widgetTab.configRoot.cfg_simpleShowForecastCompass
-                    onToggled: widgetTab.configRoot.cfg_simpleShowForecastCompass = checked
+                    checked: widgetTab.configRoot.st_simpleShowForecastCompass
+                    onToggled: widgetTab.configRoot.st_simpleShowForecastCompass = checked
                 }
             }
 

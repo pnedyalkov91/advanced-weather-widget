@@ -40,13 +40,13 @@ GridLayout {
     columnSpacing: Kirigami.Units.largeSpacing
     rowSpacing: columns === 1 ? Kirigami.Units.smallSpacing : Kirigami.Units.smallSpacing * 2
 
-    /** Reference to the root KCM (configAppearance) for cfg_* properties */
+    /** Reference to the root KCM (configAppearance) for st_* properties */
     required property var configRoot
 
     // Effective values. The new keys are empty until chosen; the older
     // header-only keys are the fallback, so an existing setting carries over.
-    readonly property string dateFormatValue: configRoot.cfg_displayDateFormat || configRoot.cfg_headerDateFormat || "locale-long"
-    readonly property string timeFormatValue: configRoot.cfg_displayTimeFormat || configRoot.cfg_headerTimeFormat || "locale"
+    readonly property string dateFormatValue: configRoot.st_displayDateFormat || configRoot.st_headerDateFormat || "locale-long"
+    readonly property string timeFormatValue: configRoot.st_displayTimeFormat || configRoot.st_headerTimeFormat || "locale"
 
     /** Preview text for the Date and Time section, built with plain Qt. */
     function previewText() {
@@ -81,8 +81,8 @@ GridLayout {
         spacing: 12
         Switch {
             id: roundValuesSwitch
-            checked: miscTab.configRoot.cfg_roundValues
-            onToggled: miscTab.configRoot.cfg_roundValues = checked
+            checked: miscTab.configRoot.st_roundValues
+            onToggled: miscTab.configRoot.st_roundValues = checked
         }
         Label {
             text: roundValuesSwitch.checked ? i18n("Values are rounded to whole numbers") : i18n("Values show decimal places")
@@ -100,8 +100,8 @@ GridLayout {
         spacing: 12
         Switch {
             id: showTempUnitSwitch
-            checked: miscTab.configRoot.cfg_showTempUnit
-            onToggled: miscTab.configRoot.cfg_showTempUnit = checked
+            checked: miscTab.configRoot.st_showTempUnit
+            onToggled: miscTab.configRoot.st_showTempUnit = checked
         }
         Label {
             text: showTempUnitSwitch.checked ? i18n("Showing °C / °F after values") : i18n("Showing ° only")
@@ -125,8 +125,8 @@ GridLayout {
         spacing: 12
         Switch {
             id: dualTempSwitch
-            checked: miscTab.configRoot.cfg_dualTempEnabled
-            onToggled: miscTab.configRoot.cfg_dualTempEnabled = checked
+            checked: miscTab.configRoot.st_dualTempEnabled
+            onToggled: miscTab.configRoot.st_dualTempEnabled = checked
         }
         Label {
             text: dualTempSwitch.checked ? i18n("Displaying °C and °F together") : i18n("Showing primary unit only")
@@ -141,13 +141,13 @@ GridLayout {
         Layout.topMargin: miscTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
     RowLayout {
-        enabled: miscTab.configRoot.cfg_dualTempEnabled
+        enabled: miscTab.configRoot.st_dualTempEnabled
         opacity: enabled ? 1.0 : 0.5
         spacing: 12
         Switch {
             id: dualTempSwapSwitch
-            checked: miscTab.configRoot.cfg_dualTempSwapOrder
-            onToggled: miscTab.configRoot.cfg_dualTempSwapOrder = checked
+            checked: miscTab.configRoot.st_dualTempSwapOrder
+            onToggled: miscTab.configRoot.st_dualTempSwapOrder = checked
         }
         Label {
             text: dualTempSwapSwitch.checked ? i18n("Secondary unit shown first (e.g. °F / °C)") : i18n("Primary unit shown first (e.g. °C / °F)")
@@ -156,21 +156,21 @@ GridLayout {
     }
     Label {
         text: i18n("Separator:")
-        visible: miscTab.configRoot.cfg_dualTempEnabled
+        visible: miscTab.configRoot.st_dualTempEnabled
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: miscTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
     RowLayout {
-        visible: miscTab.configRoot.cfg_dualTempEnabled
+        visible: miscTab.configRoot.st_dualTempEnabled
         spacing: Kirigami.Units.smallSpacing
         TextField {
             id: dualTempSepField
             Layout.preferredWidth: 80
-            Component.onCompleted: text = miscTab.configRoot.cfg_dualTempSeparator
-            onTextChanged: miscTab.configRoot.cfg_dualTempSeparator = text.length > 0 ? text : " / "
-            onEditingFinished: miscTab.configRoot.cfg_dualTempSeparator = text.length > 0 ? text : " / "
+            Component.onCompleted: text = miscTab.configRoot.st_dualTempSeparator
+            onTextChanged: miscTab.configRoot.st_dualTempSeparator = text.length > 0 ? text : " / "
+            onEditingFinished: miscTab.configRoot.st_dualTempSeparator = text.length > 0 ? text : " / "
         }
         Label {
             text: i18n("Preview: 20°C") + (dualTempSepField.text || " / ") + i18n("68°F")
@@ -180,7 +180,7 @@ GridLayout {
     }
     Label {
         text: i18n("Show in:")
-        visible: miscTab.configRoot.cfg_dualTempEnabled
+        visible: miscTab.configRoot.st_dualTempEnabled
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
@@ -189,22 +189,22 @@ GridLayout {
     Flow {
         Layout.fillWidth: true
         Layout.minimumWidth: 0
-        visible: miscTab.configRoot.cfg_dualTempEnabled
+        visible: miscTab.configRoot.st_dualTempEnabled
         spacing: Kirigami.Units.largeSpacing
         Switch {
             text: i18n("Widget")
-            checked: miscTab.configRoot.cfg_dualTempInWidget
-            onToggled: miscTab.configRoot.cfg_dualTempInWidget = checked
+            checked: miscTab.configRoot.st_dualTempInWidget
+            onToggled: miscTab.configRoot.st_dualTempInWidget = checked
         }
         Switch {
             text: i18n("Panel")
-            checked: miscTab.configRoot.cfg_dualTempInPanel
-            onToggled: miscTab.configRoot.cfg_dualTempInPanel = checked
+            checked: miscTab.configRoot.st_dualTempInPanel
+            onToggled: miscTab.configRoot.st_dualTempInPanel = checked
         }
         Switch {
             text: i18n("Tooltip")
-            checked: miscTab.configRoot.cfg_dualTempInTooltip
-            onToggled: miscTab.configRoot.cfg_dualTempInTooltip = checked
+            checked: miscTab.configRoot.st_dualTempInTooltip
+            onToggled: miscTab.configRoot.st_dualTempInTooltip = checked
         }
     }
 
@@ -241,9 +241,9 @@ GridLayout {
                     value: "station"
                 }
             ]
-            currentIndex: miscTab.configRoot.cfg_pressureMode === "station" ? 1 : 0
+            currentIndex: miscTab.configRoot.st_pressureMode === "station" ? 1 : 0
             onActivated: function (index) {
-                miscTab.configRoot.cfg_pressureMode = model[index].value;
+                miscTab.configRoot.st_pressureMode = model[index].value;
             }
         }
         Label {
@@ -327,7 +327,7 @@ GridLayout {
             onActivated: {
                 var val = _presets[currentIndex].value;
                 if (val !== "__custom__")
-                    miscTab.configRoot.cfg_displayDateFormat = val;
+                    miscTab.configRoot.st_displayDateFormat = val;
             }
         }
         TextField {
@@ -345,7 +345,7 @@ GridLayout {
             }
             onEditingFinished: {
                 if (text.trim().length > 0)
-                    miscTab.configRoot.cfg_displayDateFormat = text.trim();
+                    miscTab.configRoot.st_displayDateFormat = text.trim();
             }
         }
     }
@@ -411,7 +411,7 @@ GridLayout {
             onActivated: {
                 var val = _presets[currentIndex].value;
                 if (val !== "__custom__")
-                    miscTab.configRoot.cfg_displayTimeFormat = val;
+                    miscTab.configRoot.st_displayTimeFormat = val;
             }
         }
         TextField {
@@ -429,7 +429,7 @@ GridLayout {
             }
             onEditingFinished: {
                 if (text.trim().length > 0)
-                    miscTab.configRoot.cfg_displayTimeFormat = text.trim();
+                    miscTab.configRoot.st_displayTimeFormat = text.trim();
             }
         }
         Label {
@@ -455,7 +455,7 @@ GridLayout {
                 };
                 if (!(v in map))
                     return;
-                miscTab.configRoot.cfg_displayTimeFormat = map[v];
+                miscTab.configRoot.st_displayTimeFormat = map[v];
                 var presets = timeFormatCombo._presets;
                 for (var i = 0; i < presets.length - 1; ++i)
                     if (presets[i].value === map[v]) {
@@ -539,47 +539,47 @@ GridLayout {
         ]
         Component.onCompleted: {
             for (var i = 0; i < model.length; ++i)
-                if (model[i].value === miscTab.configRoot.cfg_unitsMode) {
+                if (model[i].value === miscTab.configRoot.st_unitsMode) {
                     currentIndex = i;
                     break;
                 }
-            if (miscTab.configRoot.cfg_unitsMode === "kde") {
+            if (miscTab.configRoot.st_unitsMode === "kde") {
                 var isImp = (Qt.locale().measurementSystem === 1);
-                miscTab.configRoot.cfg_temperatureUnit = isImp ? "F" : "C";
-                miscTab.configRoot.cfg_windSpeedUnit = isImp ? "mph" : "kmh";
-                miscTab.configRoot.cfg_pressureUnit = isImp ? "inHg" : "hPa";
-                miscTab.configRoot.cfg_precipitationUnit = isImp ? "in" : "mm";
+                miscTab.configRoot.st_temperatureUnit = isImp ? "F" : "C";
+                miscTab.configRoot.st_windSpeedUnit = isImp ? "mph" : "kmh";
+                miscTab.configRoot.st_pressureUnit = isImp ? "inHg" : "hPa";
+                miscTab.configRoot.st_precipitationUnit = isImp ? "in" : "mm";
             }
         }
         textRole: "text"
         onActivated: {
             var mode = model[currentIndex].value;
-            miscTab.configRoot.cfg_unitsMode = mode;
+            miscTab.configRoot.st_unitsMode = mode;
             if (mode === "metric") {
-                miscTab.configRoot.cfg_temperatureUnit = "C";
-                miscTab.configRoot.cfg_windSpeedUnit = "kmh";
-                miscTab.configRoot.cfg_pressureUnit = "hPa";
-                miscTab.configRoot.cfg_precipitationUnit = "mm";
+                miscTab.configRoot.st_temperatureUnit = "C";
+                miscTab.configRoot.st_windSpeedUnit = "kmh";
+                miscTab.configRoot.st_pressureUnit = "hPa";
+                miscTab.configRoot.st_precipitationUnit = "mm";
                 miscTab.setCombo(tempUnitCombo, "C");
                 miscTab.setCombo(windUnitCombo, "kmh");
                 miscTab.setCombo(pressUnitCombo, "hPa");
             } else if (mode === "imperial") {
-                miscTab.configRoot.cfg_temperatureUnit = "F";
-                miscTab.configRoot.cfg_windSpeedUnit = "mph";
-                miscTab.configRoot.cfg_pressureUnit = "inHg";
-                miscTab.configRoot.cfg_precipitationUnit = "in";
+                miscTab.configRoot.st_temperatureUnit = "F";
+                miscTab.configRoot.st_windSpeedUnit = "mph";
+                miscTab.configRoot.st_pressureUnit = "inHg";
+                miscTab.configRoot.st_precipitationUnit = "in";
                 miscTab.setCombo(tempUnitCombo, "F");
                 miscTab.setCombo(windUnitCombo, "mph");
                 miscTab.setCombo(pressUnitCombo, "inHg");
             } else if (mode === "kde") {
                 var isImperial = (Qt.locale().measurementSystem === 1);
-                miscTab.configRoot.cfg_temperatureUnit = isImperial ? "F" : "C";
-                miscTab.configRoot.cfg_windSpeedUnit = isImperial ? "mph" : "kmh";
-                miscTab.configRoot.cfg_pressureUnit = isImperial ? "inHg" : "hPa";
-                miscTab.configRoot.cfg_precipitationUnit = isImperial ? "in" : "mm";
-                miscTab.setCombo(tempUnitCombo, miscTab.configRoot.cfg_temperatureUnit);
-                miscTab.setCombo(windUnitCombo, miscTab.configRoot.cfg_windSpeedUnit);
-                miscTab.setCombo(pressUnitCombo, miscTab.configRoot.cfg_pressureUnit);
+                miscTab.configRoot.st_temperatureUnit = isImperial ? "F" : "C";
+                miscTab.configRoot.st_windSpeedUnit = isImperial ? "mph" : "kmh";
+                miscTab.configRoot.st_pressureUnit = isImperial ? "inHg" : "hPa";
+                miscTab.configRoot.st_precipitationUnit = isImperial ? "in" : "mm";
+                miscTab.setCombo(tempUnitCombo, miscTab.configRoot.st_temperatureUnit);
+                miscTab.setCombo(windUnitCombo, miscTab.configRoot.st_windSpeedUnit);
+                miscTab.setCombo(pressUnitCombo, miscTab.configRoot.st_pressureUnit);
             }
         }
     }
@@ -597,7 +597,7 @@ GridLayout {
     }
     ComboBox {
         id: tempUnitCombo
-        enabled: miscTab.configRoot.cfg_unitsMode === "custom"
+        enabled: miscTab.configRoot.st_unitsMode === "custom"
         opacity: enabled ? 1.0 : 0.5
         Layout.preferredWidth: 200
         model: [
@@ -612,14 +612,14 @@ GridLayout {
         ]
         Component.onCompleted: {
             for (var i = 0; i < model.length; ++i)
-                if (model[i].value === miscTab.configRoot.cfg_temperatureUnit) {
+                if (model[i].value === miscTab.configRoot.st_temperatureUnit) {
                     currentIndex = i;
                     break;
                 }
         }
         textRole: "text"
-        onActivated: if (miscTab.configRoot.cfg_unitsMode === "custom")
-            miscTab.configRoot.cfg_temperatureUnit = model[currentIndex].value
+        onActivated: if (miscTab.configRoot.st_unitsMode === "custom")
+            miscTab.configRoot.st_temperatureUnit = model[currentIndex].value
     }
     Label {
         text: i18n("Wind speed:")
@@ -630,7 +630,7 @@ GridLayout {
     }
     ComboBox {
         id: windUnitCombo
-        enabled: miscTab.configRoot.cfg_unitsMode === "custom"
+        enabled: miscTab.configRoot.st_unitsMode === "custom"
         opacity: enabled ? 1.0 : 0.5
         Layout.preferredWidth: 200
         model: [
@@ -653,14 +653,14 @@ GridLayout {
         ]
         Component.onCompleted: {
             for (var i = 0; i < model.length; ++i)
-                if (model[i].value === miscTab.configRoot.cfg_windSpeedUnit) {
+                if (model[i].value === miscTab.configRoot.st_windSpeedUnit) {
                     currentIndex = i;
                     break;
                 }
         }
         textRole: "text"
-        onActivated: if (miscTab.configRoot.cfg_unitsMode === "custom")
-            miscTab.configRoot.cfg_windSpeedUnit = model[currentIndex].value
+        onActivated: if (miscTab.configRoot.st_unitsMode === "custom")
+            miscTab.configRoot.st_windSpeedUnit = model[currentIndex].value
     }
     Label {
         text: i18n("Pressure:")
@@ -671,7 +671,7 @@ GridLayout {
     }
     ComboBox {
         id: pressUnitCombo
-        enabled: miscTab.configRoot.cfg_unitsMode === "custom"
+        enabled: miscTab.configRoot.st_unitsMode === "custom"
         opacity: enabled ? 1.0 : 0.5
         Layout.preferredWidth: 200
         model: [
@@ -690,14 +690,14 @@ GridLayout {
         ]
         Component.onCompleted: {
             for (var i = 0; i < model.length; ++i)
-                if (model[i].value === miscTab.configRoot.cfg_pressureUnit) {
+                if (model[i].value === miscTab.configRoot.st_pressureUnit) {
                     currentIndex = i;
                     break;
                 }
         }
         textRole: "text"
-        onActivated: if (miscTab.configRoot.cfg_unitsMode === "custom")
-            miscTab.configRoot.cfg_pressureUnit = model[currentIndex].value
+        onActivated: if (miscTab.configRoot.st_unitsMode === "custom")
+            miscTab.configRoot.st_pressureUnit = model[currentIndex].value
     }
     Item {
         // empty label cell: keeps the control in the second column
@@ -730,8 +730,8 @@ GridLayout {
     Switch {
         id: aqiShowUsSwitch
         text: i18n("US AQI (0-500)")
-        checked: miscTab.configRoot.cfg_aqiShowUs
-        onToggled: miscTab.configRoot.cfg_aqiShowUs = checked
+        checked: miscTab.configRoot.st_aqiShowUs
+        onToggled: miscTab.configRoot.st_aqiShowUs = checked
     }
     Item {
         // empty label cell: keeps the control in the second column
@@ -742,8 +742,8 @@ GridLayout {
     Switch {
         id: aqiShowEuSwitch
         text: i18n("European CAQI (0-100+)")
-        checked: miscTab.configRoot.cfg_aqiShowEu
-        onToggled: miscTab.configRoot.cfg_aqiShowEu = checked
+        checked: miscTab.configRoot.st_aqiShowEu
+        onToggled: miscTab.configRoot.st_aqiShowEu = checked
     }
     Item {
         // empty label cell: keeps the control in the second column
@@ -754,8 +754,8 @@ GridLayout {
     Switch {
         id: aqiShowCaSwitch
         text: i18n("Canadian AQHI (1-10+)")
-        checked: miscTab.configRoot.cfg_aqiShowCa
-        onToggled: miscTab.configRoot.cfg_aqiShowCa = checked
+        checked: miscTab.configRoot.st_aqiShowCa
+        onToggled: miscTab.configRoot.st_aqiShowCa = checked
     }
     Item {
         // empty label cell: keeps the control in the second column
@@ -782,7 +782,7 @@ GridLayout {
     ComboBox {
         id: aqiStandardCombo
         Layout.preferredWidth: 270
-        enabled: !(miscTab.configRoot.cfg_aqiShowUs || miscTab.configRoot.cfg_aqiShowEu || miscTab.configRoot.cfg_aqiShowCa)
+        enabled: !(miscTab.configRoot.st_aqiShowUs || miscTab.configRoot.st_aqiShowEu || miscTab.configRoot.st_aqiShowCa)
         model: [
             {
                 text: i18n("Automatic (based on location)"),
@@ -801,9 +801,9 @@ GridLayout {
                 value: "ca"
             }
         ]
-        Component.onCompleted: miscTab.setCombo(aqiStandardCombo, miscTab.configRoot.cfg_aqiStandard)
+        Component.onCompleted: miscTab.setCombo(aqiStandardCombo, miscTab.configRoot.st_aqiStandard)
         textRole: "text"
-        onActivated: miscTab.configRoot.cfg_aqiStandard = model[currentIndex].value
+        onActivated: miscTab.configRoot.st_aqiStandard = model[currentIndex].value
     }
     Item {
         // empty label cell: keeps the control in the second column
@@ -812,7 +812,7 @@ GridLayout {
         implicitHeight: 0
     }
     Label {
-        text: (miscTab.configRoot.cfg_aqiShowUs || miscTab.configRoot.cfg_aqiShowEu || miscTab.configRoot.cfg_aqiShowCa) ? i18n("Turn off all three switches above to pick a single standard here instead.") : i18n("Automatic uses Pirate Weather's location-specific scale where available; other providers use US AQI globally, European CAQI in Europe, or Canadian AQHI in Canada.")
+        text: (miscTab.configRoot.st_aqiShowUs || miscTab.configRoot.st_aqiShowEu || miscTab.configRoot.st_aqiShowCa) ? i18n("Turn off all three switches above to pick a single standard here instead.") : i18n("Automatic uses Pirate Weather's location-specific scale where available; other providers use US AQI globally, European CAQI in Europe, or Canadian AQHI in Canada.")
         wrapMode: Text.WordWrap
         opacity: 0.65
         font: Kirigami.Theme.smallFont
@@ -836,8 +836,8 @@ GridLayout {
         spacing: 12
         Switch {
             id: debugModeSwitch
-            checked: miscTab.configRoot.cfg_debugMode
-            onToggled: miscTab.configRoot.cfg_debugMode = checked
+            checked: miscTab.configRoot.st_debugMode
+            onToggled: miscTab.configRoot.st_debugMode = checked
         }
         Label {
             text: debugModeSwitch.checked ? i18n("Detailed log output is on") : i18n("Off (warnings and errors are always logged)")
@@ -853,7 +853,7 @@ GridLayout {
 
     Kirigami.InlineMessage {
         Layout.fillWidth: true
-        visible: miscTab.configRoot.cfg_debugMode
+        visible: miscTab.configRoot.st_debugMode
         type: Kirigami.MessageType.Information
         text: i18n("Logs every API request (address without keys, HTTP status, time taken, size, what came back), the provider fallback chain, caches, timers and how long the widget needs to load everything. Every line starts with [Advanced Weather Widget - <component>].\nView it with: journalctl --user -f | grep \"Advanced Weather Widget\". \nPlease enable only when you experience issues with the widget.")
         showCloseButton: false

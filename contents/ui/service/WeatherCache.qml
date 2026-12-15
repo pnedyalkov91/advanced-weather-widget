@@ -30,6 +30,7 @@ import QtQuick
 import org.kde.plasma.plasmoid
 import "../js/astronomy/sunpath.js" as SunPath
 import "../js/core/debug.js" as Dbg
+import "../store"
 
 Item {
     id: self
@@ -81,7 +82,7 @@ Item {
     readonly property real _pressureMinGapMs: 10 * 60 * 1000
     function _pressureHistLoad() {
         try {
-            var s = Plasmoid.configuration.pressureHistoryCache || "";
+            var s = Cfg.of(Plasmoid.id).pressureHistoryCache || "";
             var c = s ? _cacheDecode(s) : null;
             if (c && c.s && c.s.length > 0 && _sameLocation(c.lat, c.lon)) {
                 _pressureHistObj = c;
@@ -115,7 +116,7 @@ Item {
     property bool _hourlyApplying: false
 
     function _cacheProviderKey() {
-        return Plasmoid.configuration.weatherProvider || "adaptive";
+        return Cfg.of(Plasmoid.id).weatherProvider || "adaptive";
     }
     function _sameLocation(lat, lon) {
         return Math.abs(lat - weatherRoot._locLat()) <= _cacheLocTolerance && Math.abs(lon - weatherRoot._locLon()) <= _cacheLocTolerance;
@@ -170,7 +171,7 @@ Item {
             if (_dirtyWeather) {
                 _dirtyWeather = false;
                 if (weatherRoot.weatherData && weatherRoot.weatherData !== _cacheRestoredObj)
-                    Plasmoid.configuration.weatherCache = _cacheEncode({
+                    Cfg.of(Plasmoid.id).weatherCache = _cacheEncode({
                         ts: _wdStamp,
                         prov: _wdProvider,
                         lat: _wdLat,
@@ -180,15 +181,15 @@ Item {
             }
             if (_dirtyHourly && _hourlyCacheObj) {
                 _dirtyHourly = false;
-                Plasmoid.configuration.hourlyCache = _cacheEncode(_hourlyCacheObj);
+                Cfg.of(Plasmoid.id).hourlyCache = _cacheEncode(_hourlyCacheObj);
             }
             if (_dirtyPast && _pastHoursObj) {
                 _dirtyPast = false;
-                Plasmoid.configuration.pastHoursCache = _cacheEncode(_pastHoursObj);
+                Cfg.of(Plasmoid.id).pastHoursCache = _cacheEncode(_pastHoursObj);
             }
             if (_dirtyPressure && _pressureHistObj) {
                 _dirtyPressure = false;
-                Plasmoid.configuration.pressureHistoryCache = _cacheEncode(_pressureHistObj);
+                Cfg.of(Plasmoid.id).pressureHistoryCache = _cacheEncode(_pressureHistObj);
             }
         } catch (e) {}
     }
@@ -197,7 +198,7 @@ Item {
     // (at most 12 hours old) with its real age ("Updated 3 hours ago"), until fresh data replaces it.
     function _restoreWeatherCache() {
         try {
-            var s = Plasmoid.configuration.weatherCache || "";
+            var s = Cfg.of(Plasmoid.id).weatherCache || "";
             if (!s || !weatherRoot.hasSelectedTown || weatherRoot.weatherData || weatherRoot.weatherDataStaged)
                 return;
             var c = _cacheDecode(s);
@@ -233,7 +234,7 @@ Item {
             return o;
         var loaded = null;
         try {
-            var s = Plasmoid.configuration.hourlyCache || "";
+            var s = Cfg.of(Plasmoid.id).hourlyCache || "";
             if (s)
                 loaded = _cacheDecode(s);
         } catch (e) {
@@ -282,7 +283,7 @@ Item {
     // asking again: never longer than the refresh interval (the daily data is that old at most), and
     // at most 10 minutes.
     function _hourlyFreshMs() {
-        return Math.min(Math.max(1, Plasmoid.configuration.refreshIntervalMinutes || 15), 10) * 60000;
+        return Math.min(Math.max(1, Cfg.of(Plasmoid.id).refreshIntervalMinutes || 15), 10) * 60000;
     }
     // The saved hours of `dateStr` when they came from the complete request and are still fresh
     // (same place and provider - the cache is reset when either changes); null otherwise.
@@ -362,7 +363,7 @@ Item {
         var c = _pastHoursObj;
         if (!c) {
             try {
-                var s = Plasmoid.configuration.pastHoursCache || "";
+                var s = Cfg.of(Plasmoid.id).pastHoursCache || "";
                 if (s)
                     c = _cacheDecode(s);
             } catch (e) {
@@ -413,7 +414,7 @@ Item {
     }
     // With "Show past weather info" on, puts the remembered earlier hours in front of the received ones
     function _withPastHours(dateStr, arr) {
-        if (!arr || !arr.length || Plasmoid.configuration.forecastShowPastHours !== true || !weatherRoot.isTodayDateStr(dateStr))
+        if (!arr || !arr.length || Cfg.of(Plasmoid.id).forecastShowPastHours !== true || !weatherRoot.isTodayDateStr(dateStr))
             return arr;
         var past = pastHoursFor(dateStr);
         if (past.length === 0)

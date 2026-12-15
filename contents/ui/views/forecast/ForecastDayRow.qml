@@ -31,6 +31,7 @@ import org.kde.plasma.plasmoid
 import "../../js/core/weather.js" as W
 import "../../js/core/iconResolver.js" as IconResolver
 import "../../components"
+import "../../store"
 
 Rectangle {
     id: dayRow
@@ -60,12 +61,12 @@ Rectangle {
 
         // ── visibility flags for the optional per-day stat items,
         // used to decide when to show a "•" separator between them ──
-        readonly property bool _windVisible: fview.showWind && (((Plasmoid.configuration.weatherProvider || "adaptive") === "aemet") || !isNaN(fview.weatherRoot.dailyData[dayItem.dataIndex].windKmh))
-        readonly property bool _pressureVisible: Plasmoid.configuration.forecastShowPressure === true
-        readonly property bool _kpVisible: Plasmoid.configuration.forecastShowKpIndex === true
-        readonly property bool _uvVisible: Plasmoid.configuration.forecastShowUvIndex === true
-        readonly property bool _precipVisible: Plasmoid.configuration.forecastShowPrecipSum === true
-        readonly property bool _visibilityVisible: Plasmoid.configuration.forecastShowVisibility === true
+        readonly property bool _windVisible: fview.showWind && (((Cfg.of(Plasmoid.id).weatherProvider || "adaptive") === "aemet") || !isNaN(fview.weatherRoot.dailyData[dayItem.dataIndex].windKmh))
+        readonly property bool _pressureVisible: Cfg.of(Plasmoid.id).forecastShowPressure === true
+        readonly property bool _kpVisible: Cfg.of(Plasmoid.id).forecastShowKpIndex === true
+        readonly property bool _uvVisible: Cfg.of(Plasmoid.id).forecastShowUvIndex === true
+        readonly property bool _precipVisible: Cfg.of(Plasmoid.id).forecastShowPrecipSum === true
+        readonly property bool _visibilityVisible: Cfg.of(Plasmoid.id).forecastShowVisibility === true
 
         Kirigami.Icon {
             source: ((fview.expandAll && !fview._collapsedDays[fview.weatherRoot.dailyData[dayItem.dataIndex].dateStr || ""]) || fview.expandedIndex === dayItem.index) ? "arrow-down" : "arrow-right"
@@ -183,7 +184,7 @@ Rectangle {
         }
 
         RowLayout {
-            visible: Plasmoid.configuration.forecastShowPressure === true
+            visible: Cfg.of(Plasmoid.id).forecastShowPressure === true
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: 6
             Layout.preferredWidth: Math.max(fview._forecastStatColumnWidth, implicitWidth)
@@ -211,7 +212,7 @@ Rectangle {
         }
 
         RowLayout {
-            visible: Plasmoid.configuration.forecastShowKpIndex === true
+            visible: Cfg.of(Plasmoid.id).forecastShowKpIndex === true
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: 6
             Layout.preferredWidth: Math.max(fview._forecastStatColumnWidth, implicitWidth)
@@ -244,7 +245,7 @@ Rectangle {
         }
 
         RowLayout {
-            visible: Plasmoid.configuration.forecastShowUvIndex === true
+            visible: Cfg.of(Plasmoid.id).forecastShowUvIndex === true
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: 6
             Layout.preferredWidth: Math.max(fview._forecastStatColumnWidth, implicitWidth)
@@ -275,7 +276,7 @@ Rectangle {
         }
 
         RowLayout {
-            visible: Plasmoid.configuration.forecastShowPrecipSum === true
+            visible: Cfg.of(Plasmoid.id).forecastShowPrecipSum === true
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: 6
             Layout.preferredWidth: Math.max(fview._forecastStatColumnWidth, implicitWidth)
@@ -303,7 +304,7 @@ Rectangle {
         }
 
         RowLayout {
-            visible: Plasmoid.configuration.forecastShowVisibility === true
+            visible: Cfg.of(Plasmoid.id).forecastShowVisibility === true
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: 6
             Layout.preferredWidth: Math.max(fview._forecastStatColumnWidth, implicitWidth)

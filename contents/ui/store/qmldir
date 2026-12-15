@@ -1,0 +1,5 @@
+module store
+singleton Cfg 1.0 Cfg.qml
+SettingsStore 1.0 SettingsStore.qml
+SettingsDb 1.0 SettingsDb.qml
+SettingsBridge 1.0 SettingsBridge.qml

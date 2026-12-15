@@ -29,6 +29,7 @@
 import QtQuick
 import org.kde.plasma.plasmoid
 import "../js/core/debug.js" as Dbg
+import "../store"
 
 Item {
     id: self
@@ -71,7 +72,7 @@ Item {
     function _hourlyBulkRange() {
         if (!weatherRoot.hasSelectedTown || !service.canFetchHourlyAllDays())
             return null;
-        var days = Math.max(1, Math.min(16, Plasmoid.configuration.forecastDays || 7));
+        var days = Math.max(1, Math.min(16, Cfg.of(Plasmoid.id).forecastDays || 7));
         var d0 = new Date();
         var d1 = new Date(d0.getTime());
         d1.setDate(d1.getDate() + days - 1);

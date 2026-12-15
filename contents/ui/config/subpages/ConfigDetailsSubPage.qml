@@ -34,9 +34,9 @@ ColumnLayout {
     readonly property bool isSimple: mode === "simple"
 
     // Redirect to the right config key / model / helpers based on mode
-    property string _savedOrder: isSimple ? configRoot.cfg_widgetSimpleDetailsOrder : configRoot.cfg_widgetDetailsOrder
-    property string _savedIcons: isSimple ? configRoot.cfg_widgetSimpleDetailsItemIcons : configRoot.cfg_widgetDetailsItemIcons
-    property string _savedCustomIcons: isSimple ? "" : configRoot.cfg_widgetDetailsCustomIcons
+    property string _savedOrder: isSimple ? configRoot.st_widgetSimpleDetailsOrder : configRoot.st_widgetDetailsOrder
+    property string _savedIcons: isSimple ? configRoot.st_widgetSimpleDetailsItemIcons : configRoot.st_widgetDetailsItemIcons
+    property string _savedCustomIcons: isSimple ? "" : configRoot.st_widgetDetailsCustomIcons
 
     function _applyItems() {
         isSimple ? configRoot.applySimpleItems() : configRoot.applyDetailsItems();
@@ -72,12 +72,12 @@ ColumnLayout {
                 DialogButtonBox.buttonRole: DialogButtonBox.DestructiveRole
                 onClicked: {
                     if (detailsSubPageRoot.isSimple) {
-                        configRoot.cfg_widgetSimpleDetailsOrder = detailsSubPageRoot._savedOrder;
-                        configRoot.cfg_widgetSimpleDetailsItemIcons = detailsSubPageRoot._savedIcons;
+                        configRoot.st_widgetSimpleDetailsOrder = detailsSubPageRoot._savedOrder;
+                        configRoot.st_widgetSimpleDetailsItemIcons = detailsSubPageRoot._savedIcons;
                     } else {
-                        configRoot.cfg_widgetDetailsOrder = detailsSubPageRoot._savedOrder;
-                        configRoot.cfg_widgetDetailsItemIcons = detailsSubPageRoot._savedIcons;
-                        configRoot.cfg_widgetDetailsCustomIcons = detailsSubPageRoot._savedCustomIcons;
+                        configRoot.st_widgetDetailsOrder = detailsSubPageRoot._savedOrder;
+                        configRoot.st_widgetDetailsItemIcons = detailsSubPageRoot._savedIcons;
+                        configRoot.st_widgetDetailsCustomIcons = detailsSubPageRoot._savedCustomIcons;
                     }
                     detailsLeaveDialog.close();
                     stack.pop();
@@ -102,9 +102,9 @@ ColumnLayout {
             text: i18n("Back")
             flat: true
             onClicked: {
-                var curOrder = detailsSubPageRoot.isSimple ? configRoot.cfg_widgetSimpleDetailsOrder : configRoot.cfg_widgetDetailsOrder;
-                var curIcons = detailsSubPageRoot.isSimple ? configRoot.cfg_widgetSimpleDetailsItemIcons : configRoot.cfg_widgetDetailsItemIcons;
-                var curCustom = detailsSubPageRoot.isSimple ? "" : configRoot.cfg_widgetDetailsCustomIcons;
+                var curOrder = detailsSubPageRoot.isSimple ? configRoot.st_widgetSimpleDetailsOrder : configRoot.st_widgetDetailsOrder;
+                var curIcons = detailsSubPageRoot.isSimple ? configRoot.st_widgetSimpleDetailsItemIcons : configRoot.st_widgetDetailsItemIcons;
+                var curCustom = detailsSubPageRoot.isSimple ? "" : configRoot.st_widgetDetailsCustomIcons;
                 if (curOrder !== detailsSubPageRoot._savedOrder || curIcons !== detailsSubPageRoot._savedIcons || curCustom !== detailsSubPageRoot._savedCustomIcons)
                     detailsLeaveDialog.open();
                 else
@@ -177,7 +177,7 @@ ColumnLayout {
                             }
                             // ── Item icon - mirrors the active widget icon theme ──
                             Item {
-                                visible: !((model.itemId === "suntimes" || model.itemId === "moonphase") && configRoot.cfg_widgetIconTheme === "kde")
+                                visible: !((model.itemId === "suntimes" || model.itemId === "moonphase") && configRoot.st_widgetIconTheme === "kde")
                                 implicitWidth: Kirigami.Units.iconSizes.smallMedium
                                 implicitHeight: Kirigami.Units.iconSizes.smallMedium
                                 opacity: model.itemEnabled ? 1.0 : 0.35
@@ -188,21 +188,21 @@ ColumnLayout {
                                     font.family: configRoot.wiFontReady ? configRoot.wiFontFamily : ""
                                     font.pixelSize: Kirigami.Units.iconSizes.smallMedium - 2
                                     color: Kirigami.Theme.textColor
-                                    visible: configRoot.cfg_widgetIconTheme === "wi-font" && model.itemWiChar.length > 0 && configRoot.wiFontReady
+                                    visible: configRoot.st_widgetIconTheme === "wi-font" && model.itemWiChar.length > 0 && configRoot.wiFontReady
                                 }
                                 // KDE / wi-font fallback
                                 Kirigami.Icon {
                                     anchors.fill: parent
                                     source: model.itemFallback
-                                    visible: (configRoot.cfg_widgetIconTheme === "wi-font" && (model.itemWiChar.length === 0 || !configRoot.wiFontReady)) || configRoot.cfg_widgetIconTheme === "kde"
+                                    visible: (configRoot.st_widgetIconTheme === "wi-font" && (model.itemWiChar.length === 0 || !configRoot.wiFontReady)) || configRoot.st_widgetIconTheme === "kde"
                                     color: Kirigami.Theme.textColor
                                 }
                                 // KDE custom icon (overridden by the user)
                                 Kirigami.Icon {
                                     anchors.fill: parent
-                                    visible: configRoot.cfg_widgetIconTheme === "kde" && configRoot.getDetailsCustomIcon(model.itemId).length > 0
+                                    visible: configRoot.st_widgetIconTheme === "kde" && configRoot.getDetailsCustomIcon(model.itemId).length > 0
                                     source: {
-                                        var _w = configRoot.cfg_widgetDetailsCustomIcons;
+                                        var _w = configRoot.st_widgetDetailsCustomIcons;
                                         var saved = configRoot.getDetailsCustomIcon(model.itemId);
                                         return saved.length > 0 ? saved : "";
                                     }
@@ -211,9 +211,9 @@ ColumnLayout {
                                 // SVG theme icon (symbolic / flat-color / 3d-oxygen / meteocons)
                                 Kirigami.Icon {
                                     anchors.fill: parent
-                                    visible: configRoot.cfg_widgetIconTheme !== "wi-font" && configRoot.cfg_widgetIconTheme !== "kde" && configRoot.cfg_widgetIconTheme.length > 0
+                                    visible: configRoot.st_widgetIconTheme !== "wi-font" && configRoot.st_widgetIconTheme !== "kde" && configRoot.st_widgetIconTheme.length > 0
                                     source: {
-                                        var th = configRoot.cfg_widgetIconTheme;
+                                        var th = configRoot.st_widgetIconTheme;
                                         if (!th || th === "wi-font" || th === "kde")
                                             return "";
                                         var b = configRoot.iconsBase + th + "/wi-";
@@ -254,20 +254,20 @@ ColumnLayout {
                                             return b + "time-3.svg";
                                         return "";
                                     }
-                                    isMask: configRoot.cfg_widgetIconTheme === "symbolic"
+                                    isMask: configRoot.st_widgetIconTheme === "symbolic"
                                     color: Kirigami.Theme.textColor
                                 }
                             }
                             // ── Dual icons for suntimes (KDE themes) ─────────────
                             Row {
-                                visible: model.itemId === "suntimes" && configRoot.cfg_widgetIconTheme === "kde"
+                                visible: model.itemId === "suntimes" && configRoot.st_widgetIconTheme === "kde"
                                 spacing: 2
                                 opacity: model.itemEnabled ? 1.0 : 0.35
                                 Kirigami.Icon {
                                     width: Kirigami.Units.iconSizes.smallMedium
                                     height: Kirigami.Units.iconSizes.smallMedium
                                     source: {
-                                        var _w = configRoot.cfg_widgetDetailsCustomIcons;
+                                        var _w = configRoot.st_widgetDetailsCustomIcons;
                                         var saved = configRoot.getDetailsCustomIcon("suntimes-sunrise");
                                         return saved.length > 0 ? saved : "weather-clear";
                                     }
@@ -281,7 +281,7 @@ ColumnLayout {
                                     width: Kirigami.Units.iconSizes.smallMedium
                                     height: Kirigami.Units.iconSizes.smallMedium
                                     source: {
-                                        var _w = configRoot.cfg_widgetDetailsCustomIcons;
+                                        var _w = configRoot.st_widgetDetailsCustomIcons;
                                         var saved = configRoot.getDetailsCustomIcon("suntimes-sunset");
                                         return saved.length > 0 ? saved : "weather-clear";
                                     }
@@ -290,14 +290,14 @@ ColumnLayout {
                             }
                             // ── Dual icons for moonphase (KDE themes) ────────────
                             Row {
-                                visible: model.itemId === "moonphase" && configRoot.cfg_widgetIconTheme === "kde"
+                                visible: model.itemId === "moonphase" && configRoot.st_widgetIconTheme === "kde"
                                 spacing: 2
                                 opacity: model.itemEnabled ? 1.0 : 0.35
                                 Kirigami.Icon {
                                     width: Kirigami.Units.iconSizes.smallMedium
                                     height: Kirigami.Units.iconSizes.smallMedium
                                     source: {
-                                        var _w = configRoot.cfg_widgetDetailsCustomIcons;
+                                        var _w = configRoot.st_widgetDetailsCustomIcons;
                                         var saved = configRoot.getDetailsCustomIcon("moonrise");
                                         return saved.length > 0 ? saved : "weather-clear-night";
                                     }
@@ -311,7 +311,7 @@ ColumnLayout {
                                     width: Kirigami.Units.iconSizes.smallMedium
                                     height: Kirigami.Units.iconSizes.smallMedium
                                     source: {
-                                        var _w = configRoot.cfg_widgetDetailsCustomIcons;
+                                        var _w = configRoot.st_widgetDetailsCustomIcons;
                                         var saved = configRoot.getDetailsCustomIcon("moonset");
                                         return saved.length > 0 ? saved : "weather-clear-night";
                                     }
@@ -366,7 +366,7 @@ ColumnLayout {
                             }
                             // ── Configure icon button (KDE themes, suntimes/moonphase) - opens shared iconConfigDialog ──
                             ToolButton {
-                                visible: configRoot.cfg_widgetIconTheme === "kde" && (model.itemId === "suntimes" || model.itemId === "moonphase")
+                                visible: configRoot.st_widgetIconTheme === "kde" && (model.itemId === "suntimes" || model.itemId === "moonphase")
                                 enabled: model.itemEnabled
                                 opacity: model.itemEnabled ? 1.0 : 0.3
                                 implicitWidth: Kirigami.Units.iconSizes.medium
@@ -386,7 +386,7 @@ ColumnLayout {
                             }
                             // ── Icon picker button (KDE themes, non-suntimes/moonphase) ──
                             ToolButton {
-                                visible: configRoot.cfg_widgetIconTheme === "kde" && model.itemId !== "suntimes" && model.itemId !== "moonphase"
+                                visible: configRoot.st_widgetIconTheme === "kde" && model.itemId !== "suntimes" && model.itemId !== "moonphase"
                                 enabled: model.itemEnabled
                                 opacity: model.itemEnabled ? 1.0 : 0.3
                                 implicitWidth: Kirigami.Units.iconSizes.medium
@@ -488,12 +488,12 @@ ColumnLayout {
                             textRole: "text"
                             Component.onCompleted: {
                                 for (var i = 0; i < model.length; ++i)
-                                    if (model[i].value === configRoot.cfg_widgetSunTimesMode) {
+                                    if (model[i].value === configRoot.st_widgetSunTimesMode) {
                                         currentIndex = i;
                                         break;
                                     }
                             }
-                            onActivated: configRoot.cfg_widgetSunTimesMode = model[currentIndex].value
+                            onActivated: configRoot.st_widgetSunTimesMode = model[currentIndex].value
                         }
                     }
                     // ── Inline moonphase options (non-KDE themes) ─────────
@@ -545,19 +545,19 @@ ColumnLayout {
                             textRole: "text"
                             Component.onCompleted: {
                                 for (var i = 0; i < model.length; ++i)
-                                    if (model[i].value === configRoot.cfg_widgetMoonMode) {
+                                    if (model[i].value === configRoot.st_widgetMoonMode) {
                                         currentIndex = i;
                                         break;
                                     }
                             }
-                            onActivated: configRoot.cfg_widgetMoonMode = model[currentIndex].value
+                            onActivated: configRoot.st_widgetMoonMode = model[currentIndex].value
                         }
                     }
                     // ── Inline air quality options ─────────────────────────
                     ExpandedItemsOptions {
                         visible: model.itemId === "airquality" && detailsDelegateRoot.settingsExpanded
                         configRoot: detailsSubPageRoot.configRoot
-                        cfgKey: "cfg_aqiExpandedItems"
+                        cfgKey: "st_aqiExpandedItems"
                         headline: i18n("Show pollutants in expanded view:")
                         choices: [
                             { key: "pm2_5", text: i18n("PM2.5") },
@@ -572,7 +572,7 @@ ColumnLayout {
                     ExpandedItemsOptions {
                         visible: model.itemId === "pollen" && detailsDelegateRoot.settingsExpanded
                         configRoot: detailsSubPageRoot.configRoot
-                        cfgKey: "cfg_pollenExpandedItems"
+                        cfgKey: "st_pollenExpandedItems"
                         headline: i18n("Show pollen types in expanded view:")
                         choices: [
                             { key: "alder", text: i18n("Alder") },
@@ -587,7 +587,7 @@ ColumnLayout {
                     ExpandedItemsOptions {
                         visible: model.itemId === "spaceweather" && detailsDelegateRoot.settingsExpanded
                         configRoot: detailsSubPageRoot.configRoot
-                        cfgKey: "cfg_spaceWeatherExpandedItems"
+                        cfgKey: "st_spaceWeatherExpandedItems"
                         headline: i18n("Show space weather items in expanded view:")
                         choices: [
                             { key: "gscale", text: i18n("Geomagnetic Storm") },
@@ -649,13 +649,13 @@ ColumnLayout {
                                 ]
                                 model: _opts
                                 currentIndex: {
-                                    var v = configRoot.cfg_calendarFirstDayOfWeek;
+                                    var v = configRoot.st_calendarFirstDayOfWeek;
                                     for (var i = 0; i < _opts.length; i++)
                                         if (_opts[i].value === v)
                                             return i;
                                     return 0;
                                 }
-                                onActivated: configRoot.cfg_calendarFirstDayOfWeek = _opts[currentIndex].value
+                                onActivated: configRoot.st_calendarFirstDayOfWeek = _opts[currentIndex].value
                             }
                         }
                     }
@@ -710,7 +710,7 @@ ColumnLayout {
                 }
             }
             RowLayout {
-                visible: configRoot.cfg_widgetIconTheme === "kde"
+                visible: configRoot.st_widgetIconTheme === "kde"
                 spacing: 4
                 Kirigami.Icon {
                     source: "color-picker"

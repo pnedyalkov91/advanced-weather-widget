@@ -31,13 +31,14 @@ import "../js/astronomy/suncalc.js" as SC
 import "../js/astronomy/sunpath.js" as SunPath
 import "../js/core/iconResolver.js" as IconResolver
 import "../js/core/configUtils.js" as ConfigUtils
+import "../store"
 
 QtObject {
     id: self
     required property var weatherRoot
 
     function parsePanelItemIcons() {
-        return ConfigUtils.parseBoolMap(Plasmoid.configuration.panelItemIcons || "");
+        return ConfigUtils.parseBoolMap(Cfg.of(Plasmoid.id).panelItemIcons || "");
     }
 
     /** Returns the wi-font glyph (or Kirigami icon name) for a panel chip */
@@ -53,7 +54,7 @@ QtObject {
         if (tok === "location")
             return "\uF0B1";       // wi-direction (F0B1)
         if (tok === "moonphase") {
-            var mm = Plasmoid.configuration.panelMoonPhaseMode || "full";
+            var mm = Cfg.of(Plasmoid.id).panelMoonPhaseMode || "full";
             if (mm === "moonrise")
                 return "\uF0C9";
             if (mm === "moonset")
@@ -71,7 +72,7 @@ QtObject {
         if (tok === "condition")
             return weatherRoot._conditionGlyph(weatherRoot.weatherCode, weatherRoot.isNightTime());
         if (tok === "suntimes") {
-            var mode = Plasmoid.configuration.panelSunTimesMode || "upcoming";
+            var mode = Cfg.of(Plasmoid.id).panelSunTimesMode || "upcoming";
             if (mode === "sunset")
                 return "\uF052";
             var nowMins = (new Date()).getHours() * 60 + (new Date()).getMinutes();
@@ -125,7 +126,7 @@ QtObject {
     //   moon-<phase>.svg  (e.g. wi-moon-alt-full.svg)
     // ─────────────────────────────────────────────────────────────────────────
     function panelItemIconInfo(tok) {
-        var theme = Plasmoid.configuration.panelIconTheme || "wi-font";
+        var theme = Cfg.of(Plasmoid.id).panelIconTheme || "wi-font";
 
         // ── Font icons (default) ──────────────────────────────────────────────
         if (theme === "wi-font") {
@@ -141,7 +142,7 @@ QtObject {
         // ── Custom icon theme - user picks each icon individually ────────────
         if (theme === "custom") {
             var customMap = {};
-            var raw = Plasmoid.configuration.panelCustomIcons || "";
+            var raw = Cfg.of(Plasmoid.id).panelCustomIcons || "";
             if (raw.length > 0) {
                 raw.split(";").forEach(function (pair) {
                     var kv = pair.split("=");
@@ -191,7 +192,7 @@ QtObject {
             }
 
             if (tok === "suntimes") {
-                var mode2 = Plasmoid.configuration.panelSunTimesMode || "upcoming";
+                var mode2 = Cfg.of(Plasmoid.id).panelSunTimesMode || "upcoming";
                 var nowM2 = (new Date()).getHours() * 60 + (new Date()).getMinutes();
                 var riseM2 = weatherRoot.parseSunTimeMins(weatherRoot.sunriseTimeText);
                 var setM2 = weatherRoot.parseSunTimeMins(weatherRoot.sunsetTimeText);
@@ -226,7 +227,7 @@ QtObject {
                         isMask: false
                     };
                 }
-                var mm2 = Plasmoid.configuration.panelMoonPhaseMode || "full";
+                var mm2 = Cfg.of(Plasmoid.id).panelMoonPhaseMode || "full";
                 if (mm2 === "moonrise") {
                     var mrS2 = (("moonrise" in customMap) && customMap["moonrise"].length > 0) ? customMap["moonrise"] : "weather-clear-night";
                     return {
@@ -256,7 +257,7 @@ QtObject {
                     };
                 }
                 // Phase-showing modes: use bundled SVG moon phase icon
-                var iconSzC = Plasmoid.configuration.panelIconSize || 22;
+                var iconSzC = Cfg.of(Plasmoid.id).panelIconSize || 22;
                 var moonStemC = Moon.moonPhaseSvgStem(Moon.moonAgeFromPhase(SC.getMoonIllumination(new Date()).phase));
                 return IconResolver.resolveMoonPhase(moonStemC, iconSzC, weatherRoot._iconsBaseDir, "flat-color");
             }
@@ -274,8 +275,8 @@ QtObject {
         // KDE theme: KDE icon primary, symbolic SVG fallback.
         // SVG themes: SVG primary, KDE fallback.
         // KDE theme: KDE primary, symbolic SVG fallback (handled by IconResolver).
-        var iconSz = Plasmoid.configuration.panelIconSize || 22;
-        var svgTheme = (theme === "symbolic" && Plasmoid.configuration.panelSymbolicVariant === "light") ? "symbolic-light" : theme;
+        var iconSz = Cfg.of(Plasmoid.id).panelIconSize || 22;
+        var svgTheme = (theme === "symbolic" && Cfg.of(Plasmoid.id).panelSymbolicVariant === "light") ? "symbolic-light" : theme;
 
         // Dynamic items: condition, suntimes, moonphase
         if (tok === "condition")
@@ -291,7 +292,7 @@ QtObject {
                 return IconResolver.resolve("moonrise", iconSz, weatherRoot._iconsBaseDir, svgTheme);
             if (tok === "moonphase-moonset")
                 return IconResolver.resolve("moonset", iconSz, weatherRoot._iconsBaseDir, svgTheme);
-            var mm3 = Plasmoid.configuration.panelMoonPhaseMode || "full";
+            var mm3 = Cfg.of(Plasmoid.id).panelMoonPhaseMode || "full";
             if (mm3 === "moonrise")
                 return IconResolver.resolve("moonrise", iconSz, weatherRoot._iconsBaseDir, svgTheme);
             if (mm3 === "moonset")
@@ -312,7 +313,7 @@ QtObject {
 
     /** Determines whether to show sunrise or sunset for suntimes panel item */
     function _resolveSuntimesTok() {
-        var mode = Plasmoid.configuration.panelSunTimesMode || "upcoming";
+        var mode = Cfg.of(Plasmoid.id).panelSunTimesMode || "upcoming";
         if (mode === "sunset")
             return "suntimes-sunset";
         if (mode === "sunrise")
@@ -345,7 +346,7 @@ QtObject {
 
     /** Returns the display text for a panel chip */
     function panelItemTextOnly(tok) {
-        var mode = Plasmoid.configuration.panelSunTimesMode || "upcoming";
+        var mode = Cfg.of(Plasmoid.id).panelSunTimesMode || "upcoming";
         if (tok === "location")
             return (weatherRoot._locName() || "").split(",")[0].trim();
         if (tok === "temperature")
@@ -365,7 +366,7 @@ QtObject {
                 return weatherRoot.formatTimeForDisplay(weatherRoot.moonriseTimeText);
             if (tok === "moonphase-moonset")
                 return weatherRoot.formatTimeForDisplay(weatherRoot.moonsetTimeText);
-            var mm = Plasmoid.configuration.panelMoonPhaseMode || "full";
+            var mm = Cfg.of(Plasmoid.id).panelMoonPhaseMode || "full";
             if (mm === "phase")
                 return weatherRoot.moonPhaseLabel();
             if (mm === "moonrise")

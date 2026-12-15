@@ -43,7 +43,7 @@ GridLayout {
     columnSpacing: Kirigami.Units.largeSpacing
     rowSpacing: columns === 1 ? Kirigami.Units.smallSpacing : Kirigami.Units.smallSpacing * 2
 
-    /** Reference to the root KCM (configAppearance) for cfg_* properties */
+    /** Reference to the root KCM (configAppearance) for st_* properties */
     required property var configRoot
 
     /** Emitted when the user clicks Configure… to push the panel sub-page */
@@ -61,41 +61,41 @@ GridLayout {
     }
 
     readonly property bool isSystemTrayConfig: configRoot.isSystemTrayConfig === true
-    readonly property string _panelInfoMode: isSystemTrayConfig ? "simple" : configRoot.cfg_panelInfoMode
-    readonly property int _simpleLayoutType: isSystemTrayConfig ? 2 : configRoot.cfg_panelSimpleLayoutType
-    readonly property string _simpleIconStyle: isSystemTrayConfig ? configRoot.cfg_traySimpleIconStyle : configRoot.cfg_panelSimpleIconStyle
-    readonly property string _badgePosition: isSystemTrayConfig ? configRoot.cfg_trayCompressedBadgePosition : configRoot.cfg_compressedBadgePosition
-    readonly property int _badgeSpacing: isSystemTrayConfig ? configRoot.cfg_trayCompressedBadgeSpacing : configRoot.cfg_compressedBadgeSpacing
-    readonly property string _badgeColor: isSystemTrayConfig ? configRoot.cfg_trayCompressedBadgeColor : configRoot.cfg_compressedBadgeColor
-    readonly property double _badgeOpacity: isSystemTrayConfig ? configRoot.cfg_trayCompressedBadgeOpacity : configRoot.cfg_compressedBadgeOpacity
+    readonly property string _panelInfoMode: isSystemTrayConfig ? "simple" : configRoot.st_panelInfoMode
+    readonly property int _simpleLayoutType: isSystemTrayConfig ? 2 : configRoot.st_panelSimpleLayoutType
+    readonly property string _simpleIconStyle: isSystemTrayConfig ? configRoot.st_traySimpleIconStyle : configRoot.st_panelSimpleIconStyle
+    readonly property string _badgePosition: isSystemTrayConfig ? configRoot.st_trayCompressedBadgePosition : configRoot.st_compressedBadgePosition
+    readonly property int _badgeSpacing: isSystemTrayConfig ? configRoot.st_trayCompressedBadgeSpacing : configRoot.st_compressedBadgeSpacing
+    readonly property string _badgeColor: isSystemTrayConfig ? configRoot.st_trayCompressedBadgeColor : configRoot.st_compressedBadgeColor
+    readonly property double _badgeOpacity: isSystemTrayConfig ? configRoot.st_trayCompressedBadgeOpacity : configRoot.st_compressedBadgeOpacity
     readonly property bool _isSimpleCompressed: _panelInfoMode === "simple" && _simpleLayoutType === 2
 
     function _setBadgePosition(value) {
         if (isSystemTrayConfig)
-            configRoot.cfg_trayCompressedBadgePosition = value;
+            configRoot.st_trayCompressedBadgePosition = value;
         else
-            configRoot.cfg_compressedBadgePosition = value;
+            configRoot.st_compressedBadgePosition = value;
     }
 
     function _setBadgeSpacing(value) {
         if (isSystemTrayConfig)
-            configRoot.cfg_trayCompressedBadgeSpacing = value;
+            configRoot.st_trayCompressedBadgeSpacing = value;
         else
-            configRoot.cfg_compressedBadgeSpacing = value;
+            configRoot.st_compressedBadgeSpacing = value;
     }
 
     function _setBadgeColor(value) {
         if (isSystemTrayConfig)
-            configRoot.cfg_trayCompressedBadgeColor = value;
+            configRoot.st_trayCompressedBadgeColor = value;
         else
-            configRoot.cfg_compressedBadgeColor = value;
+            configRoot.st_compressedBadgeColor = value;
     }
 
     function _setBadgeOpacity(value) {
         if (isSystemTrayConfig)
-            configRoot.cfg_trayCompressedBadgeOpacity = value;
+            configRoot.st_trayCompressedBadgeOpacity = value;
         else
-            configRoot.cfg_compressedBadgeOpacity = value;
+            configRoot.st_compressedBadgeOpacity = value;
     }
 
     SectionHeader {
@@ -131,12 +131,12 @@ GridLayout {
         textRole: "text"
         Component.onCompleted: {
             for (var i = 0; i < model.length; ++i)
-                if (model[i].value === panelTab.configRoot.cfg_panelInfoMode) {
+                if (model[i].value === panelTab.configRoot.st_panelInfoMode) {
                     currentIndex = i;
                     break;
                 }
         }
-        onActivated: panelTab.configRoot.cfg_panelInfoMode = model[currentIndex].value
+        onActivated: panelTab.configRoot.st_panelInfoMode = model[currentIndex].value
     }
 
     Label {
@@ -203,12 +203,12 @@ GridLayout {
             ]
             Component.onCompleted: {
                 for (var i = 0; i < model.length; ++i)
-                    if (model[i].value === panelTab.configRoot.cfg_panelSimpleLayoutType) {
+                    if (model[i].value === panelTab.configRoot.st_panelSimpleLayoutType) {
                         currentIndex = i;
                         break;
                     }
             }
-            onActivated: panelTab.configRoot.cfg_panelSimpleLayoutType = model[currentIndex].value
+            onActivated: panelTab.configRoot.st_panelSimpleLayoutType = model[currentIndex].value
         }
     }
 
@@ -258,25 +258,25 @@ GridLayout {
             ]
             Component.onCompleted: {
                 for (var i = 0; i < model.length; ++i)
-                    if (model[i].value === panelTab.configRoot.cfg_panelSimpleHorizontalContent) {
+                    if (model[i].value === panelTab.configRoot.st_panelSimpleHorizontalContent) {
                         currentIndex = i;
                         break;
                     }
             }
-            onActivated: panelTab.configRoot.cfg_panelSimpleHorizontalContent = model[currentIndex].value
+            onActivated: panelTab.configRoot.st_panelSimpleHorizontalContent = model[currentIndex].value
         }
     }
 
     Label {
         text: i18n("Items Order:")
-        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab._simpleLayoutType !== 2 && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent === "both")
+        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab._simpleLayoutType !== 2 && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent === "both")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: panelTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
     RowLayout {
-        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab._simpleLayoutType !== 2 && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent === "both")
+        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab._simpleLayoutType !== 2 && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent === "both")
         spacing: Kirigami.Units.largeSpacing
         ComboBox {
             id: simpleOrderCombo
@@ -294,12 +294,12 @@ GridLayout {
             ]
             Component.onCompleted: {
                 for (var i = 0; i < model.length; ++i)
-                    if (model[i].value === panelTab.configRoot.cfg_panelSimpleWidgetOrder) {
+                    if (model[i].value === panelTab.configRoot.st_panelSimpleWidgetOrder) {
                         currentIndex = i;
                         break;
                     }
             }
-            onActivated: panelTab.configRoot.cfg_panelSimpleWidgetOrder = model[currentIndex].value
+            onActivated: panelTab.configRoot.st_panelSimpleWidgetOrder = model[currentIndex].value
         }
     }
 
@@ -333,39 +333,39 @@ GridLayout {
                 }
             ]
             currentIndex: {
-                var cur = panelTab.configRoot.cfg_panelSimpleClickAreaMode || "auto";
+                var cur = panelTab.configRoot.st_panelSimpleClickAreaMode || "auto";
                 for (var i = 0; i < model.length; ++i)
                     if (model[i].value === cur)
                         return i;
                 return 0;
             }
-            onActivated: panelTab.configRoot.cfg_panelSimpleClickAreaMode = model[currentIndex].value
+            onActivated: panelTab.configRoot.st_panelSimpleClickAreaMode = model[currentIndex].value
         }
         SpinBox {
-            visible: panelTab.configRoot.cfg_panelSimpleClickAreaMode === "manual"
+            visible: panelTab.configRoot.st_panelSimpleClickAreaMode === "manual"
             from: 20
             to: 600
-            value: panelTab.configRoot.cfg_panelSimpleClickAreaSize
-            onValueModified: panelTab.configRoot.cfg_panelSimpleClickAreaSize = value
+            value: panelTab.configRoot.st_panelSimpleClickAreaSize
+            onValueModified: panelTab.configRoot.st_panelSimpleClickAreaSize = value
             Layout.preferredWidth: 90
         }
         Label {
-            visible: panelTab.configRoot.cfg_panelSimpleClickAreaMode === "manual"
-            text: panelTab.configRoot.cfg_simplePanelIsVertical ? i18n("px height") : i18n("px width")
+            visible: panelTab.configRoot.st_panelSimpleClickAreaMode === "manual"
+            text: panelTab.configRoot.st_simplePanelIsVertical ? i18n("px height") : i18n("px width")
             opacity: 0.65
         }
     }
 
     Label {
         text: i18n("Weather icon style:")
-        visible: panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent !== "temp_only")
+        visible: panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "temp_only")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: panelTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
     RowLayout {
-        visible: panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent !== "temp_only")
+        visible: panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "temp_only")
         spacing: Kirigami.Units.largeSpacing
         ComboBox {
             id: simpleIconStyleCombo
@@ -435,7 +435,7 @@ GridLayout {
             // Routed through Panel Items (same destination as the Single-line/
             // Multi-line "Set your own icons…" flow) instead of jumping straight
             // to the Condition Icons dialog - the Condition row's pencil there
-            // opens the identical dialog, sharing the same cfg_panelCustomIcons.
+            // opens the identical dialog, sharing the same st_panelCustomIcons.
             onClicked: {
                 panelTab.configRoot.initPanelModel();
                 panelTab.pushSubPage();
@@ -446,14 +446,14 @@ GridLayout {
     // Icon size mode
     Label {
         text: i18n("Icon size:")
-        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent !== "temp_only")
+        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "temp_only")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: panelTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
     RowLayout {
-        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent !== "temp_only")
+        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "temp_only")
         spacing: Kirigami.Units.largeSpacing
         ComboBox {
             id: simpleIconSizeModeCombo
@@ -473,19 +473,19 @@ GridLayout {
                     value: "manual"
                 }
             ]
-            currentIndex: panelTab.configRoot.cfg_simpleIconSizeMode === "large" ? 1 : (panelTab.configRoot.cfg_simpleIconSizeMode === "manual" ? 2 : 0)
+            currentIndex: panelTab.configRoot.st_simpleIconSizeMode === "large" ? 1 : (panelTab.configRoot.st_simpleIconSizeMode === "manual" ? 2 : 0)
             onCurrentIndexChanged: {
                 var newMode = model[currentIndex].value;
-                if (panelTab.configRoot.cfg_simpleIconSizeMode !== newMode) {
-                    panelTab.configRoot.cfg_simpleIconSizeMode = newMode;
-                    if (newMode === "manual" && panelTab.configRoot.cfg_simpleIconSizeManual === 0)
-                        panelTab.configRoot.cfg_simpleIconSizeManual = 32;
+                if (panelTab.configRoot.st_simpleIconSizeMode !== newMode) {
+                    panelTab.configRoot.st_simpleIconSizeMode = newMode;
+                    if (newMode === "manual" && panelTab.configRoot.st_simpleIconSizeManual === 0)
+                        panelTab.configRoot.st_simpleIconSizeManual = 32;
                 }
             }
         }
         ComboBox {
             id: iconSizeSpin
-            enabled: panelTab.configRoot.cfg_simpleIconSizeMode === "manual"
+            enabled: panelTab.configRoot.st_simpleIconSizeMode === "manual"
             Layout.preferredWidth: 90
             textRole: "text"
             property var allSizes: [
@@ -514,8 +514,8 @@ GridLayout {
                 return s.value <= 48;
             }) : allSizes
             currentIndex: {
-                if (panelTab.configRoot.cfg_simpleIconSizeMode !== "manual") {
-                    var target = panelTab.configRoot.cfg_simplePanelDim > 0 ? panelTab.configRoot._autoIconSz(panelTab._simpleLayoutType, panelTab.configRoot.cfg_simpleIconSizeMode) : (panelTab.configRoot.cfg_simpleIconAutoSz > 0 ? panelTab.configRoot.cfg_simpleIconAutoSz : 24);
+                if (panelTab.configRoot.st_simpleIconSizeMode !== "manual") {
+                    var target = panelTab.configRoot.st_simplePanelDim > 0 ? panelTab.configRoot._autoIconSz(panelTab._simpleLayoutType, panelTab.configRoot.st_simpleIconSizeMode) : (panelTab.configRoot.st_simpleIconAutoSz > 0 ? panelTab.configRoot.st_simpleIconAutoSz : 24);
                     var best = 0;
                     for (var i = 0; i < model.length; i++) {
                         if (Math.abs(model[i].value - target) < Math.abs(model[best].value - target))
@@ -524,14 +524,14 @@ GridLayout {
                     return best;
                 }
                 for (var j = 0; j < model.length; j++) {
-                    if (model[j].value === panelTab.configRoot.cfg_simpleIconSizeManual)
+                    if (model[j].value === panelTab.configRoot.st_simpleIconSizeManual)
                         return j;
                 }
                 return 2;
             }
             onActivated: {
-                if (panelTab.configRoot.cfg_simpleIconSizeMode === "manual")
-                    panelTab.configRoot.cfg_simpleIconSizeManual = model[currentIndex].value;
+                if (panelTab.configRoot.st_simpleIconSizeMode === "manual")
+                    panelTab.configRoot.st_simpleIconSizeManual = model[currentIndex].value;
             }
         }
     }
@@ -539,14 +539,14 @@ GridLayout {
     // ── Simple mode: font size ────────────────────────────────────────────────
     Label {
         text: i18n("Font size:")
-        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent !== "icon_only")
+        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: panelTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
     RowLayout {
-        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent !== "icon_only")
+        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         spacing: Kirigami.Units.largeSpacing
         ComboBox {
             id: simpleFontSizeModeCombo
@@ -566,24 +566,24 @@ GridLayout {
                     value: "manual"
                 }
             ]
-            currentIndex: panelTab.configRoot.cfg_simpleFontSizeMode === "large" ? 1 : (panelTab.configRoot.cfg_simpleFontSizeMode === "manual" ? 2 : 0)
+            currentIndex: panelTab.configRoot.st_simpleFontSizeMode === "large" ? 1 : (panelTab.configRoot.st_simpleFontSizeMode === "manual" ? 2 : 0)
             onCurrentIndexChanged: {
                 var newMode = model[currentIndex].value;
-                if (panelTab.configRoot.cfg_simpleFontSizeMode !== newMode) {
-                    panelTab.configRoot.cfg_simpleFontSizeMode = newMode;
-                    if (newMode === "manual" && panelTab.configRoot.cfg_simpleFontSizeManual === 0)
-                        panelTab.configRoot.cfg_simpleFontSizeManual = 14;
+                if (panelTab.configRoot.st_simpleFontSizeMode !== newMode) {
+                    panelTab.configRoot.st_simpleFontSizeMode = newMode;
+                    if (newMode === "manual" && panelTab.configRoot.st_simpleFontSizeManual === 0)
+                        panelTab.configRoot.st_simpleFontSizeManual = 14;
                 }
             }
         }
         SpinBox {
-            enabled: panelTab.configRoot.cfg_simpleFontSizeMode === "manual"
+            enabled: panelTab.configRoot.st_simpleFontSizeMode === "manual"
             from: 8
             to: 72
-            value: panelTab.configRoot.cfg_simpleFontSizeMode !== "manual" ? (panelTab.configRoot.cfg_simplePanelDim > 0 ? panelTab.configRoot._autoFontSz(panelTab._simpleLayoutType, panelTab.configRoot.cfg_simpleFontSizeMode) : (panelTab.configRoot.cfg_simpleFontAutoSz > 0 ? panelTab.configRoot.cfg_simpleFontAutoSz : panelTab.configRoot.cfg_simpleFontSizeManual)) : panelTab.configRoot.cfg_simpleFontSizeManual
+            value: panelTab.configRoot.st_simpleFontSizeMode !== "manual" ? (panelTab.configRoot.st_simplePanelDim > 0 ? panelTab.configRoot._autoFontSz(panelTab._simpleLayoutType, panelTab.configRoot.st_simpleFontSizeMode) : (panelTab.configRoot.st_simpleFontAutoSz > 0 ? panelTab.configRoot.st_simpleFontAutoSz : panelTab.configRoot.st_simpleFontSizeManual)) : panelTab.configRoot.st_simpleFontSizeManual
             onValueModified: {
-                if (panelTab.configRoot.cfg_simpleFontSizeMode === "manual")
-                    panelTab.configRoot.cfg_simpleFontSizeManual = value;
+                if (panelTab.configRoot.st_simpleFontSizeMode === "manual")
+                    panelTab.configRoot.st_simpleFontSizeManual = value;
             }
             Layout.preferredWidth: 80
         }
@@ -596,29 +596,29 @@ GridLayout {
     // ── Simple mode: temperature color ───────────────────────────────────────
     Label {
         text: i18n("Temperature color:")
-        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent !== "icon_only")
+        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: panelTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
     RowLayout {
-        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent !== "icon_only")
+        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         spacing: Kirigami.Units.smallSpacing
         Rectangle {
             width: 24
             height: 24
             radius: 4
-            opacity: panelTab.configRoot.cfg_simpleTempColorDynamic ? 0.4 : 1.0
+            opacity: panelTab.configRoot.st_simpleTempColorDynamic ? 0.4 : 1.0
             border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.3)
             border.width: 1
             color: {
-                var c = panelTab.configRoot.cfg_simpleTempColor;
+                var c = panelTab.configRoot.st_simpleTempColor;
                 return (c && c.length > 0) ? c : Kirigami.Theme.textColor;
             }
             MouseArea {
                 anchors.fill: parent
-                enabled: !panelTab.configRoot.cfg_simpleTempColorDynamic
+                enabled: !panelTab.configRoot.st_simpleTempColorDynamic
                 cursorShape: Qt.PointingHandCursor
                 onClicked: simpleTempColorDialog.open()
             }
@@ -626,83 +626,83 @@ GridLayout {
         TextField {
             Layout.preferredWidth: 110
             readOnly: true
-            enabled: !panelTab.configRoot.cfg_simpleTempColorDynamic
+            enabled: !panelTab.configRoot.st_simpleTempColorDynamic
             text: {
-                var c = panelTab.configRoot.cfg_simpleTempColor;
+                var c = panelTab.configRoot.st_simpleTempColor;
                 return (c && c.length > 0) ? c : i18n("Default");
             }
             MouseArea {
                 anchors.fill: parent
-                enabled: !panelTab.configRoot.cfg_simpleTempColorDynamic
+                enabled: !panelTab.configRoot.st_simpleTempColorDynamic
                 cursorShape: Qt.PointingHandCursor
                 onClicked: simpleTempColorDialog.open()
             }
         }
         Button {
             text: i18n("Reset")
-            visible: (panelTab.configRoot.cfg_simpleTempColor || "").length > 0
-            enabled: !panelTab.configRoot.cfg_simpleTempColorDynamic
-            onClicked: panelTab.configRoot.cfg_simpleTempColor = ""
+            visible: (panelTab.configRoot.st_simpleTempColor || "").length > 0
+            enabled: !panelTab.configRoot.st_simpleTempColorDynamic
+            onClicked: panelTab.configRoot.st_simpleTempColor = ""
         }
     }
 
     // ── Simple mode: temperature color follows the forecast curve ────────────
     Label {
         text: i18n("Color by temperature:")
-        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent !== "icon_only")
+        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: panelTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
     RowLayout {
-        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent !== "icon_only")
+        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         spacing: Kirigami.Units.smallSpacing
         Switch {
-            checked: panelTab.configRoot.cfg_simpleTempColorDynamic
-            onToggled: panelTab.configRoot.cfg_simpleTempColorDynamic = checked
+            checked: panelTab.configRoot.st_simpleTempColorDynamic
+            onToggled: panelTab.configRoot.st_simpleTempColorDynamic = checked
 
             ToolTip.visible: hovered
             ToolTip.text: i18n("Color the panel temperature with the same cold to hot scale as the forecast curve, instead of a fixed color.")
             ToolTip.delay: Kirigami.Units.toolTipDelay
         }
         Label {
-            text: panelTab.configRoot.cfg_simpleTempColorDynamic ? i18n("Enabled") : i18n("Disabled")
+            text: panelTab.configRoot.st_simpleTempColorDynamic ? i18n("Enabled") : i18n("Disabled")
             opacity: 0.8
         }
     }
 
     Label {
         text: i18n("Temperature shadow:")
-        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent !== "icon_only")
+        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: panelTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
     RowLayout {
-        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent !== "icon_only")
+        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         spacing: Kirigami.Units.largeSpacing
         Switch {
-            checked: panelTab.configRoot.cfg_panelSimpleTempShadowEnabled
-            onToggled: panelTab.configRoot.cfg_panelSimpleTempShadowEnabled = checked
+            checked: panelTab.configRoot.st_panelSimpleTempShadowEnabled
+            onToggled: panelTab.configRoot.st_panelSimpleTempShadowEnabled = checked
         }
         Label {
-            text: panelTab.configRoot.cfg_panelSimpleTempShadowEnabled ? i18n("Enabled") : i18n("Disabled")
+            text: panelTab.configRoot.st_panelSimpleTempShadowEnabled ? i18n("Enabled") : i18n("Disabled")
             opacity: 0.8
         }
     }
 
     Label {
         text: i18n("Shadow intensity:")
-        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab.configRoot.cfg_panelSimpleTempShadowEnabled && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent !== "icon_only")
+        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab.configRoot.st_panelSimpleTempShadowEnabled && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: panelTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
     RowLayout {
-        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab.configRoot.cfg_panelSimpleTempShadowEnabled && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent !== "icon_only")
+        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab.configRoot.st_panelSimpleTempShadowEnabled && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         spacing: Kirigami.Units.largeSpacing
         Slider {
             id: simpleShadowIntensitySlider
@@ -710,11 +710,11 @@ GridLayout {
             from: 0.1
             to: 1.0
             stepSize: 0.05
-            value: panelTab.configRoot.cfg_panelSimpleTempShadowIntensity
-            onMoved: panelTab.configRoot.cfg_panelSimpleTempShadowIntensity = value
+            value: panelTab.configRoot.st_panelSimpleTempShadowIntensity
+            onMoved: panelTab.configRoot.st_panelSimpleTempShadowIntensity = value
         }
         Label {
-            text: Math.round(panelTab.configRoot.cfg_panelSimpleTempShadowIntensity * 100) + "%"
+            text: Math.round(panelTab.configRoot.st_panelSimpleTempShadowIntensity * 100) + "%"
             opacity: 0.65
             Layout.preferredWidth: 40
         }
@@ -722,14 +722,14 @@ GridLayout {
 
     Label {
         text: i18n("Shadow color:")
-        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab.configRoot.cfg_panelSimpleTempShadowEnabled && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent !== "icon_only")
+        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab.configRoot.st_panelSimpleTempShadowEnabled && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: panelTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
     RowLayout {
-        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab.configRoot.cfg_panelSimpleTempShadowEnabled && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.cfg_panelSimpleHorizontalContent !== "icon_only")
+        visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab.configRoot.st_panelSimpleTempShadowEnabled && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         spacing: Kirigami.Units.smallSpacing
         Rectangle {
             width: 24
@@ -738,7 +738,7 @@ GridLayout {
             border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.3)
             border.width: 1
             color: {
-                var c = panelTab.configRoot.cfg_panelSimpleTempShadowColor;
+                var c = panelTab.configRoot.st_panelSimpleTempShadowColor;
                 return (c && c.length > 0) ? c : Kirigami.Theme.backgroundColor;
             }
             MouseArea {
@@ -751,7 +751,7 @@ GridLayout {
             Layout.preferredWidth: 110
             readOnly: true
             text: {
-                var c = panelTab.configRoot.cfg_panelSimpleTempShadowColor;
+                var c = panelTab.configRoot.st_panelSimpleTempShadowColor;
                 return (c && c.length > 0) ? c : i18n("Default");
             }
             MouseArea {
@@ -762,8 +762,8 @@ GridLayout {
         }
         Button {
             text: i18n("Reset")
-            visible: (panelTab.configRoot.cfg_panelSimpleTempShadowColor || "").length > 0
-            onClicked: panelTab.configRoot.cfg_panelSimpleTempShadowColor = ""
+            visible: (panelTab.configRoot.st_panelSimpleTempShadowColor || "").length > 0
+            onClicked: panelTab.configRoot.st_panelSimpleTempShadowColor = ""
         }
     }
 
@@ -952,8 +952,8 @@ GridLayout {
         visible: panelTab._panelInfoMode === "multiline"
         from: 1
         to: 30
-        value: panelTab.configRoot.cfg_panelScrollSeconds
-        onValueModified: panelTab.configRoot.cfg_panelScrollSeconds = value
+        value: panelTab.configRoot.st_panelScrollSeconds
+        onValueModified: panelTab.configRoot.st_panelScrollSeconds = value
         ToolTip.text: i18n("How often the rows scroll to reveal the next item")
         ToolTip.visible: hovered
     }
@@ -969,8 +969,8 @@ GridLayout {
         visible: panelTab._panelInfoMode === "multiline"
         from: 1
         to: 8
-        value: panelTab.configRoot.cfg_panelMultiLines
-        onValueModified: panelTab.configRoot.cfg_panelMultiLines = value
+        value: panelTab.configRoot.st_panelMultiLines
+        onValueModified: panelTab.configRoot.st_panelMultiLines = value
         ToolTip.text: i18n("Number of item rows visible at once. Resize the panel height in KDE settings to match.")
         ToolTip.visible: hovered
     }
@@ -985,8 +985,8 @@ GridLayout {
     CheckBox {
         visible: panelTab._panelInfoMode === "multiline"
         text: i18n("Animate row scrolling")
-        checked: panelTab.configRoot.cfg_panelMultiAnimate
-        onToggled: panelTab.configRoot.cfg_panelMultiAnimate = checked
+        checked: panelTab.configRoot.st_panelMultiAnimate
+        onToggled: panelTab.configRoot.st_panelMultiAnimate = checked
     }
     // Multiline mode: icon style (symbolic vs colorful)
     Label {
@@ -1018,12 +1018,12 @@ GridLayout {
                     value: "custom"
                 }
             ]
-            // Re-read cfg_panelMultilineIconStyle. Also called via iconThemesSynced
+            // Re-read st_panelMultilineIconStyle. Also called via iconThemesSynced
             // when another tab applied a theme here, or the scope dialog was cancelled.
             function syncFromConfig() {
                 var idx = 0;
                 for (var i = 0; i < model.length; ++i)
-                    if (model[i].value === panelTab.configRoot.cfg_panelMultilineIconStyle) {
+                    if (model[i].value === panelTab.configRoot.st_panelMultilineIconStyle) {
                         idx = i;
                         break;
                     }
@@ -1037,12 +1037,12 @@ GridLayout {
             onActivated: panelTab.configRoot.requestIconTheme("panel-multiline", model[currentIndex].value)
         }
         Button {
-            visible: panelTab.configRoot.cfg_panelMultilineIconStyle === "custom"
+            visible: panelTab.configRoot.st_panelMultilineIconStyle === "custom"
             text: i18n("Configure…")
             icon.name: "color-picker"
             // Routed through Panel Items, matching every other panel-mode entry
             // point - the Condition row's pencil there opens the identical
-            // dialog, sharing the same cfg_panelCustomIcons.
+            // dialog, sharing the same st_panelCustomIcons.
             onClicked: {
                 panelTab.configRoot.initPanelModel();
                 panelTab.pushSubPage();
@@ -1081,11 +1081,11 @@ GridLayout {
             model: sizeModel
             currentIndex: {
                 for (var i = 0; i < sizeModel.length; i++)
-                    if (sizeModel[i].value === panelTab.configRoot.cfg_panelMultilineIconSize)
+                    if (sizeModel[i].value === panelTab.configRoot.st_panelMultilineIconSize)
                         return i;
                 return 0;
             }
-            onActivated: panelTab.configRoot.cfg_panelMultilineIconSize = sizeModel[currentIndex].value
+            onActivated: panelTab.configRoot.st_panelMultilineIconSize = sizeModel[currentIndex].value
         }
     }
     Label {
@@ -1103,8 +1103,8 @@ GridLayout {
         SpinBox {
             from: 0
             to: 600
-            value: panelTab.configRoot.cfg_panelWidth
-            onValueModified: panelTab.configRoot.cfg_panelWidth = value
+            value: panelTab.configRoot.st_panelWidth
+            onValueModified: panelTab.configRoot.st_panelWidth = value
         }
         Label {
             text: i18n("px")
@@ -1165,7 +1165,7 @@ GridLayout {
             Component.onCompleted: {
                 var found = false;
                 for (var n = 0; n < model.length - 1; ++n) {
-                    if (model[n].value === panelTab.configRoot.cfg_panelSeparator) {
+                    if (model[n].value === panelTab.configRoot.st_panelSeparator) {
                         currentIndex = n;
                         found = true;
                         break;
@@ -1176,15 +1176,15 @@ GridLayout {
             }
             onActivated: {
                 if (model[currentIndex].value !== "__custom__")
-                    panelTab.configRoot.cfg_panelSeparator = model[currentIndex].value;
+                    panelTab.configRoot.st_panelSeparator = model[currentIndex].value;
             }
         }
         TextField {
             Layout.preferredWidth: 72
             visible: separatorCombo.currentIndex === separatorCombo.model.length - 1
-            text: panelTab.configRoot.cfg_panelSeparator
+            text: panelTab.configRoot.st_panelSeparator
             placeholderText: "e.g. \u203a"
-            onTextChanged: panelTab.configRoot.cfg_panelSeparator = text
+            onTextChanged: panelTab.configRoot.st_panelSeparator = text
         }
     }
     Label {
@@ -1202,8 +1202,8 @@ GridLayout {
             id: itemSpacingSpin
             from: -16
             to: 32
-            value: panelTab.configRoot.cfg_panelItemSpacing
-            onValueModified: panelTab.configRoot.cfg_panelItemSpacing = value
+            value: panelTab.configRoot.st_panelItemSpacing
+            onValueModified: panelTab.configRoot.st_panelItemSpacing = value
         }
         Label {
             text: "px"
@@ -1212,7 +1212,7 @@ GridLayout {
     }
     Kirigami.InlineMessage {
         Layout.columnSpan: panelTab.columns
-        visible: panelTab._panelInfoMode !== "multiline" && panelTab._panelInfoMode !== "simple" && panelTab.configRoot.cfg_panelItemSpacing < 0
+        visible: panelTab._panelInfoMode !== "multiline" && panelTab._panelInfoMode !== "simple" && panelTab.configRoot.st_panelItemSpacing < 0
         Layout.fillWidth: true
         type: Kirigami.MessageType.Warning
         text: i18n("Negative spacing pulls panel items closer together than their natural gap and can make icons or text overlap.")
@@ -1229,8 +1229,8 @@ GridLayout {
     CheckBox {
         visible: panelTab._panelInfoMode === "single"
         text: i18n("Expand widget to fill available panel space")
-        checked: panelTab.configRoot.cfg_panelFillWidth
-        onToggled: panelTab.configRoot.cfg_panelFillWidth = checked
+        checked: panelTab.configRoot.st_panelFillWidth
+        onToggled: panelTab.configRoot.st_panelFillWidth = checked
     }
     SectionHeader {
         title: i18n("Panel items settings")
@@ -1243,10 +1243,10 @@ GridLayout {
         id: simpleTempColorDialog
         title: i18n("Temperature Color")
         currentColor: {
-            var c = panelTab.configRoot.cfg_simpleTempColor;
+            var c = panelTab.configRoot.st_simpleTempColor;
             return (c && c.length > 0) ? c : Kirigami.Theme.textColor;
         }
-        onAccepted: panelTab.configRoot.cfg_simpleTempColor = color.toString()
+        onAccepted: panelTab.configRoot.st_simpleTempColor = color.toString()
     }
 
     // ── Simple mode shadow color dialog ───────────────────────────────────────
@@ -1254,10 +1254,10 @@ GridLayout {
         id: simpleShadowColorDialog
         title: i18n("Shadow Color")
         currentColor: {
-            var c = panelTab.configRoot.cfg_panelSimpleTempShadowColor;
+            var c = panelTab.configRoot.st_panelSimpleTempShadowColor;
             return (c && c.length > 0) ? c : Kirigami.Theme.backgroundColor;
         }
-        onAccepted: panelTab.configRoot.cfg_panelSimpleTempShadowColor = color.toString()
+        onAccepted: panelTab.configRoot.st_panelSimpleTempShadowColor = color.toString()
     }
 
     // ── Panel font - Switch + native Platform.FontDialog (like KDE clock) ──
@@ -1267,16 +1267,16 @@ GridLayout {
         modality: Qt.WindowModal
 
         property font fontChosen: Qt.font({
-            family: panelTab.configRoot.cfg_panelFontFamily || Kirigami.Theme.defaultFont.family,
-            pointSize: panelTab.configRoot.cfg_panelFontSize > 0 ? panelTab.configRoot.cfg_panelFontSize : 11,
-            bold: panelTab.configRoot.cfg_panelFontBold
+            family: panelTab.configRoot.st_panelFontFamily || Kirigami.Theme.defaultFont.family,
+            pointSize: panelTab.configRoot.st_panelFontSize > 0 ? panelTab.configRoot.st_panelFontSize : 11,
+            bold: panelTab.configRoot.st_panelFontBold
         })
         onAccepted: {
             fontChosen = font;
-            panelTab.configRoot.cfg_panelFontFamily = fontChosen.family;
-            panelTab.configRoot.cfg_panelFontSize = Math.max(6, fontChosen.pointSize > 0 ? fontChosen.pointSize : 11);
-            panelTab.configRoot.cfg_panelFontBold = fontChosen.bold;
-            panelTab.configRoot.cfg_panelUseSystemFont = false;
+            panelTab.configRoot.st_panelFontFamily = fontChosen.family;
+            panelTab.configRoot.st_panelFontSize = Math.max(6, fontChosen.pointSize > 0 ? fontChosen.pointSize : 11);
+            panelTab.configRoot.st_panelFontBold = fontChosen.bold;
+            panelTab.configRoot.st_panelUseSystemFont = false;
         }
     }
     Label {
@@ -1292,14 +1292,14 @@ GridLayout {
         spacing: Kirigami.Units.smallSpacing
         Switch {
             id: panelFontSwitch
-            checked: !panelTab.configRoot.cfg_panelUseSystemFont
+            checked: !panelTab.configRoot.st_panelUseSystemFont
             onToggled: {
-                panelTab.configRoot.cfg_panelUseSystemFont = !checked;
+                panelTab.configRoot.st_panelUseSystemFont = !checked;
                 if (checked) {
-                    if (panelTab.configRoot.cfg_panelFontFamily.length === 0)
-                        panelTab.configRoot.cfg_panelFontFamily = Kirigami.Theme.defaultFont.family;
+                    if (panelTab.configRoot.st_panelFontFamily.length === 0)
+                        panelTab.configRoot.st_panelFontFamily = Kirigami.Theme.defaultFont.family;
                 } else {
-                    panelTab.configRoot.cfg_panelFontSize = 0;
+                    panelTab.configRoot.st_panelFontSize = 0;
                 }
             }
         }
@@ -1344,15 +1344,15 @@ GridLayout {
     }
     Item {
         // empty label cell: keeps the control in the second column
-        visible: panelTab.columns === 2 && (panelFontSwitch.checked && panelTab.configRoot.cfg_panelFontFamily.length > 0 && panelTab._panelInfoMode !== "simple")
+        visible: panelTab.columns === 2 && (panelFontSwitch.checked && panelTab.configRoot.st_panelFontFamily.length > 0 && panelTab._panelInfoMode !== "simple")
         implicitWidth: 0
         implicitHeight: 0
     }
     ColumnLayout {
-        visible: panelFontSwitch.checked && panelTab.configRoot.cfg_panelFontFamily.length > 0 && panelTab._panelInfoMode !== "simple"
+        visible: panelFontSwitch.checked && panelTab.configRoot.st_panelFontFamily.length > 0 && panelTab._panelInfoMode !== "simple"
         spacing: 2
         Label {
-            text: i18nc("@info %1 size %2 family", "%1pt %2", panelFontDialog.fontChosen.pointSize > 0 ? panelFontDialog.fontChosen.pointSize : (panelTab.configRoot.cfg_panelFontSize > 0 ? panelTab.configRoot.cfg_panelFontSize : 11), panelTab.configRoot.cfg_panelFontFamily)
+            text: i18nc("@info %1 size %2 family", "%1pt %2", panelFontDialog.fontChosen.pointSize > 0 ? panelFontDialog.fontChosen.pointSize : (panelTab.configRoot.st_panelFontSize > 0 ? panelTab.configRoot.st_panelFontSize : 11), panelTab.configRoot.st_panelFontFamily)
             font: panelFontDialog.fontChosen
         }
         Label {
@@ -1407,12 +1407,12 @@ GridLayout {
                     value: "custom"
                 }
             ]
-            // Re-read cfg_panelIconTheme. Also called via iconThemesSynced when
+            // Re-read st_panelIconTheme. Also called via iconThemesSynced when
             // another tab applied a theme here, or the scope dialog was cancelled.
             function syncFromConfig() {
                 var idx = 0;
                 for (var i = 0; i < model.length; ++i)
-                    if (model[i].value === panelTab.configRoot.cfg_panelIconTheme) {
+                    if (model[i].value === panelTab.configRoot.st_panelIconTheme) {
                         idx = i;
                         break;
                     }
@@ -1453,14 +1453,14 @@ GridLayout {
             ]
             Component.onCompleted: {
                 for (var i = 0; i < model.length; ++i)
-                    if (model[i].value === panelTab.configRoot.cfg_panelIconSize) {
+                    if (model[i].value === panelTab.configRoot.st_panelIconSize) {
                         currentIndex = i;
                         break;
                     }
                 if (currentIndex < 0)
                     currentIndex = 1;
             }
-            onActivated: panelTab.configRoot.cfg_panelIconSize = model[currentIndex].value
+            onActivated: panelTab.configRoot.st_panelIconSize = model[currentIndex].value
         }
     }
     // Custom theme: description + button to open Panel Items with icon pickers
@@ -1517,7 +1517,7 @@ GridLayout {
                 spacing: 4
                 Layout.maximumWidth: 260
                 Repeater {
-                    model: panelTab.configRoot.cfg_panelItemOrder.split(";").filter(function (t) {
+                    model: panelTab.configRoot.st_panelItemOrder.split(";").filter(function (t) {
                         return t.length > 0;
                     })
                     delegate: Rectangle {

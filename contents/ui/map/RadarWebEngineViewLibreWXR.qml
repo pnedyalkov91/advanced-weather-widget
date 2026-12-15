@@ -21,7 +21,7 @@
  * official LibreWXR Leaflet example (map/web/librewxr-map-182.html). The map
  * page is a chrome-less map + replayer: every control lives in this QML side
  * as a native Plasma widget, and each change is written straight into
- * Plasmoid.configuration so the user's choices persist naturally. The page
+ * Cfg.of(Plasmoid.id) so the user's choices persist naturally. The page
  * is seeded from URL query parameters and then driven live through these
  * window functions:
  *
@@ -66,24 +66,25 @@ import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.plasmoid
 import "../js/core/debug.js" as Dbg
 import "mapProvidersLegacy.js" as LegacyProviders
+import "../store"
 
 Item {
     id: radarRoot
 
     property var weatherRoot
 
-    readonly property double lat: weatherRoot ? (Plasmoid.configuration.latitude || 0) : 0
-    readonly property double lon: weatherRoot ? (Plasmoid.configuration.longitude || 0) : 0
-    readonly property string activeLayer: Plasmoid.configuration.librewxrLayer || "radar"
-    readonly property int initialZoom: Math.min(12, Plasmoid.configuration.radarZoom || 7)
-    readonly property int colorScheme: Plasmoid.configuration.librewxrColorScheme !== undefined ? Plasmoid.configuration.librewxrColorScheme : 10
-    readonly property bool arrowsOn: Plasmoid.configuration.librewxrArrows === true
-    readonly property bool windOn: Plasmoid.configuration.librewxrWind === true
-    readonly property string windLevel: Plasmoid.configuration.librewxrWindLevel === "700hPa" ? "700hPa" : "10m"
+    readonly property double lat: weatherRoot ? (Cfg.of(Plasmoid.id).latitude || 0) : 0
+    readonly property double lon: weatherRoot ? (Cfg.of(Plasmoid.id).longitude || 0) : 0
+    readonly property string activeLayer: Cfg.of(Plasmoid.id).librewxrLayer || "radar"
+    readonly property int initialZoom: Math.min(12, Cfg.of(Plasmoid.id).radarZoom || 7)
+    readonly property int colorScheme: Cfg.of(Plasmoid.id).librewxrColorScheme !== undefined ? Cfg.of(Plasmoid.id).librewxrColorScheme : 10
+    readonly property bool arrowsOn: Cfg.of(Plasmoid.id).librewxrArrows === true
+    readonly property bool windOn: Cfg.of(Plasmoid.id).librewxrWind === true
+    readonly property string windLevel: Cfg.of(Plasmoid.id).librewxrWindLevel === "700hPa" ? "700hPa" : "10m"
     // Frame-rate budget from the settings: [base fps, ceiling fps]. The page
     // raises the rate with the wind speed inside that range.
     readonly property var windRate: {
-        var q = Plasmoid.configuration.librewxrWindQuality || "balanced";
+        var q = Cfg.of(Plasmoid.id).librewxrWindQuality || "balanced";
         if (q === "economy")
             return [8, 10];
         if (q === "smooth")
@@ -91,16 +92,16 @@ Item {
         return [10, 20];
     }
     // Particle width from the settings, in CSS px (the page clamps it to 0.5-2).
-    readonly property real windLineWidth: Plasmoid.configuration.librewxrWindLineWidth > 0 ? Plasmoid.configuration.librewxrWindLineWidth : 1
-    readonly property string activeCells: Plasmoid.configuration.librewxrCells || ""
-    readonly property bool alertsOn: Plasmoid.configuration.librewxrAlerts === true
-    readonly property bool smoothOn: Plasmoid.configuration.librewxrSmooth !== false
-    readonly property bool snowOn: Plasmoid.configuration.librewxrSnow !== false
-    readonly property string tileFormat: Plasmoid.configuration.librewxrFormat || "webp"
-    readonly property string tileSizeChoice: Plasmoid.configuration.librewxrTileSize || "auto"
-    readonly property bool optionsExpanded: Plasmoid.configuration.librewxrOptionsExpanded === true
+    readonly property real windLineWidth: Cfg.of(Plasmoid.id).librewxrWindLineWidth > 0 ? Cfg.of(Plasmoid.id).librewxrWindLineWidth : 1
+    readonly property string activeCells: Cfg.of(Plasmoid.id).librewxrCells || ""
+    readonly property bool alertsOn: Cfg.of(Plasmoid.id).librewxrAlerts === true
+    readonly property bool smoothOn: Cfg.of(Plasmoid.id).librewxrSmooth !== false
+    readonly property bool snowOn: Cfg.of(Plasmoid.id).librewxrSnow !== false
+    readonly property string tileFormat: Cfg.of(Plasmoid.id).librewxrFormat || "webp"
+    readonly property string tileSizeChoice: Cfg.of(Plasmoid.id).librewxrTileSize || "auto"
+    readonly property bool optionsExpanded: Cfg.of(Plasmoid.id).librewxrOptionsExpanded === true
     readonly property string serverUrl: {
-        var u = (Plasmoid.configuration.librewxrUrl || "https://api.librewxr.net").trim();
+        var u = (Cfg.of(Plasmoid.id).librewxrUrl || "https://api.librewxr.net").trim();
         while (u.length > 1 && u.charAt(u.length - 1) === "/")
             u = u.substring(0, u.length - 1);
         return u || "https://api.librewxr.net";
@@ -112,7 +113,7 @@ Item {
         return (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) < 0.5;
     }
     readonly property string mapTheme: {
-        var t = Plasmoid.configuration.librewxrTheme || "auto";
+        var t = Cfg.of(Plasmoid.id).librewxrTheme || "auto";
         if (t === "light" || t === "dark")
             return t;
         return isDark ? "dark" : "light";
@@ -141,7 +142,7 @@ Item {
         var v = _toLegacyBackground[id] || id || "auto";
         return LegacyProviders.MAP_BACKGROUND_ORDER.indexOf(v) >= 0 ? v : "auto";
     }
-    readonly property string mapBackground: legacyBackground(Plasmoid.configuration.mapBackground)
+    readonly property string mapBackground: legacyBackground(Cfg.of(Plasmoid.id).mapBackground)
     /** Set while the in-map picker is what changed the background. */
     property bool _backgroundFromMap: false
 
@@ -174,9 +175,9 @@ Item {
             Dbg.log("Radar/LibreWXR 1.8.x", "ignoring theme read during startup settle");
             return;
         }
-        if ((Plasmoid.configuration.librewxrTheme || "auto") !== "auto") {
+        if ((Cfg.of(Plasmoid.id).librewxrTheme || "auto") !== "auto") {
             Dbg.log("Radar/LibreWXR 1.8.x", "Plasma theme changed; clearing manual dark-map override");
-            Plasmoid.configuration.librewxrTheme = "auto";
+            Cfg.of(Plasmoid.id).librewxrTheme = "auto";
         }
     }
 
@@ -425,7 +426,7 @@ Item {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                Plasmoid.configuration.librewxrLayer = modelData.id;
+                                Cfg.of(Plasmoid.id).librewxrLayer = modelData.id;
                                 webView.runJavaScript("window.setLayerMode(" + JSON.stringify(modelData.id) + ");");
                             }
                         }
@@ -459,7 +460,7 @@ Item {
                 model: radarRoot.colorSchemes
                 currentIndex: Math.max(0, Math.min(radarRoot.colorSchemes.length - 1, radarRoot.colorScheme))
                 onActivated: {
-                    Plasmoid.configuration.librewxrColorScheme = currentIndex;
+                    Cfg.of(Plasmoid.id).librewxrColorScheme = currentIndex;
                     webView.runJavaScript("window.setColorScheme(" + currentIndex + ");");
                 }
             }
@@ -469,7 +470,7 @@ Item {
                 text: i18n("Arrows")
                 checked: radarRoot.arrowsOn
                 onToggled: {
-                    Plasmoid.configuration.librewxrArrows = checked;
+                    Cfg.of(Plasmoid.id).librewxrArrows = checked;
                     webView.runJavaScript("window.setArrows(" + (checked ? "true" : "false") + ");");
                 }
                 ToolTip.visible: hovered
@@ -481,7 +482,7 @@ Item {
                 text: i18n("Winds")
                 checked: radarRoot.windOn
                 onToggled: {
-                    Plasmoid.configuration.librewxrWind = checked;
+                    Cfg.of(Plasmoid.id).librewxrWind = checked;
                     webView.runJavaScript("if (window.setWind) window.setWind(" + (checked ? "true" : "false") + ");");
                 }
 
@@ -497,7 +498,7 @@ Item {
                     // The stored value is the storm-cell overlay theme; pick
                     // the opposite of the map theme so the cells stand out.
                     var cells = checked ? (radarRoot.mapTheme === "dark" ? "light" : "dark") : "";
-                    Plasmoid.configuration.librewxrCells = cells;
+                    Cfg.of(Plasmoid.id).librewxrCells = cells;
                     webView.runJavaScript("if (window.setCells) window.setCells(" + JSON.stringify(cells) + ");");
                 }
 
@@ -510,7 +511,7 @@ Item {
                 text: i18n("Alerts")
                 checked: radarRoot.alertsOn
                 onToggled: {
-                    Plasmoid.configuration.librewxrAlerts = checked;
+                    Cfg.of(Plasmoid.id).librewxrAlerts = checked;
                     webView.runJavaScript("if (window.setAlerts) window.setAlerts(" + (checked ? "true" : "false") + ");");
                 }
 
@@ -526,7 +527,7 @@ Item {
                 onToggled: {
                     // Manual choice overrides following the Plasma theme
                     // until the Plasma theme itself changes (see onIsDarkChanged)
-                    Plasmoid.configuration.librewxrTheme = checked ? "dark" : "light";
+                    Cfg.of(Plasmoid.id).librewxrTheme = checked ? "dark" : "light";
                     webView.runJavaScript("window.setTheme(" + JSON.stringify(checked ? "dark" : "light") + ");");
                 }
 
@@ -541,7 +542,7 @@ Item {
                 checkable: true
                 checked: radarRoot.optionsExpanded
                 implicitHeight: radarRoot.miniControlHeight
-                onToggled: Plasmoid.configuration.librewxrOptionsExpanded = checked
+                onToggled: Cfg.of(Plasmoid.id).librewxrOptionsExpanded = checked
 
                 PlasmaComponents.ToolTip.visible: hovered
                 PlasmaComponents.ToolTip.text: i18n("Show tile options: smoothing, snow mask, format and tile size")
@@ -583,7 +584,7 @@ Item {
                 }
                 onActivated: {
                     var v = radarRoot.tileFormats[currentIndex].id;
-                    Plasmoid.configuration.librewxrFormat = v;
+                    Cfg.of(Plasmoid.id).librewxrFormat = v;
                     webView.runJavaScript("if (window.setFormat) window.setFormat(" + JSON.stringify(v) + ");");
                 }
             }
@@ -610,7 +611,7 @@ Item {
                 }
                 onActivated: {
                     var v = radarRoot.tileSizes[currentIndex].id;
-                    Plasmoid.configuration.librewxrTileSize = v;
+                    Cfg.of(Plasmoid.id).librewxrTileSize = v;
                     webView.runJavaScript("if (window.setTileSize) window.setTileSize(" + JSON.stringify(v) + ");");
                 }
             }
@@ -620,7 +621,7 @@ Item {
                 text: i18n("Smoothing")
                 checked: radarRoot.smoothOn
                 onToggled: {
-                    Plasmoid.configuration.librewxrSmooth = checked;
+                    Cfg.of(Plasmoid.id).librewxrSmooth = checked;
                     webView.runJavaScript("if (window.setSmooth) window.setSmooth(" + (checked ? "true" : "false") + ");");
                 }
 
@@ -634,7 +635,7 @@ Item {
                 text: i18n("Snow mask")
                 checked: radarRoot.snowOn
                 onToggled: {
-                    Plasmoid.configuration.librewxrSnow = checked;
+                    Cfg.of(Plasmoid.id).librewxrSnow = checked;
                     webView.runJavaScript("if (window.setSnow) window.setSnow(" + (checked ? "true" : "false") + ");");
                 }
 
@@ -649,7 +650,7 @@ Item {
                 checked: radarRoot.windLevel === "700hPa"
                 onToggled: {
                     var level = checked ? "700hPa" : "10m";
-                    Plasmoid.configuration.librewxrWindLevel = level;
+                    Cfg.of(Plasmoid.id).librewxrWindLevel = level;
                     webView.runJavaScript("if (window.setWindLevel) window.setWindLevel(" + JSON.stringify(level) + ");");
                 }
 
@@ -745,19 +746,19 @@ Item {
                     }
                 } else if (title.indexOf("zoom:") === 0) {
                     var z = parseInt(title.substring(5));
-                    if (!isNaN(z) && z !== Plasmoid.configuration.radarZoom) {
-                        Plasmoid.configuration.radarZoom = z;
+                    if (!isNaN(z) && z !== Cfg.of(Plasmoid.id).radarZoom) {
+                        Cfg.of(Plasmoid.id).radarZoom = z;
                     }
                 } else if (title.indexOf("bg:") === 0) {
                     // Picked from the in-map picker: the page already swapped
                     // its tiles, so persist the choice without reloading.
                     var bg = title.substring(3);
-                    if (bg.length > 0 && bg !== Plasmoid.configuration.mapBackground) {
+                    if (bg.length > 0 && bg !== Cfg.of(Plasmoid.id).mapBackground) {
                         // Only a change of the 1.8.x id raises
                         // onMapBackgroundChanged, which clears this flag.
                         if (bg !== radarRoot.mapBackground)
                             radarRoot._backgroundFromMap = true;
-                        Plasmoid.configuration.mapBackground = bg;
+                        Cfg.of(Plasmoid.id).mapBackground = bg;
                     }
                 }
             }

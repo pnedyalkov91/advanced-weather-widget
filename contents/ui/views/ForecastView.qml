@@ -45,6 +45,7 @@ import "../js/core/configUtils.js" as ConfigUtils
 import "../js/core/debug.js" as Dbg
 import "../js/astronomy/sunpath.js" as SunPath
 import "forecast"
+import "../store"
 
 Item {
     id: forecastRoot
@@ -64,13 +65,13 @@ Item {
     onExpandedIndexChanged: hourlyCollapsed = false
 
     // ── Auto-open: expand the first available day's hourly forecast ────────
-    readonly property bool autoOpen: Plasmoid.configuration.forecastAutoOpen !== false
+    readonly property bool autoOpen: Cfg.of(Plasmoid.id).forecastAutoOpen !== false
     property bool _autoOpenDone: false
     // Which day/location/provider the open first day's hours were fetched for (see _doAutoOpen)
     property string _autoOpenKey: ""
 
     // ── Expand-all: show hourly for every day simultaneously ───────────────
-    readonly property bool expandAll: Plasmoid.configuration.forecastExpandAll === true
+    readonly property bool expandAll: Cfg.of(Plasmoid.id).forecastExpandAll === true
     // Per-day hourly cache: maps dateStr → hourly array; populated progressively
     property var _perDayHourlyData: ({})
     // Per-day loading state: maps dateStr → true while a fetch is in flight
@@ -86,7 +87,7 @@ Item {
     // Off by default - "today"'s already-passed hours are filtered out of the
     // hourly forecast exactly as before. When on, they stay at their normal
     // timestamp position and are dimmed instead of disappearing.
-    readonly property bool showPastHoursGreyed: Plasmoid.configuration.forecastShowPastHours === true
+    readonly property bool showPastHoursGreyed: Cfg.of(Plasmoid.id).forecastShowPastHours === true
     readonly property real _pastHourOpacity: 0.4
 
     function _cancelExpandAllFetch(clearData) {
@@ -112,7 +113,7 @@ Item {
         _expandAllActiveFetches = 0;
         _perDayHourlyData = {};
         var loading = {};
-        var total = Math.min(Plasmoid.configuration.forecastDays, weatherRoot.dailyData.length);
+        var total = Math.min(Cfg.of(Plasmoid.id).forecastDays, weatherRoot.dailyData.length);
         var startDi = forecastRoot.showToday ? 0 : 1;
         for (var di = startDi; di < total; di++) {
             var dateStr = weatherRoot.dailyData[di].dateStr || "";
@@ -212,7 +213,7 @@ Item {
         if (firstDataIndex >= weatherRoot.dailyData.length)
             return;
         var firstDate = weatherRoot.dailyData[firstDataIndex].dateStr || "";
-        var openKey = firstDate + "|" + Plasmoid.configuration.latitude + "," + Plasmoid.configuration.longitude + "|" + (Plasmoid.configuration.weatherProvider || "");
+        var openKey = firstDate + "|" + Cfg.of(Plasmoid.id).latitude + "," + Cfg.of(Plasmoid.id).longitude + "|" + (Cfg.of(Plasmoid.id).weatherProvider || "");
         // Coming back to the Forecast tab (or reopening the popup) with the first day still open for the
         // same day, place and provider: keep its hours on screen while they reload, instead of emptying
         // the panel and showing "Loading hourly data..." every time.
@@ -280,27 +281,27 @@ Item {
 
     // Forecast icon theme - uses the same theme as the main condition icon.
     readonly property string widgetIconTheme: {
-        var t = Plasmoid.configuration.conditionIconTheme || "symbolic";
+        var t = Cfg.of(Plasmoid.id).conditionIconTheme || "symbolic";
         return (t === "wi-font") ? "symbolic" : t;
     }
-    readonly property int iconSz: Plasmoid.configuration.widgetIconSize || 16
+    readonly property int iconSz: Cfg.of(Plasmoid.id).widgetIconSize || 16
     readonly property string iconTheme: widgetIconTheme
     // Icon theme used for the optional daily-forecast stat items (Appearance → Widget → Items)
     readonly property string itemsIconTheme: {
-        var t = Plasmoid.configuration.widgetIconTheme || "symbolic";
+        var t = Cfg.of(Plasmoid.id).widgetIconTheme || "symbolic";
         return (t === "wi-font") ? "symbolic" : t;
     }
-    readonly property bool showSunEvents: Plasmoid.configuration.forecastShowSunEvents !== false
-    readonly property bool showToday: Plasmoid.configuration.forecastShowToday !== false
+    readonly property bool showSunEvents: Cfg.of(Plasmoid.id).forecastShowSunEvents !== false
+    readonly property bool showToday: Cfg.of(Plasmoid.id).forecastShowToday !== false
 
     /** True when daily row `di` is really today's date (see weatherRoot.isDailyRowToday). */
     function _rowIsToday(di) {
         return !!weatherRoot && weatherRoot.isDailyRowToday(di);
     }
-    readonly property bool showWind: Plasmoid.configuration.forecastShowWind !== false
-    readonly property string hourlyLayout: Plasmoid.configuration.forecastHourlyLayout || "cards"
+    readonly property bool showWind: Cfg.of(Plasmoid.id).forecastShowWind !== false
+    readonly property string hourlyLayout: Cfg.of(Plasmoid.id).forecastHourlyLayout || "cards"
     // "graphs" = the days as one graph (Daily layout); anything else = the standard rows
-    readonly property bool dailyGraphs: Plasmoid.configuration.forecastLayout === "graphs"
+    readonly property bool dailyGraphs: Cfg.of(Plasmoid.id).forecastLayout === "graphs"
     readonly property bool hourlyGraphs: hourlyLayout === "graphs"
     // How the "Graphs" layouts arrange their graphs (the "Graphs style" settings):
     //   "separate" (default) one graph for each detail that is switched on; the pointer is shared:
@@ -308,24 +309,24 @@ Item {
     //   "compact"            ONE graph (temperature, icons, precipitation); the other details are
     //                        shown for the day / hour under the pointer
     // (anything else, e.g. an empty value or an older "linked", counts as "separate")
-    readonly property bool dailyCombined: Plasmoid.configuration.forecastGraphsMode === "compact"
-    readonly property bool hourlyCombined: Plasmoid.configuration.forecastHourlyGraphsMode === "compact"
+    readonly property bool dailyCombined: Cfg.of(Plasmoid.id).forecastGraphsMode === "compact"
+    readonly property bool hourlyCombined: Cfg.of(Plasmoid.id).forecastHourlyGraphsMode === "compact"
     onDailyGraphsChanged: hourlyCollapsed = false
-    readonly property bool _forecastDualTemp: Plasmoid.configuration.dualTempEnabled === true && Plasmoid.configuration.dualTempInWidget !== false
-    readonly property bool _forecastShowTempUnit: Plasmoid.configuration.showTempUnit === true
+    readonly property bool _forecastDualTemp: Cfg.of(Plasmoid.id).dualTempEnabled === true && Cfg.of(Plasmoid.id).dualTempInWidget !== false
+    readonly property bool _forecastShowTempUnit: Cfg.of(Plasmoid.id).showTempUnit === true
     readonly property int _forecastWindColumnWidth: 104
     readonly property int _forecastStatColumnWidth: 92
     readonly property int _forecastTempColumnWidth: _forecastDualTemp ? (_forecastShowTempUnit ? 178 : 132) : (_forecastShowTempUnit ? 82 : 58)
 
     // ── Hourly forecast extra stats ─────────────────────────────────
 
-    readonly property bool _hourlyShowPrecipProb: Plasmoid.configuration.forecastHourlyShowPrecipProb !== false
-    readonly property bool _hourlyShowWind: Plasmoid.configuration.forecastHourlyShowWind !== false
-    readonly property bool _hourlyShowPressure: Plasmoid.configuration.forecastHourlyShowPressure === true
-    readonly property bool _hourlyShowKpIndex: Plasmoid.configuration.forecastHourlyShowKpIndex === true
-    readonly property bool _hourlyShowUvIndex: Plasmoid.configuration.forecastHourlyShowUvIndex === true
-    readonly property bool _hourlyShowPrecipSum: Plasmoid.configuration.forecastHourlyShowPrecipSum === true
-    readonly property bool _hourlyShowVisibility: Plasmoid.configuration.forecastHourlyShowVisibility === true
+    readonly property bool _hourlyShowPrecipProb: Cfg.of(Plasmoid.id).forecastHourlyShowPrecipProb !== false
+    readonly property bool _hourlyShowWind: Cfg.of(Plasmoid.id).forecastHourlyShowWind !== false
+    readonly property bool _hourlyShowPressure: Cfg.of(Plasmoid.id).forecastHourlyShowPressure === true
+    readonly property bool _hourlyShowKpIndex: Cfg.of(Plasmoid.id).forecastHourlyShowKpIndex === true
+    readonly property bool _hourlyShowUvIndex: Cfg.of(Plasmoid.id).forecastHourlyShowUvIndex === true
+    readonly property bool _hourlyShowPrecipSum: Cfg.of(Plasmoid.id).forecastHourlyShowPrecipSum === true
+    readonly property bool _hourlyShowVisibility: Cfg.of(Plasmoid.id).forecastHourlyShowVisibility === true
     readonly property int _hourlyExtraRowCount: {
         var c = 0;
         if (forecastRoot._hourlyShowPressure)
@@ -452,7 +453,7 @@ Item {
     /** Resolve a condition icon, handling the "custom" theme with per-condition overrides.
      *  Delegates to ConfigUtils.resolveCustomConditionIcon() - single source of truth. */
     function resolveConditionIcon(code, isNight, iconSize) {
-        return ConfigUtils.resolveCustomConditionIcon(code, isNight, iconSize, forecastRoot.iconsBaseDir, forecastRoot.widgetIconTheme, Plasmoid.configuration.widgetConditionCustomIcons || "", W.weatherCodeToIcon, IconResolver.resolveCondition);
+        return ConfigUtils.resolveCustomConditionIcon(code, isNight, iconSize, forecastRoot.iconsBaseDir, forecastRoot.widgetIconTheme, Cfg.of(Plasmoid.id).widgetConditionCustomIcons || "", W.weatherCodeToIcon, IconResolver.resolveCondition);
     }
 
     // ══════════════════════════════════════════════════════════════════════
@@ -539,11 +540,11 @@ Item {
         if (!weatherRoot || !weatherRoot.dailyData)
             return out;
         var dd = weatherRoot.dailyData;
-        var total = Math.min(Plasmoid.configuration.forecastDays, dd.length);
+        var total = Math.min(Cfg.of(Plasmoid.id).forecastDays, dd.length);
         for (var di = showToday ? 0 : 1; di < total; ++di) {
             var d = dd[di];
             var kp = NaN, gScale = "";
-            if (Plasmoid.configuration.forecastShowKpIndex === true) {
+            if (Cfg.of(Plasmoid.id).forecastShowKpIndex === true) {
                 var ke = weatherRoot.kpForecastForDate(d.dateStr || "");
                 if (ke && isFinite(ke.kp)) {
                     kp = ke.kp;
@@ -596,14 +597,14 @@ Item {
         }
         return out;
     }
-    readonly property var _dailyGraphColors: _parseGraphColors(Plasmoid.configuration.forecastGraphColors)
-    readonly property var _hourlyGraphColors: _parseGraphColors(Plasmoid.configuration.forecastHourlyGraphColors)
+    readonly property var _dailyGraphColors: _parseGraphColors(Cfg.of(Plasmoid.id).forecastGraphColors)
+    readonly property var _hourlyGraphColors: _parseGraphColors(Cfg.of(Plasmoid.id).forecastHourlyGraphColors)
 
     /** How many of the `metrics` graphs come before the temperature graph in the order chosen in
      *  the settings ("temp;wind;pressure;..."). A saved order that has no "temp" in it (made
      *  before the temperature graph could be moved) keeps the temperature graph on top. */
     function _mainIndexFor(metrics, hourly) {
-        var cfg = Plasmoid.configuration;
+        var cfg = Cfg.of(Plasmoid.id);
         var order = String((hourly ? cfg.forecastHourlyGraphOrder : cfg.forecastGraphOrder) || "").split(";");
         var at = order.indexOf("temp");
         if (at < 0)
@@ -633,7 +634,7 @@ Item {
         var wr = weatherRoot;
         if (!wr || !items || items.length < 2)
             return out;
-        var cfg = Plasmoid.configuration;
+        var cfg = Cfg.of(Plasmoid.id);
         var on = hourly ? {
             wind: _hourlyShowWind,
             pressure: _hourlyShowPressure,
@@ -781,7 +782,7 @@ Item {
     readonly property var _dailyMetrics: _metricList(_dailyChartDays, false)
     // The temperature graph can be switched off in the settings; it stays when there is no other
     // graph, so the Graphs layout is never empty
-    readonly property bool _dailyShowMain: Plasmoid.configuration.forecastShowTemp !== false || _dailyMetrics.length === 0
+    readonly property bool _dailyShowMain: Cfg.of(Plasmoid.id).forecastShowTemp !== false || _dailyMetrics.length === 0
     // what the combined graph lists on hover: the details, except the amount of precipitation that its strip shows
     readonly property var _dailyDetailMetrics: _dailyMetrics.filter(function (m) {
         return m.key !== "precipSum";
@@ -960,7 +961,7 @@ Item {
             model: {
                 if (!weatherRoot || weatherRoot.dailyData.length === 0)
                     return 0;
-                var total = Math.min(Plasmoid.configuration.forecastDays, weatherRoot.dailyData.length);
+                var total = Math.min(Cfg.of(Plasmoid.id).forecastDays, weatherRoot.dailyData.length);
                 return forecastRoot.showToday ? total : Math.max(0, total - 1);
             }
 
@@ -1005,7 +1006,7 @@ Item {
                 }
 
                 readonly property bool _dayOutsideQWeatherHourlyRange: {
-                    if ((Plasmoid.configuration.weatherProvider || "adaptive") !== "qWeather")
+                    if ((Cfg.of(Plasmoid.id).weatherProvider || "adaptive") !== "qWeather")
                         return false;
                     var ds = (weatherRoot && weatherRoot.dailyData[dataIndex]) ? (weatherRoot.dailyData[dataIndex].dateStr || "") : "";
                     if (!ds)
@@ -1024,7 +1025,7 @@ Item {
                 }
 
                 readonly property bool _dayOutsideAemetHourlyRange: {
-                    if ((Plasmoid.configuration.weatherProvider || "adaptive") !== "aemet")
+                    if ((Cfg.of(Plasmoid.id).weatherProvider || "adaptive") !== "aemet")
                         return false;
                     if (!weatherRoot || !weatherRoot.dailyData || !weatherRoot.dailyData[0] || !weatherRoot.dailyData[dataIndex])
                         return false;
@@ -1179,7 +1180,7 @@ Item {
                         anchors.centerIn: parent
                         width: parent.width - 24
                         visible: !_dayIsLoading && _isExpanded && _dayHourlyData.length === 0
-                        text: _dayOutsideQWeatherHourlyRange ? i18n("QWeather provides hourly forecasts for up to 168 hours (7 days). Daily forecast is still available for this date.") : _dayOutsideAemetHourlyRange ? i18n("AEMET provides hourly forecasts for up to 48 hours. Daily forecast is still available for this date.") : (((Plasmoid.configuration.weatherProvider || "adaptive") === "aemet") && weatherRoot && weatherRoot.aemetRateLimited) ? i18n("AEMET: request limit reached for the moment. This will retry automatically - please wait a minute.") : i18n("Loading hourly data…")
+                        text: _dayOutsideQWeatherHourlyRange ? i18n("QWeather provides hourly forecasts for up to 168 hours (7 days). Daily forecast is still available for this date.") : _dayOutsideAemetHourlyRange ? i18n("AEMET provides hourly forecasts for up to 48 hours. Daily forecast is still available for this date.") : (((Cfg.of(Plasmoid.id).weatherProvider || "adaptive") === "aemet") && weatherRoot && weatherRoot.aemetRateLimited) ? i18n("AEMET: request limit reached for the moment. This will retry automatically - please wait a minute.") : i18n("Loading hourly data…")
                         color: forecastRoot.themeTextColor
                         font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
                         wrapMode: Text.Wrap

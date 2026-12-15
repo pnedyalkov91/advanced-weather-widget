@@ -9,3 +9,4 @@ ConfigPanelTab 1.0 tabs/ConfigPanelTab.qml
 ConfigWidgetTab 1.0 tabs/ConfigWidgetTab.qml
 ConfigTooltipTab 1.0 tabs/ConfigTooltipTab.qml
 ConfigMiscTab 1.0 tabs/ConfigMiscTab.qml
+ConfigBackupTab 1.0 tabs/ConfigBackupTab.qml

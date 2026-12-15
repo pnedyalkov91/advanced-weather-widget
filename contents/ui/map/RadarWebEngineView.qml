@@ -22,31 +22,32 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import "mapProviders.js" as MapProvidersJS
 import "../js/core/debug.js" as Dbg
+import "../store"
 
 Item {
     id: radarRoot
 
     property var weatherRoot
 
-    readonly property double lat:    weatherRoot ? (Plasmoid.configuration.latitude  || 0) : 0
-    readonly property double lon:    weatherRoot ? (Plasmoid.configuration.longitude || 0) : 0
-    readonly property string owmKey: Plasmoid.configuration.owApiKey || ""
-    // Plasmoid.configuration.radarLayer should only ever be "rainviewer" or one
+    readonly property double lat:    weatherRoot ? (Cfg.of(Plasmoid.id).latitude  || 0) : 0
+    readonly property double lon:    weatherRoot ? (Cfg.of(Plasmoid.id).longitude || 0) : 0
+    readonly property string owmKey: Cfg.of(Plasmoid.id).owApiKey || ""
+    // Cfg.of(Plasmoid.id).radarLayer should only ever be "rainviewer" or one
     // of the layers[] ids below. It has been observed holding "librewxr" -
     // a value that belongs in the separate radarProvider key instead - which
     // silently took the "OWM overlay, no key" branch everywhere downstream
     // (no RainViewer API call, createLayer() returns null, nothing renders).
     // Guard against any value we don't recognize rather than trusting it.
     readonly property string activeLayer: {
-        var v = Plasmoid.configuration.radarLayer || "rainviewer";
+        var v = Cfg.of(Plasmoid.id).radarLayer || "rainviewer";
         for (var i = 0; i < layers.length; i++) {
             if (layers[i].id === v) return v;
         }
         Dbg.warn("Radar/WebEngine", "radarLayer config has unrecognized value:", v, "- falling back to rainviewer");
         return "rainviewer";
     }
-    readonly property int    initialZoom: Plasmoid.configuration.radarZoom || 9
-    readonly property string mapBackground: backgroundChoices.normalize(Plasmoid.configuration.mapBackground)
+    readonly property int    initialZoom: Cfg.of(Plasmoid.id).radarZoom || 9
+    readonly property string mapBackground: backgroundChoices.normalize(Cfg.of(Plasmoid.id).mapBackground)
     /** Set while the in-map layer button is what changed the background. */
     property bool _backgroundFromMap: false
 
@@ -748,7 +749,7 @@ loadApi();\
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                Plasmoid.configuration.radarLayer = modelData.id;
+                                Cfg.of(Plasmoid.id).radarLayer = modelData.id;
                                 webView.runJavaScript(
                                     "window.setLayer(" + JSON.stringify(modelData.id) + "," + JSON.stringify(radarRoot.owmKey) + ");"
                                 );
@@ -814,16 +815,16 @@ loadApi();\
             onTitleChanged: {
                 if (title.indexOf("zoom:") === 0) {
                     var z = parseInt(title.substring(5));
-                    if (!isNaN(z) && z !== Plasmoid.configuration.radarZoom) {
-                        Plasmoid.configuration.radarZoom = z;
+                    if (!isNaN(z) && z !== Cfg.of(Plasmoid.id).radarZoom) {
+                        Cfg.of(Plasmoid.id).radarZoom = z;
                     }
                 } else if (title.indexOf("bg:") === 0) {
                     // Picked from the in-map layer button: the page already swapped
                     // its tiles, so persist the choice without reloading the page.
                     var bg = title.substring(3);
-                    if (bg.length > 0 && bg !== Plasmoid.configuration.mapBackground) {
+                    if (bg.length > 0 && bg !== Cfg.of(Plasmoid.id).mapBackground) {
                         radarRoot._backgroundFromMap = true;
-                        Plasmoid.configuration.mapBackground = bg;
+                        Cfg.of(Plasmoid.id).mapBackground = bg;
                     }
                 }
             }
@@ -864,14 +865,14 @@ loadApi();\
             height: 18
 
             readonly property bool isImperial: {
-                var mode = Plasmoid.configuration.unitsMode || "metric";
+                var mode = Cfg.of(Plasmoid.id).unitsMode || "metric";
                 if (mode === "kde") return Qt.locale().measurementSystem === 1;
-                return (Plasmoid.configuration.temperatureUnit || "C") === "F";
+                return (Cfg.of(Plasmoid.id).temperatureUnit || "C") === "F";
             }
-            readonly property string precipUnit: (Plasmoid.configuration.precipitationUnit || "mm") === "in" ? "in/h" : "mm/h"
-            readonly property string windUnit:   Plasmoid.configuration.windSpeedUnit || "kmh"
-            readonly property string pressUnit:  Plasmoid.configuration.pressureUnit  || "hPa"
-            readonly property string tempUnit:   (Plasmoid.configuration.temperatureUnit || "C") === "F" ? "°F" : "°C"
+            readonly property string precipUnit: (Cfg.of(Plasmoid.id).precipitationUnit || "mm") === "in" ? "in/h" : "mm/h"
+            readonly property string windUnit:   Cfg.of(Plasmoid.id).windSpeedUnit || "kmh"
+            readonly property string pressUnit:  Cfg.of(Plasmoid.id).pressureUnit  || "hPa"
+            readonly property string tempUnit:   (Cfg.of(Plasmoid.id).temperatureUnit || "C") === "F" ? "°F" : "°C"
 
             readonly property var legendData: ({
                 "rainviewer":        { stops: ["rgba(0,0,0,0)","#aaddff","#00ccee","#0088cc","#ffff00","#ffaa00","#ff4400","#ff00cc","#ff88ff","#ffffff"] },

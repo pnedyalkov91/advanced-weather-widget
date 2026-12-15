@@ -28,6 +28,7 @@ import org.kde.plasma.plasmoid
 import "../js/core/debug.js" as Dbg
 import "../js/core/appInfo.js" as AppInfo
 import "../js/core/configUtils.js" as ConfigUtils
+import "../store"
 
 Item {
     id: self
@@ -41,7 +42,7 @@ Item {
     //
     // Active whenever the user has chosen "Automatically detect location".
     // On every position update it:
-    //   1. Writes lat/lon/alt directly to Plasmoid.configuration so the
+    //   1. Writes lat/lon/alt directly to Cfg.of(Plasmoid.id) so the
     //      weather fetch and the config dialog both see the fresh values.
     //   2. Triggers a weather refresh (via onLatitudeChanged / onLongitudeChanged).
     //   3. Calls _autoReverseGeocode to update the city name - but ONLY when
@@ -61,14 +62,14 @@ Item {
         // Deactivate sources after a successful fix to avoid duplicate callbacks
         geoclue2Source.active = false;
         genericPositionSource.active = false;
-        Plasmoid.configuration.latitude = lat;
-        Plasmoid.configuration.longitude = lon;
+        Cfg.of(Plasmoid.id).latitude = lat;
+        Cfg.of(Plasmoid.id).longitude = lon;
         if (!isNaN(alt) && alt > 0)
-            Plasmoid.configuration.altitude = Math.round(alt);
+            Cfg.of(Plasmoid.id).altitude = Math.round(alt);
         if (ipInfo && ipInfo.name && ipInfo.name.length > 0) {
-            Plasmoid.configuration.locationName = ipInfo.name;
+            Cfg.of(Plasmoid.id).locationName = ipInfo.name;
             if (ipInfo.countryCode && ipInfo.countryCode.length > 0)
-                Plasmoid.configuration.countryCode = ipInfo.countryCode.toUpperCase();
+                Cfg.of(Plasmoid.id).countryCode = ipInfo.countryCode.toUpperCase();
             return;
         }
         // Always reverse-geocode: on first run locationName is empty and
@@ -77,7 +78,7 @@ Item {
     }
 
     function _startAutoDetect() {
-        if (!Plasmoid.configuration.autoDetectLocation)
+        if (!Cfg.of(Plasmoid.id).autoDetectLocation)
             return;
         _locationTier = 1;
         geoclue2Source.active = true;
@@ -140,7 +141,7 @@ Item {
         id: _autoDetectRepeatTimer
         interval: 300000   // re-check every 5 minutes
         repeat: true
-        running: Plasmoid.configuration.autoDetectLocation
+        running: Cfg.of(Plasmoid.id).autoDetectLocation
         onTriggered: _startAutoDetect()
     }
 
@@ -232,7 +233,7 @@ Item {
 
     /**
      * Reverse-geocodes lat/lon via Nominatim and writes the nearest city
-     * name directly to Plasmoid.configuration.locationName.
+     * name directly to Cfg.of(Plasmoid.id).locationName.
      * Uses the system locale language with English fallback.
      * Falls back through: city → town → village → hamlet → suburb →
      *                     municipality → county → display_name.
@@ -265,11 +266,11 @@ Item {
                 else
                     name = data.display_name || "";
                 if (name.length > 0)
-                    Plasmoid.configuration.locationName = name;
+                    Cfg.of(Plasmoid.id).locationName = name;
                 // Capture the country code (AQI standard, Open-Meteo model, ...)
                 var cc = (a.country_code || "").toUpperCase();
                 if (cc.length > 0)
-                    Plasmoid.configuration.countryCode = cc;
+                    Cfg.of(Plasmoid.id).countryCode = cc;
             } catch (e) {
                 Dbg.warn("Location", "reverse geocode parse error:", e);
             }

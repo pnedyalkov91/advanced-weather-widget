@@ -34,6 +34,7 @@ import "../js/core/configUtils.js" as ConfigUtils
 import "../js/environment/airQuality.js" as AQI
 import "../components"
 import "details"
+import "../store"
 
 Item {
     id: root
@@ -64,7 +65,7 @@ Item {
     readonly property var wiFontLoader: wiFont
 
     // ── Icon size from configuration ──────────────────────────────────────
-    readonly property int iconSize: Plasmoid.configuration.widgetIconSize || 16
+    readonly property int iconSize: Cfg.of(Plasmoid.id).widgetIconSize || 16
     // Smaller glyph size for decorative indicators inside arc card info rows
     // (sunrise ↑↓ and moonrise ↑↓ above the time label). Proportional to
     // iconSize but capped so they fit inside the 44 px bottom row.
@@ -98,13 +99,13 @@ Item {
     // ── icon theme ────────────────────────────────────────────────────────
     // Normalise legacy "wi-font" to "symbolic"; "kde" is valid.
     readonly property string iconTheme: {
-        var t = Plasmoid.configuration.widgetIconTheme || "symbolic";
+        var t = Cfg.of(Plasmoid.id).widgetIconTheme || "symbolic";
         return (t === "wi-font") ? "symbolic" : t;
     }
     readonly property int iconSz: iconSize
-    readonly property bool isList: (Plasmoid.configuration.widgetDetailsLayout || "cards2") === "list"
-    readonly property string sunTimesMode: Plasmoid.configuration.widgetSunTimesMode || "both"
-    readonly property string moonMode: Plasmoid.configuration.widgetMoonMode || "full"
+    readonly property bool isList: (Cfg.of(Plasmoid.id).widgetDetailsLayout || "cards2") === "list"
+    readonly property string sunTimesMode: Cfg.of(Plasmoid.id).widgetSunTimesMode || "both"
+    readonly property string moonMode: Cfg.of(Plasmoid.id).widgetMoonMode || "full"
 
     // Ticks once a minute. upcomingSunEvent()/upcomingMoonEvent() below call
     // helpers that read new Date() internally, which is not a QML
@@ -207,19 +208,19 @@ Item {
     // Empty string == user explicitly disabled all items (no fallback to defaults).
     // undefined/null == schema not yet ready; fall back to defaults.
     function _aqiItemVisible(key) {
-        var itemsStr = Plasmoid.configuration.aqiExpandedItems;
+        var itemsStr = Cfg.of(Plasmoid.id).aqiExpandedItems;
         if (itemsStr === undefined || itemsStr === null)
             return ["pm2_5", "pm10", "no2", "o3", "so2", "co"].indexOf(key) >= 0;
         return itemsStr.split(",").indexOf(key) >= 0;
     }
     function _pollenItemVisible(key) {
-        var itemsStr = Plasmoid.configuration.pollenExpandedItems;
+        var itemsStr = Cfg.of(Plasmoid.id).pollenExpandedItems;
         if (itemsStr === undefined || itemsStr === null)
             return ["alder", "birch", "grass", "mugwort", "olive", "ragweed"].indexOf(key) >= 0;
         return itemsStr.split(",").indexOf(key) >= 0;
     }
     function _swItemVisible(key) {
-        var itemsStr = Plasmoid.configuration.spaceWeatherExpandedItems;
+        var itemsStr = Cfg.of(Plasmoid.id).spaceWeatherExpandedItems;
         if (itemsStr === undefined || itemsStr === null)
             return ["gscale", "kp", "solarwind", "aurora", "bz", "xray"].indexOf(key) >= 0;
         return itemsStr.split(",").indexOf(key) >= 0;
@@ -236,7 +237,7 @@ Item {
 
     // Auto-collapse expanded cards when their sub-items are all disabled
     Connections {
-        target: Plasmoid.configuration
+        target: Cfg.of(Plasmoid.id)
         function onAqiExpandedItemsChanged() {
             if (!root._anyAqiVisible())
                 root._aqiExpanded = false;
@@ -254,11 +255,11 @@ Item {
     // ── Persisted expand / collapse state ────────────────────────────────
     // This view is destroyed whenever the popup unloads it (and on every
     // plasmashell restart), so the open/closed state of the expandable cards
-    // lives in Plasmoid.configuration.detailsExpandedCards: a JSON map
+    // lives in Cfg.of(Plasmoid.id).detailsExpandedCards: a JSON map
     // { cardId: bool }. A card with no entry keeps its default below.
     function _loadExpanded(id, def) {
         try {
-            var m = JSON.parse(Plasmoid.configuration.detailsExpandedCards || "{}");
+            var m = JSON.parse(Cfg.of(Plasmoid.id).detailsExpandedCards || "{}");
             if (m && typeof m[id] === "boolean")
                 return m[id];
         } catch (e) {}
@@ -267,14 +268,14 @@ Item {
     function _saveExpanded(id, on) {
         var m = {};
         try {
-            m = JSON.parse(Plasmoid.configuration.detailsExpandedCards || "{}") || {};
+            m = JSON.parse(Cfg.of(Plasmoid.id).detailsExpandedCards || "{}") || {};
         } catch (e) {
             m = {};
         }
         if (m[id] === on)
             return;
         m[id] = on;
-        Plasmoid.configuration.detailsExpandedCards = JSON.stringify(m);
+        Cfg.of(Plasmoid.id).detailsExpandedCards = JSON.stringify(m);
     }
 
     // Collapse state for the two arc cards.
@@ -309,7 +310,7 @@ Item {
     // so a click re-evaluates every binding that reads it.
     readonly property var _gaugeExpanded: {
         try {
-            var m = JSON.parse(Plasmoid.configuration.detailsExpandedCards || "{}");
+            var m = JSON.parse(Cfg.of(Plasmoid.id).detailsExpandedCards || "{}");
             return (m && typeof m === "object") ? m : {};
         } catch (e) {
             return {};
@@ -430,13 +431,13 @@ Item {
         // already stored and skip their own write.
         var m = {};
         try {
-            m = JSON.parse(Plasmoid.configuration.detailsExpandedCards || "{}") || {};
+            m = JSON.parse(Cfg.of(Plasmoid.id).detailsExpandedCards || "{}") || {};
         } catch (e) {
             m = {};
         }
         for (var i = 0; i < ids.length; i++)
             m[ids[i]] = on;
-        Plasmoid.configuration.detailsExpandedCards = JSON.stringify(m);
+        Cfg.of(Plasmoid.id).detailsExpandedCards = JSON.stringify(m);
         for (var j = 0; j < ids.length; j++)
             _setCardProperty(ids[j], on);
     }
@@ -453,14 +454,14 @@ Item {
     property int _currentAlertIndex: 0
 
     /** Pressure card pages: 0 = sea level, 1 = station (ground level). The page is the persisted
-     *  setting Plasmoid.configuration.pressureMode (also set in Settings -> Appearance -> Misc), so
+     *  setting Cfg.of(Plasmoid.id).pressureMode (also set in Settings -> Appearance -> Misc), so
      *  the collapsed arrows, the expanded dots and the settings all show and change the same thing,
      *  and the choice is kept across restarts. */
     function _setPressureStationMode(on) {
-        Plasmoid.configuration.pressureMode = on ? "station" : "sea";
+        Cfg.of(Plasmoid.id).pressureMode = on ? "station" : "sea";
     }
 
-    readonly property int regularCardHeight: Plasmoid.configuration.widgetCardsHeightAuto ? 30 : (Plasmoid.configuration.widgetCardsHeight || 30)
+    readonly property int regularCardHeight: Cfg.of(Plasmoid.id).widgetCardsHeightAuto ? 30 : (Cfg.of(Plasmoid.id).widgetCardsHeight || 30)
 
     // ── Resolved icons base URL ───────────────────────────────────────────
     readonly property string iconsBaseDir: Qt.resolvedUrl("../../icons/")
@@ -469,7 +470,7 @@ Item {
     /** Returns a saved custom icon name for the given item, or "".
      *  Delegates to ConfigUtils.parseConfigMap() - single source of truth. */
     function getDetailsCustomIcon(itemId) {
-        var m = ConfigUtils.parseConfigMap(Plasmoid.configuration.widgetDetailsCustomIcons || "");
+        var m = ConfigUtils.parseConfigMap(Cfg.of(Plasmoid.id).widgetDetailsCustomIcons || "");
         return (itemId in m) ? m[itemId] : "";
     }
     /** Resolves an icon for the given detail card ID */
@@ -561,7 +562,7 @@ Item {
     }
 
     // List of detail IDs in configured order
-    readonly property var detailIds: (Plasmoid.configuration.widgetDetailsOrder || "feelslike;humidity;pressure;wind;suntimes;dewpoint;visibility;moonphase").split(";").map(s => s.trim()).filter(s => s.length > 0)
+    readonly property var detailIds: (Cfg.of(Plasmoid.id).widgetDetailsOrder || "feelslike;humidity;pressure;wind;suntimes;dewpoint;visibility;moonphase").split(";").map(s => s.trim()).filter(s => s.length > 0)
 
     // Cached row layout - only rebuilds when detailIds or isList changes,
     // not on every weatherRoot property update.
@@ -726,7 +727,7 @@ Item {
     }
 
     // Per-item icon visibility map - delegates to ConfigUtils.parseBoolMap()
-    readonly property var iconShowMap: ConfigUtils.parseBoolMap(Plasmoid.configuration.widgetDetailsItemIcons || "")
+    readonly property var iconShowMap: ConfigUtils.parseBoolMap(Cfg.of(Plasmoid.id).widgetDetailsItemIcons || "")
     function showIconFor(itemId) {
         return (itemId in iconShowMap) ? iconShowMap[itemId] : true;
     }
@@ -865,7 +866,7 @@ Item {
                             // suntimes and moonphase: height scales with card width
                             // so the arc grows when the widget is stretched.
                             readonly property int autoHeight: {
-                                var arcLikeHeight = Plasmoid.configuration.widgetExpandedCardsHeightAuto ? Math.max(165, Math.round(card.width * detailsColumn._refScale * 0.55)) : Plasmoid.configuration.widgetExpandedCardsHeight;
+                                var arcLikeHeight = Cfg.of(Plasmoid.id).widgetExpandedCardsHeightAuto ? Math.max(165, Math.round(card.width * detailsColumn._refScale * 0.55)) : Cfg.of(Plasmoid.id).widgetExpandedCardsHeight;
                                 if (card.modelData === "alerts") {
                                     var n = weatherRoot ? (weatherRoot.weatherAlerts || []).length : 0;
                                     if (root.isList && n <= 1)
@@ -919,7 +920,7 @@ Item {
                                     return root._gaugeExpanded[card.modelData] === true;
                                 return true;
                             }
-                            Layout.preferredHeight: root.isList ? (card.isExpandedCard ? 44 : 38) : (card.isExpandedCard ? (card._isArcExpanded ? autoHeight : root.regularCardHeight) : (Plasmoid.configuration.widgetCardsHeightAuto ? autoHeight : Plasmoid.configuration.widgetCardsHeight))
+                            Layout.preferredHeight: root.isList ? (card.isExpandedCard ? 44 : 38) : (card.isExpandedCard ? (card._isArcExpanded ? autoHeight : root.regularCardHeight) : (Cfg.of(Plasmoid.id).widgetCardsHeightAuto ? autoHeight : Cfg.of(Plasmoid.id).widgetCardsHeight))
                             Behavior on Layout.preferredHeight {
                                 NumberAnimation {
                                     duration: 200

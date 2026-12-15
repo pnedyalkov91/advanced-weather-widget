@@ -89,9 +89,9 @@ ColumnLayout {
 
     function _fetchCurrentInfo() {
         try {
-            var lat = configRoot.cfg_latitude;
-            var lon = configRoot.cfg_longitude;
-            if (!configRoot.cfg_locationName || configRoot.cfg_locationName.length === 0 || (lat === 0 && lon === 0)) {
+            var lat = configRoot.st_latitude;
+            var lon = configRoot.st_longitude;
+            if (!configRoot.st_locationName || configRoot.st_locationName.length === 0 || (lat === 0 && lon === 0)) {
                 currentTemperature = NaN;
                 currentWeatherCode = -1;
                 currentInfoBusy = false;
@@ -122,17 +122,17 @@ ColumnLayout {
 
                     // Update config with missing metadata if needed. This handles cases where
                     // the search provider (Photon) doesn't supply timezone or altitude.
-                    if (data.timezone && (!configRoot.cfg_timezone || configRoot.cfg_timezone.length === 0)) {
-                        configRoot.cfg_timezone = data.timezone;
+                    if (data.timezone && (!configRoot.st_timezone || configRoot.st_timezone.length === 0)) {
+                        configRoot.st_timezone = data.timezone;
                     }
-                    if (data.elevation !== undefined && (!configRoot.cfg_altitude || configRoot.cfg_altitude === 0)) {
+                    if (data.elevation !== undefined && (!configRoot.st_altitude || configRoot.st_altitude === 0)) {
                         var alt = data.elevation;
-                        if (configRoot.cfg_altitudeUnit === "ft") {
+                        if (configRoot.st_altitudeUnit === "ft") {
                             alt = Math.round(alt * 3.28084);
                         } else {
                             alt = Math.round(alt);
                         }
-                        configRoot.cfg_altitude = alt;
+                        configRoot.st_altitude = alt;
                     }
                     // Ensure the pending entry (staged for savedLocations) is also updated.
                     if (configRoot._pendingEntry) {
@@ -141,7 +141,7 @@ ColumnLayout {
                         }
                         if (data.elevation !== undefined && (!configRoot._pendingEntry.altitude || configRoot._pendingEntry.altitude === 0)) {
                             var alt2 = data.elevation;
-                            if (configRoot.cfg_altitudeUnit === "ft") {
+                            if (configRoot.st_altitudeUnit === "ft") {
                                 alt2 = Math.round(alt2 * 3.28084);
                             } else {
                                 alt2 = Math.round(alt2);
@@ -160,7 +160,7 @@ ColumnLayout {
     // Re-run the Open-Meteo lookup whenever the active location changes.
     // Using a derived property + its own change handler avoids Connections
     // on configRoot (which caused initialisation issues in some Qt 6 builds).
-    readonly property string activeLocKey: "" + configRoot.cfg_latitude + "|" + configRoot.cfg_longitude + "|" + (configRoot.cfg_locationName || "")
+    readonly property string activeLocKey: "" + configRoot.st_latitude + "|" + configRoot.st_longitude + "|" + (configRoot.st_locationName || "")
     onActiveLocKeyChanged: Qt.callLater(_fetchCurrentInfo)
 
     Component.onCompleted: Qt.callLater(_fetchCurrentInfo)
@@ -320,7 +320,7 @@ ColumnLayout {
             border.width: 1
             implicitHeight: currentInfoCol.implicitHeight + 12
 
-            readonly property bool hasLocation: configRoot.cfg_locationName && configRoot.cfg_locationName.length > 0
+            readonly property bool hasLocation: configRoot.st_locationName && configRoot.st_locationName.length > 0
 
             visible: hasLocation
 
@@ -347,7 +347,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                         font.bold: true
-                        text: i18n("Location:") + " " + (currentInfoCard.hasLocation ? configRoot.cfg_locationName : i18n("None"))
+                        text: i18n("Location:") + " " + (currentInfoCard.hasLocation ? configRoot.st_locationName : i18n("None"))
                     }
                     BusyIndicator {
                         visible: searchSubPageRoot.currentInfoBusy
@@ -366,13 +366,13 @@ ColumnLayout {
                     font: Kirigami.Theme.smallFont
                     text: {
                         var parts = [];
-                        parts.push(i18n("Lat: %1°", Number(configRoot.cfg_latitude).toFixed(4)));
-                        parts.push(i18n("Lon: %1°", Number(configRoot.cfg_longitude).toFixed(4)));
-                        var altVal = configRoot.cfg_altitude || 0;
-                        var altUnit = configRoot.cfg_altitudeUnit === "ft" ? i18n("ft") : i18n("m");
+                        parts.push(i18n("Lat: %1°", Number(configRoot.st_latitude).toFixed(4)));
+                        parts.push(i18n("Lon: %1°", Number(configRoot.st_longitude).toFixed(4)));
+                        var altVal = configRoot.st_altitude || 0;
+                        var altUnit = configRoot.st_altitudeUnit === "ft" ? i18n("ft") : i18n("m");
                         parts.push(i18n("Alt: %1 %2", altVal, altUnit));
-                        if (configRoot.cfg_timezone && configRoot.cfg_timezone.length > 0)
-                            parts.push(configRoot.cfg_timezone);
+                        if (configRoot.st_timezone && configRoot.st_timezone.length > 0)
+                            parts.push(configRoot.st_timezone);
                         return parts.join("  ·  ");
                     }
                 }
@@ -391,7 +391,7 @@ ColumnLayout {
                         // preview too, so the label accurately reflects the
                         // data source.
                         var providerName = configRoot.selectedProviderDisplayName();
-                        if (configRoot.cfg_weatherProvider === "adaptive")
+                        if (configRoot.st_weatherProvider === "adaptive")
                             providerName = i18n("Adaptive (Open-Meteo)");
                         parts.push(i18n("Provider: %1", providerName));
                         if (!isNaN(searchSubPageRoot.currentTemperature)) {
@@ -485,7 +485,7 @@ ColumnLayout {
                             var entryName = configRoot.formatResultTitle(modelData);
                             var locs;
                             try {
-                                locs = JSON.parse(configRoot.cfg_savedLocations || "[]");
+                                locs = JSON.parse(configRoot.st_savedLocations || "[]");
                                 if (!Array.isArray(locs))
                                     locs = [];
                             } catch (e) {
@@ -495,14 +495,14 @@ ColumnLayout {
                                 return Math.abs(l.lat - entryLat) < 0.01 && Math.abs(l.lon - entryLon) < 0.01;
                             });
 
-                            // Always stage to cfg_* so KCM Apply becomes active
+                            // Always stage to st_* so KCM Apply becomes active
                             configRoot.applySearchResult(modelData);
 
                             if (!isDup) {
                                 configRoot.duplicateWarning = "";
                                 // Store pending - saved on KCM Apply via save() in configLocation.qml
                                 var startAlt = modelData.elevation || 0;
-                                if (startAlt !== 0 && configRoot.cfg_altitudeUnit === "ft") {
+                                if (startAlt !== 0 && configRoot.st_altitudeUnit === "ft") {
                                     startAlt = Math.round(startAlt * 3.28084);
                                 } else {
                                     startAlt = Math.round(startAlt);

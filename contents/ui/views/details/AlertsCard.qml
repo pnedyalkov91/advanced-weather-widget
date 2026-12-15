@@ -31,6 +31,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import "../../js/gauges/alertGauge.js" as AlertGauge
 import "../../components"
+import "../../store"
 
 Item {
     id: alertsCard
@@ -202,7 +203,7 @@ Item {
         return view.weatherRoot ? (view.weatherRoot.formatDateObj(d, false) + ", " + view.weatherRoot.formatTimeObj(d)) : Qt.formatDateTime(d, "MMM d, hh:mm");
     }
     function alertTooltipTitle(a) {
-        var town = (Plasmoid.configuration.locationName || "").split(",")[0].trim();
+        var town = (Cfg.of(Plasmoid.id).locationName || "").split(",")[0].trim();
         var area = a ? (a.area || "") : "";
         if (town && area)
             return town + ", " + area;

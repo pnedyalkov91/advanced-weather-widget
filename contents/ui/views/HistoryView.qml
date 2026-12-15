@@ -50,6 +50,7 @@ import "../js/core/configUtils.js" as ConfigUtils
 import "../components"
 import "../components/history"
 import "../js/core/debug.js" as Dbg
+import "../store"
 
 Item {
     id: root
@@ -61,7 +62,7 @@ Item {
     // FullView overrides this from the popup height.
     implicitHeight: 360
 
-    // ── Period state (persisted in Plasmoid.configuration) ────────────────
+    // ── Period state (persisted in Cfg.of(Plasmoid.id)) ────────────────
     property string preset: "last30"
     property string customStart: ""
     property string customEnd: ""
@@ -128,10 +129,10 @@ Item {
     // ── Dates and times: Appearance → Misc → Date and Time ────────────────
     // Same effective values as ConfigMiscTab: the display* keys are empty
     // until chosen, and the older header-only keys are the fallback, so an
-    // existing setting carries over. Read through Plasmoid.configuration, so
+    // existing setting carries over. Read through Cfg.of(Plasmoid.id), so
     // everything below updates as soon as the setting changes.
-    readonly property string _dateFmt: Plasmoid.configuration.displayDateFormat || Plasmoid.configuration.headerDateFormat || "locale-long"
-    readonly property string _timeFmt: Plasmoid.configuration.displayTimeFormat || Plasmoid.configuration.headerTimeFormat || "locale"
+    readonly property string _dateFmt: Cfg.of(Plasmoid.id).displayDateFormat || Cfg.of(Plasmoid.id).headerDateFormat || "locale-long"
+    readonly property string _timeFmt: Cfg.of(Plasmoid.id).displayTimeFormat || Cfg.of(Plasmoid.id).headerTimeFormat || "locale"
 
     function _timeFormat() {
         return _timeFmt === "locale" ? Qt.locale().timeFormat(Locale.ShortFormat) : _timeFmt;
@@ -202,12 +203,12 @@ Item {
     // per-item custom icons when the theme is "kde", and the configured size.
     readonly property url iconsBaseDir: Qt.resolvedUrl("../../icons/")
     readonly property string _iconTheme: {
-        var t = Plasmoid.configuration.widgetIconTheme || "symbolic";
+        var t = Cfg.of(Plasmoid.id).widgetIconTheme || "symbolic";
         return (t === "wi-font") ? "symbolic" : t;
     }
     // Bundled SVGs only exist at 16/22/24/32 px; snap to the nearest.
     readonly property int _iconSz: {
-        var want = Plasmoid.configuration.widgetIconSize || 16;
+        var want = Cfg.of(Plasmoid.id).widgetIconSize || 16;
         var sizes = [16, 22, 24, 32];
         var best = sizes[0];
         for (var i = 1; i < sizes.length; ++i)
@@ -217,7 +218,7 @@ Item {
     }
     // History rows are denser than the Details cards, so cap at 22 px.
     readonly property int _rowIconSz: Math.min(_iconSz, 22)
-    readonly property var _customIcons: ConfigUtils.parseConfigMap(Plasmoid.configuration.widgetDetailsCustomIcons || "")
+    readonly property var _customIcons: ConfigUtils.parseConfigMap(Cfg.of(Plasmoid.id).widgetDetailsCustomIcons || "")
 
     function _icon(itemId, size) {
         var sz = size || _rowIconSz;
@@ -394,7 +395,7 @@ Item {
 
     // ── Persistence ───────────────────────────────────────────────────────
     function _restoreConfig() {
-        var p = Plasmoid.configuration.historyPeriod || "last30";
+        var p = Cfg.of(Plasmoid.id).historyPeriod || "last30";
         var known = false;
         for (var i = 0; i < _presetModel.length; ++i)
             if (_presetModel[i].value === p) {
@@ -402,15 +403,15 @@ Item {
                 break;
             }
         preset = known ? p : "last30";
-        var s = Plasmoid.configuration.historyStartDate || "";
-        var e = Plasmoid.configuration.historyEndDate || "";
+        var s = Cfg.of(Plasmoid.id).historyStartDate || "";
+        var e = Cfg.of(Plasmoid.id).historyEndDate || "";
         customStart = H.isIso(s) ? s : "";
         customEnd = H.isIso(e) ? e : "";
     }
     function _persist() {
-        Plasmoid.configuration.historyPeriod = preset;
-        Plasmoid.configuration.historyStartDate = customStart;
-        Plasmoid.configuration.historyEndDate = customEnd;
+        Cfg.of(Plasmoid.id).historyPeriod = preset;
+        Cfg.of(Plasmoid.id).historyStartDate = customStart;
+        Cfg.of(Plasmoid.id).historyEndDate = customEnd;
     }
 
     function _setPreset(value) {

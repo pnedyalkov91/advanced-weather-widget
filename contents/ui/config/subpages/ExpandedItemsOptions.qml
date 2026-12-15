@@ -22,7 +22,7 @@
  *
  * The setting is a comma separated list of keys. A missing value (undefined / null) means "all of them"; an empty
  * string means "none".
- * Requires: configRoot (the settings page, holds the cfg_ key), cfgKey, headline, choices
+ * Requires: configRoot (the settings page, holds the st_ key), cfgKey, headline, choices
  */
 import QtQuick
 import QtQuick.Controls
@@ -32,7 +32,7 @@ import org.kde.kirigami as Kirigami
 ColumnLayout {
     id: opts
     required property var configRoot
-    required property string cfgKey          // e.g. "cfg_aqiExpandedItems"
+    required property string cfgKey          // e.g. "st_aqiExpandedItems"
     required property string headline
     required property var choices            // [{ key: "pm10", text: "PM10" }, ...] in display order
 

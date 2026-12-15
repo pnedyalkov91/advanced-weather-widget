@@ -40,7 +40,7 @@ GridLayout {
     columnSpacing: Kirigami.Units.largeSpacing
     rowSpacing: columns === 1 ? Kirigami.Units.smallSpacing : Kirigami.Units.smallSpacing * 2
 
-    /** Reference to the root KCM (configGeneral) for cfg_* properties, functions and state */
+    /** Reference to the root KCM (configGeneral) for st_* properties, functions and state */
     required property var configRoot
 
     // ═══════════════════════════════════════════════════════════════
@@ -55,20 +55,20 @@ GridLayout {
     // clickable label go through here. The label used to call
     // adaptiveSwitch.toggle(), which changes `checked` WITHOUT emitting
     // toggled() - so clicking the label moved the switch but never updated
-    // cfg_weatherProvider, leaving the switch showing "off" while Adaptive was
+    // st_weatherProvider, leaving the switch showing "off" while Adaptive was
     // still actually on (and the provider combo stuck read-only).
     function setAdaptive(on) {
         if (on) {
-            providerTab.configRoot.cfg_weatherProvider = "adaptive";
+            providerTab.configRoot.st_weatherProvider = "adaptive";
         } else {
             // Restore whatever provider was manually selected before Adaptive
             // was turned on, instead of always resetting to Open-Meteo.
             var restore = providerTab.configRoot.lastManualProvider;
             if (!restore || restore === "adaptive")
                 restore = "openMeteo";
-            providerTab.configRoot.cfg_weatherProvider = restore;
+            providerTab.configRoot.st_weatherProvider = restore;
             // No need to touch providerCombo.currentIndex here: its binding
-            // follows cfg_weatherProvider by itself, and assigning it from JS
+            // follows st_weatherProvider by itself, and assigning it from JS
             // would permanently break that binding.
         }
     }
@@ -120,12 +120,12 @@ GridLayout {
         textRole: "text"
         enabled: !providerTab.configRoot.isAdaptive
         opacity: enabled ? 1.0 : 0.6
-        // While Adaptive is on, cfg_weatherProvider is "adaptive" itself (not
+        // While Adaptive is on, st_weatherProvider is "adaptive" itself (not
         // one of this combo's own values), so show the last manually-chosen
         // provider instead - the one Adaptive off will restore.
-        currentIndex: providerTab.configRoot.providerIndexFor(providerTab.configRoot.isAdaptive ? (providerTab.configRoot.lastManualProvider || "openMeteo") : providerTab.configRoot.cfg_weatherProvider)
+        currentIndex: providerTab.configRoot.providerIndexFor(providerTab.configRoot.isAdaptive ? (providerTab.configRoot.lastManualProvider || "openMeteo") : providerTab.configRoot.st_weatherProvider)
         onActivated: {
-            providerTab.configRoot.cfg_weatherProvider = providerTab.configRoot.providerModel[currentIndex].value;
+            providerTab.configRoot.st_weatherProvider = providerTab.configRoot.providerModel[currentIndex].value;
             providerTab.configRoot.apiTestState = 0;
             providerTab.configRoot.locationCheckState = 0;
             providerTab.configRoot.verifyProviderLocation();
@@ -183,9 +183,9 @@ GridLayout {
                 return i18n("Chinese weather provider with global coverage. API key required below.") + "<br/>" + i18n("Provider website:") + " <a href='https://www.qweather.com'>qweather.com</a>";
             if (providerTab.configRoot.isAemet)
                 return i18n("Official Spanish meteorological agency - Spain locations only! API key required below.") + "<br/>" + i18n("Provider website:") + " <a href='https://www.aemet.es'>aemet.es</a>";
-            if (providerTab.configRoot.cfg_weatherProvider === "metno")
+            if (providerTab.configRoot.st_weatherProvider === "metno")
                 return i18n("Free Norwegian Meteorological Institute service. No API key needed.") + "<br/>" + i18n("Provider website:") + " <a href='https://met.no'>met.no</a>";
-            if (providerTab.configRoot.cfg_weatherProvider === "bbc")
+            if (providerTab.configRoot.st_weatherProvider === "bbc")
                 return i18n("Free BBC Weather service (data from the Met Office). No API key needed.") + "<br/>" + i18n("Provider website:") + " <a href='https://www.bbc.com/weather'>bbc.com/weather</a>";
             return i18n("Free and open-source. No API key needed. Recommended.") + "<br/>" + i18n("Provider website:") + " <a href='https://open-meteo.com'>open-meteo.com</a>";
         }
@@ -273,65 +273,65 @@ GridLayout {
                 }
                 text: {
                     if (providerTab.configRoot.isOpenWeather)
-                        return providerTab.configRoot.cfg_owApiKey;
+                        return providerTab.configRoot.st_owApiKey;
                     if (providerTab.configRoot.isPirateWeather)
-                        return providerTab.configRoot.cfg_pwApiKey;
+                        return providerTab.configRoot.st_pwApiKey;
                     if (providerTab.configRoot.isVisualCrossing)
-                        return providerTab.configRoot.cfg_vcApiKey;
+                        return providerTab.configRoot.st_vcApiKey;
                     if (providerTab.configRoot.isTomorrowIo)
-                        return providerTab.configRoot.cfg_tioApiKey;
+                        return providerTab.configRoot.st_tioApiKey;
                     if (providerTab.configRoot.isStormGlass)
-                        return providerTab.configRoot.cfg_sgApiKey;
+                        return providerTab.configRoot.st_sgApiKey;
                     if (providerTab.configRoot.isWeatherbit)
-                        return providerTab.configRoot.cfg_wbApiKey;
+                        return providerTab.configRoot.st_wbApiKey;
                     if (providerTab.configRoot.isQWeather)
-                        return providerTab.configRoot.cfg_qwApiKey;
+                        return providerTab.configRoot.st_qwApiKey;
                     if (providerTab.configRoot.isAemet)
-                        return providerTab.configRoot.cfg_aemetApiKey;
-                    return providerTab.configRoot.cfg_waApiKey;
+                        return providerTab.configRoot.st_aemetApiKey;
+                    return providerTab.configRoot.st_waApiKey;
                 }
                 echoMode: TextInput.Password
                 selectByMouse: true
                 onTextEdited: {
                     providerTab.configRoot.apiTestState = 0;
                     if (providerTab.configRoot.isOpenWeather)
-                        providerTab.configRoot.cfg_owApiKey = text;
+                        providerTab.configRoot.st_owApiKey = text;
                     else if (providerTab.configRoot.isPirateWeather)
-                        providerTab.configRoot.cfg_pwApiKey = text;
+                        providerTab.configRoot.st_pwApiKey = text;
                     else if (providerTab.configRoot.isVisualCrossing)
-                        providerTab.configRoot.cfg_vcApiKey = text;
+                        providerTab.configRoot.st_vcApiKey = text;
                     else if (providerTab.configRoot.isTomorrowIo)
-                        providerTab.configRoot.cfg_tioApiKey = text;
+                        providerTab.configRoot.st_tioApiKey = text;
                     else if (providerTab.configRoot.isStormGlass)
-                        providerTab.configRoot.cfg_sgApiKey = text;
+                        providerTab.configRoot.st_sgApiKey = text;
                     else if (providerTab.configRoot.isWeatherbit)
-                        providerTab.configRoot.cfg_wbApiKey = text;
+                        providerTab.configRoot.st_wbApiKey = text;
                     else if (providerTab.configRoot.isQWeather)
-                        providerTab.configRoot.cfg_qwApiKey = text;
+                        providerTab.configRoot.st_qwApiKey = text;
                     else if (providerTab.configRoot.isAemet)
-                        providerTab.configRoot.cfg_aemetApiKey = text;
+                        providerTab.configRoot.st_aemetApiKey = text;
                     else
-                        providerTab.configRoot.cfg_waApiKey = text;
+                        providerTab.configRoot.st_waApiKey = text;
                 }
                 onEditingFinished: {
                     if (providerTab.configRoot.isOpenWeather)
-                        providerTab.configRoot.cfg_owApiKey = text.trim();
+                        providerTab.configRoot.st_owApiKey = text.trim();
                     else if (providerTab.configRoot.isPirateWeather)
-                        providerTab.configRoot.cfg_pwApiKey = text.trim();
+                        providerTab.configRoot.st_pwApiKey = text.trim();
                     else if (providerTab.configRoot.isVisualCrossing)
-                        providerTab.configRoot.cfg_vcApiKey = text.trim();
+                        providerTab.configRoot.st_vcApiKey = text.trim();
                     else if (providerTab.configRoot.isTomorrowIo)
-                        providerTab.configRoot.cfg_tioApiKey = text.trim();
+                        providerTab.configRoot.st_tioApiKey = text.trim();
                     else if (providerTab.configRoot.isStormGlass)
-                        providerTab.configRoot.cfg_sgApiKey = text.trim();
+                        providerTab.configRoot.st_sgApiKey = text.trim();
                     else if (providerTab.configRoot.isWeatherbit)
-                        providerTab.configRoot.cfg_wbApiKey = text.trim();
+                        providerTab.configRoot.st_wbApiKey = text.trim();
                     else if (providerTab.configRoot.isQWeather)
-                        providerTab.configRoot.cfg_qwApiKey = text.trim();
+                        providerTab.configRoot.st_qwApiKey = text.trim();
                     else if (providerTab.configRoot.isAemet)
-                        providerTab.configRoot.cfg_aemetApiKey = text.trim();
+                        providerTab.configRoot.st_aemetApiKey = text.trim();
                     else
-                        providerTab.configRoot.cfg_waApiKey = text.trim();
+                        providerTab.configRoot.st_waApiKey = text.trim();
                 }
             }
 
@@ -351,23 +351,23 @@ GridLayout {
                     apiKeyField.text = "";
                     providerTab.configRoot.apiTestState = 0;
                     if (providerTab.configRoot.isOpenWeather)
-                        providerTab.configRoot.cfg_owApiKey = "";
+                        providerTab.configRoot.st_owApiKey = "";
                     else if (providerTab.configRoot.isPirateWeather)
-                        providerTab.configRoot.cfg_pwApiKey = "";
+                        providerTab.configRoot.st_pwApiKey = "";
                     else if (providerTab.configRoot.isVisualCrossing)
-                        providerTab.configRoot.cfg_vcApiKey = "";
+                        providerTab.configRoot.st_vcApiKey = "";
                     else if (providerTab.configRoot.isTomorrowIo)
-                        providerTab.configRoot.cfg_tioApiKey = "";
+                        providerTab.configRoot.st_tioApiKey = "";
                     else if (providerTab.configRoot.isStormGlass)
-                        providerTab.configRoot.cfg_sgApiKey = "";
+                        providerTab.configRoot.st_sgApiKey = "";
                     else if (providerTab.configRoot.isWeatherbit)
-                        providerTab.configRoot.cfg_wbApiKey = "";
+                        providerTab.configRoot.st_wbApiKey = "";
                     else if (providerTab.configRoot.isQWeather)
-                        providerTab.configRoot.cfg_qwApiKey = "";
+                        providerTab.configRoot.st_qwApiKey = "";
                     else if (providerTab.configRoot.isAemet)
-                        providerTab.configRoot.cfg_aemetApiKey = "";
+                        providerTab.configRoot.st_aemetApiKey = "";
                     else
-                        providerTab.configRoot.cfg_waApiKey = "";
+                        providerTab.configRoot.st_waApiKey = "";
                 }
             }
 
@@ -384,7 +384,7 @@ GridLayout {
             visible: providerTab.configRoot.needsKeyUi && !providerTab.configRoot.isAdaptive && apiKeyField.text.trim().length === 0
             type: Kirigami.MessageType.Warning
             text: {
-                var pLabel = providerTab.configRoot.providerDisplayName(providerTab.configRoot.cfg_weatherProvider);
+                var pLabel = providerTab.configRoot.providerDisplayName(providerTab.configRoot.st_weatherProvider);
                 return i18n("An API key is required for %1. Weather data cannot be retrieved without it.", pLabel);
             }
         }
@@ -447,10 +447,10 @@ GridLayout {
             id: qwHostField
             Layout.fillWidth: true
             placeholderText: "https://xxxxx.re.qweatherapi.com"
-            text: providerTab.configRoot.cfg_qwApiHost
+            text: providerTab.configRoot.st_qwApiHost
             selectByMouse: true
-            onTextEdited: providerTab.configRoot.cfg_qwApiHost = text
-            onEditingFinished: providerTab.configRoot.cfg_qwApiHost = text.trim()
+            onTextEdited: providerTab.configRoot.st_qwApiHost = text
+            onEditingFinished: providerTab.configRoot.st_qwApiHost = text.trim()
         }
     }
 
@@ -466,8 +466,8 @@ GridLayout {
     Switch {
         Layout.columnSpan: providerTab.columns
         text: i18n("Refresh weather automatically")
-        checked: providerTab.configRoot.cfg_autoRefresh
-        onToggled: providerTab.configRoot.cfg_autoRefresh = checked
+        checked: providerTab.configRoot.st_autoRefresh
+        onToggled: providerTab.configRoot.st_autoRefresh = checked
     }
 
     Label {
@@ -479,14 +479,14 @@ GridLayout {
     }
     RowLayout {
         spacing: 8
-        enabled: providerTab.configRoot.cfg_autoRefresh
-        opacity: providerTab.configRoot.cfg_autoRefresh ? 1.0 : 0.5
+        enabled: providerTab.configRoot.st_autoRefresh
+        opacity: providerTab.configRoot.st_autoRefresh ? 1.0 : 0.5
 
         SpinBox {
             from: 5
             to: 180
-            value: providerTab.configRoot.cfg_refreshIntervalMinutes
-            onValueModified: providerTab.configRoot.cfg_refreshIntervalMinutes = value
+            value: providerTab.configRoot.st_refreshIntervalMinutes
+            onValueModified: providerTab.configRoot.st_refreshIntervalMinutes = value
         }
         Label {
             text: i18n("minutes")

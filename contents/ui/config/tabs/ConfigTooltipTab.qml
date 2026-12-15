@@ -40,7 +40,7 @@ GridLayout {
     columnSpacing: Kirigami.Units.largeSpacing
     rowSpacing: columns === 1 ? Kirigami.Units.smallSpacing : Kirigami.Units.smallSpacing * 2
 
-    /** Reference to the root KCM (configAppearance) for cfg_* properties */
+    /** Reference to the root KCM (configAppearance) for st_* properties */
     required property var configRoot
 
     /** Emitted when the user clicks Configure… to push the tooltip sub-page */
@@ -67,8 +67,8 @@ GridLayout {
         spacing: Kirigami.Units.smallSpacing
         Switch {
             id: tooltipEnabledSwitch
-            checked: tooltipTab.configRoot.cfg_tooltipEnabled
-            onToggled: tooltipTab.configRoot.cfg_tooltipEnabled = checked
+            checked: tooltipTab.configRoot.st_tooltipEnabled
+            onToggled: tooltipTab.configRoot.st_tooltipEnabled = checked
         }
         Label {
             text: tooltipEnabledSwitch.checked ? i18n("Enabled") : i18n("Disabled")
@@ -79,20 +79,20 @@ GridLayout {
     SectionHeader {
         title: i18n("Tooltip items settings")
         Layout.columnSpan: tooltipTab.columns
-        visible: tooltipTab.configRoot.cfg_tooltipEnabled
+        visible: tooltipTab.configRoot.st_tooltipEnabled
     }
 
     // ── Location name style ──────────────────────────
     Label {
         text: i18n("Location name:")
-        visible: tooltipTab.configRoot.cfg_tooltipEnabled
+        visible: tooltipTab.configRoot.st_tooltipEnabled
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: tooltipTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
     RowLayout {
-        visible: tooltipTab.configRoot.cfg_tooltipEnabled
+        visible: tooltipTab.configRoot.st_tooltipEnabled
         ComboBox {
             id: ttLocationWrapCombo
             Layout.preferredWidth: 200
@@ -109,12 +109,12 @@ GridLayout {
             ]
             Component.onCompleted: {
                 for (var i = 0; i < model.length; ++i)
-                    if (model[i].value === tooltipTab.configRoot.cfg_tooltipLocationWrap) {
+                    if (model[i].value === tooltipTab.configRoot.st_tooltipLocationWrap) {
                         currentIndex = i;
                         break;
                     }
             }
-            onActivated: tooltipTab.configRoot.cfg_tooltipLocationWrap = model[currentIndex].value
+            onActivated: tooltipTab.configRoot.st_tooltipLocationWrap = model[currentIndex].value
         }
     }
 
@@ -123,14 +123,14 @@ GridLayout {
     // Width
     Label {
         text: i18n("Tooltip width:")
-        visible: tooltipTab.configRoot.cfg_tooltipEnabled
+        visible: tooltipTab.configRoot.st_tooltipEnabled
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: tooltipTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
     RowLayout {
-        visible: tooltipTab.configRoot.cfg_tooltipEnabled
+        visible: tooltipTab.configRoot.st_tooltipEnabled
         spacing: Kirigami.Units.smallSpacing
         ComboBox {
             id: ttWidthModeCombo
@@ -148,23 +148,23 @@ GridLayout {
             ]
             Component.onCompleted: {
                 for (var i = 0; i < model.length; ++i)
-                    if (model[i].value === tooltipTab.configRoot.cfg_tooltipWidthMode) {
+                    if (model[i].value === tooltipTab.configRoot.st_tooltipWidthMode) {
                         currentIndex = i;
                         break;
                     }
             }
-            onActivated: tooltipTab.configRoot.cfg_tooltipWidthMode = model[currentIndex].value
+            onActivated: tooltipTab.configRoot.st_tooltipWidthMode = model[currentIndex].value
         }
         SpinBox {
-            visible: tooltipTab.configRoot.cfg_tooltipWidthMode === "manual"
+            visible: tooltipTab.configRoot.st_tooltipWidthMode === "manual"
             from: 200
             to: 800
             stepSize: 10
-            value: tooltipTab.configRoot.cfg_tooltipWidthManual
-            onValueModified: tooltipTab.configRoot.cfg_tooltipWidthManual = value
+            value: tooltipTab.configRoot.st_tooltipWidthManual
+            onValueModified: tooltipTab.configRoot.st_tooltipWidthManual = value
         }
         Label {
-            visible: tooltipTab.configRoot.cfg_tooltipWidthMode === "manual"
+            visible: tooltipTab.configRoot.st_tooltipWidthMode === "manual"
             text: i18n("px")
             opacity: 0.7
         }
@@ -173,14 +173,14 @@ GridLayout {
     // Height
     Label {
         text: i18n("Tooltip height:")
-        visible: tooltipTab.configRoot.cfg_tooltipEnabled
+        visible: tooltipTab.configRoot.st_tooltipEnabled
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: tooltipTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
     RowLayout {
-        visible: tooltipTab.configRoot.cfg_tooltipEnabled
+        visible: tooltipTab.configRoot.st_tooltipEnabled
         spacing: Kirigami.Units.smallSpacing
         ComboBox {
             id: ttHeightModeCombo
@@ -198,42 +198,42 @@ GridLayout {
             ]
             Component.onCompleted: {
                 for (var i = 0; i < model.length; ++i)
-                    if (model[i].value === tooltipTab.configRoot.cfg_tooltipHeightMode) {
+                    if (model[i].value === tooltipTab.configRoot.st_tooltipHeightMode) {
                         currentIndex = i;
                         break;
                     }
             }
-            onActivated: tooltipTab.configRoot.cfg_tooltipHeightMode = model[currentIndex].value
+            onActivated: tooltipTab.configRoot.st_tooltipHeightMode = model[currentIndex].value
         }
         SpinBox {
-            visible: tooltipTab.configRoot.cfg_tooltipHeightMode === "manual"
+            visible: tooltipTab.configRoot.st_tooltipHeightMode === "manual"
             from: 100
             to: 800
             stepSize: 10
-            value: tooltipTab.configRoot.cfg_tooltipHeightManual
-            onValueModified: tooltipTab.configRoot.cfg_tooltipHeightManual = value
+            value: tooltipTab.configRoot.st_tooltipHeightManual
+            onValueModified: tooltipTab.configRoot.st_tooltipHeightManual = value
         }
         Label {
-            visible: tooltipTab.configRoot.cfg_tooltipHeightMode === "manual"
+            visible: tooltipTab.configRoot.st_tooltipHeightMode === "manual"
             text: i18n("px")
             opacity: 0.7
         }
     }
     Label {
         text: i18n("Prefix style:")
-        visible: tooltipTab.configRoot.cfg_tooltipEnabled
+        visible: tooltipTab.configRoot.st_tooltipEnabled
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: tooltipTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
     RowLayout {
-        visible: tooltipTab.configRoot.cfg_tooltipEnabled
+        visible: tooltipTab.configRoot.st_tooltipEnabled
         spacing: Kirigami.Units.smallSpacing
         Switch {
             id: ttUseIconsSwitch
-            checked: tooltipTab.configRoot.cfg_tooltipUseIcons
-            onToggled: tooltipTab.configRoot.cfg_tooltipUseIcons = checked
+            checked: tooltipTab.configRoot.st_tooltipUseIcons
+            onToggled: tooltipTab.configRoot.st_tooltipUseIcons = checked
         }
         Label {
             text: ttUseIconsSwitch.checked ? i18n("Icons") : i18n("Text labels (Temperature, Wind\u2026)")
@@ -244,7 +244,7 @@ GridLayout {
     // ── Tooltip icon theme selector (hidden in Text mode or disabled tooltip) ──
     Label {
         text: i18n("Icon theme:")
-        visible: tooltipTab.configRoot.cfg_tooltipEnabled && tooltipTab.configRoot.cfg_tooltipUseIcons
+        visible: tooltipTab.configRoot.st_tooltipEnabled && tooltipTab.configRoot.st_tooltipUseIcons
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
@@ -252,7 +252,7 @@ GridLayout {
     }
     RowLayout {
         spacing: Kirigami.Units.largeSpacing
-        visible: tooltipTab.configRoot.cfg_tooltipEnabled && tooltipTab.configRoot.cfg_tooltipUseIcons
+        visible: tooltipTab.configRoot.st_tooltipEnabled && tooltipTab.configRoot.st_tooltipUseIcons
         ComboBox {
             id: ttIconThemeCombo
             Layout.preferredWidth: 200
@@ -283,12 +283,12 @@ GridLayout {
                     value: "custom"
                 }
             ]
-            // Re-read cfg_tooltipIconTheme. Also called via iconThemesSynced when
+            // Re-read st_tooltipIconTheme. Also called via iconThemesSynced when
             // another tab applied a theme here, or the scope dialog was cancelled.
             function syncFromConfig() {
                 var idx = 0;
                 for (var i = 0; i < model.length; ++i)
-                    if (model[i].value === tooltipTab.configRoot.cfg_tooltipIconTheme) {
+                    if (model[i].value === tooltipTab.configRoot.st_tooltipIconTheme) {
                         idx = i;
                         break;
                     }
@@ -329,26 +329,26 @@ GridLayout {
             ]
             Component.onCompleted: {
                 for (var i = 0; i < model.length; ++i)
-                    if (model[i].value === tooltipTab.configRoot.cfg_tooltipIconSize) {
+                    if (model[i].value === tooltipTab.configRoot.st_tooltipIconSize) {
                         currentIndex = i;
                         break;
                     }
                 if (currentIndex < 0)
                     currentIndex = 1;
             }
-            onActivated: tooltipTab.configRoot.cfg_tooltipIconSize = model[currentIndex].value
+            onActivated: tooltipTab.configRoot.st_tooltipIconSize = model[currentIndex].value
         }
     }
     // Custom theme hint (hidden in Text mode or disabled tooltip)
     Item {
         // empty label cell: keeps the control in the second column
-        visible: tooltipTab.columns === 2 && (tooltipTab.configRoot.cfg_tooltipEnabled && tooltipTab.configRoot.cfg_tooltipUseIcons && ttIconThemeCombo.model[ttIconThemeCombo.currentIndex].value === "custom")
+        visible: tooltipTab.columns === 2 && (tooltipTab.configRoot.st_tooltipEnabled && tooltipTab.configRoot.st_tooltipUseIcons && ttIconThemeCombo.model[ttIconThemeCombo.currentIndex].value === "custom")
         implicitWidth: 0
         implicitHeight: 0
     }
     RowLayout {
         Layout.fillWidth: true
-        visible: tooltipTab.configRoot.cfg_tooltipEnabled && tooltipTab.configRoot.cfg_tooltipUseIcons && ttIconThemeCombo.model[ttIconThemeCombo.currentIndex].value === "custom"
+        visible: tooltipTab.configRoot.st_tooltipEnabled && tooltipTab.configRoot.st_tooltipUseIcons && ttIconThemeCombo.model[ttIconThemeCombo.currentIndex].value === "custom"
         spacing: Kirigami.Units.largeSpacing
         ColumnLayout {
             Layout.fillWidth: true
@@ -378,18 +378,18 @@ GridLayout {
         title: i18n("Tooltip items")
         Layout.columnSpan: tooltipTab.columns
         Layout.topMargin: Kirigami.Units.largeSpacing
-        visible: tooltipTab.configRoot.cfg_tooltipEnabled
+        visible: tooltipTab.configRoot.st_tooltipEnabled
     }
     Label {
         text: i18n("Tooltip items:")
-        visible: tooltipTab.configRoot.cfg_tooltipEnabled
+        visible: tooltipTab.configRoot.st_tooltipEnabled
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
         Layout.topMargin: tooltipTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
     }
     Item {
-        visible: tooltipTab.configRoot.cfg_tooltipEnabled
+        visible: tooltipTab.configRoot.st_tooltipEnabled
         implicitWidth: ttPreviewRow.implicitWidth
         implicitHeight: ttPreviewRow.implicitHeight
         RowLayout {
@@ -399,7 +399,7 @@ GridLayout {
                 spacing: 4
                 Layout.maximumWidth: 260
                 Repeater {
-                    model: tooltipTab.configRoot.cfg_tooltipItemOrder.split(";").filter(function (t) {
+                    model: tooltipTab.configRoot.st_tooltipItemOrder.split(";").filter(function (t) {
                         return t.length > 0;
                     })
                     delegate: Rectangle {
