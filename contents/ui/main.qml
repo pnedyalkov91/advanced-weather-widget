@@ -54,6 +54,12 @@ PlasmoidItem {
     // The applet id, kept for Component.onDestruction (Plasmoid is gone by then)
     readonly property int _settingsId: Plasmoid.id
 
+    // Where this widget is: "tray", "panel-vertical", "panel-horizontal" or "desktop".
+    // The Backup tab shows it in the list of widgets, so that they can be told apart.
+    readonly property string _placement: inTray ? "tray" : (Plasmoid.formFactor === PlasmaCore.Types.Vertical ? "panel-vertical" : (Plasmoid.formFactor === PlasmaCore.Types.Horizontal ? "panel-horizontal" : "desktop"))
+    // Evaluated again when the widget is moved (the applet keeps its id)
+    readonly property bool _placementSaved: Cfg.setPlace(Plasmoid.id, _placement)
+
     // The settings dialog saved something: read the database again. The dialog is
     // another QML engine, so this counter in Plasmoid.configuration is what tells us.
     Connections {

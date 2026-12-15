@@ -43,13 +43,14 @@ class World:
             for k, v in (legacy or {}).items(): m.insert(k, v)
             self.configs[applet_id] = m
         return self.configs[applet_id]
-    def run(self, qml, applet_id=1, keep=False):
+    def run(self, qml, applet_id=1, keep=False, context=None):
         """Run a QML snippet (body of an Item) in a fresh engine; returns list of OUT lines."""
         _cur["id"] = applet_id; _cur["conf"] = self.config(applet_id)
         eng = QQmlEngine()
         eng.setBaseUrl(QUrl.fromLocalFile(HERE + "/"))
         eng.setOfflineStoragePath(self.tmp + "/ls")
         for ip in getattr(self, "import_paths", []): eng.addImportPath(ip)
+        for k, v in (context or {}).items(): eng.rootContext().setContextProperty(k, v)
         comp = QQmlComponent(eng)
         extra = "".join('import "file:%s"\n' % p for p in getattr(self, "extra_imports", []))
         src = 'import QtQuick\nimport org.kde.plasma.plasmoid\nimport "%s"\n%s%s' % (self.store_dir if self.store_dir == "store" else "file:" + self.store_dir, extra, qml)
@@ -151,7 +152,9 @@ def build_uitree():
     return dst
 
 def drain(w):
-    r = list(w.out); w.out.clear(); return r
+    r = list(w.out); w.out.clear()
+    w.logs = getattr(w, 'logs', []) + [x['log'] for x in r if 'log' in x]
+    return r
 def call(obj, name):
     from PySide6.QtCore import QMetaObject, Qt
     QMetaObject.invokeMethod(obj, name, Qt.DirectConnection)

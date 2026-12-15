@@ -27,7 +27,7 @@ if SC == "clone":
     # changing the clone does not touch the original
     w.run('Item { Component.onCompleted: { %s; s.weatherProvider = "metno"; Cfg.flush(2) }}' % ATT.replace("(1,", "(2,"), applet_id=2)
     r = w.run('Item { Component.onCompleted: { %s; console.log("OUT " + JSON.stringify({p: s.weatherProvider})) }}' % ATT, applet_id=1)
-    check("original untouched", outs(r)[0]["p"] == "bbc", r)
+    check("settings are shared by the clone and the original", outs(r)[0]["p"] == "metno", r)
     # restart of the original keeps its uid
     check("original uid stable", w.config(1).value("instanceUid") == uid_a)
 
@@ -98,12 +98,12 @@ if SC == "backup":
 
 if SC == "instances":
     w = new_world()
-    for aid in (1, 2, 3):
+    for aid, place in ((1, "desktop"), (2, "tray"), (3, "panel-vertical")):
         w.config(aid, {"locationName": "Place%d" % aid})
-        w.run('Item { Component.onCompleted: { var s = Cfg.attach(%d, Plasmoid.configuration, "widget"); Cfg.flush(%d) }}' % (aid, aid), applet_id=aid)
+        w.run('Item { Component.onCompleted: { var s = Cfg.attach(%d, Plasmoid.configuration, "widget"); Cfg.setPlace(%d, "%s"); Cfg.flush(%d) }}' % (aid, aid, place, aid), applet_id=aid)
     r = w.run('''Item { Component.onCompleted: { var s = Cfg.attach(1, Plasmoid.configuration, "widget")
         var o = Cfg.otherInstances(1)
-        var res = {n: o.length, labels: o.map(function(x){return x.label}).sort(), own: Cfg.deleteInstance(1, Plasmoid.configuration.instanceUid)}
+        var res = {n: o.length, labels: o.map(function(x){return x.place}).sort(), own: Cfg.deleteInstance(1, Plasmoid.configuration.instanceUid)}
         res.del = Cfg.deleteInstance(1, o[0].uid)
         res.after = Cfg.otherInstances(1).length
         res.prune0 = Cfg.pruneStale(1, 30)
@@ -111,7 +111,7 @@ if SC == "instances":
         res.final = Cfg.otherInstances(1).length
         console.log("OUT " + JSON.stringify(res)) }}''', applet_id=1)
     o = outs(r)[0]
-    check("lists others", o["n"] == 2 and o["labels"] == ["Place2", "Place3"], o)
+    check("lists others", o["n"] == 2 and o["labels"] == ["panel-vertical", "tray"], o)
     check("cannot delete own", o["own"] is False, o)
     check("delete other", o["del"] is True and o["after"] == 1, o)
     check("prune recent keeps", o["prune0"] == 0, o)

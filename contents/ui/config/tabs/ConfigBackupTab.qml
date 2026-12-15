@@ -29,6 +29,7 @@ import QtQuick.Dialogs as QtDialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
+import org.kde.plasma.plasma5support as P5Support
 import "../shared"
 import "../backup"
 import "../../js/core/fileTransfer.js" as Transfer
@@ -56,9 +57,69 @@ ColumnLayout {
 
     readonly property bool inDatabase: storage.mode === "database"
 
+    // The database file, found by asking the shell (see locateDatabase)
+    property string dbFileName: ""
+    property string dbPath: ""
+    property string dbFolder: ""
+    property real dbSize: 0
+    property bool dbLocated: false
+
     function refresh() {
         storage = Cfg.status(appletId);
         others = Cfg.otherInstances(appletId);
+        locateDatabase();
+    }
+
+    // QtQuick.LocalStorage names the file after the MD5 of the database name, in the
+    // Databases folder of the application's QML/OfflineStorage. QML cannot ask for the
+    // path, so the shell looks for that file in the user's data folder.
+    function locateDatabase() {
+        if (!inDatabase)
+            return;
+        var script = "n=" + Transfer.shellQuote(Cfg.databaseName()) + "; h=$(printf %s \"$n\" | md5sum | cut -d' ' -f1); " + "f=$(find \"${XDG_DATA_HOME:-$HOME/.local/share}\" -maxdepth 7 -type f -name \"$h.sqlite\" 2>/dev/null | head -n 1); " + "printf '%s\\n%s\\n%s\\n' \"$h.sqlite\" \"$f\" \"$(stat -c %s \"$f\" 2>/dev/null)\"";
+        locator.connectSource(script);
+    }
+
+    function placeName(place) {
+        switch (place) {
+        case "desktop":
+            return i18n("Desktop");
+        case "panel-horizontal":
+            return i18n("Horizontal panel");
+        case "panel-vertical":
+            return i18n("Vertical panel");
+        case "tray":
+            return i18n("System tray");
+        default:
+            return i18n("Unknown place");
+        }
+    }
+
+    // "Horizontal panel · Sofia"
+    function widgetName(place, label) {
+        return placeName(place) + (label ? " \u00B7 " + label : "");
+    }
+
+    function formatSize(bytes) {
+        if (bytes >= 1048576)
+            return i18n("%1 MB", (bytes / 1048576).toFixed(1));
+        return i18n("%1 KB", Math.max(1, Math.round(bytes / 1024)));
+    }
+
+    function migrationText() {
+        var m = storage.migration || ({});
+        if (m.state === "moved") {
+            var t = i18n("Moved from the Plasma configuration (version 1.9.2 or older) to the database on %1: %2 settings.", formatTime(m.at), m.count);
+            if (m.kept > 0)
+                t += "\n" + i18n("This widget uses the settings that all widgets share, so %1 of its own settings from before were not used; they are kept in its record.", m.kept);
+            return t;
+        }
+        if (m.state === "failed") {
+            if (!inDatabase)
+                return i18n("Not moved: %1. The settings stay in the Plasma configuration, as in 1.9.2.", m.error || storage.error || i18n("the database cannot be used"));
+            return i18n("Not finished: %1 settings are still in the Plasma configuration (listed below). Restart Plasma to try again.", storage.legacy.keys.length);
+        }
+        return i18n("Nothing to move: the widget is new, or its settings were moved earlier.");
     }
 
     function showMessage(type, text) {
@@ -91,6 +152,23 @@ ColumnLayout {
     }
 
     Component.onCompleted: refresh()
+
+    // Runs the shell script above and takes the three lines it prints
+    P5Support.DataSource {
+        id: locator
+        engine: "executable"
+        connectedSources: []
+        onNewData: (source, data) => {
+            disconnectSource(source);
+            var lines = String(data["stdout"] || "").split("\n");
+            backupTab.dbFileName = lines[0] || "";
+            backupTab.dbPath = lines[1] || "";
+            backupTab.dbSize = parseInt(lines[2]) || 0;
+            var i = backupTab.dbPath.lastIndexOf("/");
+            backupTab.dbFolder = i > 0 ? backupTab.dbPath.substring(0, i) : "";
+            backupTab.dbLocated = true;
+        }
+    }
 
     Connections {
         target: Cfg
@@ -215,7 +293,186 @@ ColumnLayout {
     Label {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
-        text: backupTab.inDatabase ? i18n("The settings of this widget are kept in a database in the Plasma data folder (QML/OfflineStorage), not in plasma-org.kde.plasma.desktop-appletsrc. It holds %1 changed settings, %2 remembered items (popup size, open cards, notifications already sent) and %3 cached items (weather and history, fetched again when needed).", backupTab.storage.settings || 0, backupTab.storage.state || 0, backupTab.storage.cache || 0) : i18n("The settings of this widget are kept in plasma-org.kde.plasma.desktop-appletsrc.")
+        text: backupTab.inDatabase ? i18n("This widget (%1) keeps its settings in a database, not in plasma-org.kde.plasma.desktop-appletsrc.", backupTab.widgetName(backupTab.storage.place, Cfg.of(backupTab.appletId).locationName)) : i18n("This widget (%1) keeps its settings in plasma-org.kde.plasma.desktop-appletsrc.", backupTab.widgetName(backupTab.storage.place, Cfg.of(backupTab.appletId).locationName))
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        visible: backupTab.inDatabase
+        Label {
+            text: i18n("Database file:")
+        }
+        TextField {
+            Layout.fillWidth: true
+            readOnly: true
+            selectByMouse: true
+            text: backupTab.dbLocated ? (backupTab.dbPath !== "" ? backupTab.dbPath : i18n("%1 (not found; it is in the QML/OfflineStorage/Databases folder of the Plasma data folder)", backupTab.dbFileName)) : ""
+        }
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        visible: backupTab.inDatabase
+        Button {
+            icon.name: "folder-open"
+            text: i18n("Open the folder")
+            enabled: backupTab.dbFolder !== ""
+            onClicked: Qt.openUrlExternally("file://" + encodeURI(backupTab.dbFolder))
+        }
+        Label {
+            visible: backupTab.dbSize > 0
+            color: Kirigami.Theme.disabledTextColor
+            text: backupTab.formatSize(backupTab.dbSize)
+        }
+    }
+    WrappingSwitch {
+        Layout.fillWidth: true
+        visible: backupTab.inDatabase
+        text: i18n("Use the same settings in all widgets")
+        checked: backupTab.storage.shared === true
+        onToggled: {
+            if (Cfg.setSharing(backupTab.appletId, checked))
+                backupTab.showMessage(Kirigami.MessageType.Positive, checked ? i18n("All widgets use the same settings now.") : i18n("Each widget has its own settings now."));
+            else
+                backupTab.showMessage(Kirigami.MessageType.Error, i18n("The setting could not be changed."));
+            backupTab.refresh();
+        }
+    }
+    Label {
+        Layout.fillWidth: true
+        visible: backupTab.inDatabase
+        wrapMode: Text.WordWrap
+        color: Kirigami.Theme.disabledTextColor
+        text: backupTab.storage.shared === true ? i18n("The location, provider, appearance and the other settings are the same in every widget, and a widget you add starts with them. What belongs to one widget (popup size, open cards, notifications already sent) is kept for each.") : i18n("Each widget has its own settings. A widget that has none yet starts as a copy of the shared ones.")
+    }
+
+    // ── Status ──────────────────────────────────────────────────────────
+    SectionHeader {
+        title: i18n("Where the data is")
+        Layout.topMargin: Kirigami.Units.largeSpacing
+    }
+    Label {
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        text: backupTab.migrationText()
+    }
+    Button {
+        visible: backupTab.inDatabase && backupTab.storage.shared === true && (backupTab.storage.ownSettings || 0) > 0
+        icon.name: "edit-copy"
+        text: i18n("Use this widget's own settings for all widgets")
+        onClicked: confirm.ask(i18n("Replace the shared settings?"), i18n("The settings that all widgets use are replaced by the %1 settings this widget had before.", backupTab.storage.ownSettings), function () {
+            if (Cfg.adoptInstance(backupTab.appletId, backupTab.storage.uid))
+                backupTab.showMessage(Kirigami.MessageType.Positive, i18n("The settings were replaced."));
+            else
+                backupTab.showMessage(Kirigami.MessageType.Error, i18n("The settings could not be replaced."));
+            backupTab.refresh();
+        })
+    }
+    GridLayout {
+        Layout.fillWidth: true
+        columns: 3
+        columnSpacing: Kirigami.Units.largeSpacing
+        rowSpacing: Kirigami.Units.smallSpacing
+
+        Label {
+            font.bold: true
+            text: ""
+        }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            font.bold: true
+            text: i18n("Database")
+        }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            font.bold: true
+            text: i18n("appletsrc")
+        }
+
+        Label {
+            Layout.fillWidth: true
+            text: i18n("Settings that differ from the default")
+        }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: backupTab.inDatabase ? backupTab.storage.settings : 0
+        }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: backupTab.storage.legacy ? backupTab.storage.legacy.settings : 0
+        }
+
+        Label {
+            Layout.fillWidth: true
+            leftPadding: Kirigami.Units.largeSpacing
+            color: Kirigami.Theme.disabledTextColor
+            text: i18n("of them API keys")
+        }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            color: Kirigami.Theme.disabledTextColor
+            text: backupTab.inDatabase ? backupTab.storage.secrets : 0
+        }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            color: Kirigami.Theme.disabledTextColor
+            text: backupTab.storage.legacy ? backupTab.storage.legacy.secrets : 0
+        }
+
+        Label {
+            Layout.fillWidth: true
+            text: i18n("Remembered items (popup size, open cards, …)")
+        }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: backupTab.inDatabase ? backupTab.storage.state : 0
+        }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: backupTab.storage.legacy ? backupTab.storage.legacy.state : 0
+        }
+
+        Label {
+            Layout.fillWidth: true
+            text: i18n("Cache (weather, history)")
+        }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: backupTab.inDatabase ? backupTab.storage.cache : 0
+        }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: backupTab.storage.legacy ? backupTab.storage.legacy.cache : 0
+        }
+
+        Label {
+            Layout.fillWidth: true
+            text: i18n("Widget id, storage mode, change counter")
+        }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: "–"
+        }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: backupTab.inDatabase ? "3" : "0"
+        }
+    }
+    Label {
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        color: Kirigami.Theme.disabledTextColor
+        text: backupTab.inDatabase ? i18n("After the move the appletsrc column should be 0 except for the three entries the widget needs to find its data (instanceUid, storageMode, settingsRevision).") : i18n("The database is not used, so the settings are all in appletsrc.")
+    }
+    Label {
+        Layout.fillWidth: true
+        visible: backupTab.inDatabase && backupTab.storage.legacy && backupTab.storage.legacy.keys.length > 0
+        wrapMode: Text.WrapAnywhere
+        color: Kirigami.Theme.neutralTextColor
+        text: backupTab.storage.legacy ? i18n("Still in appletsrc: %1", backupTab.storage.legacy.keys.join(", ")) : ""
+    }
+    Button {
+        icon.name: "view-refresh"
+        text: i18n("Check again")
+        onClicked: backupTab.refresh()
     }
 
     // ── Backup ──────────────────────────────────────────────────────────
@@ -311,7 +568,7 @@ ColumnLayout {
         Button {
             icon.name: "edit-delete"
             text: i18n("Delete all data of this widget")
-            onClicked: confirm.ask(i18n("Delete all data of this widget?"), i18n("The settings, remembered items and cache of this widget are removed from the database. The widget starts again with the defaults."), function () {
+            onClicked: confirm.ask(i18n("Delete all data of this widget?"), backupTab.storage.shared === true ? i18n("The settings that all widgets share, the remembered items of this widget and the cache are removed from the database. Every widget starts again with the defaults.") : i18n("The settings, remembered items and cache of this widget are removed from the database. The widget starts again with the defaults."), function () {
                 if (Cfg.deleteAll(backupTab.appletId))
                     backupTab.showMessage(Kirigami.MessageType.Positive, i18n("The data of this widget was deleted."));
                 else
@@ -331,26 +588,52 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: backupTab.others.length > 0
         wrapMode: Text.WordWrap
-        text: i18n("The database also holds the data of other copies of this widget. Data left by a widget you removed can be deleted here.")
+        text: backupTab.storage.shared === true ? i18n("The database also knows these other widgets. They use the shared settings; what is listed with them is what they keep of their own. Data left by a widget you removed can be deleted here.") : i18n("The database also holds the data of these other widgets. Data left by a widget you removed can be deleted here.")
     }
     Repeater {
         model: backupTab.others
-        delegate: RowLayout {
+        delegate: ColumnLayout {
             id: row
             required property var modelData
             Layout.fillWidth: true
-            Label {
+            spacing: 0
+            RowLayout {
                 Layout.fillWidth: true
-                elide: Text.ElideRight
-                text: i18n("%1 — last used %2, %3 items", row.modelData.label || i18n("Unnamed widget"), backupTab.formatTime(row.modelData.lastSeen), row.modelData.rows)
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: i18n("%1 — last used %2", backupTab.widgetName(row.modelData.place, row.modelData.label), backupTab.formatTime(row.modelData.lastSeen))
+                }
+                Button {
+                    icon.name: "edit-delete"
+                    text: i18n("Delete")
+                    onClicked: confirm.ask(i18n("Delete the data of this widget?"), i18n("The data of “%1” is removed from the database.", backupTab.widgetName(row.modelData.place, row.modelData.label)), function () {
+                        Cfg.deleteInstance(backupTab.appletId, row.modelData.uid);
+                        backupTab.refresh();
+                    })
+                }
             }
-            Button {
-                icon.name: "edit-delete"
-                text: i18n("Delete")
-                onClicked: confirm.ask(i18n("Delete the data of this widget?"), i18n("The data of “%1” is removed from the database.", row.modelData.label || i18n("Unnamed widget")), function () {
-                    Cfg.deleteInstance(backupTab.appletId, row.modelData.uid);
-                    backupTab.refresh();
-                })
+            RowLayout {
+                Layout.fillWidth: true
+                visible: row.modelData.settingRows > 0
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    color: Kirigami.Theme.disabledTextColor
+                    text: backupTab.storage.shared === true ? i18n("Has %1 settings of its own, not used while the settings are shared.", row.modelData.settingRows) : i18n("Has %1 settings of its own.", row.modelData.settingRows)
+                }
+                Button {
+                    visible: backupTab.storage.shared === true
+                    icon.name: "edit-copy"
+                    text: i18n("Use for all widgets")
+                    onClicked: confirm.ask(i18n("Replace the shared settings?"), i18n("The settings that all widgets use are replaced by the %1 settings of “%2”.", row.modelData.settingRows, backupTab.widgetName(row.modelData.place, row.modelData.label)), function () {
+                        if (Cfg.adoptInstance(backupTab.appletId, row.modelData.uid))
+                            backupTab.showMessage(Kirigami.MessageType.Positive, i18n("The settings were replaced."));
+                        else
+                            backupTab.showMessage(Kirigami.MessageType.Error, i18n("The settings could not be replaced."));
+                        backupTab.refresh();
+                    })
+                }
             }
         }
     }

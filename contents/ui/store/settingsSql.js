@@ -23,30 +23,69 @@
  * file holds no state and can be tested without Qt.
  *
  * Tables:
- *   meta       schema version
+ *   meta       schema version, `share` (settings shared by all widgets: "1" or "0"),
+ *              `shared_seeded` ("1" once the shared profile was first filled)
  *   instances  one row per widget that was ever started: uid, Plasma's applet id,
- *              when it was created and last seen, the widget version, a label
- *   settings   (uid, key) -> text. `kind` is setting, state or cache (schema.js)
+ *              when it was created and last seen, the widget version, a label (its
+ *              location), where it is (place), what moved over from 1.9.2
+ *   settings   (uid, key) -> text. `kind` is setting, state or cache (schema.js).
+ *              uid is a widget's own uid, or SHARED: the profile that all widgets
+ *              use for their settings and cache while sharing is on. The state
+ *              (popup size, open cards, ...) is always the widget's own.
  *
  * Values are text; schema.js knows each key's type and converts. A key that has
  * its default value has no row (like Plasma's own configuration).
  */
 
-var SCHEMA_VERSION = 1;
+var SCHEMA_VERSION = 2;
+
+// The uid of the settings that all widgets share (never the uid of a widget)
+var SHARED = "shared";
+
+// What a shared profile holds; the rest (state) stays with each widget
+var PROFILE_KINDS = ["setting", "cache"];
 
 function createSchema(tx) {
     tx.executeSql("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
     tx.executeSql("CREATE TABLE IF NOT EXISTS instances (" +
                   "uid TEXT PRIMARY KEY, applet_id INTEGER NOT NULL DEFAULT 0, " +
                   "created INTEGER NOT NULL, last_seen INTEGER NOT NULL, " +
-                  "version TEXT NOT NULL DEFAULT '', label TEXT NOT NULL DEFAULT '')");
+                  "version TEXT NOT NULL DEFAULT '', label TEXT NOT NULL DEFAULT '', " +
+                  "place TEXT NOT NULL DEFAULT '', migrated INTEGER NOT NULL DEFAULT 0, " +
+                  "migrated_at INTEGER NOT NULL DEFAULT 0)");
     tx.executeSql("CREATE TABLE IF NOT EXISTS settings (" +
                   "uid TEXT NOT NULL, key TEXT NOT NULL, kind TEXT NOT NULL, " +
                   "value TEXT NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY (uid, key))");
     tx.executeSql("CREATE INDEX IF NOT EXISTS settings_by_kind ON settings (uid, kind)");
-    var rs = tx.executeSql("SELECT value FROM meta WHERE key = 'schema'");
-    if (rs.rows.length === 0)
+    var have = schemaVersion(tx);
+    if (have === 0) {
         tx.executeSql("INSERT INTO meta (key, value) VALUES ('schema', ?)", [String(SCHEMA_VERSION)]);
+        return;
+    }
+    if (have < 2) {
+        // 2: where a widget is, what moved over from 1.9.2. A database that is
+        // new has the columns already, so look first.
+        var cols = {};
+        var info = tx.executeSql("PRAGMA table_info(instances)");
+        for (var i = 0; i < info.rows.length; ++i)
+            cols[info.rows.item(i).name] = true;
+        if (!cols.place)
+            tx.executeSql("ALTER TABLE instances ADD COLUMN place TEXT NOT NULL DEFAULT ''");
+        if (!cols.migrated)
+            tx.executeSql("ALTER TABLE instances ADD COLUMN migrated INTEGER NOT NULL DEFAULT 0");
+        if (!cols.migrated_at)
+            tx.executeSql("ALTER TABLE instances ADD COLUMN migrated_at INTEGER NOT NULL DEFAULT 0");
+        tx.executeSql("UPDATE meta SET value = ? WHERE key = 'schema'", [String(SCHEMA_VERSION)]);
+    }
+}
+
+function getMeta(tx, key, fallback) {
+    var rs = tx.executeSql("SELECT value FROM meta WHERE key = ?", [key]);
+    return rs.rows.length === 0 ? fallback : rs.rows.item(0).value;
+}
+
+function setMeta(tx, key, value) {
+    tx.executeSql("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", [key, String(value)]);
 }
 
 // The schema number the database was made with (0 when there is none yet)
@@ -62,7 +101,10 @@ function _instance(row) {
         created: row.created,
         lastSeen: row.last_seen,
         version: row.version,
-        label: row.label
+        label: row.label,
+        place: row.place || "",
+        migrated: row.migrated || 0,
+        migratedAt: row.migrated_at || 0
     };
 }
 
@@ -71,25 +113,42 @@ function getInstance(tx, uid) {
     return rs.rows.length === 0 ? null : _instance(rs.rows.item(0));
 }
 
-// Add the widget, or update when it was seen again
-function saveInstance(tx, uid, appletId, version, label, now) {
+// Add the widget, or update when it was seen again. `migrated` is how many settings
+// of an older version were moved in just now (0: nothing, the earlier figure stays).
+function saveInstance(tx, uid, appletId, version, label, now, migrated) {
     var rs = tx.executeSql("SELECT created FROM instances WHERE uid = ?", [uid]);
+    var moved = migrated > 0;
     if (rs.rows.length === 0) {
-        tx.executeSql("INSERT INTO instances (uid, applet_id, created, last_seen, version, label) VALUES (?, ?, ?, ?, ?, ?)",
-                      [uid, appletId, now, now, version, label || ""]);
+        tx.executeSql("INSERT INTO instances (uid, applet_id, created, last_seen, version, label, migrated, migrated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                      [uid, appletId, now, now, version, label || "", moved ? migrated : 0, moved ? now : 0]);
     } else {
         tx.executeSql("UPDATE instances SET applet_id = ?, last_seen = ?, version = ?, label = ? WHERE uid = ?",
                       [appletId, now, version, label || "", uid]);
+        if (moved)
+            tx.executeSql("UPDATE instances SET migrated = ?, migrated_at = ? WHERE uid = ?", [migrated, now, uid]);
     }
+}
+
+// Where the widget is: desktop, panel-horizontal, panel-vertical, tray
+function setPlace(tx, uid, place) {
+    tx.executeSql("UPDATE instances SET place = ? WHERE uid = ?", [place || "", uid]);
+}
+
+// The location name shown for the widget in the list of widgets
+function setLabel(tx, uid, label) {
+    tx.executeSql("UPDATE instances SET label = ? WHERE uid = ?", [label || "", uid]);
 }
 
 function listInstances(tx) {
     var out = [];
-    var rs = tx.executeSql("SELECT i.*, (SELECT COUNT(*) FROM settings s WHERE s.uid = i.uid) AS rows_count " +
+    var rs = tx.executeSql("SELECT i.*, " +
+                           "(SELECT COUNT(*) FROM settings s WHERE s.uid = i.uid) AS rows_count, " +
+                           "(SELECT COUNT(*) FROM settings s WHERE s.uid = i.uid AND s.kind = 'setting') AS setting_rows " +
                            "FROM instances i ORDER BY i.last_seen DESC");
     for (var i = 0; i < rs.rows.length; ++i) {
         var inst = _instance(rs.rows.item(i));
         inst.rows = rs.rows.item(i).rows_count;
+        inst.settingRows = rs.rows.item(i).setting_rows;
         out.push(inst);
     }
     return out;
@@ -159,4 +218,89 @@ function staleInstances(tx, days, exceptUid, now) {
     for (var i = 0; i < rs.rows.length; ++i)
         out.push(rs.rows.item(i).uid);
     return out;
+}
+
+// ── The shared profile ──────────────────────────────────────────────────
+
+function isShared(tx) {
+    return getMeta(tx, "share", "1") !== "0";
+}
+
+function setShared(tx, on) {
+    setMeta(tx, "share", on ? "1" : "0");
+}
+
+// A copy of the rows of the given kinds under another uid (existing rows of the
+// target with the same key are replaced)
+function copyKinds(tx, fromUid, toUid, kinds, now) {
+    var k = _kindClause(kinds);
+    tx.executeSql("INSERT OR REPLACE INTO settings (uid, key, kind, value, updated) " +
+                  "SELECT ?, key, kind, value, ? FROM settings WHERE uid = ?" + k.sql,
+                  [toUid, now, fromUid].concat(k.args));
+}
+
+// The widget that has the most settings of its own; `preferUid` wins a tie
+function bestInstance(tx, preferUid) {
+    var rs = tx.executeSql("SELECT uid, COUNT(*) AS n FROM settings WHERE kind = 'setting' AND uid <> ? GROUP BY uid", [SHARED]);
+    var best = "";
+    var bestN = 0;
+    for (var i = 0; i < rs.rows.length; ++i) {
+        var uid = rs.rows.item(i).uid;
+        var n = rs.rows.item(i).n;
+        if (n > bestN || (n === bestN && uid === preferUid)) {
+            best = uid;
+            bestN = n;
+        }
+    }
+    return best;
+}
+
+// Which uid holds the settings and cache of the widget `uid`: SHARED while the
+// settings are shared, else its own. Makes the profile when it is needed:
+//  - the first time the settings are shared, the shared profile is a copy of the
+//    widget that has the most settings (the one the user set up);
+//  - a widget that has none of its own and stops sharing starts as a copy of the
+//    shared profile.
+function resolveProfile(tx, uid, now) {
+    if (isShared(tx)) {
+        if (getMeta(tx, "shared_seeded", "") !== "1") {
+            var best = bestInstance(tx, uid);
+            if (best !== "")
+                copyKinds(tx, best, SHARED, PROFILE_KINDS, now);
+            setMeta(tx, "shared_seeded", "1");
+        }
+        return SHARED;
+    }
+    if (countSettings(tx, uid, ["setting"]) === 0 && countSettings(tx, SHARED, ["setting"]) > 0)
+        copyKinds(tx, SHARED, uid, PROFILE_KINDS, now);
+    return uid;
+}
+
+// {key: text} of a widget as the widget uses it: settings and cache from the
+// profile, state from its own uid. `kinds` limits what is read (all when none).
+function loadProfile(tx, uid, profileUid, kinds) {
+    var out = {};
+    var want = kinds && kinds.length > 0 ? kinds : ["setting", "state", "cache"];
+    var fromProfile = [];
+    var fromOwn = [];
+    for (var i = 0; i < want.length; ++i) {
+        if (want[i] === "state" || profileUid === uid)
+            fromOwn.push(want[i]);
+        else
+            fromProfile.push(want[i]);
+    }
+    var a = fromProfile.length > 0 ? loadSettings(tx, profileUid, fromProfile) : {};
+    var b = fromOwn.length > 0 ? loadSettings(tx, uid, fromOwn) : {};
+    var key;
+    for (key in a)
+        out[key] = a[key];
+    for (key in b)
+        out[key] = b[key];
+    return out;
+}
+
+// Make another widget's settings the shared ones
+function adoptSettings(tx, fromUid, now) {
+    tx.executeSql("DELETE FROM settings WHERE uid = ? AND kind = 'setting'", [SHARED]);
+    copyKinds(tx, fromUid, SHARED, ["setting"], now);
 }

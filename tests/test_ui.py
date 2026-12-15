@@ -27,6 +27,7 @@ QML = '''Item { id: page
     function find(prop) { for (var i = 0; i < tab.children.length; ++i) if (tab.children[i][prop] !== undefined) return tab.children[i]; return null }
     function out(o) { console.log("OUT " + JSON.stringify(o)) }
     function info() { out({s: tab.storage, others: tab.others.length, staged: [st_weatherProvider, st_latitude, st_owApiKey]}) }
+    function located() { out({file: tab.dbFileName, path: tab.dbPath, folder: tab.dbFolder, size: tab.dbSize, ok: tab.dbLocated, mig: tab.migrationText(), name: tab.widgetName("panel-vertical", "Sofia")}) }
     function doWrite() { find("busy").write(@PATH@, Cfg.exportSettings(1, false)) }
     function doRead() { find("busy").read(@PATH@) }
     function doReadMissing() { find("busy").read("/nonexistent/x.json") }
@@ -43,11 +44,18 @@ QML = '''Item { id: page
     function doReset() { Cfg.resetSettings(1) }
 }'''.replace("@PATH@", json.dumps(backup))
 res, eng, page = w.run(QML, keep=True)
-call(page, "info"); r = drain(w)
+call(page, "info"); w.pump(500); r = drain(w)
 o = outs(r)[0]
 check("tab sees database storage", o["s"]["mode"] == "database" and o["s"]["settings"] == 4, o)
 check("page staged migrated values", o["staged"] == ["bbc", 1.5, "SECRET"], o["staged"])
 
+call(page, "located"); w.pump(600); o = outs(drain(w))
+import hashlib
+exp = hashlib.md5(b"advanced-weather-widget").hexdigest() + ".sqlite"
+check("tab names the database file like Qt does", o and o[0]["file"] == exp, o)
+check("tab finds the file and its folder", o and o[0]["path"].endswith("/Databases/" + exp) and o[0]["folder"].endswith("/Databases") and o[0]["size"] > 0, o)
+check("migration text", o and "Moved from the Plasma configuration" in o[0]["mig"] and "4 settings" in o[0]["mig"], o and o[0]["mig"])
+check("widget name", o and o[0]["name"] == "Vertical panel \u00b7 Sofia", o and o[0]["name"])
 call(page, "doWrite"); w.pump(600); r = drain(w)
 check("backup file written", os.path.exists(backup), r)
 if os.path.exists(backup):
@@ -68,4 +76,5 @@ check("reset restaged page and refreshed tab", o["staged"][0] == "adaptive" and 
 
 call(page, "doReadMissing"); w.pump(600); r = drain(w)
 check("missing file reported, nothing pending", True)
+print("warnings:", getattr(w, "logs", [])[:8])
 print("\nFAILED:", fails if fails else "none")

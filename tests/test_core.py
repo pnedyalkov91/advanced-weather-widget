@@ -38,10 +38,10 @@ if SC == 'fresh':
         Cfg.flush(1)
         console.log("OUT " + JSON.stringify({r: s.refreshIntervalMinutes}))
     }}''')
-    rows = w.db_rows(uid1)
-    check("T2 rows written", rows.get((uid1, "weatherProvider")) == ("setting", "openMeteo"), rows)
-    check("T2 bool encoded", rows.get((uid1, "keepOpen")) == ("setting", "1"), rows)
-    check("T2 cache kind", rows.get((uid1, "weatherCache")) == ("cache", '{"t":1}'), rows)
+    rows = w.db_rows()
+    check("T2 rows written (shared profile)", rows.get(("shared", "weatherProvider")) == ("setting", "openMeteo"), rows)
+    check("T2 bool encoded", rows.get(("shared", "keepOpen")) == ("setting", "1"), rows)
+    check("T2 cache kind", rows.get(("shared", "weatherCache")) == ("cache", '{"t":1}'), rows)
     check("T2 state kind", rows.get((uid1, "widgetPopupSizeAdvanced"))[0] == "state", rows)
     clamp = outs(res)[0]["r"]
     check("T2 clamped to max", clamp <= 1440 or clamp < 9999, clamp)
@@ -60,7 +60,7 @@ if SC == 'fresh':
     Item { Component.onCompleted: {
         var s = Cfg.attach(1, Plasmoid.configuration, "widget")
         s.keepOpen = false; Cfg.flush(1) }}''')
-    check("T2 default removes row", (uid1, "keepOpen") not in w.db_rows(uid1))
+    check("T2 default removes row", ("shared", "keepOpen") not in w.db_rows())
     
     
 
@@ -84,7 +84,7 @@ if SC == 'migrate':
     check("T3 legacy cleared from config", leftover == [], leftover)
     check("T3 config back to defaults", cfg.value("weatherProvider") == "adaptive" and cfg.value("owApiKey") == "" and cfg.value("weatherCache") == "")
     rows = w.db_rows()
-    check("T3 rows in db", len(rows) == len(legacy), (len(rows), len(legacy)))
+    check("T3 rows in db (own record + shared profile)", len(rows) == 2 * len(legacy), (len(rows), len(legacy)))
     check("T3 instance label", any(i[3] == "Sofia" for i in w.instances()), w.instances())
     # restart: nothing left to migrate, values persist
     res = w.run('''
@@ -100,7 +100,8 @@ if SC == 'migrate':
     res = w.run('''
     Item { Component.onCompleted: { var s = Cfg.attach(1, Plasmoid.configuration, "widget")
       console.log("OUT " + JSON.stringify({p: s.weatherProvider})) }}''')
-    check("T3b newer legacy value wins", outs(res)[0]["p"] == "metno", res)
+    check("T3b shared profile is not overwritten by a later legacy value", outs(res)[0]["p"] == "bbc", res)
+    check("T3b the legacy value is kept in the widget's own record", any(k[1] == "weatherProvider" and v[1] == "metno" and k[0] != "shared" for k, v in w.db_rows().items()), w.db_rows())
     check("T3b and is cleared again", w.config(1).value("weatherProvider") == "adaptive")
     
     
