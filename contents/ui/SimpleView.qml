@@ -35,6 +35,7 @@ import "js/iconResolver.js" as IconResolver
 import "js/windCompass.js" as WindCompass
 import "components"
 import "js/debug.js" as Dbg
+import "js/wheel.js" as Wheel
 
 ColumnLayout {
     id: simpleView
@@ -77,7 +78,8 @@ ColumnLayout {
             wheel.accepted = false;
             return;
         }
-        var classic = wheel.pixelDelta.x === 0 && wheel.pixelDelta.y === 0;
+        // a physical wheel, also where Qt 6.12/Wayland gives it a pixelDelta (QTBUG-150280): js/wheel.js
+        var classic = Wheel.isClassicWheel(wheel);
         var dx = classic ? wheel.angleDelta.x : wheel.pixelDelta.x;
         var dy = classic ? wheel.angleDelta.y : wheel.pixelDelta.y;
         var sideways = (wheel.modifiers & Qt.ShiftModifier) || (Math.abs(dx) > 0 && Math.abs(dx) >= Math.abs(dy));

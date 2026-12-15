@@ -50,6 +50,7 @@
  * main.qml and the config pages.
  */
 .pragma library
+.import "wheel.js" as Wheel
 
 var TAG = "Advanced Weather Widget";
 
@@ -296,8 +297,8 @@ function shape(o, max) {
 
 // ── Input diagnostics ───────────────────────────────────────────────────────
 
-var _wheelLastMs = 0;           // when the last wheel line was printed
-var _wheelSkipped = 0;          // events since then that were counted but not printed
+var _wheelLastMs = {};          // per call site (`where`): when its last wheel line was printed
+var _wheelSkipped = {};         // per call site: events since then that were counted but not printed
 var _wheelEnvLogged = false;
 
 function _modifiersText(m) {
@@ -328,8 +329,8 @@ function _modifiersText(m) {
  *
  * `note` (optional) says what the handler decides to do with the event. Nothing is printed
  * when the handler is never called, so a missing line means the wheel did not get here at all.
- * A touchpad sends dozens of events a second: lines closer together than 120 ms are only
- * counted and reported as "(+N events skipped)" on the next printed line.
+ * A touchpad sends dozens of events a second: per call site (`where`), lines closer together
+ * than 120 ms are only counted and reported as "(+N events skipped)" on the next printed line.
  */
 function wheel(component, where, ev, note) {
     if (!_enabled || !ev)
@@ -341,19 +342,26 @@ function wheel(component, where, ev, note) {
             try {
                 plugin = Qt.platform.pluginName;
             } catch (e) {}
-            log(component, "Wheel diagnostics: Qt " + Qt.version + ", platform plugin \"" + plugin + "\"" + " - one line is printed per wheel event that reaches a handler");
+            log(component, "Wheel diagnostics: platform plugin \"" + plugin + "\" - one line is printed per wheel event that reaches a handler");
         }
         var t = Date.now();
-        if (t - _wheelLastMs < 120) {
-            _wheelSkipped++;
+        var key = component + "/" + where;
+        if (t - (_wheelLastMs[key] || 0) < 120) {
+            _wheelSkipped[key] = (_wheelSkipped[key] || 0) + 1;
             return;
         }
-        _wheelLastMs = t;
+        _wheelLastMs[key] = t;
+        var skipped = _wheelSkipped[key] || 0;
+        _wheelSkipped[key] = 0;
         var ax = ev.angleDelta ? ev.angleDelta.x : NaN;
         var ay = ev.angleDelta ? ev.angleDelta.y : NaN;
         var px = ev.pixelDelta ? ev.pixelDelta.x : NaN;
         var py = ev.pixelDelta ? ev.pixelDelta.y : NaN;
         var classic = (px === 0 && py === 0 && (ax !== 0 || ay !== 0));
+        var wheelVerdict = "?";
+        try {
+            wheelVerdict = Wheel.isClassicWheel(ev) ? "WHEEL" : "touchpad";
+        } catch (e) {}
         var extra = [];
         // Only present in some Qt versions: printed when they exist
         var optional = ["phase", "source", "inverted"];
@@ -364,8 +372,7 @@ function wheel(component, where, ev, note) {
             if (ev.device !== undefined && ev.device !== null)
                 extra.push("device=" + (ev.device.name || "?") + " type=" + ev.device.type + " caps=" + ev.device.capabilities);
         } catch (e) {}
-        log(component, "🖱 wheel [" + where + "] angle=(" + ax + "," + ay + ") pixel=(" + px + "," + py + ") mods=" + _modifiersText(ev.modifiers) + (extra.length > 0 ? " " + extra.join(" ") : "") + " | classic wheel (pixelDelta==0): " + (classic ? "yes" : "NO") + (note ? " | " + note : "") + (_wheelSkipped > 0 ? " (+" + _wheelSkipped + " events skipped)" : ""));
-        _wheelSkipped = 0;
+        log(component, "🖱 wheel [" + where + "] angle=(" + ax + "," + ay + ") pixel=(" + px + "," + py + ") mods=" + _modifiersText(ev.modifiers) + (extra.length > 0 ? " " + extra.join(" ") : "") + " | old test (pixelDelta==0): " + (classic ? "wheel" : "NO") + " | wheel.js: " + wheelVerdict + (note ? " | " + note : "") + (skipped > 0 ? " (+" + skipped + " events skipped)" : ""));
     } catch (e) {
         console.warn(prefix("Debug"), "wheel(): could not describe the event:", e);
     }

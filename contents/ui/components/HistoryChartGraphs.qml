@@ -82,6 +82,7 @@ import QtGraphs as Graphs
 import org.kde.kirigami as Kirigami
 import "../js/chartMath.js" as ChartMath
 import "../js/debug.js" as Dbg
+import "../js/wheel.js" as Wheel
 
 ColumnLayout {
     id: root
@@ -232,7 +233,8 @@ ColumnLayout {
      *  movement once the chart is at its end (or not zoomed), scrolls the day
      *  list behind it instead (outerFlickable). */
     function wheelPan(event) {
-        var tp = event.pixelDelta.x !== 0 || event.pixelDelta.y !== 0;
+        // touchpad = pixelDelta set and not a physical wheel (Qt 6.12/Wayland gives wheels a pixelDelta too, QTBUG-150280)
+        var tp = (event.pixelDelta.x !== 0 || event.pixelDelta.y !== 0) && !Wheel.isClassicWheel(event);
         var dx = tp ? event.pixelDelta.x : event.angleDelta.x;
         var dy = tp ? event.pixelDelta.y : event.angleDelta.y;
         var d = 0;

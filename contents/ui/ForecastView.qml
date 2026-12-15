@@ -45,6 +45,7 @@ import "js/configUtils.js" as ConfigUtils
 import "js/tempColors.js" as TempColorsJS
 import "components"
 import "js/debug.js" as Dbg
+import "js/wheel.js" as Wheel
 
 Item {
     id: forecastRoot
@@ -379,12 +380,14 @@ Item {
         return w;
     }
 
+    // A physical wheel always counts by angleDelta, even where Qt 6.12/Wayland also fills pixelDelta
+    // with the wheel's degrees (QTBUG-150280): see js/wheel.js.
     function _wheelDeltaX(wheel) {
-        return wheel.pixelDelta.x !== 0 ? wheel.pixelDelta.x : wheel.angleDelta.x;
+        return !_isClassicMouseWheel(wheel) && wheel.pixelDelta.x !== 0 ? wheel.pixelDelta.x : wheel.angleDelta.x;
     }
 
     function _wheelDeltaY(wheel) {
-        return wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y : wheel.angleDelta.y;
+        return !_isClassicMouseWheel(wheel) && wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y : wheel.angleDelta.y;
     }
 
     function _wheelWantsHorizontal(wheel) {
@@ -396,7 +399,7 @@ Item {
     }
 
     function _isClassicMouseWheel(wheel) {
-        return wheel.pixelDelta.x === 0 && wheel.pixelDelta.y === 0 && (wheel.angleDelta.x !== 0 || wheel.angleDelta.y !== 0);
+        return Wheel.isClassicWheel(wheel);
     }
 
     function _hourlyWheelWantsHorizontal(wheel) {
@@ -428,7 +431,7 @@ Item {
         var delta = _wheelDeltaY(wheel);
         if (delta === 0)
             return false;
-        var scale = wheel.pixelDelta.y !== 0 ? 1 : 0.5;
+        var scale = !_isClassicMouseWheel(wheel) && wheel.pixelDelta.y !== 0 ? 1 : 0.5;
         var amount = delta * scale;
 
         var flick = _flickableOf(verticalScrollView);
@@ -930,17 +933,6 @@ Item {
     }
 
     // ── empty state ───────────────────────────────────────────────────────
-    // TEMPORARY wheel probe (debug mode only prints): every wheel event over the Forecast tab, passed on
-    MouseArea {
-        anchors.fill: parent
-        z: 10000
-        acceptedButtons: Qt.NoButton
-        onWheel: function (wheel) {
-            Dbg.wheel("Forecast", "probe 2: Forecast tab root", wheel, "passed on");
-            wheel.accepted = false;
-        }
-    }
-
     BusyIndicator {
         id: emptyBusy
         anchors.horizontalCenter: parent.horizontalCenter
