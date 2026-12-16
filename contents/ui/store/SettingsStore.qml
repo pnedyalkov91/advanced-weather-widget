@@ -46,15 +46,15 @@ QtObject {
 
     // Put values that came from the database or the backup into the properties,
     // without writing them back. Keys that are not in `values` return to their
-    // default when `resetMissing` is set, except the caches: those are the
-    // widget's own and a reload must not empty them.
-    function applyLoaded(values, resetMissing) {
+    // default when their kind is in `resetKinds` (a list, or null for none): a
+    // reload of the shared settings must not touch the place, the state or the cache.
+    function applyLoaded(values, resetKinds) {
         _loading = true;
         try {
             for (var i = 0; i < Schema.NAMES.length; ++i) {
                 var key = Schema.NAMES[i];
                 var has = Object.prototype.hasOwnProperty.call(values, key);
-                if (!has && (!resetMissing || Schema.kindOf(key) === "cache"))
+                if (!has && (!resetKinds || resetKinds.indexOf(Schema.kindOf(key)) < 0))
                     continue;
                 var v = has ? Schema.normalize(key, values[key]) : Schema.defaultOf(key);
                 if (store[key] !== v)

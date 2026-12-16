@@ -13,15 +13,16 @@ and its default are declared.
 
 Every key of main.xml belongs to one of four kinds (see KINDS below):
 
-    setting  what the user chose. Included in a backup, removed by "Reset settings".
+    setting  what the user chose, the same for all widgets (provider, API keys,
+             appearance, notification settings, the list of saved places). Included in
+             a backup, removed by "Reset settings".
+    place    the place one widget shows (coordinates, name, time zone, auto-detect).
+             The widget's own. Included in a backup, removed by "Reset settings".
     state    what one widget remembers between runs (popup size, which cards are
-             open, the panel geometry it measured). Always the widget's own. Kept in
-             the database, not in a backup, removed by "Clear cache".
+             open, notifications already sent, the panel geometry it measured). The
+             widget's own. Not in a backup, removed by "Clear cache".
     cache    data that can be fetched again (weather, hourly forecast, resolved
-             municipality). Shared by the widgets, same handling as state.
-    sync     the notifications already sent. Shared by the widgets (so that only one
-             sends a notification), and read again by the others when one changes it.
-             Same handling as state.
+             municipality). The widget's own, same handling as state.
 
 New keys are a "setting" unless they are listed here.
 """
@@ -39,15 +40,19 @@ CACHE = {
     "weatherCache", "hourlyCache", "pastHoursCache", "pressureHistoryCache",
     "aemetMuniId", "aemetMuniKey",
 }
-# Notifications already sent. Shared by all widgets (they would otherwise each send the
-# same one), read again by the other widgets when one changes them, not backed up
-SYNC = {
+# The place a widget shows: it is the widget's own, so a panel and the desktop can show
+# different places (the list of saved places, savedLocations, is shared). Part of a
+# backup (the one of the widget it is made in).
+PLACE = {
+    "autoDetectLocation", "locationName", "latitude", "longitude", "altitude",
+    "timezone", "countryCode", "activeLocation",
+}
+# What belongs to one widget: its views, what it measures about where it is, and the
+# notifications it already sent (they depend on its place)
+STATE = {
     "notificationUvLastDate", "notificationUvLastValue",
     "notificationSpaceWeatherLastDate", "notificationSpaceWeatherLastKp",
     "notificationSentKeys", "alertNotificationState",
-}
-# What belongs to one widget: its views and what it measures about where it is
-STATE = {
     "detailsExpandedCards",
     "widgetPopupSizeSimple", "widgetPopupSizeAdvanced",
     "historyPeriod", "historyStartDate", "historyEndDate",
@@ -93,7 +98,7 @@ def parse():
             x = e.find(NS + tag)
             if x is not None and x.text is not None and t in ("I", "D"):
                 item[tag] = float(x.text) if t == "D" else int(x.text)
-        item["k"] = "cache" if name in CACHE else "sync" if name in SYNC else "state" if name in STATE else "setting"
+        item["k"] = "cache" if name in CACHE else "place" if name in PLACE else "state" if name in STATE else "setting"
         if name in SECRET:
             item["secret"] = True
         entries.append(item)
@@ -115,7 +120,7 @@ def write_schema(entries):
         "",
         ".pragma library",
         "",
-        "// t: B (bool), I (int), D (double), S (string); d: default; k: kind (setting, state, cache, sync)",
+        "// t: B (bool), I (int), D (double), S (string); d: default; k: kind (setting, place, state, cache)",
         "var ENTRIES = {",
     ]
     for i, e in enumerate(entries):
@@ -252,15 +257,15 @@ def write_store(entries):
         "",
         "    // Put values that came from the database or the backup into the properties,",
         "    // without writing them back. Keys that are not in `values` return to their",
-        "    // default when `resetMissing` is set, except the caches: those are the",
-        "    // widget's own and a reload must not empty them.",
-        "    function applyLoaded(values, resetMissing) {",
+        "    // default when their kind is in `resetKinds` (a list, or null for none): a",
+        "    // reload of the shared settings must not touch the place, the state or the cache.",
+        "    function applyLoaded(values, resetKinds) {",
         "        _loading = true;",
         "        try {",
         "            for (var i = 0; i < Schema.NAMES.length; ++i) {",
         "                var key = Schema.NAMES[i];",
         "                var has = Object.prototype.hasOwnProperty.call(values, key);",
-        "                if (!has && (!resetMissing || Schema.kindOf(key) === \"cache\"))",
+        "                if (!has && (!resetKinds || resetKinds.indexOf(Schema.kindOf(key)) < 0))",
         "                    continue;",
         "                var v = has ? Schema.normalize(key, values[key]) : Schema.defaultOf(key);",
         "                if (store[key] !== v)",

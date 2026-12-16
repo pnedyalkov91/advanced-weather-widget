@@ -30,8 +30,8 @@
  *     "settings": { "weatherProvider": "openMeteo", "refreshIntervalMinutes": 30, ... }
  *   }
  *
- * `settings` holds only the settings (not the state and not the caches) that differ
- * from their default. A restore puts the file's settings in and sets all the other
+ * `settings` holds only the settings and the place of the widget it was made in (not
+ * the state and not the caches) that differ from their default. A restore puts the file's settings in and sets all the other
  * settings to their default, with one exception: API keys the file does not carry
  * stay as they are, so restoring a file made without keys does not wipe them.
  *
@@ -40,6 +40,12 @@
 
 var FORMAT = "advanced-weather-widget-backup";
 var FORMAT_VERSION = 1;
+
+// The settings and the place of the widget the backup is made in
+function isBackedUp(key) {
+    var kind = Schema.kindOf(key);
+    return kind === "setting" || kind === "place";
+}
 
 /*
  * values: {key: value} of the current settings (any kinds; others are ignored)
@@ -50,7 +56,7 @@ function build(values, options) {
     var withKeys = options && options.includeApiKeys === true;
     for (var i = 0; i < Schema.NAMES.length; ++i) {
         var key = Schema.NAMES[i];
-        if (Schema.kindOf(key) !== "setting" || !Object.prototype.hasOwnProperty.call(values, key))
+        if (!isBackedUp(key) || !Object.prototype.hasOwnProperty.call(values, key))
             continue;
         if (Schema.isSecret(key) && !withKeys)
             continue;
@@ -104,7 +110,7 @@ function parse(text) {
     var settings = {};
     var info = { total: 0, skipped: 0, invalid: 0, includesApiKeys: false, exportedAt: String(doc.exportedAt || ""), widgetVersion: String(doc.widgetVersion || ""), locations: 0 };
     for (var key in doc.settings) {
-        if (!Schema.has(key) || Schema.kindOf(key) !== "setting") {
+        if (!Schema.has(key) || !isBackedUp(key)) {
             info.skipped++;
             continue;
         }
@@ -136,7 +142,7 @@ function resolveRestore(parsed, current) {
     var out = {};
     for (var i = 0; i < Schema.NAMES.length; ++i) {
         var key = Schema.NAMES[i];
-        if (Schema.kindOf(key) !== "setting")
+        if (!isBackedUp(key))
             continue;
         if (Object.prototype.hasOwnProperty.call(parsed, key))
             out[key] = parsed[key];

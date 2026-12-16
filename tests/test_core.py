@@ -41,7 +41,7 @@ if SC == 'fresh':
     rows = w.db_rows()
     check("T2 rows written (shared profile)", rows.get(("shared", "weatherProvider")) == ("setting", "openMeteo"), rows)
     check("T2 bool encoded", rows.get(("shared", "keepOpen")) == ("setting", "1"), rows)
-    check("T2 cache kind", rows.get(("shared", "weatherCache")) == ("cache", '{"t":1}'), rows)
+    check("T2 cache kind (the widget's own)", rows.get((uid1, "weatherCache")) == ("cache", '{"t":1}') and ("shared", "weatherCache") not in rows, rows)
     check("T2 state kind", rows.get((uid1, "widgetPopupSizeAdvanced"))[0] == "state", rows)
     clamp = outs(res)[0]["r"]
     check("T2 clamped to max", clamp <= 1440 or clamp < 9999, clamp)
@@ -84,7 +84,8 @@ if SC == 'migrate':
     check("T3 legacy cleared from config", leftover == [], leftover)
     check("T3 config back to defaults", cfg.value("weatherProvider") == "adaptive" and cfg.value("owApiKey") == "" and cfg.value("weatherCache") == "")
     rows = w.db_rows()
-    check("T3 rows in db (own record + shared profile)", len(rows) == 2 * len(legacy), (len(rows), len(legacy)))
+    shared_n = sum(1 for k in rows if k[0] == "shared")
+    check("T3 rows in db (own record holds all 11, the shared profile the 7 settings)", len(rows) == len(legacy) + 7 and shared_n == 7, (len(rows), shared_n, len(legacy)))
     check("T3 instance label", any(i[3] == "Sofia" for i in w.instances()), w.instances())
     # restart: nothing left to migrate, values persist
     res = w.run('''

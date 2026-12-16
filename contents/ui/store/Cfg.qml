@@ -34,12 +34,14 @@ import "settingsBackup.js" as Backup
 // engine of the same process and has its own copy of this file; the two meet in the
 // database and in Plasmoid.configuration.settingsRevision (see _bump / reload).
 //
-// Several widgets (a panel, the tray, the desktop) share one set of settings: the
-// location, the provider, the appearance. They are kept under the uid "shared"
-// (Sql.SHARED) and every widget reads and writes them there, so a widget added later
-// starts with what the others have. The state that belongs to one widget (popup size,
-// open cards, notifications already sent) is under its own uid. The Backup tab has a
-// switch that gives each widget its own settings again (Sql.resolveProfile).
+// Several widgets (a panel, the tray, the desktop) share their settings: the provider,
+// API keys, appearance, notification settings and the list of saved places. They are
+// kept under the uid "shared" (Sql.SHARED) and every widget reads and writes them
+// there. What is one widget's own is under its uid: the place it shows (so a panel
+// and the desktop can show different places), its cache, and its state (popup size,
+// open cards, notifications already sent). A widget that is new starts with the place
+// of an existing one (Sql.seedPlace). The Backup tab has a switch that gives each
+// widget its own settings again (Sql.resolveProfile).
 //
 // Two ways to store, chosen when the widget starts and published in
 // Plasmoid.configuration.storageMode so that the dialog does the same:
@@ -351,11 +353,15 @@ QtObject {
             // It goes to the widget's own record; the profile (below) decides what
             // the widget uses.
             Sql.saveSettings(tx, uid, rows, now);
+            // A widget that has no place yet starts with the place of another one
+            Sql.seedPlace(tx, uid, now);
             var profile = Sql.resolveProfile(tx, uid, now);
             var all = Sql.loadProfile(tx, uid, profile, null);
             Sql.saveInstance(tx, uid, e.id, reg.widgetVersion, all.locationName || "", now, rows.length);
             if (e.place !== "")
                 Sql.setPlace(tx, uid, e.place);
+            // Widgets that were removed and not seen for 90 days leave nothing behind
+            Sql.pruneStale(tx, 90, uid, now);
             return {
                 uid: uid,
                 profile: profile,
@@ -400,7 +406,7 @@ QtObject {
         if (legacy.length > 0)
             console.log("AdvancedWeatherWidget: moved " + legacy.length + " settings from the Plasma configuration to the database" + (result.cloned ? " (copy of a cloned widget)" : "") + (e.migration.kept > 0 ? "; the widget uses the settings that all widgets share, its own are kept in its record" : ""));
 
-        _applyValues(e, check.used, false);
+        _applyValues(e, check.used, null);
         return true;
     }
 
@@ -408,11 +414,11 @@ QtObject {
 
     // initial: everything (caches too); otherwise the settings and the state, which
     // are what another engine can have changed
-    function _load(e, initial) {
+    function _load(e, initial, only) {
         var values = {};
         if (e.mode === "database") {
             var db = _db();
-            var kinds = initial && e.role === "widget" ? null : ["setting", "state", "sync"];
+            var kinds = only ? only : (initial && e.role === "widget" ? null : ["setting", "place", "state"]);
             // Sharing may have been switched since: ask again which profile to use
             if (!initial || e.role === "dialog") {
                 var profile = _resolve(e);
@@ -434,7 +440,8 @@ QtObject {
                     values[key] = Schema.normalize(key, e.config[key]);
             }
         }
-        _applyValues(e, values, !initial);
+        // what was read is what may be reset: a reload of some kinds must not touch the rest
+        _applyValues(e, values, initial ? null : (only || ["setting", "place", "state"]));
     }
 
     // The uid that holds this widget's settings now ("" when the database fails)
@@ -447,14 +454,14 @@ QtObject {
     }
 
     // text values of the database, or ready values of the configuration
-    function _applyValues(e, values, resetMissing) {
+    function _applyValues(e, values, resetKinds) {
         var typed = {};
         for (var key in values) {
             if (!Schema.has(key))
                 continue;
             typed[key] = e.mode === "database" ? Schema.decode(key, values[key]) : values[key];
         }
-        e.store.applyLoaded(typed, resetMissing);
+        e.store.applyLoaded(typed, resetKinds);
     }
 
     // ── Saving ─────────────────────────────────────────────────────────
@@ -499,13 +506,13 @@ QtObject {
                         kind: kind,
                         text: Schema.isDefault(key, v) ? null : Schema.encode(key, v)
                     };
-                    // The state is the widget's own, settings and cache are the profile's
-                    if (kind === "state" || e.profile === e.uid) {
+                    // Only the settings can be the profile's; the place, the state and
+                    // the cache are the widget's own
+                    if (kind !== "setting" || e.profile === e.uid) {
                         own.push(row);
                     } else {
                         shared.push(row);
-                        if (kind === "setting" || kind === "sync")
-                            sharedSettings = true;
+                        sharedSettings = true;
                     }
                 }
                 var db = _db();
@@ -587,9 +594,9 @@ QtObject {
                 continue;
             out.keys.push(key);
             var kind = Schema.kindOf(key);
-            if (kind === "setting")
+            if (kind === "setting" || kind === "place")
                 out.settings++;
-            else if (kind === "state" || kind === "sync")
+            else if (kind === "state")
                 out.state++;
             else
                 out.cache++;
@@ -663,10 +670,10 @@ QtObject {
             }
             return {
                 shared: Sql.isShared(tx),
-                settings: Object.keys(settings).length,
+                settings: Object.keys(settings).length + Sql.countSettings(tx, e.uid, ["place"]),
                 secrets: secrets,
-                state: Sql.countSettings(tx, e.uid, ["state"]) + (profile !== e.uid ? Sql.countSettings(tx, profile, ["sync"]) : Sql.countSettings(tx, e.uid, ["sync"])),
-                cache: Sql.countSettings(tx, profile, ["cache"]),
+                state: Sql.countSettings(tx, e.uid, ["state"]),
+                cache: Sql.countSettings(tx, e.uid, ["cache"]),
                 others: Math.max(0, all.length - 1),
                 ownSettings: profile !== e.uid ? Sql.countSettings(tx, e.uid, ["setting"]) : 0,
                 me: me
@@ -757,7 +764,7 @@ QtObject {
         if (!e)
             return "";
         flush(id);
-        return Backup.build(_current(e, ["setting"]), {
+        return Backup.build(_current(e, ["setting", "place"]), {
             includeApiKeys: includeApiKeys === true,
             widgetVersion: widgetVersion,
             now: new Date()
@@ -778,7 +785,7 @@ QtObject {
         var e = _s.entries[id];
         if (!e || !parsed || !parsed.ok)
             return false;
-        e.store.setMany(Backup.resolveRestore(parsed.settings, _current(e, ["setting"])));
+        e.store.setMany(Backup.resolveRestore(parsed.settings, _current(e, ["setting", "place"])));
         flush(id);
         restaged(id);
         return true;
@@ -792,7 +799,7 @@ QtObject {
         var values = {};
         for (var i = 0; i < Schema.NAMES.length; ++i) {
             var key = Schema.NAMES[i];
-            if (Schema.kindOf(key) === "setting")
+            if (Schema.kindOf(key) === "setting" || Schema.kindOf(key) === "place")
                 values[key] = Schema.defaultOf(key);
         }
         e.store.setMany(values);
@@ -804,13 +811,14 @@ QtObject {
     // Remove what the widget can fetch or work out again: the caches and the
     // remembered state (open cards, popup size, notifications already sent)
     function clearCache(id) {
-        return _deleteKinds(id, ["cache", "state", "sync"]);
+        return _deleteKinds(id, ["cache", "state"]);
     }
 
     // Remove everything of this widget from the database; it starts again with
-    // the defaults. While the settings are shared they go for every widget.
+    // the defaults. While the settings are shared they go for every widget; the
+    // place, the state and the cache are only this widget's.
     function deleteAll(id) {
-        return _deleteKinds(id, ["setting", "state", "cache", "sync"]);
+        return _deleteKinds(id, ["setting", "place", "state", "cache"]);
     }
 
     function _deleteKinds(id, kinds) {
@@ -824,10 +832,9 @@ QtObject {
                 // The widget's own record too (what an older version left there while
                 // the widget used the shared settings)
                 Sql.deleteSettings(tx, e.uid, kinds);
-                if (e.profile !== "" && e.profile !== e.uid)
-                    Sql.deleteSettings(tx, e.profile, kinds.filter(function (k) {
-                        return k !== "state";
-                    }));
+                // Only the settings are the profile's
+                if (e.profile !== "" && e.profile !== e.uid && kinds.indexOf("setting") >= 0)
+                    Sql.deleteSettings(tx, e.profile, ["setting"]);
                 return true;
             }) : undefined;
             if (ok !== true)
@@ -843,7 +850,7 @@ QtObject {
                     e.config[key] = Schema.defaultOf(key);
             }
         }
-        e.store.applyLoaded(values, false);
+        e.store.applyLoaded(values, null);
         _bump(e);
         restaged(id);
         return true;

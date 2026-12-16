@@ -26,7 +26,7 @@ QML = '''Item { id: page
     property var tab: ConfigBackupTab { configRoot: page }
     function find(prop) { for (var i = 0; i < tab.children.length; ++i) if (tab.children[i][prop] !== undefined) return tab.children[i]; return null }
     function out(o) { console.log("OUT " + JSON.stringify(o)) }
-    function info() { out({s: tab.storage, others: tab.others.length, staged: [st_weatherProvider, st_latitude, st_owApiKey]}) }
+    function info() { out({s: tab.storage, staged: [st_weatherProvider, st_latitude, st_owApiKey]}) }
     function located() { out({file: tab.dbFileName, path: tab.dbPath, folder: tab.dbFolder, size: tab.dbSize, ok: tab.dbLocated, mig: tab.migrationText(), name: tab.widgetName("panel-vertical", "Sofia")}) }
     function doWrite() { find("busy").write(@PATH@, Cfg.exportSettings(1, false)) }
     function doRead() { find("busy").read(@PATH@) }

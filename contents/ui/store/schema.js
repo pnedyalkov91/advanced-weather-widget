@@ -3,16 +3,16 @@
 
 .pragma library
 
-// t: B (bool), I (int), D (double), S (string); d: default; k: kind (setting, state, cache, sync)
+// t: B (bool), I (int), D (double), S (string); d: default; k: kind (setting, place, state, cache)
 var ENTRIES = {
-    autoDetectLocation: { t: "B", d: false, k: "setting" },
-    locationName: { t: "S", d: "", k: "setting" },
-    latitude: { t: "D", d: 0.0, k: "setting" },
-    longitude: { t: "D", d: 0.0, k: "setting" },
-    altitude: { t: "I", d: 0, k: "setting" },
-    timezone: { t: "S", d: "", k: "setting" },
-    countryCode: { t: "S", d: "", k: "setting" },
-    activeLocation: { t: "S", d: "{}", k: "setting" },
+    autoDetectLocation: { t: "B", d: false, k: "place" },
+    locationName: { t: "S", d: "", k: "place" },
+    latitude: { t: "D", d: 0.0, k: "place" },
+    longitude: { t: "D", d: 0.0, k: "place" },
+    altitude: { t: "I", d: 0, k: "place" },
+    timezone: { t: "S", d: "", k: "place" },
+    countryCode: { t: "S", d: "", k: "place" },
+    activeLocation: { t: "S", d: "{}", k: "place" },
     weatherProvider: { t: "S", d: "adaptive", k: "setting" },
     openMeteoModel: { t: "S", d: "auto", k: "setting" },
     savedLocations: { t: "S", d: "[]", k: "setting" },
@@ -322,14 +322,14 @@ var ENTRIES = {
     notificationSnowEnabled: { t: "B", d: true, k: "setting" },
     notificationUvEnabled: { t: "B", d: true, k: "setting" },
     notificationUvTime: { t: "S", d: "08:00", k: "setting" },
-    notificationUvLastDate: { t: "S", d: "", k: "sync" },
-    notificationUvLastValue: { t: "D", d: -1.0, k: "sync" },
+    notificationUvLastDate: { t: "S", d: "", k: "state" },
+    notificationUvLastValue: { t: "D", d: -1.0, k: "state" },
     notificationSpaceWeatherEnabled: { t: "B", d: true, k: "setting" },
     notificationSpaceWeatherTime: { t: "S", d: "08:00", k: "setting" },
-    notificationSpaceWeatherLastDate: { t: "S", d: "", k: "sync" },
-    notificationSpaceWeatherLastKp: { t: "D", d: -1.0, k: "sync" },
-    notificationSentKeys: { t: "S", d: "{}", k: "sync" },
-    alertNotificationState: { t: "S", d: "{}", k: "sync" },
+    notificationSpaceWeatherLastDate: { t: "S", d: "", k: "state" },
+    notificationSpaceWeatherLastKp: { t: "D", d: -1.0, k: "state" },
+    notificationSentKeys: { t: "S", d: "{}", k: "state" },
+    alertNotificationState: { t: "S", d: "{}", k: "state" },
     debugMode: { t: "B", d: false, k: "setting" }
 };
 

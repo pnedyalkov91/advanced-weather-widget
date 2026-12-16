@@ -4,7 +4,7 @@ Tests for the settings store (PySide6 6.x: `pip install PySide6-Essentials`)
     mkdir store_nodb && cp store/* store_nodb/ && sed -i 's/^import QtQuick.LocalStorage.*/import QtQuick.LocalStorageMissingForTest/' store_nodb/SettingsDb.qml
     ./run_all.sh fresh migrate sync                                   # test_core.py
     for s in clone nodb backup instances bridge; do python3 test_more.py $s; done
-    for s in twowidgets seed sharing upgrade status kinds upgrade3; do python3 test_shared.py $s; done   # shared profile, seeding, schema 1 -> 2
+    for s in twowidgets seed sharing upgrade status kinds upgrade3 restore peer prune; do python3 test_shared.py $s; done   # shared profile, per-widget place, seeding, schema upgrades, pruning
     python3 test_ui.py                                                # Backup tab with stubbed Kirigami / Plasma5Support
 
 Each scenario runs in its own process (QtQuick.LocalStorage keeps connections per process).

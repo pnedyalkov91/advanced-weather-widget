@@ -49,8 +49,6 @@ ColumnLayout {
 
     // Cfg.status(): { mode, databaseAvailable, error, settings, state, cache, others, ... }
     property var storage: ({})
-    // The other widgets in the database
-    property var others: []
     property bool includeApiKeys: false
     // The parsed backup waiting for the user's yes
     property var pendingRestore: null
@@ -66,7 +64,6 @@ ColumnLayout {
 
     function refresh() {
         storage = Cfg.status(appletId);
-        others = Cfg.otherInstances(appletId);
         locateDatabase();
     }
 
@@ -341,7 +338,7 @@ ColumnLayout {
         visible: backupTab.inDatabase
         wrapMode: Text.WordWrap
         color: Kirigami.Theme.disabledTextColor
-        text: backupTab.storage.shared === true ? i18n("The location, provider, appearance and the other settings are the same in every widget, and a widget you add starts with them. What belongs to one widget (popup size, open cards, notifications already sent) is kept for each.") : i18n("Each widget has its own settings. A widget that has none yet starts as a copy of the shared ones.")
+        text: backupTab.storage.shared === true ? i18n("The provider, API keys, appearance, notification settings and the list of saved places are the same in every widget. The place each widget shows is its own, so a panel and the desktop can show different places; a new widget starts with the place of another one. The popup size, open cards, notifications already sent and the weather data are also kept for each widget.") : i18n("Each widget has its own settings. A widget that has none yet starts as a copy of the shared ones.")
     }
 
     // ── Status ──────────────────────────────────────────────────────────
@@ -568,7 +565,7 @@ ColumnLayout {
         Button {
             icon.name: "edit-delete"
             text: i18n("Delete all data of this widget")
-            onClicked: confirm.ask(i18n("Delete all data of this widget?"), backupTab.storage.shared === true ? i18n("The settings that all widgets share, the remembered items of this widget and the cache are removed from the database. Every widget starts again with the defaults.") : i18n("The settings, remembered items and cache of this widget are removed from the database. The widget starts again with the defaults."), function () {
+            onClicked: confirm.ask(i18n("Delete all data of this widget?"), backupTab.storage.shared === true ? i18n("The settings that all widgets share, and the place, remembered items and cache of this widget, are removed from the database. Every widget starts again with the shared defaults.") : i18n("The settings, place, remembered items and cache of this widget are removed from the database. The widget starts again with the defaults."), function () {
                 if (Cfg.deleteAll(backupTab.appletId))
                     backupTab.showMessage(Kirigami.MessageType.Positive, i18n("The data of this widget was deleted."));
                 else
@@ -576,75 +573,5 @@ ColumnLayout {
                 backupTab.refresh();
             })
         }
-    }
-
-    // ── Other widgets ───────────────────────────────────────────────────
-    SectionHeader {
-        title: i18n("Other widgets")
-        Layout.topMargin: Kirigami.Units.largeSpacing
-        visible: backupTab.others.length > 0
-    }
-    Label {
-        Layout.fillWidth: true
-        visible: backupTab.others.length > 0
-        wrapMode: Text.WordWrap
-        text: backupTab.storage.shared === true ? i18n("The database also knows these other widgets. They use the shared settings; what is listed with them is what they keep of their own. Data left by a widget you removed can be deleted here.") : i18n("The database also holds the data of these other widgets. Data left by a widget you removed can be deleted here.")
-    }
-    Repeater {
-        model: backupTab.others
-        delegate: ColumnLayout {
-            id: row
-            required property var modelData
-            Layout.fillWidth: true
-            spacing: 0
-            RowLayout {
-                Layout.fillWidth: true
-                Label {
-                    Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                    text: i18n("%1 — last used %2", backupTab.widgetName(row.modelData.place, row.modelData.label), backupTab.formatTime(row.modelData.lastSeen))
-                }
-                Button {
-                    icon.name: "edit-delete"
-                    text: i18n("Delete")
-                    onClicked: confirm.ask(i18n("Delete the data of this widget?"), i18n("The data of “%1” is removed from the database.", backupTab.widgetName(row.modelData.place, row.modelData.label)), function () {
-                        Cfg.deleteInstance(backupTab.appletId, row.modelData.uid);
-                        backupTab.refresh();
-                    })
-                }
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                visible: row.modelData.settingRows > 0
-                Label {
-                    Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                    color: Kirigami.Theme.disabledTextColor
-                    text: backupTab.storage.shared === true ? i18n("Has %1 settings of its own, not used while the settings are shared.", row.modelData.settingRows) : i18n("Has %1 settings of its own.", row.modelData.settingRows)
-                }
-                Button {
-                    visible: backupTab.storage.shared === true
-                    icon.name: "edit-copy"
-                    text: i18n("Use for all widgets")
-                    onClicked: confirm.ask(i18n("Replace the shared settings?"), i18n("The settings that all widgets use are replaced by the %1 settings of “%2”.", row.modelData.settingRows, backupTab.widgetName(row.modelData.place, row.modelData.label)), function () {
-                        if (Cfg.adoptInstance(backupTab.appletId, row.modelData.uid))
-                            backupTab.showMessage(Kirigami.MessageType.Positive, i18n("The settings were replaced."));
-                        else
-                            backupTab.showMessage(Kirigami.MessageType.Error, i18n("The settings could not be replaced."));
-                        backupTab.refresh();
-                    })
-                }
-            }
-        }
-    }
-    Button {
-        visible: backupTab.others.length > 0
-        icon.name: "edit-clear-all"
-        text: i18n("Delete data of widgets not used for 90 days")
-        onClicked: confirm.ask(i18n("Delete old data?"), i18n("The data of the other widgets that were not started for 90 days is removed from the database."), function () {
-            var n = Cfg.pruneStale(backupTab.appletId, 90);
-            backupTab.showMessage(Kirigami.MessageType.Information, n > 0 ? i18n("The data of %1 widgets was deleted.", n) : i18n("There was no old data."));
-            backupTab.refresh();
-        })
     }
 }
