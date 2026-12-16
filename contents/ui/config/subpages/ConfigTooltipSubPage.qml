@@ -141,6 +141,7 @@ ColumnLayout {
                             spacing: Kirigami.Units.smallSpacing
                             // Drag handle
                             Kirigami.ListItemDragHandle {
+                                id: ttDragHandle
                                 listItem: ttRowDelegate
                                 listView: tooltipItemList
                                 enabled: model.itemEnabled
@@ -152,6 +153,9 @@ ColumnLayout {
                                         tooltipWorkingModel.move(oldIndex, clamped, 1);
                                 }
                                 onDropped: configRoot.applyTooltipItems()
+                                // Hide the "Reorder" label that recent Kirigami paints over the icon.
+                                Accessible.name: i18n("Reorder")
+                                Component.onCompleted: if (typeof ttDragHandle.text !== "undefined") ttDragHandle.text = ""
                             }
                             // Icon - reflects active tooltip icon theme
                             Item {

@@ -512,6 +512,7 @@ ColumnLayout {
                         contentItem: RowLayout {
                             spacing: Kirigami.Units.smallSpacing
                             Kirigami.ListItemDragHandle {
+                                id: orderDragHandle
                                 listItem: orderRowDelegate
                                 listView: orderList
                                 onMoveRequested: function (oldIndex, newIndex) {
@@ -519,6 +520,9 @@ ColumnLayout {
                                         orderModel.move(oldIndex, newIndex, 1);
                                 }
                                 onDropped: gl._applyOrder()
+                                // Hide the "Reorder" label that recent Kirigami paints over the icon.
+                                Accessible.name: i18n("Reorder")
+                                Component.onCompleted: if (typeof orderDragHandle.text !== "undefined") orderDragHandle.text = ""
                             }
                             // the colors of the graph: a swatch for each of its lines
                             Row {
@@ -1212,6 +1216,7 @@ ColumnLayout {
                                 contentItem: RowLayout {
                                     spacing: Kirigami.Units.smallSpacing
                                     Kirigami.ListItemDragHandle {
+                                        id: tabOrderDragHandle
                                         listItem: tabOrderRowDelegate
                                         listView: tabOrderList
                                         onMoveRequested: function (oldIndex, newIndex) {
@@ -1219,6 +1224,9 @@ ColumnLayout {
                                                 tabOrderModel.move(oldIndex, newIndex, 1);
                                         }
                                         onDropped: tabOrderBox._applyOrder()
+                                        // Hide the "Reorder" label that recent Kirigami paints over the icon.
+                                        Accessible.name: i18n("Reorder")
+                                        Component.onCompleted: if (typeof tabOrderDragHandle.text !== "undefined") tabOrderDragHandle.text = ""
                                     }
                                     Label {
                                         text: (model.index + 1) + "."

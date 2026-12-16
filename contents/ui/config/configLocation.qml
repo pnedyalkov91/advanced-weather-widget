@@ -1855,6 +1855,11 @@ KCM.SimpleKCM {
                                                 savedLocWorkingModel.move(oldIndex, newIndex, 1);
                                         }
                                         onDropped: root._applySavedLocModel()
+                                        // Recent Kirigami makes the handle a ToolButton labelled "Reorder",
+                                        // and the desktop style paints that label over the icon. Drop the
+                                        // visible text but keep the accessible name.
+                                        Accessible.name: i18n("Reorder")
+                                        Component.onCompleted: if (typeof dragHandle.text !== "undefined") dragHandle.text = ""
                                     }
 
                                     Kirigami.Icon {

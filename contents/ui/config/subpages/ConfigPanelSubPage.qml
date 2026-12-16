@@ -142,6 +142,7 @@ ColumnLayout {
                         contentItem: RowLayout {
                             spacing: Kirigami.Units.smallSpacing
                             Kirigami.ListItemDragHandle {
+                                id: panelDragHandle
                                 listItem: panelRowDelegate
                                 listView: panelItemList
                                 enabled: model.itemEnabled
@@ -153,6 +154,9 @@ ColumnLayout {
                                         panelWorkingModel.move(oldIndex, clamped, 1);
                                 }
                                 onDropped: configRoot.applyPanelItems()
+                                // Hide the "Reorder" label that recent Kirigami paints over the icon.
+                                Accessible.name: i18n("Reorder")
+                                Component.onCompleted: if (typeof panelDragHandle.text !== "undefined") panelDragHandle.text = ""
                             }
                             // Icon - mirrors the active panel icon theme so
                             // the preview matches what appears on the panel.
