@@ -81,6 +81,8 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "../../js/core/debug.js" as Dbg
+import "../../js/core/wheel.js" as Wheel
 
 ColumnLayout {
     id: root
@@ -237,7 +239,7 @@ ColumnLayout {
      *  movement once the chart is at its end (or not zoomed), scrolls the day
      *  list behind it instead (outerFlickable). */
     function wheelPan(event) {
-        var tp = event.pixelDelta.x !== 0 || event.pixelDelta.y !== 0;
+        var tp = (event.pixelDelta.x !== 0 || event.pixelDelta.y !== 0) && !Wheel.isClassicWheel(event);
         var dx = tp ? event.pixelDelta.x : event.angleDelta.x;
         var dy = tp ? event.pixelDelta.y : event.angleDelta.y;
         var d = 0;
@@ -1300,6 +1302,7 @@ ColumnLayout {
             z: 20
             acceptedButtons: Qt.NoButton
             onWheel: function (wheel) {
+                Dbg.wheel("Chart", "history chart", wheel, (wheel.modifiers & Qt.ControlModifier) ? "→ zoom" : "→ pan (zoomed: " + root.zoomed + ")");
                 if (wheel.modifiers & Qt.ControlModifier) {
                     root.hoverIndex = -1;
                     root.zoomTo(root.zoom * (wheel.angleDelta.y > 0 ? 1.4 : 1 / 1.4), Math.max(0, Math.min(1, wheel.x / area.vw)));

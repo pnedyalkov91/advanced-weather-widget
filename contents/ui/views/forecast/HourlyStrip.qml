@@ -28,6 +28,7 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import org.kde.kirigami as Kirigami
 import "../../js/core/weather.js" as W
+import "../../js/core/debug.js" as Dbg
 import "../../js/core/iconResolver.js" as IconResolver
 import "../../js/core/tempColors.js" as TempColorsJS
 import "../../components"
@@ -860,6 +861,7 @@ Item {
         anchors.fill: stripScrollView
         acceptedButtons: Qt.NoButton
         onWheel: function (wheel) {
+            Dbg.wheel("Forecast", "hourly strip", wheel, fview._hourlyWheelWantsHorizontal(wheel) ? "→ scrolls the strip sideways" : "→ passed to the page (vertical)");
             if (fview._hourlyWheelWantsHorizontal(wheel)) {
                 var delta = wheel.angleDelta.x !== 0 ? wheel.angleDelta.x : fview._wheelDeltaX(wheel);
                 var pixelDelta = wheel.angleDelta.x === 0 && wheel.pixelDelta.x !== 0;

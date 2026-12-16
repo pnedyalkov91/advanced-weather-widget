@@ -43,6 +43,7 @@ import "../js/core/weather.js" as W
 import "../js/core/iconResolver.js" as IconResolver
 import "../js/core/configUtils.js" as ConfigUtils
 import "../js/core/debug.js" as Dbg
+import "../js/core/wheel.js" as Wheel
 import "../js/astronomy/sunpath.js" as SunPath
 import "forecast"
 import "../store"
@@ -381,12 +382,14 @@ Item {
         return w;
     }
 
+    // A physical wheel always counts by angleDelta, even where Qt 6.12/Wayland also fills pixelDelta
+    // with the wheel's degrees (QTBUG-150280): see js/core/wheel.js.
     function _wheelDeltaX(wheel) {
-        return wheel.pixelDelta.x !== 0 ? wheel.pixelDelta.x : wheel.angleDelta.x;
+        return !_isClassicMouseWheel(wheel) && wheel.pixelDelta.x !== 0 ? wheel.pixelDelta.x : wheel.angleDelta.x;
     }
 
     function _wheelDeltaY(wheel) {
-        return wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y : wheel.angleDelta.y;
+        return !_isClassicMouseWheel(wheel) && wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y : wheel.angleDelta.y;
     }
 
     function _wheelWantsHorizontal(wheel) {
@@ -398,7 +401,7 @@ Item {
     }
 
     function _isClassicMouseWheel(wheel) {
-        return wheel.pixelDelta.x === 0 && wheel.pixelDelta.y === 0 && (wheel.angleDelta.x !== 0 || wheel.angleDelta.y !== 0);
+        return Wheel.isClassicWheel(wheel);
     }
 
     function _hourlyWheelWantsHorizontal(wheel) {
@@ -430,7 +433,7 @@ Item {
         var delta = _wheelDeltaY(wheel);
         if (delta === 0)
             return false;
-        var scale = wheel.pixelDelta.y !== 0 ? 1 : 0.5;
+        var scale = !_isClassicMouseWheel(wheel) && wheel.pixelDelta.y !== 0 ? 1 : 0.5;
         var amount = delta * scale;
 
         var flick = _flickableOf(verticalScrollView);

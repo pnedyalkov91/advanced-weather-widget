@@ -34,6 +34,7 @@ import "../js/core/iconResolver.js" as IconResolver
 import "../js/gauges/windCompass.js" as WindCompass
 import "../components"
 import "../js/core/debug.js" as Dbg
+import "../js/core/wheel.js" as Wheel
 import "../store"
 
 ColumnLayout {
@@ -77,7 +78,7 @@ ColumnLayout {
             wheel.accepted = false;
             return;
         }
-        var classic = wheel.pixelDelta.x === 0 && wheel.pixelDelta.y === 0;
+        var classic = Wheel.isClassicWheel(wheel);
         var dx = classic ? wheel.angleDelta.x : wheel.pixelDelta.x;
         var dy = classic ? wheel.angleDelta.y : wheel.pixelDelta.y;
         var sideways = (wheel.modifiers & Qt.ShiftModifier) || (Math.abs(dx) > 0 && Math.abs(dx) >= Math.abs(dy));

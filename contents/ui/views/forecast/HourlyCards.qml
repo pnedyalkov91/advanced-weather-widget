@@ -27,6 +27,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import "../../js/core/weather.js" as W
+import "../../js/core/debug.js" as Dbg
 import "../../js/core/iconResolver.js" as IconResolver
 import "../../components"
 import "../../js/astronomy/sunpath.js" as SunPath
@@ -558,6 +559,7 @@ Item {
         acceptedButtons: Qt.NoButton
         onWheel: function (wheel) {
             var bar = hourlyScrollView.ScrollBar.horizontal;
+            Dbg.wheel("Forecast", "hourly cards", wheel, !bar ? "→ no horizontal scroll bar: ignored" : (fview._hourlyWheelWantsHorizontal(wheel) ? "→ scrolls the cards sideways" : "→ passed to the page (vertical)"));
             if (!bar)
                 return;
             if (fview._hourlyWheelWantsHorizontal(wheel)) {
