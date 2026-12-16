@@ -775,6 +775,34 @@ function _fetchNws(service) {
     req.send();
 }
 
+/**
+ * Stable id of an NWS event across routine re-issues (each re-issue is a new message with a new id,
+ * <effective> and <expires>): the VTEC code without its action and times, e.g. "vtec:KSEW.WI.Y.0012".
+ * Products without VTEC (special statements, ...) fall back to the first message of the
+ * `references` chain, or to the message id itself. See fossAlerts.js for the same idea.
+ */
+function _nwsEventKey(p) {
+    var v = p.parameters ? p.parameters.VTEC : null;
+    var vtec = Array.isArray(v) ? v.join(" ") : (v || "");
+    var re = /\/[OTEX]\.([A-Z]{3})\.([A-Z0-9]{4})\.([A-Z]{2})\.([A-Z])\.(\d{4})\./g;
+    var m;
+    while ((m = re.exec(vtec)) !== null) {
+        if (m[1] === "CAN" || m[1] === "UPG" || m[1] === "EXP")
+            continue;
+        return "vtec:" + m[2] + "." + m[3] + "." + m[4] + "." + m[5];
+    }
+    var refs = Array.isArray(p.references) ? p.references : [];
+    var first = null;
+    refs.forEach(function (r) {
+        var id = r && (r.identifier || r["@id"]);
+        if (id && (!first || (r.sent && first.sent && r.sent < first.sent)))
+            first = { id: id, sent: r.sent || "" };
+    });
+    if (first)
+        return "cap:" + first.id;
+    return p.id ? "cap:" + p.id : "";
+}
+
 function _parseNwsAlerts(data) {
     var now = new Date();
     var alerts = [];
@@ -832,6 +860,7 @@ function _parseNwsAlerts(data) {
             expires: p.expires || "",
             instruction: p.instruction || "",
             web: (p.id && p.id.indexOf("http") === 0) ? p.id : "",
+            eventKey: _nwsEventKey(p),
             source: "NWS",
             action: p.response || "",
             senderName: p.senderName || "National Weather Service"

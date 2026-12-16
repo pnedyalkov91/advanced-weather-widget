@@ -2422,12 +2422,30 @@ PlasmoidItem {
         return (!onset || onset <= now) && (!expires || expires >= now);
     }
 
+    /** Identity of an alert: the key its dismiss / postpone / "already shown" state is kept under.
+     *
+     *  It has to name the EVENT, not one message about it. Providers (NWS above all) re-issue the same
+     *  advisory every few hours as a new message with a new id, <effective>, <expires> and headline; a
+     *  key built from those times turns every routine re-issue into a "new" alert, so a dismissed
+     *  advisory kept coming back. Parsers that can tell which event a message belongs to (the NWS VTEC
+     *  code, or the CAP <references> chain) put it in `eventKey`. Alerts without one (MeteoAlarm,
+     *  MET Norway, ...) keep the old name + times key, because their times are stable. */
     function _alertFingerprint(a) {
         var name = (a.displayName || a.headline || "").trim().toLowerCase();
         var src = (a.source || "").trim().toLowerCase();
+        if (a.eventKey)
+            return ["event", name, src, String(a.eventKey).toLowerCase()].join("|");
         var onset = a.onset || "";
         var expires = a.expires || "";
         return [name, src, onset, expires].join("|");
+    }
+
+    /** How serious an alert is, 0..4 (4 = extreme / "purple"). Lets the notifier tell "the same event,
+     *  now worse" - which deserves a new notification even after Dismiss - from a routine re-issue. */
+    function _alertSeverityRank(a) {
+        if ((a.severity || "").toLowerCase() === "extreme")
+            return 4;
+        return alertColorPriority(a.color);
     }
 
     /** Whether the persistent alert notification should repeat (and offer
@@ -2821,6 +2839,7 @@ PlasmoidItem {
             // up until the alert actually starts.
             var fp = _alertFingerprint(a);
             var entry = _alertNotificationState[fp];
+            var rank = _alertSeverityRank(a);
             if (!entry) {
                 entry = {
                     dismissed: false,
@@ -2828,9 +2847,22 @@ PlasmoidItem {
                     expiresMs: 0,
                     shownOnce: false,
                     awarenessType: 0,
-                    upcomingNotified: false
+                    upcomingNotified: false,
+                    rank: rank
                 };
                 _alertNotificationState[fp] = entry;
+                didChange = true;
+            } else if (entry.rank === undefined) {
+                // state saved by an older version: adopt the current level, do not re-notify
+                entry.rank = rank;
+                didChange = true;
+            } else if (rank > entry.rank) {
+                // the SAME event became more severe: that is news, so notify again even if it was dismissed
+                entry.rank = rank;
+                entry.dismissed = false;
+                entry.shownOnce = false;
+                entry.nextDueMs = 0;
+                entry.upcomingNotified = false;
                 didChange = true;
             }
             // Keep the expiry fresh so pruning drops it once it truly expires.
