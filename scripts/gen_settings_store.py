@@ -11,14 +11,17 @@ Run it again whenever an <entry> is added to, removed from or changed in main.xm
 and commit both generated files. main.xml stays the single place where a setting
 and its default are declared.
 
-Every key of main.xml belongs to one of three kinds (see KINDS below):
+Every key of main.xml belongs to one of four kinds (see KINDS below):
 
     setting  what the user chose. Included in a backup, removed by "Reset settings".
-    state    what the widget remembers between runs (popup size, last notification
-             sent, which cards are open). Kept in the database, not in a backup,
-             removed by "Clear cached data".
+    state    what one widget remembers between runs (popup size, which cards are
+             open, the panel geometry it measured). Always the widget's own. Kept in
+             the database, not in a backup, removed by "Clear cache".
     cache    data that can be fetched again (weather, hourly forecast, resolved
-             municipality). Same handling as state.
+             municipality). Shared by the widgets, same handling as state.
+    sync     the notifications already sent. Shared by the widgets (so that only one
+             sends a notification), and read again by the others when one changes it.
+             Same handling as state.
 
 New keys are a "setting" unless they are listed here.
 """
@@ -36,15 +39,25 @@ CACHE = {
     "weatherCache", "hourlyCache", "pastHoursCache", "pressureHistoryCache",
     "aemetMuniId", "aemetMuniKey",
 }
-STATE = {
+# Notifications already sent. Shared by all widgets (they would otherwise each send the
+# same one), read again by the other widgets when one changes them, not backed up
+SYNC = {
     "notificationUvLastDate", "notificationUvLastValue",
     "notificationSpaceWeatherLastDate", "notificationSpaceWeatherLastKp",
     "notificationSentKeys", "alertNotificationState",
+}
+# What belongs to one widget: its views and what it measures about where it is
+STATE = {
     "detailsExpandedCards",
     "widgetPopupSizeSimple", "widgetPopupSizeAdvanced",
     "historyPeriod", "historyStartDate", "historyEndDate",
     "weatherMapPanelFolded", "librewxrOptionsExpanded",
     "weatherMapCacheActiveMB", "weatherMapCacheClearAt", "weatherMapCacheClearDone",
+    "radarZoom",
+    # the panel geometry the compact view writes: differs between a horizontal and
+    # a vertical panel, so the widgets must not share it
+    "simplePanelIsVertical", "simplePanelDim", "simplePanelLargeDim",
+    "simpleIconAutoSz", "simpleFontAutoSz",
 }
 # Left out of a backup unless the person asks for them
 SECRET = {
@@ -80,7 +93,7 @@ def parse():
             x = e.find(NS + tag)
             if x is not None and x.text is not None and t in ("I", "D"):
                 item[tag] = float(x.text) if t == "D" else int(x.text)
-        item["k"] = "cache" if name in CACHE else "state" if name in STATE else "setting"
+        item["k"] = "cache" if name in CACHE else "sync" if name in SYNC else "state" if name in STATE else "setting"
         if name in SECRET:
             item["secret"] = True
         entries.append(item)
@@ -102,7 +115,7 @@ def write_schema(entries):
         "",
         ".pragma library",
         "",
-        "// t: B (bool), I (int), D (double), S (string); d: default; k: kind (setting, state, cache)",
+        "// t: B (bool), I (int), D (double), S (string); d: default; k: kind (setting, state, cache, sync)",
         "var ENTRIES = {",
     ]
     for i, e in enumerate(entries):

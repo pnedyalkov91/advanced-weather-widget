@@ -540,7 +540,7 @@ ColumnLayout {
         Button {
             icon.name: "edit-clear-history"
             text: i18n("Clear cache and remembered items")
-            onClicked: confirm.ask(i18n("Clear the cache?"), i18n("Weather and history data kept for faster start, and remembered items such as the popup size, are removed. Your settings stay. The widget fetches the data again."), function () {
+            onClicked: confirm.ask(i18n("Clear the cache?"), i18n("Weather and history data kept for faster start, and remembered items such as the popup size and the notifications already sent, are removed. Your settings stay. The widget fetches the data again, and a notification that was already shown may be shown once more."), function () {
                 if (Cfg.clearCache(backupTab.appletId))
                     backupTab.showMessage(Kirigami.MessageType.Positive, i18n("The cache was cleared."));
                 else

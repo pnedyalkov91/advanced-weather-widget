@@ -3,7 +3,7 @@
 
 .pragma library
 
-// t: B (bool), I (int), D (double), S (string); d: default; k: kind (setting, state, cache)
+// t: B (bool), I (int), D (double), S (string); d: default; k: kind (setting, state, cache, sync)
 var ENTRIES = {
     autoDetectLocation: { t: "B", d: false, k: "setting" },
     locationName: { t: "S", d: "", k: "setting" },
@@ -78,11 +78,11 @@ var ENTRIES = {
     simpleIconSizeManual: { t: "I", d: 32, min: 16, max: 72, k: "setting" },
     simpleFontSizeMode: { t: "S", d: "large", k: "setting" },
     simpleFontSizeManual: { t: "I", d: 14, min: 8, max: 72, k: "setting" },
-    simpleIconAutoSz: { t: "I", d: 0, k: "setting" },
-    simpleFontAutoSz: { t: "I", d: 0, k: "setting" },
-    simplePanelDim: { t: "I", d: 48, k: "setting" },
-    simplePanelLargeDim: { t: "I", d: 0, k: "setting" },
-    simplePanelIsVertical: { t: "B", d: false, k: "setting" },
+    simpleIconAutoSz: { t: "I", d: 0, k: "state" },
+    simpleFontAutoSz: { t: "I", d: 0, k: "state" },
+    simplePanelDim: { t: "I", d: 48, k: "state" },
+    simplePanelLargeDim: { t: "I", d: 0, k: "state" },
+    simplePanelIsVertical: { t: "B", d: false, k: "state" },
     panelIconTheme: { t: "S", d: "symbolic", k: "setting" },
     panelIconSize: { t: "I", d: 22, k: "setting" },
     panelSymbolicVariant: { t: "S", d: "dark", k: "setting" },
@@ -108,7 +108,7 @@ var ENTRIES = {
     radarEnabled: { t: "B", d: true, k: "setting" },
     radarProvider: { t: "S", d: "librewxr", k: "setting" },
     radarLayer: { t: "S", d: "librewxr", k: "setting" },
-    radarZoom: { t: "I", d: 9, min: 3, max: 18, k: "setting" },
+    radarZoom: { t: "I", d: 9, min: 3, max: 18, k: "state" },
     mapBackground: { t: "S", d: "auto", k: "setting" },
     librewxrCompat182: { t: "B", d: false, k: "setting" },
     librewxrLayer: { t: "S", d: "radar", k: "setting" },
@@ -322,14 +322,14 @@ var ENTRIES = {
     notificationSnowEnabled: { t: "B", d: true, k: "setting" },
     notificationUvEnabled: { t: "B", d: true, k: "setting" },
     notificationUvTime: { t: "S", d: "08:00", k: "setting" },
-    notificationUvLastDate: { t: "S", d: "", k: "state" },
-    notificationUvLastValue: { t: "D", d: -1.0, k: "state" },
+    notificationUvLastDate: { t: "S", d: "", k: "sync" },
+    notificationUvLastValue: { t: "D", d: -1.0, k: "sync" },
     notificationSpaceWeatherEnabled: { t: "B", d: true, k: "setting" },
     notificationSpaceWeatherTime: { t: "S", d: "08:00", k: "setting" },
-    notificationSpaceWeatherLastDate: { t: "S", d: "", k: "state" },
-    notificationSpaceWeatherLastKp: { t: "D", d: -1.0, k: "state" },
-    notificationSentKeys: { t: "S", d: "{}", k: "state" },
-    alertNotificationState: { t: "S", d: "{}", k: "state" },
+    notificationSpaceWeatherLastDate: { t: "S", d: "", k: "sync" },
+    notificationSpaceWeatherLastKp: { t: "D", d: -1.0, k: "sync" },
+    notificationSentKeys: { t: "S", d: "{}", k: "sync" },
+    alertNotificationState: { t: "S", d: "{}", k: "sync" },
     debugMode: { t: "B", d: false, k: "setting" }
 };
 

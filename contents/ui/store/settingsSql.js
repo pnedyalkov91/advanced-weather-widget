@@ -28,7 +28,7 @@
  *   instances  one row per widget that was ever started: uid, Plasma's applet id,
  *              when it was created and last seen, the widget version, a label (its
  *              location), where it is (place), what moved over from 1.9.2
- *   settings   (uid, key) -> text. `kind` is setting, state or cache (schema.js).
+ *   settings   (uid, key) -> text. `kind` is setting, state, cache or sync (schema.js).
  *              uid is a widget's own uid, or SHARED: the profile that all widgets
  *              use for their settings and cache while sharing is on. The state
  *              (popup size, open cards, ...) is always the widget's own.
@@ -37,13 +37,13 @@
  * its default value has no row (like Plasma's own configuration).
  */
 
-var SCHEMA_VERSION = 2;
+var SCHEMA_VERSION = 3;
 
 // The uid of the settings that all widgets share (never the uid of a widget)
 var SHARED = "shared";
 
 // What a shared profile holds; the rest (state) stays with each widget
-var PROFILE_KINDS = ["setting", "cache"];
+var PROFILE_KINDS = ["setting", "cache", "sync"];
 
 function createSchema(tx) {
     tx.executeSql("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
@@ -75,8 +75,27 @@ function createSchema(tx) {
             tx.executeSql("ALTER TABLE instances ADD COLUMN migrated INTEGER NOT NULL DEFAULT 0");
         if (!cols.migrated_at)
             tx.executeSql("ALTER TABLE instances ADD COLUMN migrated_at INTEGER NOT NULL DEFAULT 0");
-        tx.executeSql("UPDATE meta SET value = ? WHERE key = 'schema'", [String(SCHEMA_VERSION)]);
     }
+    if (have > 0 && have < 3) {
+        // 3: the panel geometry and the radar zoom became the widget's own state, and
+        // the notifications already sent became shared. What 2 stored for these was
+        // under the wrong uid or kind: drop it (the widgets write it again; at worst a
+        // notification is sent once more).
+        var geometry = ["simplePanelIsVertical", "simplePanelDim", "simplePanelLargeDim", "simpleIconAutoSz", "simpleFontAutoSz", "radarZoom"];
+        var sent = ["notificationUvLastDate", "notificationUvLastValue", "notificationSpaceWeatherLastDate", "notificationSpaceWeatherLastKp",
+                    "notificationSentKeys", "alertNotificationState"];
+        tx.executeSql("DELETE FROM settings WHERE uid = ? AND key IN (" + _marks(geometry.length) + ")", [SHARED].concat(geometry));
+        tx.executeSql("DELETE FROM settings WHERE key IN (" + _marks(sent.length) + ")", sent);
+    }
+    if (have > 0 && have < SCHEMA_VERSION)
+        tx.executeSql("UPDATE meta SET value = ? WHERE key = 'schema'", [String(SCHEMA_VERSION)]);
+}
+
+function _marks(n) {
+    var out = [];
+    for (var i = 0; i < n; ++i)
+        out.push("?");
+    return out.join(",");
 }
 
 function getMeta(tx, key, fallback) {
@@ -280,7 +299,7 @@ function resolveProfile(tx, uid, now) {
 // profile, state from its own uid. `kinds` limits what is read (all when none).
 function loadProfile(tx, uid, profileUid, kinds) {
     var out = {};
-    var want = kinds && kinds.length > 0 ? kinds : ["setting", "state", "cache"];
+    var want = kinds && kinds.length > 0 ? kinds : ["setting", "state", "cache", "sync"];
     var fromProfile = [];
     var fromOwn = [];
     for (var i = 0; i < want.length; ++i) {

@@ -109,7 +109,7 @@ if SC == "upgrade":
     ver = db.execute("select value from meta where key='schema'").fetchone()[0]
     place = db.execute("select place from instances where uid='old1'").fetchone()[0]
     db.close()
-    check("T-S9 schema number and place column", ver == "2" and place == "tray", (ver, place))
+    check("T-S9 schema number and place column", ver == "3" and place == "tray", (ver, place))
 
 if SC == "status":
     w = new_world()
@@ -126,5 +126,49 @@ if SC == "status":
     r = w2.run('Item { Component.onCompleted: { var s = Cfg.attach(1, Plasmoid.configuration, "widget"); console.log("OUT " + JSON.stringify(Cfg.status(1))) }}')
     o = outs(r)[0]
     check("T-S4 fallback status", o["mode"] == "config" and o["migration"]["state"] == "failed" and o["legacy"]["settings"] == 2 and o["legacy"]["secrets"] == 1 and "LocalStorage" in o["migration"]["error"], o)
+
+if SC == "kinds":
+    w = new_world()
+    c2 = w.config(2); w.config(1)
+    res, eng, page = w.run('''Item { id: page
+        property var s1: Cfg.attach(1, Plasmoid.configuration, "widget")
+        property var s2: Cfg.attach(2, cfg2, "widget")
+        property var defs: []
+        function out(o) { console.log("OUT " + JSON.stringify(o)) }
+        function go() { s1.notificationSentKeys = "uv:2026-12-16"; s1.alertNotificationState = "x"; s1.simplePanelDim = 44; s2.simplePanelDim = 30; s1.radarZoom = 7
+                        defs = [s1.alertNotificationsEnabled, s1.notificationUvEnabled]; s1.alertNotificationsEnabled = !s1.alertNotificationsEnabled; s1.notificationUvEnabled = !s1.notificationUvEnabled; s1.savedLocations = '[{"name":"Sofia"}]'; Cfg.flush(1); Cfg.flush(2) }
+        function seen() { out({sent2: s2.notificationSentKeys, st2: s2.alertNotificationState, dim: [s1.simplePanelDim, s2.simplePanelDim], zoom2: s2.radarZoom,
+                               notif2: [s2.alertNotificationsEnabled === !defs[0], s2.notificationUvEnabled === !defs[1]], loc2: s2.savedLocations}) }
+        function clear() { out({ok: Cfg.clearCache(1), sent1: s1.notificationSentKeys, dim1: s1.simplePanelDim}) }
+        function backupHas() { var t = Cfg.exportSettings(1, false); out({notif: t.indexOf("alertNotificationsEnabled") >= 0, loc: t.indexOf("savedLocations") >= 0, sent: t.indexOf("notificationSentKeys") >= 0, dim: t.indexOf("simplePanelDim") >= 0}) }
+    }''', keep=True, context={"cfg2": c2})
+    call(page, "go"); w.pump(1000); call(page, "seen"); o = outs(drain(w))[0]
+    check("T-K1 notifications already sent are shared", o["sent2"] == "uv:2026-12-16" and o["st2"] == "x", o)
+    check("T-K2 panel geometry stays per widget", o["dim"] == [44, 30], o)
+    check("T-K2 radar zoom stays per widget", o["zoom2"] != 7, o)
+    check("T-K3 notification settings and saved locations are shared", o["notif2"] == [True, True] and "Sofia" in o["loc2"], o)
+    rows = w.db_rows()
+    check("T-K4 rows by kind", rows.get(("shared", "notificationSentKeys"), ("",))[0] == "sync" and rows.get(("shared", "alertNotificationsEnabled"), ("",))[0] == "setting" and rows.get(("shared", "savedLocations"), ("",))[0] == "setting", {k: v for k, v in rows.items() if k[1] in ("notificationSentKeys", "alertNotificationsEnabled", "savedLocations", "simplePanelDim")})
+    check("T-K4 geometry rows are under each widget", sorted(k[0] != "shared" for k, v in rows.items() if k[1] == "simplePanelDim") == [True, True], rows)
+    call(page, "backupHas"); o = outs(drain(w))[0]
+    check("T-K5 backup holds notification settings and saved locations, not state", o == {"notif": True, "loc": True, "sent": False, "dim": False}, o)
+    call(page, "clear"); o = outs(drain(w))[0]
+    check("T-K6 clear cache also clears notification history", o["ok"] and o["sent1"] == "{}" and o["dim1"] == 48, o)
+
+if SC == "upgrade3":
+    w = new_world()
+    w.config(1)
+    w.run('Item { Component.onCompleted: { Cfg.attach(1, Plasmoid.configuration, "widget") }}')
+    db = sqlite3.connect(dbfile(w))
+    db.execute("UPDATE meta SET value = '2' WHERE key = 'schema'")
+    db.execute("INSERT INTO settings VALUES ('shared', 'simplePanelDim', 'setting', '99', 1)")
+    db.execute("INSERT INTO settings VALUES ('shared', 'weatherProvider', 'setting', 'bbc', 1)")
+    db.execute("INSERT INTO settings VALUES ('someuid', 'notificationSentKeys', 'state', 'old', 1)")
+    db.commit(); db.close()
+    w.run('Item { Component.onCompleted: { Cfg.attach(1, Plasmoid.configuration, "widget") }}')
+    rows = w.db_rows()
+    check("T-K7 schema 2 -> 3 drops the misplaced rows, keeps the rest", ("shared", "simplePanelDim") not in rows and ("someuid", "notificationSentKeys") not in rows and rows.get(("shared", "weatherProvider")) == ("setting", "bbc"), rows)
+    db = sqlite3.connect(dbfile(w)); ver = db.execute("select value from meta where key='schema'").fetchone()[0]; db.close()
+    check("T-K7 schema number", ver == "3", ver)
 
 print("\nFAILED:", fails if fails else "none")

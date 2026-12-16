@@ -412,7 +412,7 @@ QtObject {
         var values = {};
         if (e.mode === "database") {
             var db = _db();
-            var kinds = initial && e.role === "widget" ? null : ["setting", "state"];
+            var kinds = initial && e.role === "widget" ? null : ["setting", "state", "sync"];
             // Sharing may have been switched since: ask again which profile to use
             if (!initial || e.role === "dialog") {
                 var profile = _resolve(e);
@@ -504,7 +504,7 @@ QtObject {
                         own.push(row);
                     } else {
                         shared.push(row);
-                        if (kind === "setting")
+                        if (kind === "setting" || kind === "sync")
                             sharedSettings = true;
                     }
                 }
@@ -589,7 +589,7 @@ QtObject {
             var kind = Schema.kindOf(key);
             if (kind === "setting")
                 out.settings++;
-            else if (kind === "state")
+            else if (kind === "state" || kind === "sync")
                 out.state++;
             else
                 out.cache++;
@@ -665,7 +665,7 @@ QtObject {
                 shared: Sql.isShared(tx),
                 settings: Object.keys(settings).length,
                 secrets: secrets,
-                state: Sql.countSettings(tx, e.uid, ["state"]),
+                state: Sql.countSettings(tx, e.uid, ["state"]) + (profile !== e.uid ? Sql.countSettings(tx, profile, ["sync"]) : Sql.countSettings(tx, e.uid, ["sync"])),
                 cache: Sql.countSettings(tx, profile, ["cache"]),
                 others: Math.max(0, all.length - 1),
                 ownSettings: profile !== e.uid ? Sql.countSettings(tx, e.uid, ["setting"]) : 0,
@@ -804,13 +804,13 @@ QtObject {
     // Remove what the widget can fetch or work out again: the caches and the
     // remembered state (open cards, popup size, notifications already sent)
     function clearCache(id) {
-        return _deleteKinds(id, ["cache", "state"]);
+        return _deleteKinds(id, ["cache", "state", "sync"]);
     }
 
     // Remove everything of this widget from the database; it starts again with
     // the defaults. While the settings are shared they go for every widget.
     function deleteAll(id) {
-        return _deleteKinds(id, ["setting", "state", "cache"]);
+        return _deleteKinds(id, ["setting", "state", "cache", "sync"]);
     }
 
     function _deleteKinds(id, kinds) {
