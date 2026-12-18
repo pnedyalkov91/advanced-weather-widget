@@ -17,29 +17,45 @@
 
 .pragma library
 .import "schema.js" as Schema
+.import "settingsGroups.js" as Groups
 
 /*
  * The backup file: what "Backup" writes and "Restore" reads.
  *
  *   {
  *     "format": "advanced-weather-widget-backup",
- *     "formatVersion": 1,
+ *     "formatVersion": 2,
  *     "widgetVersion": "2.0.0",
  *     "exportedAt": "2026-12-14T12:00:00.000Z",
  *     "includesApiKeys": false,
- *     "settings": { "weatherProvider": "openMeteo", "refreshIntervalMinutes": 30, ... }
+ *     "settings": {
+ *       "location.place":   { "locationName": "Sofia", "latitude": 42.69, ... },
+ *       "general.provider": { "weatherProvider": "openMeteo", "refreshIntervalMinutes": 30, ... },
+ *       ...
+ *     }
  *   }
  *
- * `settings` holds only the settings and the place of the widget it was made in (not
- * the state and not the caches) that differ from their default. A restore puts the file's settings in and sets all the other
- * settings to their default, with one exception: API keys the file does not carry
- * stay as they are, so restoring a file made without keys does not wipe them.
+ * `settings` has one entry for each group of settings that was saved (see
+ * settingsGroups.js: the groups the dialog has, such as "appearance.widget.forecast"),
+ * and each lists every setting of the group with its value, the ones at their default
+ * too, so the file can be read and edited by hand. It holds the settings and the place
+ * of the widget it was made in, not the state and not the caches. API keys are in it
+ * only when asked for.
+ *
+ * A restore puts the file's values of the chosen groups in; a setting of such a group
+ * that the file does not have goes to its default, with one exception: API keys the
+ * file does not carry stay as they are, so restoring a file made without keys does not
+ * wipe them. Settings of groups that are not chosen are left as they are.
+ *
+ * Files of formatVersion 1 (the first test builds) are still read: their `settings` is
+ * flat ({ "weatherProvider": "bbc", ... }, only what differed from the default), with an
+ * optional `groups` list.
  *
  * Plain functions with no state, so the file format can be tested without Qt.
  */
 
 var FORMAT = "advanced-weather-widget-backup";
-var FORMAT_VERSION = 1;
+var FORMAT_VERSION = 2;
 
 // The settings and the place of the widget the backup is made in
 function isBackedUp(key) {
@@ -49,20 +65,24 @@ function isBackedUp(key) {
 
 /*
  * values: {key: value} of the current settings (any kinds; others are ignored)
- * options: { includeApiKeys, widgetVersion, now (a Date) }
+ * options: { includeApiKeys, widgetVersion, now (a Date), groups (leaf group ids; all when missing) }
  */
 function build(values, options) {
     var settings = {};
     var withKeys = options && options.includeApiKeys === true;
-    for (var i = 0; i < Schema.NAMES.length; ++i) {
-        var key = Schema.NAMES[i];
-        if (!isBackedUp(key) || !Object.prototype.hasOwnProperty.call(values, key))
-            continue;
-        if (Schema.isSecret(key) && !withKeys)
-            continue;
-        var v = Schema.normalize(key, values[key]);
-        if (v !== Schema.defaultOf(key))
-            settings[key] = v;
+    var groups = options && options.groups ? _knownGroups(options.groups) : Groups.leafIds();
+    for (var g = 0; g < groups.length; ++g) {
+        var keys = Groups.keysOf(groups[g]);
+        var entry = {};
+        for (var i = 0; i < keys.length; ++i) {
+            var key = keys[i];
+            if (!isBackedUp(key) || !Object.prototype.hasOwnProperty.call(values, key))
+                continue;
+            if (Schema.isSecret(key) && !withKeys)
+                continue;
+            entry[key] = Schema.normalize(key, values[key]);
+        }
+        settings[groups[g]] = entry;
     }
     return JSON.stringify({
         format: FORMAT,
@@ -72,6 +92,17 @@ function build(values, options) {
         includesApiKeys: withKeys,
         settings: settings
     }, null, 2);
+}
+
+// The ids in `ids` that are groups, in the order the groups are shown
+function _knownGroups(ids) {
+    var out = [];
+    var all = Groups.leafIds();
+    for (var i = 0; i < all.length; ++i) {
+        if (ids.indexOf(all[i]) >= 0)
+            out.push(all[i]);
+    }
+    return out;
 }
 
 function _typeOk(key, v) {
@@ -92,8 +123,10 @@ function _typeOk(key, v) {
  *
  * settings: {key: value} of the keys the file carries that are settings of this
  * version and have the right type (a value out of range is put in range).
- * info: counts for the confirmation: total, skipped (unknown keys, state, caches),
- * invalid (wrong type), plus includesApiKeys, exportedAt, widgetVersion, locations.
+ * info: total (settings read), changed (of them, the ones that differ from their
+ * default), skipped (unknown keys, state, caches), invalid (wrong type), plus
+ * includesApiKeys, exportedAt, widgetVersion, locations, groups (the group ids the file
+ * holds) and counts ({group id: settings in the file that differ from the default}).
  */
 function parse(text) {
     var doc;
@@ -107,24 +140,66 @@ function parse(text) {
     if (typeof doc.formatVersion !== "number" || doc.formatVersion > FORMAT_VERSION)
         return { ok: false, error: "newer" };
 
-    var settings = {};
-    var info = { total: 0, skipped: 0, invalid: 0, includesApiKeys: false, exportedAt: String(doc.exportedAt || ""), widgetVersion: String(doc.widgetVersion || ""), locations: 0 };
-    for (var key in doc.settings) {
-        if (!Schema.has(key) || !isBackedUp(key)) {
-            info.skipped++;
-            continue;
+    var all = Groups.leafIds();
+    // The groups the file holds: version 2 lists them as the entries of `settings`;
+    // version 1 has a flat `settings` and may list them in `groups`
+    var listed = {};
+    var hasGroups = false;
+    var flat = [];
+    for (var name in doc.settings) {
+        var value = doc.settings[name];
+        if (all.indexOf(name) >= 0 && value && typeof value === "object" && !Array.isArray(value)) {
+            hasGroups = true;
+            listed[name] = true;
+            flat.push(value);
         }
-        var v = doc.settings[key];
-        if (!_typeOk(key, v)) {
-            info.invalid++;
-            continue;
-        }
-        settings[key] = Schema.normalize(key, v);
-        info.total++;
-        if (Schema.isSecret(key) && settings[key] !== "")
-            info.includesApiKeys = true;
     }
-    if (info.total === 0)
+    var plain = {};
+    for (var n in doc.settings) {
+        if (!(listed[n] === true))
+            plain[n] = doc.settings[n];
+    }
+    flat.push(plain);
+    if (Array.isArray(doc.groups)) {
+        hasGroups = true;
+        for (var l = 0; l < doc.groups.length; ++l) {
+            if (all.indexOf(doc.groups[l]) >= 0)
+                listed[doc.groups[l]] = true;
+        }
+    }
+
+    var settings = {};
+    var info = { total: 0, changed: 0, skipped: 0, invalid: 0, includesApiKeys: false, exportedAt: String(doc.exportedAt || ""), widgetVersion: String(doc.widgetVersion || ""), locations: 0, groups: [], counts: {} };
+    for (var f = 0; f < flat.length; ++f) {
+        for (var key in flat[f]) {
+            if (!Schema.has(key) || !isBackedUp(key)) {
+                info.skipped++;
+                continue;
+            }
+            var v = flat[f][key];
+            if (!_typeOk(key, v)) {
+                info.invalid++;
+                continue;
+            }
+            settings[key] = Schema.normalize(key, v);
+            info.total++;
+            var group = Groups.groupOf(key);
+            if (settings[key] !== Schema.defaultOf(key)) {
+                info.changed++;
+                info.counts[group] = (info.counts[group] || 0) + 1;
+            }
+            if (Schema.isSecret(key) && settings[key] !== "")
+                info.includesApiKeys = true;
+        }
+    }
+    // The groups the file holds: the ones it lists, and (a file without a list) all
+    for (var g = 0; g < all.length; ++g) {
+        if (!hasGroups || listed[all[g]] === true || info.counts[all[g]] > 0)
+            info.groups.push(all[g]);
+        if (!info.counts[all[g]])
+            info.counts[all[g]] = 0;
+    }
+    if (info.groups.length === 0 || (info.total === 0 && !hasGroups))
         return { ok: false, error: "empty" };
     try {
         var locs = JSON.parse(settings.savedLocations || "[]");
@@ -136,13 +211,16 @@ function parse(text) {
 /*
  * The full set of settings a restore leads to: `parsed` is parse()'s `settings`,
  * `current` is {key: value} of what is set now. Returns {key: value} for every
- * setting key (the file's value; else the current API key; else the default).
+ * setting key of the chosen groups (the file's value; else the current API key; else
+ * the default). `groups`: the leaf group ids to restore, all when missing; the
+ * settings of the other groups are not in the result.
  */
-function resolveRestore(parsed, current) {
+function resolveRestore(parsed, current, groups) {
     var out = {};
+    var wanted = groups ? Groups.keysFor(groups) : null;
     for (var i = 0; i < Schema.NAMES.length; ++i) {
         var key = Schema.NAMES[i];
-        if (!isBackedUp(key))
+        if (!isBackedUp(key) || (wanted && !wanted[key]))
             continue;
         if (Object.prototype.hasOwnProperty.call(parsed, key))
             out[key] = parsed[key];

@@ -21,6 +21,7 @@ import QtQuick
 import "schema.js" as Schema
 import "settingsSql.js" as Sql
 import "settingsBackup.js" as Backup
+import "settingsGroups.js" as Groups
 
 // Where the widget keeps its settings and its other data (2.0.0).
 //
@@ -759,13 +760,15 @@ QtObject {
     }
 
     // The text of a backup file (see settingsBackup.js)
-    function exportSettings(id, includeApiKeys) {
+    // groups: the leaf group ids to save (settingsGroups.js); all when missing
+    function exportSettings(id, includeApiKeys, groups) {
         var e = _s.entries[id];
         if (!e)
             return "";
         flush(id);
         return Backup.build(_current(e, ["setting", "place"]), {
             includeApiKeys: includeApiKeys === true,
+            groups: groups || null,
             widgetVersion: widgetVersion,
             now: new Date()
         });
@@ -780,12 +783,20 @@ QtObject {
         return Backup.parse(text);
     }
 
+    // How many settings of this widget differ from the default in each group (what a
+    // backup would hold): {group id: count}
+    function backupSummary(id, includeApiKeys) {
+        var e = _s.entries[id];
+        return e ? Groups.countChanged(_current(e, ["setting", "place"]), includeApiKeys === true) : {};
+    }
+
     // Put the settings of a parsed backup in. API keys the file does not carry stay.
-    function restoreSettings(id, parsed) {
+    // groups: the leaf group ids to restore; all that the file holds when missing.
+    function restoreSettings(id, parsed, groups) {
         var e = _s.entries[id];
         if (!e || !parsed || !parsed.ok)
             return false;
-        e.store.setMany(Backup.resolveRestore(parsed.settings, _current(e, ["setting", "place"])));
+        e.store.setMany(Backup.resolveRestore(parsed.settings, _current(e, ["setting", "place"]), groups || parsed.info.groups));
         flush(id);
         restaged(id);
         return true;

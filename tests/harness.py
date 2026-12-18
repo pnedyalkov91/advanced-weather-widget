@@ -143,7 +143,7 @@ def build_uitree():
     shutil.rmtree(dst, ignore_errors=True)
     shutil.copytree(os.path.join(HERE, "..", "contents", "ui"), dst)
     shutil.copytree(os.path.join(HERE, "stubs"), os.path.join(dst, "stubs"))
-    for rel in ("config/tabs/ConfigBackupTab.qml", "config/backup/FileTransfer.qml"):
+    for rel in ("config/tabs/ConfigBackupTab.qml", "config/backup/FileTransfer.qml", "config/backup/GroupTree.qml"):
         p = os.path.join(dst, rel); s = open(p, encoding="utf-8").read()
         depth = "../" * rel.count("/")
         s = re.sub(r"\bi18n\(", "I18N.i18n(", s)
