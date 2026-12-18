@@ -45,6 +45,7 @@ import "js/configUtils.js" as ConfigUtils
 import "js/tempColors.js" as TempColorsJS
 import "components"
 import "js/debug.js" as Dbg
+import "js/wheel.js" as Wheel
 
 Item {
     id: forecastRoot
@@ -379,12 +380,14 @@ Item {
         return w;
     }
 
+    // A physical wheel always counts by angleDelta, even where Qt 6.12/Wayland also fills pixelDelta
+    // with the wheel's degrees (QTBUG-150280): see js/wheel.js.
     function _wheelDeltaX(wheel) {
-        return wheel.pixelDelta.x !== 0 ? wheel.pixelDelta.x : wheel.angleDelta.x;
+        return !_isClassicMouseWheel(wheel) && wheel.pixelDelta.x !== 0 ? wheel.pixelDelta.x : wheel.angleDelta.x;
     }
 
     function _wheelDeltaY(wheel) {
-        return wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y : wheel.angleDelta.y;
+        return !_isClassicMouseWheel(wheel) && wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y : wheel.angleDelta.y;
     }
 
     function _wheelWantsHorizontal(wheel) {
@@ -396,7 +399,7 @@ Item {
     }
 
     function _isClassicMouseWheel(wheel) {
-        return wheel.pixelDelta.x === 0 && wheel.pixelDelta.y === 0 && (wheel.angleDelta.x !== 0 || wheel.angleDelta.y !== 0);
+        return Wheel.isClassicWheel(wheel);
     }
 
     function _hourlyWheelWantsHorizontal(wheel) {
@@ -428,7 +431,7 @@ Item {
         var delta = _wheelDeltaY(wheel);
         if (delta === 0)
             return false;
-        var scale = wheel.pixelDelta.y !== 0 ? 1 : 0.5;
+        var scale = !_isClassicMouseWheel(wheel) && wheel.pixelDelta.y !== 0 ? 1 : 0.5;
         var amount = delta * scale;
 
         var flick = _flickableOf(verticalScrollView);
@@ -2759,6 +2762,8 @@ Item {
                                 anchors.fill: stripScrollView
                                 acceptedButtons: Qt.NoButton
                                 onWheel: function (wheel) {
+                                    if (typeof Dbg.wheel === "function" && Dbg.enabled())
+                                        Dbg.wheel("Forecast", "hourly strip", wheel, forecastRoot._hourlyWheelWantsHorizontal(wheel) ? "→ scrolls the strip sideways" : "→ passed to the page (vertical)", forecastRoot._isClassicMouseWheel(wheel));
                                     if (forecastRoot._hourlyWheelWantsHorizontal(wheel)) {
                                         var delta = wheel.angleDelta.x !== 0 ? wheel.angleDelta.x : forecastRoot._wheelDeltaX(wheel);
                                         var pixelDelta = wheel.angleDelta.x === 0 && wheel.pixelDelta.x !== 0;
@@ -2787,8 +2792,8 @@ Item {
                                 visible: !stripScrollView.atXBeginning
                                 anchors.left: parent.left
                                 anchors.leftMargin: 4
-                                anchors.top: stripIconRow.bottom
-                                anchors.topMargin: 2 + stripScrollView._graphNominalHeight / 2 - height / 2
+                                // (not anchored to stripIconRow: it lives inside the Flickable, and an anchor may only target a parent or a sibling)
+                                y: stripScrollView.y - stripScrollView.contentY + stripIconRow.y + stripIconRow.height + 2 + stripScrollView._graphNominalHeight / 2 - height / 2
                                 width: 26
                                 height: 26
                                 radius: width / 2
@@ -2823,8 +2828,8 @@ Item {
                                 visible: !stripScrollView.atXEnd
                                 anchors.right: parent.right
                                 anchors.rightMargin: 4
-                                anchors.top: stripIconRow.bottom
-                                anchors.topMargin: 2 + stripScrollView._graphNominalHeight / 2 - height / 2
+                                // (not anchored to stripIconRow: it lives inside the Flickable, and an anchor may only target a parent or a sibling)
+                                y: stripScrollView.y - stripScrollView.contentY + stripIconRow.y + stripIconRow.height + 2 + stripScrollView._graphNominalHeight / 2 - height / 2
                                 width: 26
                                 height: 26
                                 radius: width / 2
@@ -3396,6 +3401,8 @@ Item {
                                 acceptedButtons: Qt.NoButton
                                 onWheel: function (wheel) {
                                     var bar = hourlyScrollView.ScrollBar.horizontal;
+                                    if (typeof Dbg.wheel === "function" && Dbg.enabled())
+                                        Dbg.wheel("Forecast", "hourly cards", wheel, !bar ? "→ no horizontal scroll bar: ignored" : (forecastRoot._hourlyWheelWantsHorizontal(wheel) ? "→ scrolls the cards sideways" : "→ passed to the page (vertical)"), forecastRoot._isClassicMouseWheel(wheel));
                                     if (!bar)
                                         return;
                                     if (forecastRoot._hourlyWheelWantsHorizontal(wheel)) {

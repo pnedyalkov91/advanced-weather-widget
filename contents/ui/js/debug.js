@@ -294,6 +294,90 @@ function shape(o, max) {
     }
 }
 
+// ── Input diagnostics ───────────────────────────────────────────────────────
+
+var _wheelLastMs = {};          // per call site (`where`): when its last wheel line was printed
+var _wheelSkipped = {};         // per call site: events since then that were counted but not printed
+var _wheelEnvLogged = false;
+
+function _modifiersText(m) {
+    var out = [];
+    try {
+        if (m & Qt.ShiftModifier)
+            out.push("Shift");
+        if (m & Qt.ControlModifier)
+            out.push("Ctrl");
+        if (m & Qt.AltModifier)
+            out.push("Alt");
+        if (m & Qt.MetaModifier)
+            out.push("Meta");
+    } catch (e) {}
+    return out.length > 0 ? out.join("+") : "none";
+}
+
+/**
+ * Logs one mouse-wheel / touchpad event (debug mode only) - for the onWheel handler of a
+ * MouseArea, to see what Qt really delivers: angleDelta, pixelDelta, modifiers, inverted, and
+ * whether the old "classic mouse wheel" test (pixelDelta is zero) would pass, and - when the
+ * caller hands it in as `isWheel` - the verdict of js/wheel.js. The first call also prints the
+ * platform plugin (wayland / xcb).
+ *
+ *     onWheel: function (wheel) {
+ *         if (typeof Dbg.wheel === "function" && Dbg.enabled())   // keeps working with an older debug.js
+ *             Dbg.wheel("Forecast", "hourly strip", wheel, "scrolls sideways", Wheel.isClassicWheel(wheel));
+ *         ...
+ *     }
+ *
+ * `note` (optional) says what the handler decides to do with the event. Nothing is printed
+ * when the handler is never called, so a missing line means the wheel did not get here at all.
+ * A touchpad sends dozens of events a second: per call site (`where`), lines closer together
+ * than 120 ms are only counted and reported as "(+N events skipped)" on the next printed line.
+ */
+function wheel(component, where, ev, note, isWheel) {
+    if (!_enabled || !ev)
+        return;
+    try {
+        if (!_wheelEnvLogged) {
+            _wheelEnvLogged = true;
+            var plugin = "?";
+            try {
+                plugin = Qt.platform.pluginName;
+            } catch (e) {}
+            log(component, "Wheel diagnostics: platform plugin \"" + plugin + "\" - one line is printed per wheel event that reaches a handler");
+        }
+        var t = Date.now();
+        var key = component + "/" + where;
+        if (t - (_wheelLastMs[key] || 0) < 120) {
+            _wheelSkipped[key] = (_wheelSkipped[key] || 0) + 1;
+            return;
+        }
+        _wheelLastMs[key] = t;
+        var skipped = _wheelSkipped[key] || 0;
+        _wheelSkipped[key] = 0;
+        var ax = ev.angleDelta ? ev.angleDelta.x : NaN;
+        var ay = ev.angleDelta ? ev.angleDelta.y : NaN;
+        var px = ev.pixelDelta ? ev.pixelDelta.x : NaN;
+        var py = ev.pixelDelta ? ev.pixelDelta.y : NaN;
+        var classic = (px === 0 && py === 0 && (ax !== 0 || ay !== 0));
+        // the verdict of js/wheel.js, handed in by the caller (this file does not import wheel.js,
+        // so it also works next to any other copy of the widget's files)
+        var wheelVerdict = isWheel === true ? "WHEEL" : (isWheel === false ? "touchpad" : "?");
+        var extra = [];
+        // Only present in some Qt versions: printed when they exist
+        var optional = ["phase", "source", "inverted"];
+        for (var i = 0; i < optional.length; i++)
+            if (ev[optional[i]] !== undefined)
+                extra.push(optional[i] + "=" + ev[optional[i]]);
+        try {
+            if (ev.device !== undefined && ev.device !== null)
+                extra.push("device=" + (ev.device.name || "?") + " type=" + ev.device.type + " caps=" + ev.device.capabilities);
+        } catch (e) {}
+        log(component, "🖱 wheel [" + where + "] angle=(" + ax + "," + ay + ") pixel=(" + px + "," + py + ") mods=" + _modifiersText(ev.modifiers) + (extra.length > 0 ? " " + extra.join(" ") : "") + " | old test (pixelDelta==0): " + (classic ? "wheel" : "NO") + " | wheel.js: " + wheelVerdict + (note ? " | " + note : "") + (skipped > 0 ? " (+" + skipped + " events skipped)" : ""));
+    } catch (e) {
+        console.warn(prefix("Debug"), "wheel(): could not describe the event:", e);
+    }
+}
+
 // ── Timeline / milestones ───────────────────────────────────────────────────
 
 /**

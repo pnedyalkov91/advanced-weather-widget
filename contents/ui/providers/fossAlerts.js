@@ -51,6 +51,11 @@
 // in a whole country's worth of unrelated warnings.
 var _BBOX_PAD_DEG = 0.05;
 
+// CAP message identifier -> event key it was filed under. Lets an update that only references its
+// direct predecessor still land on the key of the chain's first message (kept in memory only).
+var _keyAlias = {};
+var _keyAliasCount = 0;
+
 /**
  * Main entry point - called from WeatherService._fetchAlertsIfNeeded()
  * when the alerts provider is set to "foss".
@@ -138,17 +143,9 @@ function _fetchAlertsByIds(service, gen, base, ids) {
         if (pending > 0) return;
         if (service._refreshGen !== gen) return;
 
-        // Deduplicate by displayName + onset (same convention as alerts.js)
-        var seen = {};
-        var unique = [];
-        collected.forEach(function (a) {
-            var key = (a.displayName || a.headline) + "|" + (a.onset || a.effective || "");
-            if (!seen[key]) {
-                seen[key] = true;
-                unique.push(a);
-            }
-        });
-        Dbg.log("Alerts/FOSS", "parsed", unique.length, "active alert(s)");
+        // One entry per event: superseded messages and older versions are dropped
+        var unique = _finalizeAlerts(collected);
+        Dbg.log("Alerts/FOSS", "parsed", unique.length, "active alert(s) from", collected.length, "message(s)");
         r.weatherAlerts = unique;
     }
 
@@ -202,6 +199,12 @@ function _parseCapDocument(doc, userLat, userLon, preferredLang) {
     // Only "Actual" alerts - skip Test / Exercise / System / Draft.
     if (status && status !== "Actual") return [];
 
+    // A Cancel message ends the alert it references; it is not an alert itself.
+    if (_capText(root, "msgType") === "Cancel") return [];
+    var identifier = _capText(root, "identifier");
+    var sentTime = _capText(root, "sent");
+    var refs = _capReferenceIds(_capText(root, "references"));
+
     var infos = _capChildren(root, "info");
     if (infos.length === 0) return [];
 
@@ -215,6 +218,7 @@ function _parseCapDocument(doc, userLat, userLon, preferredLang) {
     var awarenessTypeNum = 0, eventType = "";
     var expires = "";
     var eventEndingTime = "";   // NWS puts the real event end here, not in <expires>
+    var vtecAll = "";           // NWS VTEC code(s): the stable id of the event across re-issues
     var allAreaNodes = [];
     var rtypes = [];
 
@@ -248,11 +252,20 @@ function _parseCapDocument(doc, userLat, userLon, preferredLang) {
             // the event's end. The true end is in the eventEndingTime parameter.
             if (name === "eventEndingTime" && value && (!eventEndingTime || value > eventEndingTime))
                 eventEndingTime = value;
+            if (name === "VTEC")
+                vtecAll += " " + value;
         });
     });
 
     // Skip cancellation notices
     if (rtypes.indexOf("AllClear") >= 0) return [];
+
+    // Which event is this message about? NWS: the VTEC code (office.phenomenon.significance.number),
+    // which stays the same through every CON / EXT / EXA re-issue. Otherwise: the CAP <references>
+    // chain. A message whose VTEC lines all END an event (CAN / UPG / EXP) is not an active alert.
+    var vtec = _parseVtec(vtecAll);
+    if (vtec && vtec.ended) return [];
+    var eventKey = vtec ? vtec.key : _capEventKey(identifier, refs);
 
     // Effective expiry: prefer the real event end (eventEndingTime, used by
     // NWS) over the CAP <expires> refresh timestamp, so alerts whose <expires>
@@ -349,7 +362,12 @@ function _parseCapDocument(doc, userLat, userLon, preferredLang) {
         web:           _capText(localInfo, "web") || "",
         source:        "FOSS Public Alert Server",
         action:        action,
-        senderName:    _capText(localInfo, "senderName") || ""
+        senderName:    _capText(localInfo, "senderName") || "",
+        // identity of the EVENT (stable across re-issues) - what dismiss / "already notified" is keyed on
+        eventKey:      eventKey,
+        identifier:    identifier,
+        sent:          sentTime,
+        references:    refs.map(function (r) { return r.id; })
     }];
 }
 
@@ -374,6 +392,7 @@ function _parseCapText(text, userLat, userLon) {
 
     var color = "", awarenessTypeNum = 0, eventType = "", levelNum = 0;
     var eventEndingTime = "";
+    var vtecAll = "";
     var paramRe = /<parameter\b[^>]*>([\s\S]*?)<\/parameter>/g, pm;
     while ((pm = paramRe.exec(info)) !== null) {
         var pv = pm[1];
@@ -391,7 +410,11 @@ function _parseCapText(text, userLat, userLon) {
         }
         if (vn === "eventEndingTime" && val && (!eventEndingTime || val > eventEndingTime))
             eventEndingTime = val;
+        if (vn === "VTEC")
+            vtecAll += " " + val;
     }
+    var vtec = _parseVtec(vtecAll);
+    if (vtec && vtec.ended) return [];
     var expires = eventEndingTime || _tag(info, "expires");
     if (expires && new Date(expires) < new Date()) return [];
     if (levelNum <= 1 && color === "green") return [];
@@ -428,8 +451,103 @@ function _parseCapText(text, userLat, userLon) {
         web:           _tag(info, "web") || "",
         source:        "FOSS Public Alert Server",
         action:        "",
-        senderName:    _tag(info, "senderName") || ""
+        senderName:    _tag(info, "senderName") || "",
+        eventKey:      vtec ? vtec.key : "",
+        identifier:    _tag(text, "identifier"),
+        sent:          _tag(text, "sent"),
+        references:    []
     }];
+}
+
+// ── Event identity / supersession ─────────────────────────────────────
+
+/**
+ * Parse the NWS VTEC code(s) of a message ("/O.CON.KSEW.WI.Y.0012.261216T1800Z-261217T0600Z/").
+ * Returns null when there is none, { ended: true } when every line only ENDS an event (CAN = cancelled,
+ * UPG = upgraded into another event, EXP = expired), otherwise { key, ended: false } where key names
+ * the first line that is still active - e.g. "vtec:KSEW.WI.Y.0012". A message that upgrades an
+ * advisory into a warning carries both an UPG line and a NEW line; the NEW line identifies it.
+ */
+function _parseVtec(s) {
+    var re = /\/[OTEX]\.([A-Z]{3})\.([A-Z0-9]{4})\.([A-Z]{2})\.([A-Z])\.(\d{4})\./g;
+    var m, sawEnded = false;
+    while ((m = re.exec(s || "")) !== null) {
+        if (m[1] === "CAN" || m[1] === "UPG" || m[1] === "EXP") {
+            sawEnded = true;
+            continue;
+        }
+        return { key: "vtec:" + m[2] + "." + m[3] + "." + m[4] + "." + m[5], ended: false };
+    }
+    return sawEnded ? { key: "", ended: true } : null;
+}
+
+/** CAP <references> ("sender,identifier,sent" entries, whitespace separated) -> [{ id, sent }]. */
+function _capReferenceIds(text) {
+    var out = [];
+    (text || "").trim().split(/\s+/).forEach(function (r) {
+        if (r.length === 0) return;
+        var p = r.split(",");
+        out.push(p.length >= 3 ? { id: p[1], sent: p[2] } : { id: r, sent: "" });
+    });
+    return out;
+}
+
+/**
+ * Event key for a message without VTEC: the key of the chain it belongs to. An update inherits the key
+ * of any message it references that was seen before; otherwise the chain is named after its earliest
+ * referenced message, or after the message itself when it references nothing (a first message).
+ */
+function _capEventKey(identifier, refs) {
+    var key = "";
+    for (var i = 0; i < refs.length && !key; i++)
+        key = _keyAlias[refs[i].id] || "";
+    if (!key) {
+        if (refs.length > 0) {
+            var first = refs[0];
+            refs.forEach(function (r) {
+                if (r.sent && (!first.sent || r.sent < first.sent)) first = r;
+            });
+            key = "cap:" + first.id;
+        } else if (identifier) {
+            key = "cap:" + identifier;
+        }
+    }
+    if (identifier && key && !_keyAlias[identifier]) {
+        if (_keyAliasCount > 300) { _keyAlias = {}; _keyAliasCount = 0; }
+        _keyAlias[identifier] = key;
+        _keyAliasCount++;
+    }
+    return key;
+}
+
+function _sentMs(a) {
+    var t = a && a.sent ? new Date(a.sent).getTime() : NaN;
+    return isNaN(t) ? 0 : t;
+}
+
+/**
+ * Collapse the parsed messages to one alert per event. A message that another message in the batch
+ * lists in its <references> has been superseded and is dropped; of several messages for the same
+ * event key the newest (<sent>) wins. Messages without a key fall back to name + onset.
+ */
+function _finalizeAlerts(collected) {
+    var replaced = {};
+    collected.forEach(function (a) {
+        (a.references || []).forEach(function (id) { replaced[id] = true; });
+    });
+    var newest = {};
+    var order = [];
+    collected.forEach(function (a) {
+        if (a.identifier && replaced[a.identifier]) return;
+        var k = a.eventKey || ((a.displayName || a.headline) + "|" + (a.onset || a.effective || ""));
+        if (!newest[k]) {
+            newest[k] = a;
+            order.push(k);
+        } else if (_sentMs(a) >= _sentMs(newest[k])) {
+            newest[k] = a;
+        }
+    });
+    return order.map(function (k) { return newest[k]; });
 }
 
 /**
