@@ -50,7 +50,6 @@
  * main.qml and the config pages.
  */
 .pragma library
-.import "wheel.js" as Wheel
 
 var TAG = "Advanced Weather Widget";
 
@@ -319,11 +318,13 @@ function _modifiersText(m) {
 /**
  * Logs one mouse-wheel / touchpad event (debug mode only) - for the onWheel handler of a
  * MouseArea, to see what Qt really delivers: angleDelta, pixelDelta, modifiers, inverted, and
- * whether the widget's "classic mouse wheel" test (pixelDelta is zero) would pass. The first
- * call also prints the Qt version and the platform plugin (wayland / xcb).
+ * whether the old "classic mouse wheel" test (pixelDelta is zero) would pass, and - when the
+ * caller hands it in as `isWheel` - the verdict of js/wheel.js. The first call also prints the
+ * platform plugin (wayland / xcb).
  *
  *     onWheel: function (wheel) {
- *         Dbg.wheel("Forecast", "hourly strip", wheel, "scrolls sideways");
+ *         if (typeof Dbg.wheel === "function" && Dbg.enabled())   // keeps working with an older debug.js
+ *             Dbg.wheel("Forecast", "hourly strip", wheel, "scrolls sideways", Wheel.isClassicWheel(wheel));
  *         ...
  *     }
  *
@@ -332,7 +333,7 @@ function _modifiersText(m) {
  * A touchpad sends dozens of events a second: per call site (`where`), lines closer together
  * than 120 ms are only counted and reported as "(+N events skipped)" on the next printed line.
  */
-function wheel(component, where, ev, note) {
+function wheel(component, where, ev, note, isWheel) {
     if (!_enabled || !ev)
         return;
     try {
@@ -358,10 +359,9 @@ function wheel(component, where, ev, note) {
         var px = ev.pixelDelta ? ev.pixelDelta.x : NaN;
         var py = ev.pixelDelta ? ev.pixelDelta.y : NaN;
         var classic = (px === 0 && py === 0 && (ax !== 0 || ay !== 0));
-        var wheelVerdict = "?";
-        try {
-            wheelVerdict = Wheel.isClassicWheel(ev) ? "WHEEL" : "touchpad";
-        } catch (e) {}
+        // the verdict of js/wheel.js, handed in by the caller (this file does not import wheel.js,
+        // so it also works next to any other copy of the widget's files)
+        var wheelVerdict = isWheel === true ? "WHEEL" : (isWheel === false ? "touchpad" : "?");
         var extra = [];
         // Only present in some Qt versions: printed when they exist
         var optional = ["phase", "source", "inverted"];

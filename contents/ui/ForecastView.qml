@@ -2762,7 +2762,8 @@ Item {
                                 anchors.fill: stripScrollView
                                 acceptedButtons: Qt.NoButton
                                 onWheel: function (wheel) {
-                                    Dbg.wheel("Forecast", "hourly strip", wheel, forecastRoot._hourlyWheelWantsHorizontal(wheel) ? "→ scrolls the strip sideways" : "→ passed to the page (vertical)");
+                                    if (typeof Dbg.wheel === "function" && Dbg.enabled())
+                                        Dbg.wheel("Forecast", "hourly strip", wheel, forecastRoot._hourlyWheelWantsHorizontal(wheel) ? "→ scrolls the strip sideways" : "→ passed to the page (vertical)", forecastRoot._isClassicMouseWheel(wheel));
                                     if (forecastRoot._hourlyWheelWantsHorizontal(wheel)) {
                                         var delta = wheel.angleDelta.x !== 0 ? wheel.angleDelta.x : forecastRoot._wheelDeltaX(wheel);
                                         var pixelDelta = wheel.angleDelta.x === 0 && wheel.pixelDelta.x !== 0;
@@ -2791,8 +2792,8 @@ Item {
                                 visible: !stripScrollView.atXBeginning
                                 anchors.left: parent.left
                                 anchors.leftMargin: 4
-                                anchors.top: stripIconRow.bottom
-                                anchors.topMargin: 2 + stripScrollView._graphNominalHeight / 2 - height / 2
+                                // (not anchored to stripIconRow: it lives inside the Flickable, and an anchor may only target a parent or a sibling)
+                                y: stripScrollView.y - stripScrollView.contentY + stripIconRow.y + stripIconRow.height + 2 + stripScrollView._graphNominalHeight / 2 - height / 2
                                 width: 26
                                 height: 26
                                 radius: width / 2
@@ -2827,8 +2828,8 @@ Item {
                                 visible: !stripScrollView.atXEnd
                                 anchors.right: parent.right
                                 anchors.rightMargin: 4
-                                anchors.top: stripIconRow.bottom
-                                anchors.topMargin: 2 + stripScrollView._graphNominalHeight / 2 - height / 2
+                                // (not anchored to stripIconRow: it lives inside the Flickable, and an anchor may only target a parent or a sibling)
+                                y: stripScrollView.y - stripScrollView.contentY + stripIconRow.y + stripIconRow.height + 2 + stripScrollView._graphNominalHeight / 2 - height / 2
                                 width: 26
                                 height: 26
                                 radius: width / 2
@@ -3400,7 +3401,8 @@ Item {
                                 acceptedButtons: Qt.NoButton
                                 onWheel: function (wheel) {
                                     var bar = hourlyScrollView.ScrollBar.horizontal;
-                                    Dbg.wheel("Forecast", "hourly cards", wheel, !bar ? "→ no horizontal scroll bar: ignored" : (forecastRoot._hourlyWheelWantsHorizontal(wheel) ? "→ scrolls the cards sideways" : "→ passed to the page (vertical)"));
+                                    if (typeof Dbg.wheel === "function" && Dbg.enabled())
+                                        Dbg.wheel("Forecast", "hourly cards", wheel, !bar ? "→ no horizontal scroll bar: ignored" : (forecastRoot._hourlyWheelWantsHorizontal(wheel) ? "→ scrolls the cards sideways" : "→ passed to the page (vertical)"), forecastRoot._isClassicMouseWheel(wheel));
                                     if (!bar)
                                         return;
                                     if (forecastRoot._hourlyWheelWantsHorizontal(wheel)) {
