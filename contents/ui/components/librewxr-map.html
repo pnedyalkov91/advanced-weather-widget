@@ -7202,7 +7202,10 @@ WidgetWind.createTableWindLayer = function (maplibregl) {
       var t0 = performance.now(), ctx = this._warmCtx || this._ctx, dpr = this._dpr, o = this.options, t = this._table, cols = t.cols;
       this._fadeTrails(ctx, o.fade);
       var map = this._map, glZoom = map.getZoom(), z = glZoom + 1;
-      var pxPerDeg = 512 * Math.pow(2, glZoom) / 360 / Math.cos(map.getCenter().lat * DEG);
+      // MapLibre sizes the globe for the centre's latitude capped at
+      // Mercator's last one: past it, near the pole, the raw cosine falls
+      // to 0 and the particles would barely move.
+      var pxPerDeg = 512 * Math.pow(2, glZoom) / 360 / Math.cos(Math.min(85.051129, Math.abs(map.getCenter().lat)) * DEG);
       var tw = WindField.timeWeights(grid.times, this._time(grid));
       // Relief weighting near the ground, from the API grid's elevations.
       var sigma = o.relief && z >= o.reliefMinZoom && grid.elev && o.level === '10m' ? o.sigma : 0;
@@ -14649,7 +14652,7 @@ window.setArrows = function (on) {
 
 window.setCells = function (mode) { viewer.setCells(mode); };
 
-window.setAlerts = function (on) { viewer.setAlertsEnabled(!!on); };
+window.setAlerts = function (on) { animRadarOpts.alerts = !!on; alertsApply(); };
 
 window.setTheme = function (theme) { viewer.setTheme(theme); };
 
@@ -15426,6 +15429,7 @@ window.animStart = function (pastH, futureH, layers) {
   for (var id in ANIM_LAYERS) if (layers[id]) animSetLayer(id, true);
   creditOpenMeteo();
   animOverlaysStart();
+  alertsApply();
   return true;
 };
 
@@ -15488,6 +15492,7 @@ window.animStop = function () {
   anim.switcher.clear();
   animOverlaysStop();
   anim = null;
+  alertsApply();
   if (_widgetAdapter.setSkyTime) _widgetAdapter.setSkyTime(null);
   if (windLayer) windLayer.setActive(true);
   _widgetAdapter.setFramesHidden(false);
@@ -15782,6 +15787,16 @@ var animRadarOpts = {
   arrows: ARROWS_ON, lightning: false, alerts: ALERTS_INIT, cells: CELLS_INIT
 };
 var animOverlays = null;       // { radar, satellite } (WidgetAnimRadar.Overlay)
+var alertsShown = ALERTS_INIT; // what the viewer was last told
+
+/** The alerts are an option of the radar: over the animation they show
+    only while the radar layer is on. */
+function alertsApply() {
+  var on = !!animRadarOpts.alerts && (!anim || !!(animOverlays && animOverlays.radar.on));
+  if (on === alertsShown) return;
+  alertsShown = on;
+  viewer.setAlertsEnabled(on);
+}
 var animCatalogData = null;
 var animCatalogAt = 0;         // when animCatalogData came (ms)
 var animCatalogTimer = null;
@@ -15930,6 +15945,7 @@ window.animSetRadar = function (on) {
   if (!animOverlays) return;
   animOverlays.radar.setOn(on);
   _widgetAdapter.setLines('radar', !!on);
+  alertsApply();
   if (on) animRadarNow();
   animPrefetchSoon();
 };
@@ -16033,7 +16049,7 @@ window.animSetRadarOption = function (key, value) {
     snow: function () { viewer.setSnow(!!value); },
     lightning: function () { viewer.setLightning(value ? 'bolts' : ''); },
     arrows: function () { window.setArrows(!!value); },
-    alerts: function () { viewer.setAlertsEnabled(!!value); },
+    alerts: alertsApply,
     format: function () { viewer.setFormat(value); },
     tileSize: function () { viewer.setTileSize(String(value)); },
     cells: function () { window.setCells(value || ''); }
