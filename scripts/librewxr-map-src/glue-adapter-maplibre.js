@@ -2317,6 +2317,18 @@ var WidgetMapLibreAdapter = function (maplibregl) {
       return seenHere(e);
     },
 
+    /** The radar image on screen, the most opaque one during a fade:
+        { url, maxZoom, tileSize }, null when no radar is shown. */
+    shownRadarFrame: function () {
+      var best = null;
+      for (var i = 0; i < frameRegistry.length; i++) {
+        var e = frameRegistry[i];
+        if (e.kind === 'satellite' || !(e.opacity > 0) || frameVisibility(e) !== 'visible') continue;
+        if (!best || e.opacity > best.opacity) best = e;
+      }
+      return best && { url: best.url, maxZoom: best.maxZoom, tileSize: best.tileSize };
+    },
+
     setFrameOpacity: function (handle, v) {
       var e = entryOf(handle);
       if (e) e.opacity = v;
