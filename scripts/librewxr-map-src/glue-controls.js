@@ -53,7 +53,7 @@ window.setArrows = function (on) {
 
 window.setCells = function (mode) { viewer.setCells(mode); };
 
-window.setAlerts = function (on) { viewer.setAlertsEnabled(!!on); };
+window.setAlerts = function (on) { animRadarOpts.alerts = !!on; alertsApply(); };
 
 window.setTheme = function (theme) { viewer.setTheme(theme); };
 
@@ -835,6 +835,7 @@ window.animStart = function (pastH, futureH, layers) {
   for (var id in ANIM_LAYERS) if (layers[id]) animSetLayer(id, true);
   creditOpenMeteo();
   animOverlaysStart();
+  alertsApply();
   return true;
 };
 
@@ -897,6 +898,7 @@ window.animStop = function () {
   anim.switcher.clear();
   animOverlaysStop();
   anim = null;
+  alertsApply();
   if (_widgetAdapter.setSkyTime) _widgetAdapter.setSkyTime(null);
   if (windLayer) windLayer.setActive(true);
   _widgetAdapter.setFramesHidden(false);
@@ -1191,6 +1193,16 @@ var animRadarOpts = {
   arrows: ARROWS_ON, lightning: false, alerts: ALERTS_INIT, cells: CELLS_INIT
 };
 var animOverlays = null;       // { radar, satellite } (WidgetAnimRadar.Overlay)
+var alertsShown = ALERTS_INIT; // what the viewer was last told
+
+/** The alerts are an option of the radar: over the animation they show
+    only while the radar layer is on. */
+function alertsApply() {
+  var on = !!animRadarOpts.alerts && (!anim || !!(animOverlays && animOverlays.radar.on));
+  if (on === alertsShown) return;
+  alertsShown = on;
+  viewer.setAlertsEnabled(on);
+}
 var animCatalogData = null;
 var animCatalogAt = 0;         // when animCatalogData came (ms)
 var animCatalogTimer = null;
@@ -1339,6 +1351,7 @@ window.animSetRadar = function (on) {
   if (!animOverlays) return;
   animOverlays.radar.setOn(on);
   _widgetAdapter.setLines('radar', !!on);
+  alertsApply();
   if (on) animRadarNow();
   animPrefetchSoon();
 };
@@ -1442,7 +1455,7 @@ window.animSetRadarOption = function (key, value) {
     snow: function () { viewer.setSnow(!!value); },
     lightning: function () { viewer.setLightning(value ? 'bolts' : ''); },
     arrows: function () { window.setArrows(!!value); },
-    alerts: function () { viewer.setAlertsEnabled(!!value); },
+    alerts: alertsApply,
     format: function () { viewer.setFormat(value); },
     tileSize: function () { viewer.setTileSize(String(value)); },
     cells: function () { window.setCells(value || ''); }
@@ -1490,7 +1503,7 @@ window.animSetOpacity = function (id, pct) {
 var windUnit = WIND_UNIT;
 var windUnitLabel = tr('windUnitLabel', { kmh: 'km/h', ms: 'm/s', kn: 'kn', mph: 'mph' }[WIND_UNIT]);
 var COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].map(function (d) { return tr('dir' + d, d); });
-var readout = { el: null, x: 0, y: 0, known: false, shown: false, timer: null, keyDown: false };
+var readout = { el: null, html: '', over: true, left: false, up: false, w: 0, h: 0, x: 0, y: 0, known: false, shown: false, timer: null, keyDown: false };
 
 /** The wind unit chosen in the widget and its translated label. */
 window.setWindUnit = function (u, label) {
@@ -1544,6 +1557,108 @@ var readoutLines = [];
     line(track, latLng) gives its html, '' for none. */
 function addReadout(track, line) { readoutLines.push({ track: track, line: line }); }
 
+// --- The radar under the pointer ---
+// The radar comes in pictures, not values: the tile under the pointer is
+// asked again in LibreWXR's Black and White scheme (color 0), with no
+// smoothing so no pixel is a blend. Its gray is the echo itself, dBZ + 32,
+// for rain; with snow on, snow takes the upper half, 128 + dBZ + 32 (128
+// alone is no echo). The shown tile, most often already in the cache,
+// gives the icon its color.
+var READOUT_RADAR = '<svg viewBox="0 0 16 16" width="20" height="20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">' +
+  '<path d="M3.8 12.2a6 6 0 0 1 0-8.4M12.2 3.8a6 6 0 0 1 0 8.4M6 10a2.8 2.8 0 0 1 0-4M10 6a2.8 2.8 0 0 1 0 4"/></g>' +
+  '<circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg>';
+var radarTiles = { map: new Map(), max: 24 };
+
+/** The pixels of a tile, decoded once: { w, h, data } when loaded, null
+    while it loads or when it failed. A new one draws the readout again. */
+function radarTilePixels(url) {
+  var t = radarTiles.map.get(url);
+  if (t) return t.px;
+  t = { px: null };
+  radarTiles.map.set(url, t);
+  if (radarTiles.map.size > radarTiles.max) radarTiles.map.delete(radarTiles.map.keys().next().value);
+  var img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = function () {
+    try {
+      var c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      var g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0);
+      t.px = { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data };
+      if (readout.shown) readoutDraw();
+    } catch (e) { console.warn('[readout] radar tile unreadable: ' + e); }
+  };
+  img.onerror = function () { console.warn('[readout] radar tile failed: ' + url); };
+  img.src = url;
+  return null;
+}
+
+/** The RGBA at lat/lng in tile template `tpl` at zoom z, null until loaded. */
+function radarPixelAt(tpl, z, ll) {
+  var n = Math.pow(2, z), s = Math.sin(ll.lat * Math.PI / 180);
+  var fx = ((ll.lng + 180) / 360 % 1 + 1) % 1 * n;
+  var fy = (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n;
+  var tx = Math.floor(fx), ty = Math.max(0, Math.min(n - 1, Math.floor(fy)));
+  var px = radarTilePixels(tpl.replace('{z}', z).replace('{x}', tx).replace('{y}', ty));
+  if (!px) return null;
+  var x = Math.min(px.w - 1, Math.floor((fx - tx) * px.w)), y = Math.min(px.h - 1, Math.floor((fy - ty) * px.h));
+  var i = (y * px.w + x) * 4;
+  return [px.data[i], px.data[i + 1], px.data[i + 2], px.data[i + 3]];
+}
+
+/** The last radar line and the place it was read at: while the next
+    frame's tile loads, the box keeps it rather than dropping the line. */
+var radarLast = { at: '', html: '' };
+
+/** The readout's radar line at ll, '' when no radar is shown. */
+function radarReadout(ll) {
+  var f = _widgetAdapter.shownRadarFrame && _widgetAdapter.shownRadarFrame();
+  // Only LibreWXR's tiles are read this way.
+  if (!f || !/\/v2\/radar\//.test(f.url)) return '';
+  var m = /\/\d+\/\d_(\d)\.(png|webp)(\?.*)?$/.exec(f.url);
+  if (!m) return '';
+  var snowOn = m[1] === '1', bw = f.url.slice(0, m.index) + '/0/0_' + m[1] + '.png';
+  // The level the map itself asks for, so the shown tile is in the cache.
+  var z = Math.max(0, Math.min(f.maxZoom || 7, Math.floor(_widgetAdapter.getMap().getZoom() - (f.tileSize === 512 ? 1 : 0))));
+  var at = z + '/' + ll.lat.toFixed(4) + '/' + ll.lng.toFixed(4);
+  var v = radarPixelAt(bw, z, ll);
+  if (!v) return radarLast.at === at ? radarLast.html : '';
+  radarLast.at = at;
+  radarLast.html = radarLine(f, z, ll, v, snowOn);
+  return radarLast.html;
+}
+
+/** The radar line for the gray v of the Black and White tile. */
+function radarLine(f, z, ll, v, snowOn) {
+  var snow = v[0] >= 128, k = snow ? v[0] - 128 : v[0];
+  if (!v[3] || !k) return readoutRow(READOUT_RADAR, 'currentColor', tr('precipDry', 'Dry'));
+  // Z = 200 R^1.6 for rain (Marshall-Palmer), Z = 2000 R^2 for snow, in
+  // water: the same mm/h as the precipitation layer.
+  var zz = Math.pow(10, (k - 32) / 10);
+  var rate = snow ? Math.sqrt(zz / 2000) : Math.pow(zz / 200, 1 / 1.6);
+  var shown = radarPixelAt(f.url, z, ll);
+  var color = shown && shown[3] ? 'rgb(' + shown[0] + ',' + shown[1] + ',' + shown[2] + ')' : 'currentColor';
+  return readoutRow(READOUT_RADAR, color, radarIntensity(rate, snowOn ? (snow ? 'Snow' : 'Rain') : 'Precip') + ' · ' +
+    localNumber(rate, rate < 10 ? 1 : 0) + ' mm/h');
+}
+
+/** The rate in words. Rain and unknown kind by the Met Office's bands;
+    snow, in water, light under 1 mm/h, heavy from 4. Without the snow
+    option the radar does not tell rain from snow: it says precipitation. */
+function radarIntensity(rate, kind) {
+  if (kind === 'Snow') {
+    if (rate < 1) return tr('radarSnowLight', 'Light snow');
+    if (rate < 4) return tr('radarSnowModerate', 'Moderate snow');
+    return tr('radarSnowHeavy', 'Heavy snow');
+  }
+  var en = kind === 'Rain' ? 'rain' : 'precipitation';
+  if (rate < 2.5) return tr('radar' + kind + 'Light', 'Light ' + en);
+  if (rate < 10) return tr('radar' + kind + 'Moderate', 'Moderate ' + en);
+  if (rate < 50) return tr('radar' + kind + 'Heavy', 'Heavy ' + en);
+  return tr('radar' + kind + 'Violent', 'Violent ' + en);
+}
+
 /** The lines of the box at the pointer, '' where nothing is drawn. */
 function readoutHtml() {
   var ll = readoutPoint();
@@ -1568,6 +1683,7 @@ function readoutHtml() {
       '<span>' + localNumber(tempUnit === 'F' ? t * 9 / 5 + 32 : t, 1) + ' \u00b0' + tempUnit + '</span>');
   }
   var html = lines.map(function (l) { return '<div class="lv-readout-row">' + l + '</div>'; }).join('');
+  html += radarReadout(ll);
   readoutLines.forEach(function (r) {
     var t = r.track();
     if (t && t.layer.grid) html += r.line(t, ll) || '';
@@ -1579,23 +1695,60 @@ function readoutDraw() {
   // Nothing before the pointer has been over the page: its place is unknown.
   var html = readout.known ? readoutHtml() : '', el = readout.el;
   if (!html) { el.style.display = 'none'; return; }
-  el.innerHTML = html;
+  // Only the text changes: the box stays as it is while the animation plays.
+  if (html !== readout.html) { el.innerHTML = html; readout.html = html; }
+  var fresh = el.style.display !== 'block';
   el.style.display = 'block';
-  // Below right of the pointer, kept inside the window.
-  var left = readout.x + 14, top = readout.y + 14;
-  if (left + el.offsetWidth > window.innerWidth - 4) left = readout.x - 14 - el.offsetWidth;
-  if (top + el.offsetHeight > window.innerHeight - 4) top = readout.y - 14 - el.offsetHeight;
-  el.style.left = Math.max(4, left) + 'px';
-  el.style.top = Math.max(4, top) + 'px';
+  // Below right of the pointer, on the other side before the widget's layer
+  // column or time bar would cover it. The box sits at the pointer and its
+  // side is a transform: it follows the pointer at once and glides when it
+  // changes side.
+  var css = getComputedStyle(document.documentElement);
+  var right = window.innerWidth - (parseFloat(css.getPropertyValue('--aww-inset')) || 0) - 4;
+  var bottom = window.innerHeight - (parseFloat(css.getPropertyValue('--aww-bottom')) || 0) - 4;
+  // One size while Ctrl is held: the box grows to its widest and tallest
+  // text and never shrinks, so on the left or above the pointer its far
+  // edge stays put while the animation changes the text.
+  if (fresh) {
+    readout.left = false; readout.up = false; readout.w = 0; readout.h = 0;
+    el.style.minWidth = el.style.minHeight = '';
+  }
+  readout.w = Math.max(readout.w, el.offsetWidth);
+  readout.h = Math.max(readout.h, el.offsetHeight);
+  el.style.minWidth = readout.w + 'px';
+  el.style.minHeight = readout.h + 'px';
+  var w = readout.w, h = readout.h, x = readout.x, y = readout.y;
+  // The side is kept: it turns when the box would go under, and comes back
+  // only once it fits again with room to spare.
+  if (!readout.left && x + 14 + w > right) readout.left = true;
+  else if (readout.left && x + 14 + w + 40 <= right) readout.left = false;
+  if (!readout.up && y + 14 + h > bottom) readout.up = true;
+  else if (readout.up && y + 14 + h + 40 <= bottom) readout.up = false;
+  var dx = readout.left ? -14 - w : 14, dy = readout.up ? -14 - h : 14;
+  dx = Math.max(4 - x, Math.min(right - w - x, dx));
+  dy = Math.max(4 - y, Math.min(bottom - h - y, dy));
+  // Shown again: straight to its place, no glide from where it was last.
+  if (fresh) el.style.transition = 'none';
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  el.style.transform = 'translate(' + Math.round(dx) + 'px,' + Math.round(dy) + 'px)';
+  if (fresh) { void el.offsetWidth; el.style.transition = ''; }
+}
+
+/** Ctrl held or not, told to the window through the console: it sets the
+    cross at once (Chromium changes its own only at the next mouse move) and
+    follows the pointer over the map. The key, not the box: with the pointer
+    off the map the box hides, but the window must still see it come back. */
+function readoutKey(on) {
+  if (readout.keyDown === on) return;
+  readout.keyDown = on;
+  console.log('[readout] ctrl:' + (on ? 1 : 0));
 }
 
 function readoutShow(on) {
   if (on === readout.shown) { if (on) readoutDraw(); return; }
   readout.shown = on;
   document.body.classList.toggle('lv-readout-on', on);   // the pointer becomes a cross
-  // Told to the window through the console: it sets the cross at once
-  // (Chromium changes its own only at the next mouse move).
-  console.log('[readout] ctrl:' + (on ? 1 : 0));
   if (!readout.el) {
     readout.el = document.createElement('div');
     readout.el.id = 'lv-readout';
@@ -1617,7 +1770,10 @@ document.addEventListener('mousemove', function (e) {
   readout.known = true;
   // A move without Ctrl only ends it when no key holds it: Qt sends moves
   // of its own, without the modifiers, when the window changes the cursor.
-  readoutShow(e.ctrlKey || readout.keyDown);
+  // Ctrl seen on a move but its press missed (the keyboard elsewhere):
+  // held from here, so the widget shows the cross too.
+  if (e.ctrlKey) readoutKey(true);
+  readoutShow((e.ctrlKey || readout.keyDown) && readout.over);
 });
 // The animation's keys, told to the widget: once the map has the keyboard
 // (clicked, or given it when the popup opens), the widget's own shortcuts
@@ -1669,8 +1825,8 @@ document.addEventListener('keydown', function (e) {
   // the keys once clicked.
   if (e.key === 'Escape') console.log('[keys] escape');
   if (e.key !== 'Control' || e.repeat) return;
-  readout.keyDown = true;
-  readoutShow(true);
+  readoutKey(true);
+  readoutShow(readout.over);
 });
 // Ctrl seen by QML while the keyboard is on its side (the page then gets no
 // key at all): the box shows at once at the last pointer position.
@@ -1682,19 +1838,28 @@ window.readoutAt = function (x, y) {
   readout.known = true;
   if (readout.shown) readoutDraw();
 };
+// Two facts, each from one place. Whether Ctrl is held: the keyboard only
+// (the page's keys, or the widget's when it has them). Whether the pointer
+// is over the map the widget leaves uncovered: the widget's hover, told on
+// every change, Ctrl or not, so it is right when Ctrl goes down. The box
+// shows when both hold; a fact told late cannot show it after Ctrl went up.
 window.setReadout = function (on) {
-  readout.keyDown = !!on;
-  readoutShow(!!on);
+  readoutKey(!!on);
+  readoutShow(!!on && readout.over);
+};
+window.setReadoutOver = function (on) {
+  readout.over = !!on;
+  readoutShow(readout.keyDown && readout.over);
 };
 document.addEventListener('keyup', function (e) {
   if (e.key !== 'Control') return;
-  readout.keyDown = false;
+  readoutKey(false);
   readoutShow(false);
 });
 // Not while a key holds it: setting the cross, Qt tells the page the pointer
 // left, though the moves keep coming.
 document.addEventListener('mouseleave', function () { if (!readout.keyDown) readoutShow(false); });
-window.addEventListener('blur', function () { readout.keyDown = false; readoutShow(false); });
+window.addEventListener('blur', function () { readoutKey(false); readoutShow(false); });
 
 // Fade-in fallback when nothing calls fixViewport (the page opened on its own).
 setTimeout(function () { document.body.classList.add('lv-ready'); }, 1500);

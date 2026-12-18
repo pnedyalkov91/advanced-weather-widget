@@ -385,18 +385,6 @@ Rectangle {
         onClicked: {}
     }
 
-    // TEMPORARY wheel probe (debug mode only prints): logs every wheel event over the popup and
-    // lets it go on to the items below (accepted = false). Remove together with the other Dbg.wheel probes.
-    MouseArea {
-        anchors.fill: parent
-        z: 10000
-        acceptedButtons: Qt.NoButton
-        onWheel: function (wheel) {
-            Dbg.wheel("Popup", "probe 1: popup root (tab " + fullView.activeTab + ")", wheel, "passed on");
-            wheel.accepted = false;
-        }
-    }
-
     // ── No-location placeholder ───────────────────────────────────────────
     Item {
         anchors.fill: parent
@@ -905,7 +893,12 @@ Rectangle {
                     // there is no popup): hidden tabs unload on close, so the
                     // expose-time PlasmaTheme sync storm on reopen only covers
                     // one tab's items instead of every tab ever visited.
-                    active: detailsTab.StackLayout.isCurrentItem || fullView._preloadPopup || (item !== null && fullView._keepHiddenTabs)
+                    // `active` must not read this Loader's own `item`: the item changes when `active` does, which is a
+                    // binding loop (Qt warns "Binding loop detected for property active"). The loaded state is kept in
+                    // `_loaded` instead, refreshed a moment later (not inside the binding's own evaluation).
+                    property bool _loaded: false
+                    onItemChanged: Qt.callLater(function () { detailsLoader._loaded = detailsLoader.item !== null; })
+                    active: detailsTab.StackLayout.isCurrentItem || fullView._preloadPopup || (_loaded && fullView._keepHiddenTabs)
                     sourceComponent: DetailsView {
                         weatherRoot: fullView.weatherRoot
                     }
@@ -925,7 +918,10 @@ Rectangle {
                     id: forecastLoader
                     anchors.fill: parent
                     asynchronous: true
-                    active: forecastTab.StackLayout.isCurrentItem || fullView._preloadPopup || (item !== null && fullView._keepHiddenTabs)
+                    // (`_loaded` instead of `item`: see detailsLoader)
+                    property bool _loaded: false
+                    onItemChanged: Qt.callLater(function () { forecastLoader._loaded = forecastLoader.item !== null; })
+                    active: forecastTab.StackLayout.isCurrentItem || fullView._preloadPopup || (_loaded && fullView._keepHiddenTabs)
                     sourceComponent: ScrollView {
                         id: forecastScrollView
                         clip: true
@@ -962,7 +958,10 @@ Rectangle {
                     id: radarLoader
                     anchors.fill: parent
                     asynchronous: true
-                    active: radarTab.StackLayout.isCurrentItem || fullView._preloadRadar || (item !== null && (fullView._keepHiddenTabsOpen || fullView._keepRadarLoaded))
+                    // (`_loaded` instead of `item`: see detailsLoader)
+                    property bool _loaded: false
+                    onItemChanged: Qt.callLater(function () { radarLoader._loaded = radarLoader.item !== null; })
+                    active: radarTab.StackLayout.isCurrentItem || fullView._preloadRadar || (_loaded && (fullView._keepHiddenTabsOpen || fullView._keepRadarLoaded))
                     sourceComponent: RadarView {
                         weatherRoot: fullView.weatherRoot
                         keepLoaded: fullView._keepRadarLoaded
@@ -987,7 +986,10 @@ Rectangle {
                     id: historyLoader
                     anchors.fill: parent
                     asynchronous: true
-                    active: historyTab.StackLayout.isCurrentItem || (fullView._preloadPopup && fullView.showHistoryTab) || (item !== null && fullView._keepHiddenTabs)
+                    // (`_loaded` instead of `item`: see detailsLoader)
+                    property bool _loaded: false
+                    onItemChanged: Qt.callLater(function () { historyLoader._loaded = historyLoader.item !== null; })
+                    active: historyTab.StackLayout.isCurrentItem || (fullView._preloadPopup && fullView.showHistoryTab) || (_loaded && fullView._keepHiddenTabs)
                     sourceComponent: HistoryView {
                         weatherRoot: fullView.weatherRoot
                         resolveConditionIconFn: fullView.resolveConditionIcon
