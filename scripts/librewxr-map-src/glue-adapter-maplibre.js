@@ -873,6 +873,7 @@ var WidgetMapLibreAdapter = function (maplibregl) {
   // (setLinesShown), the file read once. Hidden, never removed: from one
   // color layer to another they stay as they are, tiles and all.
   var homeMarker = null;      // the widget's place
+  var pinMarker = null;       // the place the search found
   var LINES_LAYER = 'lv-lines', LINES_SOURCE = 'lv-lines-src', LINES_URL = 'vendor/coast-borders.bin';
   // Under the lines, a thin halo of the other tone: they still show where
   // the map is of the same tone as they are, the night side above all. Its
@@ -1499,8 +1500,19 @@ var WidgetMapLibreAdapter = function (maplibregl) {
     if (attribution) map.removeControl(attribution);
     attribution = new maplibregl.AttributionControl(dataAttribution ? { compact: true, customAttribution: OPEN_METEO } : { compact: true });
     map.addControl(attribution);
+    placeScale();
     closeCredits();
     watchCredits(attribution._container);
+  }
+  // The distance scale, at the bottom right, before the credits' button:
+  // MapLibre puts what is added last first in the bottom corners.
+  var scaleUnit = typeof SCALE_INIT === 'undefined' ? 'off' : SCALE_INIT, scaleCtl = null;
+  function placeScale() {
+    if (scaleCtl) map.removeControl(scaleCtl);
+    scaleCtl = null;
+    if (scaleUnit !== 'metric' && scaleUnit !== 'imperial') return;
+    scaleCtl = new maplibregl.ScaleControl({ maxWidth: 110, unit: scaleUnit });
+    map.addControl(scaleCtl, 'bottom-right');
   }
   // The credits are an aside: folded at every start (MapLibre opens them
   // until the first move), and whenever the widget is hidden.
@@ -2463,6 +2475,30 @@ var WidgetMapLibreAdapter = function (maplibregl) {
       map.flyTo({ center: [lon, lat], zoom: zoom == null ? map.getZoom() : toGl(zoom) });
     },
 
+    /** The map's centre and zoom, for the search to favour what is near. */
+    getCenter: function () {
+      if (!map) return null;
+      var c = map.getCenter();
+      return { lat: c.lat, lon: c.lng, zoom: fromGl(map.getZoom()) };
+    },
+
+    /** The place the search found: a pin there until cleared (a click on
+        it clears it too). */
+    setPin: function (lat, lon, name, hint) {
+      if (!map) return;
+      if (!pinMarker) {
+        var el = document.createElement('div');
+        el.className = 'lv-search-pin';
+        el.addEventListener('click', function (e) { e.stopPropagation(); adapter.clearPin(); });
+        pinMarker = new maplibregl.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
+      }
+      pinMarker.setLngLat([lon, lat]);
+      pinMarker.getElement().title = (name || '') + (hint ? ' (' + hint + ')' : '');
+    },
+    clearPin: function () {
+      if (pinMarker) { pinMarker.remove(); pinMarker = null; }
+    },
+
     /** A new place for the widget: its marker there, the map on it at once. */
     setHome: function (lat, lon) {
       if (homeMarker) homeMarker.setLngLat([lon, lat]);
@@ -2509,6 +2545,11 @@ var WidgetMapLibreAdapter = function (maplibregl) {
       drawCitiesSoon();
     },
     getCitiesShown: function () { return citiesShown; },
+    /** The distance scale: 'metric', 'imperial' or 'off'. */
+    setScale: function (unit) {
+      scaleUnit = unit;
+      if (map) placeScale();
+    },
     /** What the city canvas last drew, and a draw at once (test bench). */
     citiesState: function () { return cityLast; },
     redrawCities: function () { drawCities(); },

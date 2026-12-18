@@ -149,6 +149,11 @@ Item {
     readonly property bool mapLinesOn: Plasmoid.configuration.librewxrMapLines !== false
     // The names of the big cities over the color layers.
     readonly property bool mapCitiesOn: Plasmoid.configuration.librewxrMapCities !== false
+    // The place search's button on the map.
+    readonly property bool mapSearchOn: Plasmoid.configuration.librewxrMapSearch !== false
+    // The distance scale at the bottom of the map, in miles where the wind is in mph.
+    readonly property bool mapScaleOn: Plasmoid.configuration.librewxrMapScale !== false
+    readonly property string mapScale: !mapScaleOn ? "off" : windUnit === "mph" ? "imperial" : "metric"
     // The stars, the Sun and the Moon around the globe (one setting of the column).
     readonly property bool globeSkyOn: Plasmoid.configuration.librewxrGlobeSky !== false
     // The box of the layers still loading (LoadBox), at the bottom left.
@@ -472,6 +477,21 @@ Item {
         xhr.open("GET", url);
         xhr.send();
     }
+    /** Asks the place search's server for the map, which may not itself (it
+        answers no page read from a file: CORS). Nothing else is asked. */
+    function searchPlaces(id, url) {
+        if (url.indexOf("https://photon.komoot.io/api?") !== 0) {
+            call("searchReply", id, 0, "");
+            return;
+        }
+        var xhr = new XMLHttpRequest();
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === XMLHttpRequest.DONE)
+                call("searchReply", id, xhr.status, String(xhr.responseText));
+        };
+        xhr.open("GET", url);
+        xhr.send();
+    }
     /** A setting kept as JSON text, fallback when it is empty or does not read. */
     function jsonOf(text, fallback) {
         try {
@@ -634,6 +654,8 @@ Item {
         Plasmoid.configuration.librewxrMapCities = on;
         call("setMapCities", on);
     }
+    function setMapSearch(on) { Plasmoid.configuration.librewxrMapSearch = on; }
+    function setMapScale(on) { Plasmoid.configuration.librewxrMapScale = on; }
     // Their width, a factor on the one drawn by default (0.5 to 3).
     property real mapLinesWidth: Plasmoid.configuration.librewxrMapLinesWidth > 0 ? Plasmoid.configuration.librewxrMapLinesWidth : 1
     function setMapLinesWidth(v, save) {
@@ -1337,6 +1359,10 @@ Item {
             "connFailed": i18n("Connection failed"),
             "globe": i18n("Globe"),
             "dayNight": i18n("Day and night"),
+            "search": i18nc("@info:tooltip map button and its field", "Search a place"),
+            "searchNone": i18nc("@info the place search found nothing", "No place found"),
+            "searchFailed": i18nc("@info the place search could not be reached", "Search unavailable"),
+            "searchClear": i18nc("@info:tooltip the pin left on a found place", "Remove the pin"),
             "webcams": i18nc("@info:tooltip map button", "Webcams"),
             "webcamAddHint": i18nc("@info:tooltip map button, after Webcams", "right click on the map to add one"),
             "webcam": i18nc("@title a webcam without a name", "Webcam"),
@@ -1397,7 +1423,7 @@ Item {
             ["wind", 0], ["windlevel", windLevel], ["windfps", windRate[0]], ["windmaxfps", windRate[1]], ["windwidth", windLineWidth],
             ["proj", projection], ["night", dayNight ? 1 : 0], ["webcams", webcamsOn ? 1 : 0], ["mycams", userWebcams], ["camsoff", webcamSourcesOff], ["camlists", webcamLists], ["glow", glow], ["nightdepth", nightDepth], ["prepare", prepareMode],
             ["windpalette", windPalette], ["winddensity", windDensity], ["temp", 0], ["temppalette", tempPalette],
-            ["tempopacity", tempOpacity], ["tempstep", tempStep], ["tempunit", tempUnit], ["lines", mapLinesOn ? 1 : 0], ["lineswidth", mapLinesWidth], ["cities", mapCitiesOn ? 1 : 0], ["sky", globeSkyOn ? 1 : 0], ["lights", nightLights], ["lightsdensity", nightLightsDensity], ["rim", rimGlow], ["moondist", moonCustom ? moonDistance : moonDrawnDistance], ["moonsize", moonCustom ? moonSize : moonDrawnSize],
+            ["tempopacity", tempOpacity], ["tempstep", tempStep], ["tempunit", tempUnit], ["lines", mapLinesOn ? 1 : 0], ["lineswidth", mapLinesWidth], ["cities", mapCitiesOn ? 1 : 0], ["search", mapSearchOn ? 1 : 0], ["scale", mapScale], ["sky", globeSkyOn ? 1 : 0], ["lights", nightLights], ["lightsdensity", nightLightsDensity], ["rim", rimGlow], ["moondist", moonCustom ? moonDistance : moonDrawnDistance], ["moonsize", moonCustom ? moonSize : moonDrawnSize],
             ["windunit", windUnit], ["cells", activeCells], ["alerts", alertsOn ? 1 : 0], ["smooth", smoothOn ? 1 : 0],
             ["snow", snowOn ? 1 : 0], ["format", tileFormat], ["tilesize", tileSizeChoice], ["theme", mapTheme], ["server", serverUrl],
             ["hour12", is24h ? 0 : 1], ["dtfmt", weatherRoot ? weatherRoot.dateTimeSpec : ""], ["locale", Qt.locale().name.replace("_", "-")],
@@ -1744,6 +1770,8 @@ Item {
     // The whole tab (map, column, time bar, help, keys) moves into a window
     // of its own, on the widget's screen, and back: the page stays loaded.
     property bool fullScreen: false
+    // The page's place search has the keyboard: Esc closes it first.
+    property bool searchTyping: false
     function setFullScreen(on) {
         if (on === fullScreen)
             return;
@@ -1777,7 +1805,7 @@ Item {
     anchors.fill: parent
 
     Shortcut { sequence: "F11"; enabled: radarRoot.started && radarRoot.visible; onActivated: radarRoot.setFullScreen(!radarRoot.fullScreen) }
-    Shortcut { sequence: "Escape"; enabled: radarRoot.fullScreen && !helpPanel.opened && !radarRoot.camViewer; onActivated: radarRoot.setFullScreen(false) }
+    Shortcut { sequence: "Escape"; enabled: radarRoot.fullScreen && !helpPanel.opened && !radarRoot.camViewer && !radarRoot.searchTyping; onActivated: radarRoot.setFullScreen(false) }
     Shortcut { sequence: "Escape"; enabled: radarRoot.camKeysOn && !helpPanel.opened; onActivated: radarRoot.camAct("close") }
     Shortcut { sequence: "Space"; enabled: radarRoot.camKeysOn; onActivated: radarRoot.camAct("play") }
     Shortcut { sequence: "Left"; enabled: radarRoot.camKeysOn; onActivated: radarRoot.camAct("step", -1) }
@@ -1907,6 +1935,11 @@ Item {
                             radarRoot.pageKey(message.slice(7));
                         } else if (message.indexOf("[ui] ") === 0) {
                             radarRoot.testUi(message.slice(5));
+                        } else if (message.indexOf("[search] typing:") === 0) {
+                            radarRoot.searchTyping = message.slice(16) === "1";
+                        } else if (message.indexOf("[search] get:") === 0) {
+                            var get = message.slice(13), sp = get.indexOf(" ");
+                            radarRoot.searchPlaces(Number(get.slice(0, sp)), get.slice(sp + 1));
                         } else if (message.indexOf("[readout] ctrl:") === 0) {
                             radarRoot.ctrlDown = message.slice(15) === "1";
                         } else if (message.indexOf("[camhist] ") === 0) {
@@ -2086,6 +2119,12 @@ Item {
                         }
                         function onWindUnitChanged() {
                             radarRoot.call("setWindUnit", radarRoot.windUnit, radarRoot.windUnitLabel);
+                        }
+                        function onMapSearchOnChanged() {
+                            radarRoot.call("setMapSearch", radarRoot.mapSearchOn);
+                        }
+                        function onMapScaleChanged() {
+                            radarRoot.call("setMapScale", radarRoot.mapScale);
                         }
                         function onProjectionChanged() {
                             radarRoot.call("setProjection", radarRoot.projection);

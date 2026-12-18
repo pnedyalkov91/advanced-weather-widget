@@ -311,6 +311,11 @@ window.setMapCities = function (on) {
   if (_widgetAdapter.setCitiesShown) _widgetAdapter.setCitiesShown(!!on);
 };
 
+// The distance scale at the bottom: 'metric', 'imperial' or 'off'.
+window.setMapScale = function (unit) {
+  if (_widgetAdapter.setScale) _widgetAdapter.setScale(unit);
+};
+
 // The stars, the Sun and the Moon around the globe, from the widget's setting.
 window.setGlobeSky = function (on) {
   if (_widgetAdapter.setSkyShown) _widgetAdapter.setSkyShown(!!on);
