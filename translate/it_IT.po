@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Advanced Weather Widget\n"
 "Report-Msgid-Bugs-To: https://github.com/pnedyalkov91/advanced-weather-widget/issues\n"
 "POT-Creation-Date: 2026-12-18 15:21+0200\n"
-"PO-Revision-Date: 2026-12-09 19:37+0100\n"
+"PO-Revision-Date: 2026-12-18 18:52+0100\n"
 "Last-Translator: Aldo Latino <aldolat@gmail.com>\n"
 "Language-Team: Italian <kde-i18n-it@kde.org>\n"
 "Language: it_IT\n"
@@ -2615,7 +2615,7 @@ msgstr "Pioviggine forte"
 #: contents/ui/components/WeatherMapView.qml:1401
 msgctxt "@label radar echo at the map pointer, 10 to 50 mm/h, rain and snow not told apart"
 msgid "Heavy precipitation"
-msgstr ""
+msgstr "Precipitazioni forti"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:646
 #: contents/ui/main.qml:3556
@@ -2625,7 +2625,7 @@ msgstr "Pioggia forte"
 #: contents/ui/components/WeatherMapView.qml:1405
 msgctxt "@label radar echo at the map pointer, 10 to 50 mm/h"
 msgid "Heavy rain"
-msgstr ""
+msgstr "Pioggia forte"
 
 #: contents/ui/main.qml:3584
 msgid "Heavy showers"
@@ -2638,7 +2638,7 @@ msgstr "Nevicata forte"
 #: contents/ui/components/WeatherMapView.qml:1409
 msgctxt "@label radar echo at the map pointer, over 4 mm/h of water"
 msgid "Heavy snow"
-msgstr ""
+msgstr "Neve forte"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:668
 msgid "Heavy snow showers"
@@ -3282,7 +3282,7 @@ msgstr "Rovesci di grandine leggeri"
 #: contents/ui/components/WeatherMapView.qml:1399
 msgctxt "@label radar echo at the map pointer, under 2.5 mm/h, rain and snow not told apart"
 msgid "Light precipitation"
-msgstr ""
+msgstr "Precipitazioni leggere"
 
 #: contents/ui/main.qml:3552
 msgid "Light rain"
@@ -3291,7 +3291,7 @@ msgstr "Pioggia leggera"
 #: contents/ui/components/WeatherMapView.qml:1403
 msgctxt "@label radar echo at the map pointer, under 2.5 mm/h"
 msgid "Light rain"
-msgstr ""
+msgstr "Pioggia leggera"
 
 #: contents/ui/config/configAppearance.qml:718
 msgid "Light rain / Drizzle (day)"
@@ -3320,7 +3320,7 @@ msgstr "Neve leggera"
 #: contents/ui/components/WeatherMapView.qml:1407
 msgctxt "@label radar echo at the map pointer, under 1 mm/h of water"
 msgid "Light snow"
-msgstr ""
+msgstr "Neve leggera"
 
 #: contents/ui/config/configAppearance.qml:762
 msgid "Light snow (day)"
@@ -3777,7 +3777,7 @@ msgstr "Tempesta geomagnetica moderata."
 #: contents/ui/components/WeatherMapView.qml:1400
 msgctxt "@label radar echo at the map pointer, 2.5 to 10 mm/h, rain and snow not told apart"
 msgid "Moderate precipitation"
-msgstr ""
+msgstr "Precipitazioni moderate"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:644
 msgid "Moderate rain"
@@ -3786,7 +3786,7 @@ msgstr "Pioggia moderata"
 #: contents/ui/components/WeatherMapView.qml:1404
 msgctxt "@label radar echo at the map pointer, 2.5 to 10 mm/h"
 msgid "Moderate rain"
-msgstr ""
+msgstr "Pioggia moderata"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:662
 msgid "Moderate rain showers"
@@ -3795,7 +3795,7 @@ msgstr "Rovesci di pioggia moderati"
 #: contents/ui/components/WeatherMapView.qml:1408
 msgctxt "@label radar echo at the map pointer, 1 to 4 mm/h of water"
 msgid "Moderate snow"
-msgstr ""
+msgstr "Neve moderata"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:652
 msgid "Moderate snowfall"
@@ -4118,7 +4118,7 @@ msgstr "Nessuna immagine al momento"
 #: contents/ui/components/WeatherMapView.qml:1363
 msgctxt "@info the place search found nothing"
 msgid "No place found"
-msgstr ""
+msgstr "Nessun luogo trovato"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1259
 msgid "No places in this list"
@@ -4624,7 +4624,7 @@ msgstr "Pirate Weather restituisce un solo indice nativo per richiesta, quindi o
 
 #: contents/ui/components/weathermap/LayerPanel.qml:641
 msgid "Place search"
-msgstr ""
+msgstr "Ricerca luoghi"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1558
 msgid "Plasma theme"
@@ -5101,7 +5101,7 @@ msgstr "Rimuovi posizione salvata"
 #: contents/ui/components/WeatherMapView.qml:1365
 msgctxt "@info:tooltip the pin left on a found place"
 msgid "Remove the pin"
-msgstr ""
+msgstr "Rimuovi il segnaposto"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1469
 msgid "Remove these lists"
@@ -5126,7 +5126,7 @@ msgstr "Rinomina posizione"
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:524
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1228
 msgid "Reorder"
-msgstr ""
+msgstr "Riordina"
 
 #: contents/ui/config/configNotifications.qml:585
 msgid "Repeat reminder until dismissed"
@@ -5265,7 +5265,7 @@ msgstr "Salvato, ma non ancora attivo. Termina la sessione e riaccedi affinché 
 #: contents/ui/components/weathermap/LayerPanel.qml:650
 msgctxt "@option:check distance scale of a map"
 msgid "Scale bar"
-msgstr ""
+msgstr "Barra di scala"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:80
 msgid "Scottish Gaelic"
@@ -5299,7 +5299,7 @@ msgstr "Cerca posizione"
 #: contents/ui/components/WeatherMapView.qml:1362
 msgctxt "@info:tooltip map button and its field"
 msgid "Search a place"
-msgstr ""
+msgstr "Cerca un luogo"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:549
 msgid "Search a weather station to set your location"
@@ -5324,7 +5324,7 @@ msgstr "Cerca posizione…"
 #: contents/ui/components/WeatherMapView.qml:1364
 msgctxt "@info the place search could not be reached"
 msgid "Search unavailable"
-msgstr ""
+msgstr "Ricerca non disponibile"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:171
 msgid "Secondary unit shown first (e.g. °F / °C)"
@@ -6890,12 +6890,12 @@ msgstr "AQI vietnamita"
 #: contents/ui/components/WeatherMapView.qml:1402
 msgctxt "@label radar echo at the map pointer, over 50 mm/h, rain and snow not told apart"
 msgid "Violent precipitation"
-msgstr ""
+msgstr "Precipitazioni violente"
 
 #: contents/ui/components/WeatherMapView.qml:1406
 msgctxt "@label radar echo at the map pointer, over 50 mm/h"
 msgid "Violent rain"
-msgstr ""
+msgstr "Pioggia violenta"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:664
 msgid "Violent rain showers"
