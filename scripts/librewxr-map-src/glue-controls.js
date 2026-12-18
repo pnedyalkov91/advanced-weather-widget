@@ -53,7 +53,7 @@ window.setArrows = function (on) {
 
 window.setCells = function (mode) { viewer.setCells(mode); };
 
-window.setAlerts = function (on) { viewer.setAlertsEnabled(!!on); };
+window.setAlerts = function (on) { animRadarOpts.alerts = !!on; alertsApply(); };
 
 window.setTheme = function (theme) { viewer.setTheme(theme); };
 
@@ -830,6 +830,7 @@ window.animStart = function (pastH, futureH, layers) {
   for (var id in ANIM_LAYERS) if (layers[id]) animSetLayer(id, true);
   creditOpenMeteo();
   animOverlaysStart();
+  alertsApply();
   return true;
 };
 
@@ -892,6 +893,7 @@ window.animStop = function () {
   anim.switcher.clear();
   animOverlaysStop();
   anim = null;
+  alertsApply();
   if (_widgetAdapter.setSkyTime) _widgetAdapter.setSkyTime(null);
   if (windLayer) windLayer.setActive(true);
   _widgetAdapter.setFramesHidden(false);
@@ -1186,6 +1188,16 @@ var animRadarOpts = {
   arrows: ARROWS_ON, lightning: false, alerts: ALERTS_INIT, cells: CELLS_INIT
 };
 var animOverlays = null;       // { radar, satellite } (WidgetAnimRadar.Overlay)
+var alertsShown = ALERTS_INIT; // what the viewer was last told
+
+/** The alerts are an option of the radar: over the animation they show
+    only while the radar layer is on. */
+function alertsApply() {
+  var on = !!animRadarOpts.alerts && (!anim || !!(animOverlays && animOverlays.radar.on));
+  if (on === alertsShown) return;
+  alertsShown = on;
+  viewer.setAlertsEnabled(on);
+}
 var animCatalogData = null;
 var animCatalogAt = 0;         // when animCatalogData came (ms)
 var animCatalogTimer = null;
@@ -1334,6 +1346,7 @@ window.animSetRadar = function (on) {
   if (!animOverlays) return;
   animOverlays.radar.setOn(on);
   _widgetAdapter.setLines('radar', !!on);
+  alertsApply();
   if (on) animRadarNow();
   animPrefetchSoon();
 };
@@ -1437,7 +1450,7 @@ window.animSetRadarOption = function (key, value) {
     snow: function () { viewer.setSnow(!!value); },
     lightning: function () { viewer.setLightning(value ? 'bolts' : ''); },
     arrows: function () { window.setArrows(!!value); },
-    alerts: function () { viewer.setAlertsEnabled(!!value); },
+    alerts: alertsApply,
     format: function () { viewer.setFormat(value); },
     tileSize: function () { viewer.setTileSize(String(value)); },
     cells: function () { window.setCells(value || ''); }
