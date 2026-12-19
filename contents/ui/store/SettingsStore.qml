@@ -207,6 +207,8 @@ QtObject {
     property var librewxrMapLines: true
     property var librewxrMapLinesWidth: 1.0
     property var librewxrMapCities: true
+    property var librewxrMapSearch: true
+    property var librewxrMapScale: true
     property var librewxrGlobeSky: true
     property var librewxrRimGlow: 60
     property var librewxrMoonCustom: false
@@ -535,6 +537,8 @@ QtObject {
     onLibrewxrMapLinesChanged: _changed("librewxrMapLines")
     onLibrewxrMapLinesWidthChanged: _changed("librewxrMapLinesWidth")
     onLibrewxrMapCitiesChanged: _changed("librewxrMapCities")
+    onLibrewxrMapSearchChanged: _changed("librewxrMapSearch")
+    onLibrewxrMapScaleChanged: _changed("librewxrMapScale")
     onLibrewxrGlobeSkyChanged: _changed("librewxrGlobeSky")
     onLibrewxrRimGlowChanged: _changed("librewxrRimGlow")
     onLibrewxrMoonCustomChanged: _changed("librewxrMoonCustom")

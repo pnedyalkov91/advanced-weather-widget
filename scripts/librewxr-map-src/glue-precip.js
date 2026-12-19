@@ -383,7 +383,8 @@ var WidgetPrecip = (function () {
     if (!isFinite(ra) || !isFinite(rb)) return '';
     var k = ra * (1 - m) >= rb * m ? nearestByte(g, g.kind, ll.lat, ll.lng) : nearestByte(g, g.kindB, ll.lat, ll.lng);
     var v = rateOf(ra + (rb - ra) * m), kd = KINDS[k];
-    var dry = !kd || v < opts.minRate || !isShown(kd);
+    // A kind switched off still gives its forecast here: only the map hides it.
+    var dry = !kd || v < opts.minRate;
     return readoutRow(DROP, F.css(colorAt(Math.max(v, 0.1), kd ? kd.stops : RAIN)),
       dry ? tr('precipDry', 'Dry') : kd.label + ' ' + localNumber(v, v < 10 ? 1 : 0) + ' mm/h');
   });

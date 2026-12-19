@@ -124,6 +124,8 @@ var TREE = [
                             "librewxrMapLines",
                             "librewxrMapLinesWidth",
                             "librewxrMapCities",
+                            "librewxrMapSearch",
+                            "librewxrMapScale",
                             "librewxrGlobeSky",
                             "librewxrRimGlow",
                             "librewxrMoonCustom",

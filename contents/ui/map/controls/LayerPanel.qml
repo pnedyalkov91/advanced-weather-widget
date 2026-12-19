@@ -633,6 +633,28 @@ Rectangle {
                                 checked = Qt.binding(function () { return panel.map.mapCitiesOn; });
                             }
                         }
+                        // The search's button and the distance scale, on the map.
+                        RowLayout {
+                            spacing: 24
+                            MapSwitch {
+                                own: panel.map.ownControls
+                                text: i18n("Place search")
+                                checked: panel.map.mapSearchOn
+                                onToggled: {
+                                    panel.map.setMapSearch(checked);
+                                    checked = Qt.binding(function () { return panel.map.mapSearchOn; });
+                                }
+                            }
+                            MapSwitch {
+                                own: panel.map.ownControls
+                                text: i18nc("@option:check distance scale of a map", "Scale bar")
+                                checked: panel.map.mapScaleOn
+                                onToggled: {
+                                    panel.map.setMapScale(checked);
+                                    checked = Qt.binding(function () { return panel.map.mapScaleOn; });
+                                }
+                            }
+                        }
                         // The stars, the Sun and the Moon around the globe, together.
                         MapSwitch {
                             own: panel.map.ownControls

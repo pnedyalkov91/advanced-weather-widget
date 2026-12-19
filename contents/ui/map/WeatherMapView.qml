@@ -150,6 +150,11 @@ Item {
     readonly property bool mapLinesOn: Cfg.of(Plasmoid.id).librewxrMapLines !== false
     // The names of the big cities over the color layers.
     readonly property bool mapCitiesOn: Cfg.of(Plasmoid.id).librewxrMapCities !== false
+    // The place search's button on the map.
+    readonly property bool mapSearchOn: Cfg.of(Plasmoid.id).librewxrMapSearch !== false
+    // The distance scale at the bottom of the map, in miles where the wind is in mph.
+    readonly property bool mapScaleOn: Cfg.of(Plasmoid.id).librewxrMapScale !== false
+    readonly property string mapScale: !mapScaleOn ? "off" : windUnit === "mph" ? "imperial" : "metric"
     // The stars, the Sun and the Moon around the globe (one setting of the column).
     readonly property bool globeSkyOn: Cfg.of(Plasmoid.id).librewxrGlobeSky !== false
     // The box of the layers still loading (LoadBox), at the bottom left.
@@ -473,6 +478,21 @@ Item {
         xhr.open("GET", url);
         xhr.send();
     }
+    /** Asks the place search's server for the map, which may not itself (it
+        answers no page read from a file: CORS). Nothing else is asked. */
+    function searchPlaces(id, url) {
+        if (url.indexOf("https://photon.komoot.io/api?") !== 0) {
+            call("searchReply", id, 0, "");
+            return;
+        }
+        var xhr = new XMLHttpRequest();
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === XMLHttpRequest.DONE)
+                call("searchReply", id, xhr.status, String(xhr.responseText));
+        };
+        xhr.open("GET", url);
+        xhr.send();
+    }
     /** A setting kept as JSON text, fallback when it is empty or does not read. */
     function jsonOf(text, fallback) {
         try {
@@ -515,7 +535,6 @@ Item {
     }
     property real creditsLiftShown: creditsLift
     Behavior on creditsLiftShown { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-    onCtrlDownChanged: if (ctrlDown && !mapHover.hovered) call("setReadout", false)
     // None while a page loads (its pictures are not known yet).
     readonly property int count: animState ? frameTimes.length : 0
     readonly property int readyCount: animState ? frameReady.filter(function (r) { return r; }).length : 0
@@ -636,6 +655,8 @@ Item {
         Cfg.of(Plasmoid.id).librewxrMapCities = on;
         call("setMapCities", on);
     }
+    function setMapSearch(on) { Cfg.of(Plasmoid.id).librewxrMapSearch = on; }
+    function setMapScale(on) { Cfg.of(Plasmoid.id).librewxrMapScale = on; }
     // Their width, a factor on the one drawn by default (0.5 to 3).
     property real mapLinesWidth: Cfg.of(Plasmoid.id).librewxrMapLinesWidth > 0 ? Cfg.of(Plasmoid.id).librewxrMapLinesWidth : 1
     function setMapLinesWidth(v, save) {
@@ -1317,7 +1338,7 @@ Item {
             code.push(jsCall("animSetOpacity", id, opacities[id]));
         for (var l in legendsHidden)
             code.push(jsCall("animSetLegend", l, false));
-        code.push(jsCall("animSetRightInset", panelInset(panelFolded)), jsCall("animSetBottomInset", bottomInset), jsCall("animSetPanelBlur", panelBlur), jsCall("animSetLegendTop", legendTop), jsCall("animSetDateBox", dateRect[0], dateRect[1], dateRect[2], dateRect[3], dateRect[4]), jsCall("animSetLoadBox", loadRect[0], loadRect[1], loadRect[2], loadRect[3], loadRect[4], loadRect[5]), jsCall("animSetEdges", edgeX, edgeTop, overlayScale));
+        code.push(jsCall("animSetRightInset", panelInset(panelFolded)), jsCall("animSetBottomInset", bottomInset), jsCall("animSetPanelBlur", panelBlur), jsCall("animSetLegendTop", legendTop), jsCall("animSetDateBox", dateRect[0], dateRect[1], dateRect[2], dateRect[3], dateRect[4]), jsCall("animSetLoadBox", loadRect[0], loadRect[1], loadRect[2], loadRect[3], loadRect[4], loadRect[5]), jsCall("animSetEdges", edgeX, edgeTop, overlayScale), jsCall("setReadoutOver", mapHover.overMap));
         if (Cfg.of(Plasmoid.id).weatherMapLightning === true)
             code.push(jsCall("animSetRadarOption", "lightning", true));
         code.push(jsCall("animSetRadar", !!layersSaved.radar), jsCall("animSetSatellite", !!layersSaved.satellite && layerEnabled("satellite")));
@@ -1339,6 +1360,10 @@ Item {
             "connFailed": i18n("Connection failed"),
             "globe": i18n("Globe"),
             "dayNight": i18n("Day and night"),
+            "search": i18nc("@info:tooltip map button and its field", "Search a place"),
+            "searchNone": i18nc("@info the place search found nothing", "No place found"),
+            "searchFailed": i18nc("@info the place search could not be reached", "Search unavailable"),
+            "searchClear": i18nc("@info:tooltip the pin left on a found place", "Remove the pin"),
             "webcams": i18nc("@info:tooltip map button", "Webcams"),
             "webcamAddHint": i18nc("@info:tooltip map button, after Webcams", "right click on the map to add one"),
             "webcam": i18nc("@title a webcam without a name", "Webcam"),
@@ -1372,6 +1397,17 @@ Item {
             "precip_freezing_drizzle": i18n("Freezing drizzle"),
             "precip_ice_pellets": i18n("Ice pellets"),
             "precipDry": i18nc("@label no precipitation at that place", "Dry"),
+            "radarPrecipLight": i18nc("@label radar echo at the map pointer, under 2.5 mm/h, rain and snow not told apart", "Light precipitation"),
+            "radarPrecipModerate": i18nc("@label radar echo at the map pointer, 2.5 to 10 mm/h, rain and snow not told apart", "Moderate precipitation"),
+            "radarPrecipHeavy": i18nc("@label radar echo at the map pointer, 10 to 50 mm/h, rain and snow not told apart", "Heavy precipitation"),
+            "radarPrecipViolent": i18nc("@label radar echo at the map pointer, over 50 mm/h, rain and snow not told apart", "Violent precipitation"),
+            "radarRainLight": i18nc("@label radar echo at the map pointer, under 2.5 mm/h", "Light rain"),
+            "radarRainModerate": i18nc("@label radar echo at the map pointer, 2.5 to 10 mm/h", "Moderate rain"),
+            "radarRainHeavy": i18nc("@label radar echo at the map pointer, 10 to 50 mm/h", "Heavy rain"),
+            "radarRainViolent": i18nc("@label radar echo at the map pointer, over 50 mm/h", "Violent rain"),
+            "radarSnowLight": i18nc("@label radar echo at the map pointer, under 1 mm/h of water", "Light snow"),
+            "radarSnowModerate": i18nc("@label radar echo at the map pointer, 1 to 4 mm/h of water", "Moderate snow"),
+            "radarSnowHeavy": i18nc("@label radar echo at the map pointer, over 4 mm/h of water", "Heavy snow"),
             "cloudReadout": i18nc("@label cloud cover at the map pointer", "Clouds: %1"),
             "cloud_total": i18nc("@label total cloud cover", "Total"),
             "cloud_high": i18nc("@item cloud level", "High"),
@@ -1388,7 +1424,7 @@ Item {
             ["wind", 0], ["windlevel", windLevel], ["windfps", windRate[0]], ["windmaxfps", windRate[1]], ["windwidth", windLineWidth],
             ["proj", projection], ["night", dayNight ? 1 : 0], ["webcams", webcamsOn ? 1 : 0], ["mycams", userWebcams], ["camsoff", webcamSourcesOff], ["camlists", webcamLists], ["glow", glow], ["nightdepth", nightDepth], ["prepare", prepareMode],
             ["windpalette", windPalette], ["winddensity", windDensity], ["temp", 0], ["temppalette", tempPalette],
-            ["tempopacity", tempOpacity], ["tempstep", tempStep], ["tempunit", tempUnit], ["lines", mapLinesOn ? 1 : 0], ["lineswidth", mapLinesWidth], ["cities", mapCitiesOn ? 1 : 0], ["sky", globeSkyOn ? 1 : 0], ["lights", nightLights], ["lightsdensity", nightLightsDensity], ["rim", rimGlow], ["moondist", moonCustom ? moonDistance : moonDrawnDistance], ["moonsize", moonCustom ? moonSize : moonDrawnSize],
+            ["tempopacity", tempOpacity], ["tempstep", tempStep], ["tempunit", tempUnit], ["lines", mapLinesOn ? 1 : 0], ["lineswidth", mapLinesWidth], ["cities", mapCitiesOn ? 1 : 0], ["search", mapSearchOn ? 1 : 0], ["scale", mapScale], ["sky", globeSkyOn ? 1 : 0], ["lights", nightLights], ["lightsdensity", nightLightsDensity], ["rim", rimGlow], ["moondist", moonCustom ? moonDistance : moonDrawnDistance], ["moonsize", moonCustom ? moonSize : moonDrawnSize],
             ["windunit", windUnit], ["cells", activeCells], ["alerts", alertsOn ? 1 : 0], ["smooth", smoothOn ? 1 : 0],
             ["snow", snowOn ? 1 : 0], ["format", tileFormat], ["tilesize", tileSizeChoice], ["theme", mapTheme], ["server", serverUrl],
             ["hour12", is24h ? 0 : 1], ["dtfmt", weatherRoot ? weatherRoot.dateTimeSpec : ""], ["locale", Qt.locale().name.replace("_", "-")],
@@ -1720,10 +1756,23 @@ Item {
             });
         }
     }
+    // The keyboard to the map's own keys (Ctrl, the shortcuts), unless the
+    // page or a text field has it.
+    function takeKeys() {
+        var af = radarRoot.Window.activeFocusItem;
+        if (webView.activeFocus || keyCatcher.activeFocus)
+            return;
+        if (af && af.cursorPosition !== undefined)
+            return;
+        keyCatcher.forceActiveFocus();
+    }
+
     // ── Full screen ──────────────────────────────────────────────────────
     // The whole tab (map, column, time bar, help, keys) moves into a window
     // of its own, on the widget's screen, and back: the page stays loaded.
     property bool fullScreen: false
+    // The page's place search has the keyboard: Esc closes it first.
+    property bool searchTyping: false
     function setFullScreen(on) {
         if (on === fullScreen)
             return;
@@ -1757,7 +1806,7 @@ Item {
     anchors.fill: parent
 
     Shortcut { sequence: "F11"; enabled: radarRoot.started && radarRoot.visible; onActivated: radarRoot.setFullScreen(!radarRoot.fullScreen) }
-    Shortcut { sequence: "Escape"; enabled: radarRoot.fullScreen && !helpPanel.opened && !radarRoot.camViewer; onActivated: radarRoot.setFullScreen(false) }
+    Shortcut { sequence: "Escape"; enabled: radarRoot.fullScreen && !helpPanel.opened && !radarRoot.camViewer && !radarRoot.searchTyping; onActivated: radarRoot.setFullScreen(false) }
     Shortcut { sequence: "Escape"; enabled: radarRoot.camKeysOn && !helpPanel.opened; onActivated: radarRoot.camAct("close") }
     Shortcut { sequence: "Space"; enabled: radarRoot.camKeysOn; onActivated: radarRoot.camAct("play") }
     Shortcut { sequence: "Left"; enabled: radarRoot.camKeysOn; onActivated: radarRoot.camAct("step", -1) }
@@ -1800,9 +1849,13 @@ Item {
         Keys.onPressed: function (event) {
             if (event.key === Qt.Key_Control && !event.isAutoRepeat) {
                 radarRoot.ctrlDown = true;
-                if (mapHover.hovered)
-                    radarRoot.call("setReadout", true);
+                radarRoot.call("setReadout", true);
             }
+        }
+        // The keyboard gone with Ctrl held: its release will not come here.
+        onActiveFocusChanged: if (!activeFocus && radarRoot.ctrlDown) {
+            radarRoot.ctrlDown = false;
+            radarRoot.call("setReadout", false);
         }
         Keys.onReleased: function (event) {
             if (event.key === Qt.Key_Control && !event.isAutoRepeat) {
@@ -1821,6 +1874,27 @@ Item {
             Item {
                 id: mapArea
                 anchors.fill: parent
+
+                // Whether the pointer is over the map left uncovered by the
+                // column and the time bar, told to the page on every change,
+                // Ctrl or not, so it is right the moment Ctrl goes down. On
+                // the page's own parent: an ancestor keeps the hover while
+                // its children take it, where an item laid over the page took
+                // it from the page. The column and the bar lie over this item,
+                // so the pointer leaves it for them; the margins cover their
+                // see-through parts, where it still gets the moves.
+                HoverHandler {
+                    id: mapHover
+                    readonly property bool overMap: hovered
+                        && point.position.x < mapArea.width - layerPanel.width
+                        && point.position.y < mapArea.height - timeBar.height
+                    onOverMapChanged: radarRoot.call("setReadoutOver", overMap)
+                    // The keyboard to the map as the pointer comes over it,
+                    // when it is elsewhere (the desktop, another widget): Ctrl
+                    // reached nothing otherwise until the pointer moved. Not
+                    // from the page or a text field.
+                    onHoveredChanged: if (hovered) radarRoot.takeKeys()
+                }
 
                 WebEngineView {
                     id: webView
@@ -1862,6 +1936,11 @@ Item {
                             radarRoot.pageKey(message.slice(7));
                         } else if (message.indexOf("[ui] ") === 0) {
                             radarRoot.testUi(message.slice(5));
+                        } else if (message.indexOf("[search] typing:") === 0) {
+                            radarRoot.searchTyping = message.slice(16) === "1";
+                        } else if (message.indexOf("[search] get:") === 0) {
+                            var get = message.slice(13), sp = get.indexOf(" ");
+                            radarRoot.searchPlaces(Number(get.slice(0, sp)), get.slice(sp + 1));
                         } else if (message.indexOf("[readout] ctrl:") === 0) {
                             radarRoot.ctrlDown = message.slice(15) === "1";
                         } else if (message.indexOf("[camhist] ") === 0) {
@@ -2041,6 +2120,12 @@ Item {
                         }
                         function onWindUnitChanged() {
                             radarRoot.call("setWindUnit", radarRoot.windUnit, radarRoot.windUnitLabel);
+                        }
+                        function onMapSearchOnChanged() {
+                            radarRoot.call("setMapSearch", radarRoot.mapSearchOn);
+                        }
+                        function onMapScaleChanged() {
+                            radarRoot.call("setMapScale", radarRoot.mapScale);
                         }
                         function onProjectionChanged() {
                             radarRoot.call("setProjection", radarRoot.projection);
@@ -2232,20 +2317,15 @@ Item {
                     transformOrigin: Item.BottomLeft
                 }
 
-                // The cross while Ctrl is held, set by Qt at once. Only over
-                // the map left uncovered: over the open column, no readout.
-                // Only there while Ctrl is held: over the map, it kept every
-                // hover from the page, whose cursor then stayed the map's
-                // open hand over its buttons.
+                // The cross while Ctrl is held, set by Qt at once, and where
+                // the pointer is. Only there while Ctrl is held: an item with
+                // a hover handler over the page takes the hover from it (no
+                // moves, the map's open hand kept over its buttons).
                 Item {
                     visible: radarRoot.ctrlDown
                     anchors.fill: parent
                     anchors.rightMargin: layerPanel.width
                     anchors.bottomMargin: timeBar.height
-                    HoverHandler {
-                        id: mapHover
-                        onHoveredChanged: if (radarRoot.ctrlDown) radarRoot.call("setReadout", hovered)
-                    }
                     HoverHandler {
                         enabled: radarRoot.ctrlDown
                         cursorShape: Qt.CrossCursor

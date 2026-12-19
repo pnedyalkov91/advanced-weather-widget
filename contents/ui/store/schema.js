@@ -133,6 +133,8 @@ var ENTRIES = {
     librewxrMapLines: { t: "B", d: true, k: "setting" },
     librewxrMapLinesWidth: { t: "D", d: 1.0, min: 0.5, max: 3.0, k: "setting" },
     librewxrMapCities: { t: "B", d: true, k: "setting" },
+    librewxrMapSearch: { t: "B", d: true, k: "setting" },
+    librewxrMapScale: { t: "B", d: true, k: "setting" },
     librewxrGlobeSky: { t: "B", d: true, k: "setting" },
     librewxrRimGlow: { t: "I", d: 60, min: 0, max: 100, k: "setting" },
     librewxrMoonCustom: { t: "B", d: false, k: "setting" },
