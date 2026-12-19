@@ -559,7 +559,8 @@ Item {
         acceptedButtons: Qt.NoButton
         onWheel: function (wheel) {
             var bar = hourlyScrollView.ScrollBar.horizontal;
-            Dbg.wheel("Forecast", "hourly cards", wheel, !bar ? "→ no horizontal scroll bar: ignored" : (fview._hourlyWheelWantsHorizontal(wheel) ? "→ scrolls the cards sideways" : "→ passed to the page (vertical)"));
+            if (typeof Dbg.wheel === "function" && Dbg.enabled())
+                Dbg.wheel("Forecast", "hourly cards", wheel, !bar ? "→ no horizontal scroll bar: ignored" : (fview._hourlyWheelWantsHorizontal(wheel) ? "→ scrolls the cards sideways" : "→ passed to the page (vertical)"), fview._isClassicMouseWheel(wheel));
             if (!bar)
                 return;
             if (fview._hourlyWheelWantsHorizontal(wheel)) {

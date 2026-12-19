@@ -1302,7 +1302,8 @@ ColumnLayout {
             z: 20
             acceptedButtons: Qt.NoButton
             onWheel: function (wheel) {
-                Dbg.wheel("Chart", "history chart", wheel, (wheel.modifiers & Qt.ControlModifier) ? "→ zoom" : "→ pan (zoomed: " + root.zoomed + ")");
+                if (typeof Dbg.wheel === "function" && Dbg.enabled())
+                    Dbg.wheel("Chart", "history chart", wheel, (wheel.modifiers & Qt.ControlModifier) ? "→ zoom" : "→ pan (zoomed: " + root.zoomed + ")", Wheel.isClassicWheel(wheel));
                 if (wheel.modifiers & Qt.ControlModifier) {
                     root.hoverIndex = -1;
                     root.zoomTo(root.zoom * (wheel.angleDelta.y > 0 ? 1.4 : 1 / 1.4), Math.max(0, Math.min(1, wheel.x / area.vw)));
