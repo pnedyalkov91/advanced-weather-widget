@@ -35,7 +35,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 
@@ -444,7 +444,7 @@ Item {
             return true;
         }
 
-        var bar = verticalScrollView.ScrollBar ? verticalScrollView.ScrollBar.vertical : null;
+        var bar = verticalScrollView.PlasmaComponents3.ScrollBar ? verticalScrollView.PlasmaComponents3.ScrollBar.vertical : null;
         if (bar) {
             var maxPos = Math.max(0, 1.0 - bar.size);
             bar.position = Math.max(0, Math.min(maxPos, bar.position - amount / 1200));
@@ -929,7 +929,7 @@ Item {
     }
 
     // ── empty state ───────────────────────────────────────────────────────
-    BusyIndicator {
+    PlasmaComponents3.BusyIndicator {
         id: emptyBusy
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: emptyLabel.top
@@ -938,7 +938,7 @@ Item {
         visible: weatherRoot && weatherRoot.loading && weatherRoot.dailyData.length === 0
     }
 
-    Label {
+    PlasmaComponents3.Label {
         id: emptyLabel
         anchors.centerIn: parent
         visible: !weatherRoot || weatherRoot.dailyData.length === 0
@@ -1081,9 +1081,9 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        ToolTip.visible: containsMouse
-                        ToolTip.delay: 600
-                        ToolTip.text: _isExpanded ? i18n("Click to hide the hourly forecast") : i18n("Click to show the hourly forecast")
+                        PlasmaComponents3.ToolTip.visible: containsMouse
+                        PlasmaComponents3.ToolTip.delay: 600
+                        PlasmaComponents3.ToolTip.text: _isExpanded ? i18n("Click to hide the hourly forecast") : i18n("Click to show the hourly forecast")
                         onClicked: {
                             var dateStr = weatherRoot.dailyData[dataIndex].dateStr || "";
                             if (forecastRoot.expandAll) {
@@ -1121,7 +1121,7 @@ Item {
                             Layout.alignment: Qt.AlignVCenter
                             opacity: sepMouse.containsMouse ? 0.8 : 0.5
                         }
-                        Label {
+                        PlasmaComponents3.Label {
                             id: sepLabel
                             Layout.alignment: Qt.AlignVCenter
                             Layout.maximumWidth: Math.max(60, hourlySeparator.width - 80)
@@ -1172,14 +1172,14 @@ Item {
                     }
 
                     // Per-day loading spinner (expandAll parallel fetch)
-                    BusyIndicator {
+                    PlasmaComponents3.BusyIndicator {
                         anchors.centerIn: parent
                         running: _dayIsLoading
                         visible: _dayIsLoading
                     }
 
                     // Plain loading text for single-expand mode
-                    Label {
+                    PlasmaComponents3.Label {
                         anchors.centerIn: parent
                         width: parent.width - 24
                         visible: !_dayIsLoading && _isExpanded && _dayHourlyData.length === 0

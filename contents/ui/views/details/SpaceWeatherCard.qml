@@ -24,7 +24,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../../js/gauges/spaceWeatherGauge.js" as SwGauge
 import "../../js/environment/spaceWeather.js" as SW
@@ -64,7 +64,7 @@ Item {
             iconColor: view.iconColorFor(view.accentFor("spaceweather"))
             Layout.alignment: Qt.AlignVCenter
         }
-        Label {
+        PlasmaComponents3.Label {
             text: view.labelFor("spaceweather") + ":"
             color: view.themeTextColor
             opacity: 0.55
@@ -74,7 +74,7 @@ Item {
         Item {
             Layout.fillWidth: true
         }
-        Label {
+        PlasmaComponents3.Label {
             text: view.weatherRoot ? view.weatherRoot.spaceWeatherText() : "--"
             color: swCard.kpColor
             font: view.weatherRoot ? view.weatherRoot.wf(11, true) : Qt.font({

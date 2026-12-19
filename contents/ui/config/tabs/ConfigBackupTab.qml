@@ -24,7 +24,7 @@
  */
 import QtCore
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Dialogs as QtDialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
@@ -330,10 +330,10 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         visible: backupTab.inDatabase
-        Label {
+        QQC2.Label {
             text: i18n("Database file:")
         }
-        TextField {
+        QQC2.TextField {
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             readOnly: true
@@ -344,13 +344,13 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         visible: backupTab.inDatabase
-        Button {
+        QQC2.Button {
             icon.name: "folder-open"
             text: i18n("Open the folder")
             enabled: backupTab.dbFolder !== ""
             onClicked: Qt.openUrlExternally("file://" + encodeURI(backupTab.dbFolder))
         }
-        Label {
+        QQC2.Label {
             visible: backupTab.dbSize > 0
             color: Kirigami.Theme.disabledTextColor
             text: backupTab.formatSize(backupTab.dbSize)
@@ -391,86 +391,86 @@ ColumnLayout {
         columnSpacing: Kirigami.Units.largeSpacing
         rowSpacing: Kirigami.Units.smallSpacing
 
-        Label {
+        QQC2.Label {
             font.bold: true
             text: ""
         }
-        Label {
+        QQC2.Label {
             Layout.alignment: Qt.AlignRight
             font.bold: true
             text: i18n("Database")
         }
-        Label {
+        QQC2.Label {
             Layout.alignment: Qt.AlignRight
             font.bold: true
             text: i18n("appletsrc")
         }
 
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             text: i18n("Settings that differ from the default")
         }
-        Label {
+        QQC2.Label {
             Layout.alignment: Qt.AlignRight
             text: backupTab.inDatabase ? backupTab.storage.settings : 0
         }
-        Label {
+        QQC2.Label {
             Layout.alignment: Qt.AlignRight
             text: backupTab.storage.legacy ? backupTab.storage.legacy.settings : 0
         }
 
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             leftPadding: Kirigami.Units.largeSpacing
             color: Kirigami.Theme.disabledTextColor
             text: i18n("of them API keys")
         }
-        Label {
+        QQC2.Label {
             Layout.alignment: Qt.AlignRight
             color: Kirigami.Theme.disabledTextColor
             text: backupTab.inDatabase ? backupTab.storage.secrets : 0
         }
-        Label {
+        QQC2.Label {
             Layout.alignment: Qt.AlignRight
             color: Kirigami.Theme.disabledTextColor
             text: backupTab.storage.legacy ? backupTab.storage.legacy.secrets : 0
         }
 
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             text: i18n("Remembered items (popup size, open cards, …)")
         }
-        Label {
+        QQC2.Label {
             Layout.alignment: Qt.AlignRight
             text: backupTab.inDatabase ? backupTab.storage.state : 0
         }
-        Label {
+        QQC2.Label {
             Layout.alignment: Qt.AlignRight
             text: backupTab.storage.legacy ? backupTab.storage.legacy.state : 0
         }
 
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             text: i18n("Cache (weather, history)")
         }
-        Label {
+        QQC2.Label {
             Layout.alignment: Qt.AlignRight
             text: backupTab.inDatabase ? backupTab.storage.cache : 0
         }
-        Label {
+        QQC2.Label {
             Layout.alignment: Qt.AlignRight
             text: backupTab.storage.legacy ? backupTab.storage.legacy.cache : 0
         }
 
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             text: i18n("Widget id, storage mode, change counter")
         }
-        Label {
+        QQC2.Label {
             Layout.alignment: Qt.AlignRight
             text: "–"
         }
-        Label {
+        QQC2.Label {
             Layout.alignment: Qt.AlignRight
             text: backupTab.inDatabase ? "3" : "0"
         }
@@ -484,7 +484,7 @@ ColumnLayout {
         type: Kirigami.MessageType.Warning
         text: backupTab.storage.legacy ? i18n("Still in appletsrc: %1", backupTab.storage.legacy.keys.join(", ")) : ""
     }
-    Button {
+    QQC2.Button {
         icon.name: "view-refresh"
         text: i18n("Check again")
         onClicked: backupTab.refresh()
@@ -518,7 +518,7 @@ ColumnLayout {
         type: Kirigami.MessageType.Warning
         text: i18n("API keys are saved as plain text. Keep the file private and do not share it.")
     }
-    Button {
+    QQC2.Button {
         icon.name: "document-save"
         text: i18n("Save backup to file…")
         enabled: !io.busy && backupTree.tickedCount > 0
@@ -539,7 +539,7 @@ ColumnLayout {
     InfoMessage {
         text: i18n("Read the settings from a backup file. You choose which groups to restore, and are asked before anything changes. What you do not tick stays as it is.")
     }
-    Button {
+    QQC2.Button {
         icon.name: "document-open"
         text: i18n("Restore from file…")
         enabled: !io.busy
@@ -551,7 +551,7 @@ ColumnLayout {
         visible: backupTab.pendingRestore !== null
         spacing: Kirigami.Units.smallSpacing
 
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             text: backupTab.pendingRestore ? i18n("The file holds %1 settings (%2 differ from the default). Tick what to restore:", backupTab.pendingRestore.info.total, backupTab.pendingRestore.info.changed) : ""
@@ -562,13 +562,13 @@ ColumnLayout {
         Flow {
             Layout.fillWidth: true
             spacing: Kirigami.Units.smallSpacing
-            Button {
+            QQC2.Button {
                 icon.name: "document-revert"
                 text: i18n("Restore the ticked groups…")
                 enabled: restoreTree.tickedCount > 0
                 onClicked: backupTab.askRestore()
             }
-            Button {
+            QQC2.Button {
                 icon.name: "dialog-cancel"
                 text: i18n("Cancel")
                 onClicked: backupTab.pendingRestore = null
@@ -592,7 +592,7 @@ ColumnLayout {
     Flow {
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
-        Button {
+        QQC2.Button {
             icon.name: "edit-clear-history"
             text: i18n("Clear cache and remembered items")
             onClicked: confirm.ask({
@@ -616,7 +616,7 @@ ColumnLayout {
                 }
             })
         }
-        Button {
+        QQC2.Button {
             icon.name: "edit-undo"
             text: i18n("Reset all settings to defaults")
             onClicked: confirm.ask({
@@ -641,7 +641,7 @@ ColumnLayout {
                 }
             })
         }
-        Button {
+        QQC2.Button {
             icon.name: "edit-delete"
             text: i18n("Delete all data of this widget")
             onClicked: {

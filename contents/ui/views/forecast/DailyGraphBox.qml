@@ -23,7 +23,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.plasma.plasmoid
 import "../../components"
 import "../../js/core/weather.js" as W
@@ -86,7 +86,7 @@ Item {
             visible: dailyStack._on && fview._dailyChartDays.length > 3
             spacing: 2
 
-            Label {
+            PlasmaComponents3.Label {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
                 color: fview.themeTextColor
@@ -102,31 +102,31 @@ Item {
                     return fview.expandAll ? i18n("Tip: double-click the graph, or hold Ctrl and scroll the mouse wheel, to zoom in") : i18n("Click a day to show its hourly forecast. Double-click the graph to zoom in");
                 }
             }
-            ToolButton {
+            PlasmaComponents3.ToolButton {
                 icon.name: "zoom-out"
-                display: AbstractButton.IconOnly
+                display: PlasmaComponents3.AbstractButton.IconOnly
                 enabled: !!dailyStack.mainItem && dailyStack.mainItem.zoomed === true
                 onClicked: dailyStack.mainItem.zoomOut()
-                ToolTip.visible: hovered
-                ToolTip.text: i18n("Zoom out")
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: i18n("Zoom out")
                 Accessible.name: i18n("Zoom out")
             }
-            ToolButton {
+            PlasmaComponents3.ToolButton {
                 icon.name: "zoom-in"
-                display: AbstractButton.IconOnly
+                display: PlasmaComponents3.AbstractButton.IconOnly
                 enabled: !!dailyStack.mainItem && dailyStack.mainItem.canZoomIn === true
                 onClicked: dailyStack.mainItem.zoomIn()
-                ToolTip.visible: hovered
-                ToolTip.text: i18n("Zoom in (or double-click the graph, or hold Ctrl and scroll the mouse wheel)")
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: i18n("Zoom in (or double-click the graph, or hold Ctrl and scroll the mouse wheel)")
                 Accessible.name: i18n("Zoom in")
             }
-            ToolButton {
+            PlasmaComponents3.ToolButton {
                 icon.name: "zoom-original"
-                display: AbstractButton.IconOnly
+                display: PlasmaComponents3.AbstractButton.IconOnly
                 enabled: !!dailyStack.mainItem && dailyStack.mainItem.zoomed === true
                 onClicked: dailyStack.mainItem.resetZoom()
-                ToolTip.visible: hovered
-                ToolTip.text: i18n("Restore")
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: i18n("Restore")
                 Accessible.name: i18n("Restore")
             }
         }
@@ -186,7 +186,7 @@ Item {
         }
 
         // Neither chart module could be loaded
-        Label {
+        PlasmaComponents3.Label {
             Layout.fillWidth: true
             visible: fview.dailyGraphs && fview._dailyChartDays.length > 1 && fview._chartSource === ""
             horizontalAlignment: Text.AlignHCenter

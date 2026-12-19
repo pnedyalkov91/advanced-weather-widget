@@ -21,7 +21,8 @@
  * Extracted from configGeneral.qml for readability.
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
+import org.kde.plasma.components as PlasmaComponents3
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
@@ -275,14 +276,14 @@ GridLayout {
         Layout.columnSpan: alertsTab.columns
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Alerts provider:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: alertsTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    ComboBox {
+    QQC2.ComboBox {
         id: alertsProviderCombo
         Layout.preferredWidth: 280
         model: [
@@ -360,7 +361,7 @@ GridLayout {
         Layout.columnSpan: alertsTab.columns
     }
 
-    Label {
+    QQC2.Label {
         visible: alertsTab._alertsProvider === "foss"
         text: i18n("Native language:")
         wrapMode: Text.Wrap
@@ -368,7 +369,7 @@ GridLayout {
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: alertsTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    Switch {
+    PlasmaComponents3.Switch {
         id: nativeLanguageSwitch
         visible: alertsTab._alertsProvider === "foss"
         text: i18n("Use the alert's native language")
@@ -376,7 +377,7 @@ GridLayout {
         onToggled: alertsTab.configRoot.st_alertsLanguageNative = checked
     }
 
-    Label {
+    QQC2.Label {
         visible: alertsTab._alertsProvider === "foss"
         Layout.columnSpan: alertsTab.columns
         Layout.fillWidth: true
@@ -385,7 +386,7 @@ GridLayout {
         text: alertsTab.configRoot.st_alertsLanguageNative ? i18n("Alerts are shown in the language the issuing authority uses for your country.") : i18n("Choose the alert language for each saved location. If an alert is not published in that language, its native language is shown instead.")
     }
 
-    Label {
+    QQC2.Label {
         visible: alertsTab._alertsProvider === "foss" && !alertsTab.configRoot.st_alertsLanguageNative && alertsTab._savedLocations.length === 0
         Layout.columnSpan: alertsTab.columns
         Layout.fillWidth: true
@@ -405,13 +406,13 @@ GridLayout {
             Layout.fillWidth: true
             spacing: Kirigami.Units.largeSpacing
 
-            Label {
+            QQC2.Label {
                 text: locRow.modelData.name || ""
                 elide: Text.ElideRight
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
             }
-            ComboBox {
+            QQC2.ComboBox {
                 Layout.preferredWidth: 280
                 model: locRow.opts
                 textRole: "text"

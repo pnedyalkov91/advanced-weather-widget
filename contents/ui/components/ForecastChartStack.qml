@@ -48,7 +48,6 @@
  *   daySelected(index)   a graph was clicked (only when `selectable`)
  */
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 

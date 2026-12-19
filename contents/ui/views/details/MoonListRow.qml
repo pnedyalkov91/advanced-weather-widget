@@ -24,7 +24,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.plasma.plasmoid
 import "../../js/astronomy/suncalc.js" as SC
 import "../../components"
@@ -102,7 +102,7 @@ Item {
         }
 
         // Label - mode-aware
-        Label {
+        PlasmaComponents3.Label {
             text: {
                 var m = view.moonMode;
                 if (m === "times")
@@ -141,7 +141,7 @@ Item {
                 iconColor: view.iconColorFor(view.accentViolet)
                 Layout.alignment: Qt.AlignVCenter
             }
-            Label {
+            PlasmaComponents3.Label {
                 visible: view.showMoonPhase()
                 text: view.weatherRoot ? view.weatherRoot.moonPhaseLabel() : "--"
                 color: view.accentViolet
@@ -161,14 +161,14 @@ Item {
                     iconColor: view.iconColorFor(view.accentViolet)
                     Layout.alignment: Qt.AlignVCenter
                 }
-                Label {
+                PlasmaComponents3.Label {
                     text: view.weatherRoot ? view.weatherRoot.formatTimeForDisplay(listMoonRow._riseText) : "--"
                     color: view.accentViolet
                     font: view.weatherRoot ? view.weatherRoot.wf(11, false) : Qt.font({})
                 }
             }
             // Separator
-            Label {
+            PlasmaComponents3.Label {
                 visible: view.showMoonrise(listMoonRow._riseText, listMoonRow._setText) && view.showMoonset(listMoonRow._riseText, listMoonRow._setText)
                 text: "/"
                 color: view.themeTextColor
@@ -189,7 +189,7 @@ Item {
                     opacity: 0.75
                     Layout.alignment: Qt.AlignVCenter
                 }
-                Label {
+                PlasmaComponents3.Label {
                     text: view.weatherRoot ? view.weatherRoot.formatTimeForDisplay(listMoonRow._setText) : "--"
                     color: view.accentViolet
                     opacity: 0.75

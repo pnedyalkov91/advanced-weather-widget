@@ -16,7 +16,8 @@
  */
 
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
+import org.kde.plasma.components as PlasmaComponents3
 import QtQuick.Layouts
 import QtQuick.Dialogs
 import org.kde.kcmutils as KCM
@@ -280,10 +281,10 @@ KCM.SimpleKCM {
         readonly property int hour24: root.timeHour(time)
         readonly property int minute: root.timeMinute(time)
 
-        Label {
+        QQC2.Label {
             text: i18n("Time:")
         }
-        SpinBox {
+        PlasmaComponents3.SpinBox {
             id: hourSpin
             from: singleTimeEditor.use12h ? 1 : 0
             to: singleTimeEditor.use12h ? 12 : 23
@@ -301,10 +302,10 @@ KCM.SimpleKCM {
                 singleTimeEditor.timeEdited(root.timeFromParts(h24, singleTimeEditor.minute));
             }
         }
-        Label {
+        QQC2.Label {
             text: ":"
         }
-        SpinBox {
+        PlasmaComponents3.SpinBox {
             from: 0
             to: 59
             editable: true
@@ -317,7 +318,7 @@ KCM.SimpleKCM {
             }
             onValueModified: singleTimeEditor.timeEdited(root.timeFromParts(singleTimeEditor.hour24, value))
         }
-        ComboBox {
+        QQC2.ComboBox {
             id: ampmCombo
             visible: singleTimeEditor.use12h
             Layout.preferredWidth: implicitWidth
@@ -376,28 +377,28 @@ KCM.SimpleKCM {
                 enabled: root.st_alertNotificationsEnabled
                 opacity: enabled ? 1.0 : 0.5
                 spacing: 10
-                Label {
+                QQC2.Label {
                     text: i18n("Severities:")
                     height: severityYellowSwitch.height
                     verticalAlignment: Text.AlignVCenter
                 }
-                Switch {
+                PlasmaComponents3.Switch {
                     id: severityYellowSwitch
                     text: i18n("Yellow")
                     checked: root.st_alertNotificationsYellowEnabled
                     onToggled: root.st_alertNotificationsYellowEnabled = checked
                 }
-                Switch {
+                PlasmaComponents3.Switch {
                     text: i18n("Orange")
                     checked: root.st_alertNotificationsOrangeEnabled
                     onToggled: root.st_alertNotificationsOrangeEnabled = checked
                 }
-                Switch {
+                PlasmaComponents3.Switch {
                     text: i18n("Red")
                     checked: root.st_alertNotificationsRedEnabled
                     onToggled: root.st_alertNotificationsRedEnabled = checked
                 }
-                Switch {
+                PlasmaComponents3.Switch {
                     text: i18n("Purple")
                     checked: root.st_alertNotificationsPurpleEnabled
                     onToggled: root.st_alertNotificationsPurpleEnabled = checked
@@ -414,8 +415,8 @@ KCM.SimpleKCM {
                         id: severityInfoHover
                     }
 
-                    ToolTip.visible: severityInfoHover.hovered
-                    ToolTip.text: i18n("Weather-alert severity levels, from lowest to highest:\n\n🟡 Yellow - Minor: be aware of the conditions.\n🟠 Orange - Moderate: be prepared.\n🔴 Red - Severe: take action.\n🟣 Purple - Extreme: extraordinarily dangerous, take action immediately.\n\nTurn a level off to stop receiving notifications for alerts of that severity.")
+                    QQC2.ToolTip.visible: severityInfoHover.hovered
+                    QQC2.ToolTip.text: i18n("Weather-alert severity levels, from lowest to highest:\n\n🟡 Yellow - Minor: be aware of the conditions.\n🟠 Orange - Moderate: be prepared.\n🔴 Red - Severe: take action.\n🟣 Purple - Extreme: extraordinarily dangerous, take action immediately.\n\nTurn a level off to stop receiving notifications for alerts of that severity.")
                 }
             }
 
@@ -425,12 +426,12 @@ KCM.SimpleKCM {
                 enabled: root.st_alertNotificationsEnabled
                 opacity: enabled ? 1.0 : 0.5
                 spacing: 10
-                Label {
+                QQC2.Label {
                     text: i18n("Sounds:")
                     height: soundYellowSwitch.height
                     verticalAlignment: Text.AlignVCenter
                 }
-                Switch {
+                PlasmaComponents3.Switch {
                     id: soundYellowSwitch
                     text: i18n("Yellow")
                     enabled: root.st_alertNotificationsYellowEnabled
@@ -438,21 +439,21 @@ KCM.SimpleKCM {
                     checked: root.st_alertNotificationsSoundYellowEnabled
                     onToggled: root.st_alertNotificationsSoundYellowEnabled = checked
                 }
-                Switch {
+                PlasmaComponents3.Switch {
                     text: i18n("Orange")
                     enabled: root.st_alertNotificationsOrangeEnabled
                     opacity: enabled ? 1.0 : 0.5
                     checked: root.st_alertNotificationsSoundOrangeEnabled
                     onToggled: root.st_alertNotificationsSoundOrangeEnabled = checked
                 }
-                Switch {
+                PlasmaComponents3.Switch {
                     text: i18n("Red")
                     enabled: root.st_alertNotificationsRedEnabled
                     opacity: enabled ? 1.0 : 0.5
                     checked: root.st_alertNotificationsSoundRedEnabled
                     onToggled: root.st_alertNotificationsSoundRedEnabled = checked
                 }
-                Switch {
+                PlasmaComponents3.Switch {
                     text: i18n("Purple")
                     enabled: root.st_alertNotificationsPurpleEnabled
                     opacity: enabled ? 1.0 : 0.5
@@ -472,8 +473,8 @@ KCM.SimpleKCM {
                         id: soundInfoHover
                     }
 
-                    ToolTip.visible: soundInfoHover.hovered
-                    ToolTip.text: i18n("Plays a sound alongside the notification for alerts of that severity. A switch greyed out here means that severity is turned off above, so it never notifies - with or without sound. By default only Red and Purple play a sound.")
+                    QQC2.ToolTip.visible: soundInfoHover.hovered
+                    QQC2.ToolTip.text: i18n("Plays a sound alongside the notification for alerts of that severity. A switch greyed out here means that severity is turned off above, so it never notifies - with or without sound. By default only Red and Purple play a sound.")
                 }
             }
 
@@ -488,11 +489,11 @@ KCM.SimpleKCM {
                     Layout.fillWidth: true
                     spacing: 6
 
-                    Label {
+                    QQC2.Label {
                         text: i18n("Alert sound:")
                     }
 
-                    TextField {
+                    QQC2.TextField {
                         id: soundFileField
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
@@ -508,13 +509,13 @@ KCM.SimpleKCM {
                     Layout.minimumWidth: 0
                     spacing: 6
 
-                    Button {
+                    QQC2.Button {
                         text: i18n("Browse…")
                         icon.name: "document-open"
                         onClicked: soundFileDialog.open()
                     }
 
-                    Button {
+                    QQC2.Button {
                         text: i18n("Test")
                         icon.name: "media-playback-start"
                         onClicked: {
@@ -522,7 +523,7 @@ KCM.SimpleKCM {
                         }
                     }
 
-                    Button {
+                    QQC2.Button {
                         text: i18n("Reset")
                         icon.name: "edit-undo"
                         enabled: root.st_alertNotificationsSoundFile.length > 0
@@ -616,12 +617,12 @@ KCM.SimpleKCM {
                 enabled: root.st_alertNotificationsEnabled
                 opacity: enabled ? 1.0 : 0.5
                 spacing: 8
-                Label {
+                QQC2.Label {
                     text: i18n("Repeat and postpone every:")
                     height: repeatMinutesSpin.height
                     verticalAlignment: Text.AlignVCenter
                 }
-                SpinBox {
+                PlasmaComponents3.SpinBox {
                     id: repeatMinutesSpin
                     from: 1
                     to: 720
@@ -629,7 +630,7 @@ KCM.SimpleKCM {
                     value: root.st_alertNotificationsRepeatMinutes
                     onValueModified: root.st_alertNotificationsRepeatMinutes = value
                 }
-                Label {
+                QQC2.Label {
                     text: i18n("minutes")
                     height: repeatMinutesSpin.height
                     verticalAlignment: Text.AlignVCenter
@@ -679,11 +680,11 @@ KCM.SimpleKCM {
                 opacity: enabled ? 1.0 : 0.5
                 spacing: 10
                 // Never shown: only gives the label the height of a switch.
-                Switch {
+                PlasmaComponents3.Switch {
                     id: typeSwitchMetrics
                     visible: false
                 }
-                Label {
+                QQC2.Label {
                     text: i18n("Alert types:")
                     font.bold: true
                     height: typeSwitchMetrics.implicitHeight
@@ -691,7 +692,7 @@ KCM.SimpleKCM {
                 }
                 Repeater {
                     model: root.alertTypeList
-                    delegate: Switch {
+                    delegate: PlasmaComponents3.Switch {
                         required property var modelData
                         text: modelData.name
                         checked: root.alertTypeEnabled(modelData.type)
@@ -700,7 +701,7 @@ KCM.SimpleKCM {
                 }
                 Repeater {
                     model: root.alertTypeListOthers
-                    delegate: Switch {
+                    delegate: PlasmaComponents3.Switch {
                         required property var modelData
                         text: modelData.name
                         checked: root.alertTypeEnabled(modelData.type)

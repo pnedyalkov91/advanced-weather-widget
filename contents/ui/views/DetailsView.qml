@@ -20,7 +20,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 
@@ -756,7 +756,7 @@ Item {
     }
 
     // ── empty state ───────────────────────────────────────────────────────
-    Label {
+    PlasmaComponents3.Label {
         id: emptyLabel
         anchors.centerIn: parent
         visible: !root.hasData
@@ -781,11 +781,11 @@ Item {
         contentWidth: detailsColumn.width
         contentHeight: detailsColumn.height
 
-        ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
+        PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
+            policy: PlasmaComponents3.ScrollBar.AsNeeded
         }
-        ScrollBar.horizontal: ScrollBar {
-            policy: ScrollBar.AsNeeded
+        PlasmaComponents3.ScrollBar.horizontal: PlasmaComponents3.ScrollBar {
+            policy: PlasmaComponents3.ScrollBar.AsNeeded
         }
 
         // The vertical scrollbar overlays the right edge, so when the content is
@@ -962,7 +962,7 @@ Item {
                                     Layout.alignment: Qt.AlignVCenter
                                 }
                                 // label (dim)
-                                Label {
+                                PlasmaComponents3.Label {
                                     text: root.labelFor(card.modelData) + ":"
                                     color: root.themeTextColor
                                     opacity: 0.55
@@ -974,7 +974,7 @@ Item {
                                     Layout.fillWidth: true
                                 }
                                 // scalar value
-                                Label {
+                                PlasmaComponents3.Label {
                                     visible: card.modelData !== "wind"
                                     text: root._detailValue(card.modelData)
                                     color: root.valueColor
@@ -1002,7 +1002,7 @@ Item {
                                     iconColor: root.iconColorFor(root.accentFor("wind"))
                                     Layout.alignment: Qt.AlignVCenter
                                 }
-                                Label {
+                                PlasmaComponents3.Label {
                                     text: root.labelFor("wind") + ":"
                                     color: root.themeTextColor
                                     opacity: 0.55
@@ -1016,7 +1016,7 @@ Item {
                                 RowLayout {
                                     visible: card.modelData === "wind"
                                     spacing: 6
-                                    Label {
+                                    PlasmaComponents3.Label {
                                         text: weatherRoot ? weatherRoot.windValue(weatherRoot.windKmh) : "--"
                                         color: root.valueColor
                                         font: weatherRoot ? weatherRoot.wf(13, true) : Qt.font({
@@ -1157,7 +1157,7 @@ Item {
                                     iconColor: root.iconColorFor(root.accentFor("datetime"))
                                     Layout.alignment: Qt.AlignVCenter
                                 }
-                                Label {
+                                PlasmaComponents3.Label {
                                     text: root.labelFor("datetime") + ":"
                                     color: root.themeTextColor
                                     opacity: 0.55
@@ -1167,7 +1167,7 @@ Item {
                                 Item {
                                     Layout.fillWidth: true
                                 }
-                                Label {
+                                PlasmaComponents3.Label {
                                     text: root._dvDatetime
                                     color: root.valueColor
                                     font: weatherRoot ? weatherRoot.wf(13, true) : Qt.font({

@@ -24,7 +24,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../../js/gauges/aqiGauge.js" as AqiGauge
 import "../../js/environment/airQuality.js" as AQI
@@ -62,7 +62,7 @@ Item {
             iconColor: view.iconColorFor(view.accentFor("airquality"))
             Layout.alignment: Qt.AlignVCenter
         }
-        Label {
+        PlasmaComponents3.Label {
             text: view.labelFor("airquality") + ":"
             color: view.themeTextColor
             opacity: 0.55
@@ -80,7 +80,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             spacing: 10
 
-            Label {
+            PlasmaComponents3.Label {
                 visible: aqiCard._visibleDisplays.length === 0
                 text: "--"
                 color: view.valueColor
@@ -100,7 +100,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         color: modelData.band ? view.bandTextColor(modelData.band) : "transparent"
                     }
-                    Label {
+                    PlasmaComponents3.Label {
                         text: i18n(modelData.standardLabel) + ": " + Math.round(modelData.value)
                         color: modelData.band ? view.bandTextColor(modelData.band) : view.valueColor
                         font: view.weatherRoot ? view.weatherRoot.wf(11, true) : Qt.font({

@@ -16,10 +16,10 @@
  */
 
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import Qt.labs.platform as Platform
-import org.kde.plasma.components as PlasmaComponents
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.plasma.plasmoid
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
@@ -443,7 +443,7 @@ KCM.AbstractKCM {
                     Layout.preferredWidth: Kirigami.Units.iconSizes.huge
                     Layout.preferredHeight: Kirigami.Units.iconSizes.huge
                 }
-                Label {
+                QQC2.Label {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
@@ -466,12 +466,12 @@ KCM.AbstractKCM {
                                 Layout.preferredWidth: Kirigami.Units.iconSizes.small
                                 Layout.preferredHeight: Kirigami.Units.iconSizes.small
                             }
-                            Label {
+                            QQC2.Label {
                                 Layout.fillWidth: true
                                 text: modelData.label
                                 elide: Text.ElideRight
                             }
-                            Label {
+                            QQC2.Label {
                                 text: modelData.isSource ? i18n("selected here") : (!modelData.available ? i18n("not available - left unchanged") : (modelData.willChange ? i18n("will be changed") : i18n("already set")))
                                 opacity: 0.7
                                 font: Kirigami.Theme.smallFont
@@ -479,7 +479,7 @@ KCM.AbstractKCM {
                         }
                     }
                 }
-                Label {
+                QQC2.Label {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
@@ -502,7 +502,7 @@ KCM.AbstractKCM {
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
                     spacing: Kirigami.Units.mediumSpacing
-                    Button {
+                    QQC2.Button {
                         text: i18n("Apply everywhere")
                         icon.name: "dialog-ok-apply"
                         onClicked: {
@@ -510,7 +510,7 @@ KCM.AbstractKCM {
                             iconThemeScopeDialog.close();
                         }
                     }
-                    Button {
+                    QQC2.Button {
                         text: i18n("Apply only here")
                         icon.name: "dialog-ok"
                         onClicked: {
@@ -518,7 +518,7 @@ KCM.AbstractKCM {
                             iconThemeScopeDialog.close();
                         }
                     }
-                    Button {
+                    QQC2.Button {
                         text: i18n("Cancel")
                         icon.name: "dialog-cancel"
                         onClicked: {
@@ -667,7 +667,7 @@ KCM.AbstractKCM {
 
     // ── Condition icon dialog - redesigned ─────────────────────────────────────
     // KDE vs Custom switch + per-condition rows + OK / Cancel (temp-state pattern).
-    Dialog {
+    QQC2.Dialog {
         id: conditionIconDialog
         property string context: "panel"   // "panel" | "tooltip"
         property bool useCustom: false
@@ -928,9 +928,9 @@ KCM.AbstractKCM {
 
         title: i18n("Condition Icons")
         modal: true
-        parent: Overlay.overlay
+        parent: QQC2.Overlay.overlay
         anchors.centerIn: parent
-        standardButtons: Dialog.NoButton
+        standardButtons: QQC2.Dialog.NoButton
         width: 480
         height: Math.min(implicitHeight, 600)
 
@@ -942,18 +942,18 @@ KCM.AbstractKCM {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
 
-                Label {
+                QQC2.Label {
                     text: i18n("Icon source:")
                     font.bold: true
                     opacity: 0.85
                 }
 
-                RadioButton {
+                QQC2.RadioButton {
                     text: i18n("KDE System Icons (automatic, follows weather code)")
                     checked: !conditionIconDialog.useCustom
                     onClicked: conditionIconDialog.useCustom = false
                 }
-                RadioButton {
+                QQC2.RadioButton {
                     text: i18n("Custom per-condition icons")
                     checked: conditionIconDialog.useCustom
                     onClicked: conditionIconDialog.useCustom = true
@@ -965,7 +965,7 @@ KCM.AbstractKCM {
             }
 
             // ── KDE mode: informational text ──────────────────────────────
-            Label {
+            QQC2.Label {
                 visible: !conditionIconDialog.useCustom
                 Layout.fillWidth: true
                 text: i18n("The condition icon will automatically reflect the current weather using your KDE system icon theme. No customisation is needed.")
@@ -976,7 +976,7 @@ KCM.AbstractKCM {
             }
 
             // ── Custom mode: scrollable per-condition rows ────────────────
-            ScrollView {
+            QQC2.ScrollView {
                 visible: conditionIconDialog.useCustom
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -1011,12 +1011,12 @@ KCM.AbstractKCM {
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 0
-                                Label {
+                                QQC2.Label {
                                     text: modelData.label
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
                                 }
-                                Label {
+                                QQC2.Label {
                                     text: {
                                         var _t = conditionIconDialog._tempMapStr;
                                         var saved = conditionIconDialog._getTempIcon(modelData.key);
@@ -1030,7 +1030,7 @@ KCM.AbstractKCM {
                             }
 
                             // Browse button
-                            Button {
+                            QQC2.Button {
                                 text: i18n("Browse…")
                                 icon.name: "document-open"
                                 onClicked: {
@@ -1040,7 +1040,7 @@ KCM.AbstractKCM {
                             }
 
                             // Reset button (reverts slot to its default)
-                            Button {
+                            QQC2.Button {
                                 text: i18n("Reset")
                                 icon.name: "edit-undo"
                                 enabled: {
@@ -1057,7 +1057,7 @@ KCM.AbstractKCM {
                         Layout.topMargin: 4
                     }
 
-                    Button {
+                    QQC2.Button {
                         text: i18n("Reset All to Defaults")
                         icon.name: "edit-clear-all"
                         onClicked: {
@@ -1070,18 +1070,18 @@ KCM.AbstractKCM {
             }
         }
 
-        footer: DialogButtonBox {
-            Button {
+        footer: QQC2.DialogButtonBox {
+            QQC2.Button {
                 text: i18n("OK")
-                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+                QQC2.DialogButtonBox.buttonRole: QQC2.DialogButtonBox.AcceptRole
                 onClicked: {
                     conditionIconDialog._commit();
                     conditionIconDialog.close();
                 }
             }
-            Button {
+            QQC2.Button {
                 text: i18n("Cancel")
-                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+                QQC2.DialogButtonBox.buttonRole: QQC2.DialogButtonBox.RejectRole
                 onClicked: conditionIconDialog.close()
             }
         }
@@ -1089,7 +1089,7 @@ KCM.AbstractKCM {
 
     // The configure dialog itself - shared between Panel, Tooltip and Details tabs.
     // Set context = "panel", "tooltip" or "details" before opening.
-    Dialog {
+    QQC2.Dialog {
         id: iconConfigDialog
         property string itemId: ""
         property string itemLabel: ""
@@ -1124,9 +1124,9 @@ KCM.AbstractKCM {
 
         title: i18n("Configure icon - %1", itemLabel)
         modal: true
-        parent: Overlay.overlay
+        parent: QQC2.Overlay.overlay
         anchors.centerIn: parent
-        standardButtons: Dialog.Ok | Dialog.Close
+        standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Close
         width: Math.min(implicitWidth + 40, 480)
 
         onOpened: {
@@ -1160,7 +1160,7 @@ KCM.AbstractKCM {
                 spacing: Kirigami.Units.smallSpacing
                 Layout.fillWidth: true
 
-                Label {
+                QQC2.Label {
                     text: i18n("Icon:")
                     font.bold: true
                     opacity: 0.85
@@ -1182,7 +1182,7 @@ KCM.AbstractKCM {
                     }
 
                     // Browse button
-                    Button {
+                    QQC2.Button {
                         text: i18n("Browse…")
                         icon.name: "document-open"
                         Layout.alignment: Qt.AlignVCenter
@@ -1198,7 +1198,7 @@ KCM.AbstractKCM {
                     }
 
                     // Reset button
-                    Button {
+                    QQC2.Button {
                         text: i18n("Reset to default")
                         icon.name: "edit-undo"
                         enabled: {
@@ -1218,13 +1218,13 @@ KCM.AbstractKCM {
                 Layout.fillWidth: true
 
                 // Mode selector
-                Label {
+                QQC2.Label {
                     visible: false
                     text: i18n("Display mode:")
                     font.bold: true
                     opacity: 0.85
                 }
-                ComboBox {
+                QQC2.ComboBox {
                     id: sunModeDialogCombo
                     visible: false
                     Layout.fillWidth: true
@@ -1281,7 +1281,7 @@ KCM.AbstractKCM {
                 }
 
                 // Sunrise icon
-                Label {
+                QQC2.Label {
                     text: i18n("Sunrise icon:")
                     font.bold: true
                     opacity: 0.85
@@ -1300,7 +1300,7 @@ KCM.AbstractKCM {
                         implicitHeight: Kirigami.Units.iconSizes.medium
                         Layout.alignment: Qt.AlignVCenter
                     }
-                    Button {
+                    QQC2.Button {
                         text: i18n("Browse…")
                         icon.name: "document-open"
                         onClicked: {
@@ -1312,7 +1312,7 @@ KCM.AbstractKCM {
                                 iconDialogRise.open();
                         }
                     }
-                    Button {
+                    QQC2.Button {
                         text: i18n("Reset")
                         icon.name: "edit-undo"
                         enabled: {
@@ -1324,7 +1324,7 @@ KCM.AbstractKCM {
                 }
 
                 // Sunset icon
-                Label {
+                QQC2.Label {
                     text: i18n("Sunset icon:")
                     font.bold: true
                     opacity: 0.85
@@ -1343,7 +1343,7 @@ KCM.AbstractKCM {
                         implicitHeight: Kirigami.Units.iconSizes.medium
                         Layout.alignment: Qt.AlignVCenter
                     }
-                    Button {
+                    QQC2.Button {
                         text: i18n("Browse…")
                         icon.name: "document-open"
                         onClicked: {
@@ -1355,7 +1355,7 @@ KCM.AbstractKCM {
                                 iconDialogSet.open();
                         }
                     }
-                    Button {
+                    QQC2.Button {
                         text: i18n("Reset")
                         icon.name: "edit-undo"
                         enabled: {
@@ -1374,13 +1374,13 @@ KCM.AbstractKCM {
                 Layout.fillWidth: true
 
                 // Mode selector
-                Label {
+                QQC2.Label {
                     visible: false
                     text: i18n("Display mode:")
                     font.bold: true
                     opacity: 0.85
                 }
-                ComboBox {
+                QQC2.ComboBox {
                     id: moonModeDialogCombo
                     visible: false
                     Layout.fillWidth: true
@@ -1449,7 +1449,7 @@ KCM.AbstractKCM {
                 }
 
                 // Moonrise icon
-                Label {
+                QQC2.Label {
                     text: i18n("Moonrise icon:")
                     font.bold: true
                     opacity: 0.85
@@ -1468,7 +1468,7 @@ KCM.AbstractKCM {
                         implicitHeight: Kirigami.Units.iconSizes.medium
                         Layout.alignment: Qt.AlignVCenter
                     }
-                    Button {
+                    QQC2.Button {
                         text: i18n("Browse…")
                         icon.name: "document-open"
                         onClicked: {
@@ -1480,7 +1480,7 @@ KCM.AbstractKCM {
                                 iconDialogMoonrise.open();
                         }
                     }
-                    Button {
+                    QQC2.Button {
                         text: i18n("Reset")
                         icon.name: "edit-undo"
                         enabled: {
@@ -1492,7 +1492,7 @@ KCM.AbstractKCM {
                 }
 
                 // Moonset icon
-                Label {
+                QQC2.Label {
                     text: i18n("Moonset icon:")
                     font.bold: true
                     opacity: 0.85
@@ -1511,7 +1511,7 @@ KCM.AbstractKCM {
                         implicitHeight: Kirigami.Units.iconSizes.medium
                         Layout.alignment: Qt.AlignVCenter
                     }
-                    Button {
+                    QQC2.Button {
                         text: i18n("Browse…")
                         icon.name: "document-open"
                         onClicked: {
@@ -1523,7 +1523,7 @@ KCM.AbstractKCM {
                                 iconDialogMoonset.open();
                         }
                     }
-                    Button {
+                    QQC2.Button {
                         text: i18n("Reset")
                         icon.name: "edit-undo"
                         enabled: {
@@ -2496,29 +2496,29 @@ KCM.AbstractKCM {
     // ══════════════════════════════════════════════════════════════════════
     // TAB BAR - 4 tabs: Panel, Widget, Tooltip, Units
     // ══════════════════════════════════════════════════════════════════════
-    header: PlasmaComponents.TabBar {
+    header: PlasmaComponents3.TabBar {
         id: tabBar
         visible: stack.depth <= 1
 
-        PlasmaComponents.TabButton {
+        PlasmaComponents3.TabButton {
             icon.name: "view-list-details"
             text: root.isSystemTrayConfig ? i18n("System tray") : i18n("Panel")
         }
-        PlasmaComponents.TabButton {
+        PlasmaComponents3.TabButton {
             icon.name: "plasma-symbolic"
             text: i18n("Widget")
         }
-        PlasmaComponents.TabButton {
+        PlasmaComponents3.TabButton {
             icon.name: "preferences-desktop-feedback"
             text: i18n("Tooltip")
         }
-        PlasmaComponents.TabButton {
+        PlasmaComponents3.TabButton {
             icon.name: "preferences-desktop"
             text: i18n("Misc")
         }
     }
 
-    StackView {
+    QQC2.StackView {
         id: stack
         anchors.fill: parent
         initialItem: mainPage

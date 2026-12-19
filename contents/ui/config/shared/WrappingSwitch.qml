@@ -19,14 +19,15 @@
  * WrappingSwitch - a Switch whose label wraps onto several lines instead of forcing the page wider.
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
+import org.kde.plasma.components as PlasmaComponents3
 import QtQuick.Layouts
 
-Switch {
+PlasmaComponents3.Switch {
     id: wrappingSwitch
     Layout.fillWidth: true
     Layout.minimumWidth: 0
-    contentItem: Label {
+    contentItem: QQC2.Label {
         text: wrappingSwitch.text
         font: wrappingSwitch.font
         wrapMode: Text.Wrap

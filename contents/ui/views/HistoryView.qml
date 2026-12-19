@@ -39,7 +39,8 @@
  * short message is shown instead of the chart.
  */
 import QtQuick
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
@@ -606,14 +607,14 @@ Item {
             Layout.fillWidth: true
             spacing: 6
 
-            ToolButton {
+            PlasmaComponents3.ToolButton {
                 id: olderButton
                 icon.name: "go-previous"
-                display: AbstractButton.IconOnly
+                display: PlasmaComponents3.AbstractButton.IconOnly
                 enabled: root._canGoOlder
                 onClicked: root._navigate(-1)
-                ToolTip.visible: hovered
-                ToolTip.text: root._stepTip(-1)
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: root._stepTip(-1)
                 Accessible.name: root._stepTip(-1)
             }
 
@@ -621,7 +622,7 @@ Item {
                 Layout.fillWidth: true
             }
 
-            ComboBox {
+            PlasmaComponents3.ComboBox {
                 id: presetBox
                 Layout.preferredWidth: 170
                 model: root._presetModel
@@ -641,33 +642,33 @@ Item {
                 }
             }
 
-            Button {
+            PlasmaComponents3.Button {
                 id: startButton
                 visible: root._isPicked
                 icon.name: "view-calendar"
                 text: root._date(root._period.start)
                 font: root._f(11, false)
-                ToolTip.visible: hovered
-                ToolTip.text: root.preset === "single" ? i18n("Choose the day") : i18n("Start date")
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: root.preset === "single" ? i18n("Choose the day") : i18n("Start date")
                 onClicked: {
                     datePopup.target = "start";
                     datePopup.open();
                 }
             }
-            Label {
+            PlasmaComponents3.Label {
                 visible: root.preset === "custom"
                 text: "–"
                 color: Kirigami.Theme.textColor
                 font: root._f(11, false)
             }
-            Button {
+            PlasmaComponents3.Button {
                 id: endButton
                 visible: root.preset === "custom"
                 icon.name: "view-calendar"
                 text: root._date(root._period.end)
                 font: root._f(11, false)
-                ToolTip.visible: hovered
-                ToolTip.text: i18n("End date")
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: i18n("End date")
                 onClicked: {
                     datePopup.target = "end";
                     datePopup.open();
@@ -678,14 +679,14 @@ Item {
                 Layout.fillWidth: true
             }
 
-            ToolButton {
+            PlasmaComponents3.ToolButton {
                 id: newerButton
                 icon.name: "go-next"
-                display: AbstractButton.IconOnly
+                display: PlasmaComponents3.AbstractButton.IconOnly
                 enabled: root._canGoNewer
                 onClicked: root._navigate(1)
-                ToolTip.visible: hovered
-                ToolTip.text: root._stepTip(1)
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: root._stepTip(1)
                 Accessible.name: root._stepTip(1)
             }
         }
@@ -696,7 +697,7 @@ Item {
             visible: root._hasLocation
             spacing: 0
 
-            Label {
+            PlasmaComponents3.Label {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
@@ -715,7 +716,7 @@ Item {
                     return "<b>" + place + "</b> · " + range;
                 }
             }
-            Label {
+            PlasmaComponents3.Label {
                 Layout.fillWidth: true
                 visible: text.length > 0
                 horizontalAlignment: Text.AlignHCenter
@@ -749,7 +750,7 @@ Item {
             }
 
             // Loading (first load only; later loads keep the old data visible)
-            BusyIndicator {
+            PlasmaComponents3.BusyIndicator {
                 anchors.centerIn: parent
                 visible: root._hasLocation && root.status === "loading" && root.days.length === 0
                 running: visible
@@ -802,8 +803,8 @@ Item {
                     }
                 }
 
-                ScrollBar.vertical: ScrollBar {
-                    policy: ScrollBar.AsNeeded
+                PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
+                    policy: PlasmaComponents3.ScrollBar.AsNeeded
                 }
 
                 // Width of everything inside the list (summary tiles, chart, daily
@@ -892,7 +893,7 @@ Item {
                                                 iconInfo: root._icon(tile.modelData.icon)
                                                 iconSize: root._rowIconSz
                                             }
-                                            Label {
+                                            PlasmaComponents3.Label {
                                                 Layout.fillWidth: true
                                                 text: tile.modelData.label
                                                 elide: Text.ElideRight
@@ -907,12 +908,12 @@ Item {
                                             id: tileValueLine
                                             Layout.fillWidth: true
                                             spacing: 4
-                                            Label {
+                                            PlasmaComponents3.Label {
                                                 text: tile.modelData.value
                                                 color: Kirigami.Theme.textColor
                                                 font: root._f(13, true)
                                             }
-                                            Label {
+                                            PlasmaComponents3.Label {
                                                 width: Math.min(implicitWidth, tileValueLine.width)
                                                 text: "(" + tile.modelData.sub + ")"
                                                 elide: Text.ElideRight
@@ -935,7 +936,7 @@ Item {
                             visible: root.days.length > 3
                             spacing: 2
 
-                            Label {
+                            PlasmaComponents3.Label {
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
                                 color: Kirigami.Theme.textColor
@@ -952,31 +953,31 @@ Item {
                                     return root._date(a.dateStr) + " – " + root._date(b.dateStr);
                                 }
                             }
-                            ToolButton {
+                            PlasmaComponents3.ToolButton {
                                 icon.name: "zoom-out"
-                                display: AbstractButton.IconOnly
+                                display: PlasmaComponents3.AbstractButton.IconOnly
                                 enabled: !!chartLoader.item && chartLoader.item.zoomed === true
                                 onClicked: chartLoader.item.zoomOut()
-                                ToolTip.visible: hovered
-                                ToolTip.text: i18n("Zoom out")
+                                PlasmaComponents3.ToolTip.visible: hovered
+                                PlasmaComponents3.ToolTip.text: i18n("Zoom out")
                                 Accessible.name: i18n("Zoom out")
                             }
-                            ToolButton {
+                            PlasmaComponents3.ToolButton {
                                 icon.name: "zoom-in"
-                                display: AbstractButton.IconOnly
+                                display: PlasmaComponents3.AbstractButton.IconOnly
                                 enabled: !!chartLoader.item && chartLoader.item.canZoomIn === true
                                 onClicked: chartLoader.item.zoomIn()
-                                ToolTip.visible: hovered
-                                ToolTip.text: i18n("Zoom in (or double-click the graph, or hold Ctrl and scroll the mouse wheel)")
+                                PlasmaComponents3.ToolTip.visible: hovered
+                                PlasmaComponents3.ToolTip.text: i18n("Zoom in (or double-click the graph, or hold Ctrl and scroll the mouse wheel)")
                                 Accessible.name: i18n("Zoom in")
                             }
-                            ToolButton {
+                            PlasmaComponents3.ToolButton {
                                 icon.name: "zoom-original"
-                                display: AbstractButton.IconOnly
+                                display: PlasmaComponents3.AbstractButton.IconOnly
                                 enabled: !!chartLoader.item && chartLoader.item.zoomed === true
                                 onClicked: chartLoader.item.resetZoom()
-                                ToolTip.visible: hovered
-                                ToolTip.text: i18n("Restore")
+                                PlasmaComponents3.ToolTip.visible: hovered
+                                PlasmaComponents3.ToolTip.text: i18n("Restore")
                                 Accessible.name: i18n("Restore")
                             }
                         }
@@ -1016,7 +1017,7 @@ Item {
                         }
 
                         // Neither chart module could be loaded
-                        Label {
+                        PlasmaComponents3.Label {
                             Layout.fillWidth: true
                             Layout.topMargin: 4
                             visible: root.days.length > 1 && root._chartSource === ""
@@ -1028,7 +1029,7 @@ Item {
                             text: i18n("The chart needs the Qt Graphs or the KDE Quick Charts QML module.")
                         }
 
-                        Label {
+                        PlasmaComponents3.Label {
                             Layout.fillWidth: true
                             Layout.topMargin: 4
                             text: i18n("Daily details")
@@ -1087,14 +1088,14 @@ Item {
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: 120
                                 spacing: 0
-                                Label {
+                                PlasmaComponents3.Label {
                                     Layout.fillWidth: true
                                     text: root._day(row.modelData.dateStr, true, true)
                                     elide: Text.ElideRight
                                     color: Kirigami.Theme.textColor
                                     font: root._f(11, true)
                                 }
-                                Label {
+                                PlasmaComponents3.Label {
                                     Layout.fillWidth: true
                                     text: row.modelData.hasData ? root._condition(row.modelData.code) : i18n("No data yet")
                                     elide: Text.ElideRight
@@ -1104,13 +1105,13 @@ Item {
                                 }
                             }
 
-                            Label {
+                            PlasmaComponents3.Label {
                                 visible: row.modelData.hasData
                                 text: root._temp(row.modelData.maxC) + " / " + root._temp(row.modelData.minC)
                                 color: Kirigami.Theme.textColor
                                 font: root._f(11, false)
                             }
-                            Label {
+                            PlasmaComponents3.Label {
                                 visible: row.modelData.hasData
                                 Layout.preferredWidth: 64
                                 horizontalAlignment: Text.AlignRight
@@ -1153,7 +1154,7 @@ Item {
                                         iconInfo: root._icon(pair.modelData[2], 16)
                                         iconSize: 16
                                     }
-                                    Label {
+                                    PlasmaComponents3.Label {
                                         id: pairLabel
                                         anchors.left: pairIcon.right
                                         anchors.leftMargin: 6
@@ -1165,7 +1166,7 @@ Item {
                                         opacity: 0.6
                                         font: root._f(9, false)
                                     }
-                                    Label {
+                                    PlasmaComponents3.Label {
                                         id: pairValue
                                         anchors.right: parent.right
                                         text: pair.modelData[1]
@@ -1187,7 +1188,7 @@ Item {
                 }
 
                 // Footnote
-                footer: Label {
+                footer: PlasmaComponents3.Label {
                     width: list._contentW
                     topPadding: 8
                     bottomPadding: 4
@@ -1203,15 +1204,15 @@ Item {
     }
 
     // ── Date picker popup ─────────────────────────────────────────────────
-    Popup {
+    PlasmaComponents3.Popup {
         id: datePopup
         property string target: "start"      // "start" | "end"
 
-        anchors.centerIn: Overlay.overlay
+        anchors.centerIn: QQC2.Overlay.overlay
         modal: true
         dim: false
         padding: 10
-        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        closePolicy: PlasmaComponents3.Popup.CloseOnEscape | PlasmaComponents3.Popup.CloseOnPressOutside
         width: 300
 
         onAboutToShow: {
@@ -1224,7 +1225,7 @@ Item {
 
         contentItem: ColumnLayout {
             spacing: 6
-            Label {
+            PlasmaComponents3.Label {
                 Layout.fillWidth: true
                 text: root.preset === "single" ? i18n("Select day") : (datePopup.target === "end" ? i18n("Select end date") : i18n("Select start date"))
                 color: Kirigami.Theme.textColor
@@ -1239,7 +1240,7 @@ Item {
                     root._applyPickedDate(iso);
                 }
             }
-            Label {
+            PlasmaComponents3.Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 text: i18n("Data is available from %1 until yesterday.", root._date(H.EARLIEST_DATE))
@@ -1247,7 +1248,7 @@ Item {
                 opacity: 0.55
                 font: root._f(9, false)
             }
-            Label {
+            PlasmaComponents3.Label {
                 Layout.fillWidth: true
                 visible: root.preset === "custom"
                 wrapMode: Text.WordWrap

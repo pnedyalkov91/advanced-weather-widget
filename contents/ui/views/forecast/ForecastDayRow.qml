@@ -25,7 +25,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import "../../js/core/weather.js" as W
@@ -83,7 +83,7 @@ Rectangle {
             Layout.maximumWidth: 110
             Layout.alignment: Qt.AlignVCenter
             spacing: 1
-            Label {
+            PlasmaComponents3.Label {
                 width: parent.width
                 elide: Text.ElideRight
                 text: {
@@ -102,7 +102,7 @@ Rectangle {
                 color: fview.themeTextColor
                 font: fview.weatherRoot.wf(12, true)
             }
-            Label {
+            PlasmaComponents3.Label {
                 text: {
                     var ds = fview.weatherRoot.dailyData[dayItem.dataIndex].dateStr || "";
                     if (!ds)
@@ -122,7 +122,7 @@ Rectangle {
             Layout.rightMargin: 4
         }
 
-        Label {
+        PlasmaComponents3.Label {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
             text: fview.weatherRoot.weatherCodeToText(fview.weatherRoot.dailyData[dayItem.dataIndex].code)
@@ -162,7 +162,7 @@ Rectangle {
                 }
             }
 
-            Label {
+            PlasmaComponents3.Label {
                 text: fview.weatherRoot.windValue(fview.weatherRoot.dailyData[dayItem.dataIndex].windKmh)
                 color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.72)
                 font: fview.weatherRoot.wf(10, false)
@@ -174,7 +174,7 @@ Rectangle {
             }
         }
 
-        Label {
+        PlasmaComponents3.Label {
             visible: rowLayoutInner._pressureVisible && rowLayoutInner._windVisible
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: 6
@@ -195,14 +195,14 @@ Rectangle {
                 iconInfo: IconResolver.resolve("pressure", fview.iconSz, fview.iconsBaseDir, fview.itemsIconTheme)
                 iconSize: fview.iconSz
             }
-            Label {
+            PlasmaComponents3.Label {
                 text: fview.weatherRoot.pressureValue(fview.weatherRoot.dailyData[dayItem.dataIndex].pressureHpa)
                 color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.72)
                 font: fview.weatherRoot.wf(10, false)
             }
         }
 
-        Label {
+        PlasmaComponents3.Label {
             visible: rowLayoutInner._kpVisible && (rowLayoutInner._windVisible || rowLayoutInner._pressureVisible)
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: 6
@@ -223,7 +223,7 @@ Rectangle {
                 iconInfo: IconResolver.resolve("spaceweather", fview.iconSz, fview.iconsBaseDir, fview.itemsIconTheme)
                 iconSize: fview.iconSz
             }
-            Label {
+            PlasmaComponents3.Label {
                 text: {
                     var e = fview.weatherRoot.kpForecastForDate(fview.weatherRoot.dailyData[dayItem.dataIndex].dateStr || "");
                     if (!e || isNaN(e.kp))
@@ -235,7 +235,7 @@ Rectangle {
             }
         }
 
-        Label {
+        PlasmaComponents3.Label {
             visible: rowLayoutInner._uvVisible && (rowLayoutInner._windVisible || rowLayoutInner._pressureVisible || rowLayoutInner._kpVisible)
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: 6
@@ -256,7 +256,7 @@ Rectangle {
                 iconInfo: IconResolver.resolve("uvindex", fview.iconSz, fview.iconsBaseDir, fview.itemsIconTheme)
                 iconSize: fview.iconSz
             }
-            Label {
+            PlasmaComponents3.Label {
                 text: {
                     var uv = fview.weatherRoot.dailyData[dayItem.dataIndex].uvMax;
                     return isNaN(uv) ? "--" : "UV " + uv.toFixed(1);
@@ -266,7 +266,7 @@ Rectangle {
             }
         }
 
-        Label {
+        PlasmaComponents3.Label {
             visible: rowLayoutInner._precipVisible && (rowLayoutInner._windVisible || rowLayoutInner._pressureVisible || rowLayoutInner._kpVisible || rowLayoutInner._uvVisible)
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: 6
@@ -287,14 +287,14 @@ Rectangle {
                 iconInfo: IconResolver.resolve("precipsum", fview.iconSz, fview.iconsBaseDir, fview.itemsIconTheme)
                 iconSize: fview.iconSz
             }
-            Label {
+            PlasmaComponents3.Label {
                 text: fview.weatherRoot.precipSumText(fview.weatherRoot.dailyData[dayItem.dataIndex].precipMm)
                 color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.72)
                 font: fview.weatherRoot.wf(10, false)
             }
         }
 
-        Label {
+        PlasmaComponents3.Label {
             visible: rowLayoutInner._visibilityVisible && (rowLayoutInner._windVisible || rowLayoutInner._pressureVisible || rowLayoutInner._kpVisible || rowLayoutInner._uvVisible || rowLayoutInner._precipVisible)
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: 6
@@ -315,14 +315,14 @@ Rectangle {
                 iconInfo: IconResolver.resolve("visibility", fview.iconSz, fview.iconsBaseDir, fview.itemsIconTheme)
                 iconSize: fview.iconSz
             }
-            Label {
+            PlasmaComponents3.Label {
                 text: fview.weatherRoot.visibilityValue(fview.weatherRoot.dailyData[dayItem.dataIndex].visibilityKm)
                 color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.72)
                 font: fview.weatherRoot.wf(10, false)
             }
         }
 
-        Label {
+        PlasmaComponents3.Label {
             visible: rowLayoutInner._windVisible || rowLayoutInner._pressureVisible || rowLayoutInner._kpVisible || rowLayoutInner._uvVisible || rowLayoutInner._precipVisible || rowLayoutInner._visibilityVisible
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: 6
@@ -341,17 +341,17 @@ Rectangle {
             Item {
                 Layout.fillWidth: true
             }
-            Label {
+            PlasmaComponents3.Label {
                 text: fview.weatherRoot.tempValue(fview.weatherRoot.dailyData[dayItem.dataIndex].minC)
                 color: "#42a5f5"
                 font: fview.weatherRoot.wf(12, false)
             }
-            Label {
+            PlasmaComponents3.Label {
                 text: "/"
                 color: fview.themeTextColor
                 font: fview.weatherRoot.wf(12, false)
             }
-            Label {
+            PlasmaComponents3.Label {
                 text: fview.weatherRoot.tempValue(fview.weatherRoot.dailyData[dayItem.dataIndex].maxC)
                 color: "#ff6e40"
                 font: fview.weatherRoot.wf(12, true)

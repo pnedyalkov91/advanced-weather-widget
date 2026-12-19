@@ -42,7 +42,7 @@
  *   }
  */
 import QtQuick
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.core as PlasmaCore
@@ -263,7 +263,7 @@ Item {
         mainItem: ColumnLayout {
             width: gauge.infoWidth
             spacing: 6
-            Label {
+            PlasmaComponents3.Label {
                 visible: gauge.infoTitle.length > 0
                 text: gauge.infoTitle
                 font: gauge.weatherRoot ? gauge.weatherRoot.wf(12, true) : Qt.font({
@@ -272,7 +272,7 @@ Item {
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
-            Label {
+            PlasmaComponents3.Label {
                 visible: gauge.infoText.length > 0
                 text: gauge.infoText
                 font: gauge.weatherRoot ? gauge.weatherRoot.wf(11, false) : Qt.font({})
@@ -310,7 +310,7 @@ Item {
                 iconSize: gauge.iconSize
                 iconColor: gauge.iconColor
             }
-            Label {
+            PlasmaComponents3.Label {
                 id: titleLabel
                 visible: gauge.title.length > 0
                 anchors.verticalCenter: parent.verticalCenter
@@ -323,7 +323,7 @@ Item {
                 color: Kirigami.Theme.textColor
                 opacity: 0.65
                 font: gauge.weatherRoot ? gauge.weatherRoot.wf(11, false) : Qt.font({})
-                Label {
+                PlasmaComponents3.Label {
                     id: titleProbe
                     visible: false
                     text: gauge.title
@@ -338,7 +338,7 @@ Item {
             id: valueRow
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 4
-            Label {
+            PlasmaComponents3.Label {
                 id: valueLabel
                 width: Math.min(Math.ceil(valueProbe.implicitWidth) + 3, overlay.width - (gauge.infoNextToValue && gauge.infoText.length > 0 ? 22 : 0))
                 horizontalAlignment: Text.AlignHCenter
@@ -348,7 +348,7 @@ Item {
                 font: gauge.weatherRoot ? gauge.weatherRoot.wf(15, true) : Qt.font({
                     bold: true
                 })
-                Label {
+                PlasmaComponents3.Label {
                     id: valueProbe
                     visible: false
                     text: gauge.valueText
@@ -363,7 +363,7 @@ Item {
                 height: 18
             }
         }
-        Label {
+        PlasmaComponents3.Label {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: gauge.bandText.length > 0
             width: parent.width
@@ -375,7 +375,7 @@ Item {
                 bold: true
             })
         }
-        Label {
+        PlasmaComponents3.Label {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: gauge.subText.length > 0
             width: parent.width
@@ -435,7 +435,7 @@ Item {
                 }
             }
         }
-        Label {
+        PlasmaComponents3.Label {
             visible: gauge.pageCount > 12
             height: 18
             verticalAlignment: Text.AlignVCenter

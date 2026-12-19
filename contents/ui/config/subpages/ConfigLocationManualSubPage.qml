@@ -20,7 +20,7 @@
  * Requires: required property var configRoot
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
@@ -175,7 +175,7 @@ Item {
             Layout.bottomMargin: 4
             spacing: 4
 
-            Button {
+            QQC2.Button {
                 icon.name: "go-previous"
                 text: i18n("Back")
                 flat: true
@@ -186,7 +186,7 @@ Item {
                     configRoot._goBack();
                 }
             }
-            Label {
+            QQC2.Label {
                 Layout.fillWidth: true
                 text: manualSubPageRoot.isEditMode ? i18n("Edit Saved Location") : i18n("Add Location Manually")
                 font.bold: true
@@ -194,7 +194,7 @@ Item {
         }
 
         // ── Form ────────────────────────────────────────────────────────────
-        ScrollView {
+        QQC2.ScrollView {
             id: formScroll
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -222,7 +222,7 @@ Item {
                     Layout.rightMargin: Kirigami.Units.largeSpacing
                     Layout.topMargin: Kirigami.Units.smallSpacing
 
-                    TextField {
+                    QQC2.TextField {
                         Kirigami.FormData.label: i18n("Location name:")
                         Layout.fillWidth: true
                         Layout.preferredWidth: 320
@@ -232,7 +232,7 @@ Item {
                         selectByMouse: true
                     }
 
-                    TextField {
+                    QQC2.TextField {
                         id: latField
                         Kirigami.FormData.label: i18n("Latitude:")
                         Layout.fillWidth: true
@@ -249,7 +249,7 @@ Item {
                         }
                     }
 
-                    TextField {
+                    QQC2.TextField {
                         id: lonField
                         Kirigami.FormData.label: i18n("Longitude:")
                         Layout.fillWidth: true
@@ -264,7 +264,7 @@ Item {
                         }
                     }
 
-                    TextField {
+                    QQC2.TextField {
                         id: altField
                         Kirigami.FormData.label: i18n("Altitude (%1):", configRoot.st_altitudeUnit === "ft" ? i18n("feet") : i18n("meters"))
                         Layout.fillWidth: true
@@ -280,7 +280,7 @@ Item {
                         }
                     }
 
-                    Label {
+                    QQC2.Label {
                         Kirigami.FormData.label: " "
                         Layout.fillWidth: true
                         Layout.preferredWidth: 320
@@ -290,7 +290,7 @@ Item {
                         text: i18n("Altitude is optional, but strongly recommended for accurate forecasts. MET Norway (met.no) uses it to correct temperature and pressure for elevation; leaving it at 0 for a mountain location will return sea-level values.")
                     }
 
-                    ComboBox {
+                    QQC2.ComboBox {
                         id: timezoneCombo
                         Kirigami.FormData.label: i18n("Timezone:")
                         Layout.fillWidth: true
@@ -324,7 +324,7 @@ Item {
                     }
                 }
 
-                Label {
+                QQC2.Label {
                     Layout.fillWidth: true
                     Layout.leftMargin: Kirigami.Units.largeSpacing
                     Layout.rightMargin: Kirigami.Units.largeSpacing

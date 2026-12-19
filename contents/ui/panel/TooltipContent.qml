@@ -26,7 +26,7 @@
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 
@@ -222,7 +222,7 @@ Item {
         spacing: 5
 
         // ── Header: location name ─────────────────────────────────────────────
-        Label {
+        PlasmaComponents3.Label {
             id: _ttHeaderLabel
             Layout.fillWidth: true
             Layout.maximumWidth: ttRoot.ttMaxWidth - 24
@@ -236,7 +236,7 @@ Item {
         }
 
         // ── Update timestamp ─────────────────────────────────────────────────
-        Label {
+        PlasmaComponents3.Label {
             id: _ttTimestamp
             Layout.fillWidth: true
             visible: ttRoot.weatherRoot && ttRoot.weatherRoot.hasSelectedTown && ttRoot.weatherRoot.updateText.length > 0
@@ -254,7 +254,7 @@ Item {
         }
 
         // ── No-location hint ─────────────────────────────────────────────────
-        Label {
+        PlasmaComponents3.Label {
             id: _ttNoLocHint
             Layout.fillWidth: true
             visible: !ttRoot.weatherRoot || !ttRoot.weatherRoot.hasSelectedTown
@@ -273,14 +273,14 @@ Item {
         }
 
         // ── Scrollable data area - height capped when Manual ──────────────
-        ScrollView {
+        PlasmaComponents3.ScrollView {
             Layout.fillWidth: true
             Layout.fillHeight: !ttRoot.ttHeightAuto
             // Auto: natural height. Manual: fill remaining space within the capped tooltip.
             implicitHeight: ttRoot.ttHeightAuto ? ttDataCol.implicitHeight : Math.min(Math.max(40, ttRoot.ttHeightManual - ttRoot._headerHeight - 16), ttDataCol.implicitHeight)
             clip: true
-            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-            ScrollBar.vertical.policy: ttRoot.ttHeightAuto ? ScrollBar.AlwaysOff : (ttDataCol.implicitHeight > (ttRoot.ttHeightManual - ttRoot._headerHeight - 16) ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff)
+            PlasmaComponents3.ScrollBar.horizontal.policy: PlasmaComponents3.ScrollBar.AlwaysOff
+            PlasmaComponents3.ScrollBar.vertical.policy: ttRoot.ttHeightAuto ? PlasmaComponents3.ScrollBar.AlwaysOff : (ttDataCol.implicitHeight > (ttRoot.ttHeightManual - ttRoot._headerHeight - 16) ? PlasmaComponents3.ScrollBar.AsNeeded : PlasmaComponents3.ScrollBar.AlwaysOff)
 
             ColumnLayout {
                 id: ttDataCol
@@ -322,7 +322,7 @@ Item {
                             }
 
                             // ── Value text ────────────────────────────────────────────
-                            Label {
+                            PlasmaComponents3.Label {
                                 Layout.fillWidth: true
                                 text: modelData.text || ""
                                 color: Kirigami.Theme.textColor
@@ -348,7 +348,7 @@ Item {
                             return ttRoot._buildTooltipItems();
                         }
 
-                        delegate: Label {
+                        delegate: PlasmaComponents3.Label {
                             required property var modelData
                             Layout.fillWidth: true
                             text: modelData.text || ""

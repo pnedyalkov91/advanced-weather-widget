@@ -33,7 +33,7 @@
  *   action   called after the button is clicked
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
@@ -98,7 +98,7 @@ Kirigami.Dialog {
                 Layout.preferredWidth: Kirigami.Units.iconSizes.huge
                 Layout.preferredHeight: Kirigami.Units.iconSizes.huge
             }
-            Label {
+            QQC2.Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
@@ -120,12 +120,12 @@ Kirigami.Dialog {
                             Layout.preferredWidth: Kirigami.Units.iconSizes.small
                             Layout.preferredHeight: Kirigami.Units.iconSizes.small
                         }
-                        Label {
+                        QQC2.Label {
                             Layout.fillWidth: true
                             text: modelData.label
                             elide: Text.ElideRight
                         }
-                        Label {
+                        QQC2.Label {
                             visible: (modelData.note || "") !== ""
                             text: modelData.note || ""
                             opacity: 0.7
@@ -134,7 +134,7 @@ Kirigami.Dialog {
                     }
                 }
             }
-            Label {
+            QQC2.Label {
                 Layout.fillWidth: true
                 visible: dlg.hint !== ""
                 wrapMode: Text.WordWrap
@@ -148,7 +148,7 @@ Kirigami.Dialog {
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 spacing: Kirigami.Units.mediumSpacing
-                Button {
+                QQC2.Button {
                     text: dlg.okText
                     icon.name: dlg.okIcon
                     onClicked: {
@@ -159,7 +159,7 @@ Kirigami.Dialog {
                             action();
                     }
                 }
-                Button {
+                QQC2.Button {
                     text: i18n("Cancel")
                     icon.name: "dialog-cancel"
                     onClicked: {

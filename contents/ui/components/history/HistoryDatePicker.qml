@@ -28,7 +28,7 @@
  *   signal picked(string iso)
  */
 import QtQuick
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
@@ -129,14 +129,14 @@ Item {
             Layout.fillWidth: true
             spacing: 4
 
-            ToolButton {
+            PlasmaComponents3.ToolButton {
                 icon.name: "go-previous"
                 flat: true
                 enabled: picker._canGoPrev
-                display: AbstractButton.IconOnly
+                display: PlasmaComponents3.AbstractButton.IconOnly
                 onClicked: picker.stepMonth(-1)
             }
-            ComboBox {
+            PlasmaComponents3.ComboBox {
                 id: monthBox
                 Layout.fillWidth: true
                 model: picker._monthNames
@@ -146,7 +146,7 @@ Item {
                     picker._clampView();
                 }
             }
-            ComboBox {
+            PlasmaComponents3.ComboBox {
                 id: yearBox
                 Layout.preferredWidth: 84
                 model: picker._years
@@ -156,11 +156,11 @@ Item {
                     picker._clampView();
                 }
             }
-            ToolButton {
+            PlasmaComponents3.ToolButton {
                 icon.name: "go-next"
                 flat: true
                 enabled: picker._canGoNext
-                display: AbstractButton.IconOnly
+                display: PlasmaComponents3.AbstractButton.IconOnly
                 onClicked: picker.stepMonth(1)
             }
         }
@@ -171,7 +171,7 @@ Item {
             columns: 7
             Repeater {
                 model: 7
-                delegate: Label {
+                delegate: PlasmaComponents3.Label {
                     required property int index
                     width: layout.width / 7
                     horizontalAlignment: Text.AlignHCenter
@@ -209,7 +209,7 @@ Item {
                         border.width: cell.isToday && !cell.isSelected ? 1 : 0
                         border.color: Kirigami.Theme.highlightColor
                     }
-                    Label {
+                    PlasmaComponents3.Label {
                         anchors.centerIn: parent
                         text: cell.modelData.day
                         color: cell.isSelected ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor

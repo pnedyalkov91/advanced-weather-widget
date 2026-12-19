@@ -23,7 +23,8 @@
  * separator, font, icon theme, and panel items preview.
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
+import org.kde.plasma.components as PlasmaComponents3
 import QtQuick.Layouts
 import Qt.labs.platform as Platform
 import org.kde.kirigami as Kirigami
@@ -102,7 +103,7 @@ GridLayout {
         title: panelTab.isSystemTrayConfig ? i18n("System tray display settings") : i18n("Panel display settings")
         Layout.columnSpan: panelTab.columns
     }
-    Label {
+    QQC2.Label {
         text: i18n("Display mode:")
         visible: !panelTab.isSystemTrayConfig
         wrapMode: Text.Wrap
@@ -110,7 +111,7 @@ GridLayout {
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: panelTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    ComboBox {
+    QQC2.ComboBox {
         id: panelModeCombo
         visible: !panelTab.isSystemTrayConfig
         Layout.preferredWidth: 290
@@ -139,7 +140,7 @@ GridLayout {
         onActivated: panelTab.configRoot.st_panelInfoMode = model[currentIndex].value
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Display mode:")
         visible: panelTab.isSystemTrayConfig
         wrapMode: Text.Wrap
@@ -147,7 +148,7 @@ GridLayout {
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: panelTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    Label {
+    QQC2.Label {
         visible: panelTab.isSystemTrayConfig
         text: i18n("Simple (icon + temperature)")
         opacity: 0.8
@@ -172,7 +173,7 @@ GridLayout {
         visible: panelTab._panelInfoMode !== "single" && panelTab._panelInfoMode !== "multiline"
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Layout type:")
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple"
         wrapMode: Text.Wrap
@@ -183,7 +184,7 @@ GridLayout {
     RowLayout {
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple"
         spacing: Kirigami.Units.largeSpacing
-        ComboBox {
+        QQC2.ComboBox {
             id: simpleLayoutCombo
             Layout.preferredWidth: 290
             textRole: "text"
@@ -212,7 +213,7 @@ GridLayout {
         }
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Layout type:")
         visible: panelTab.isSystemTrayConfig
         wrapMode: Text.Wrap
@@ -220,14 +221,14 @@ GridLayout {
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: panelTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    Label {
+    QQC2.Label {
         visible: panelTab.isSystemTrayConfig
         text: i18n("Compressed")
         opacity: 0.8
     }
 
     // ── Horizontal-layout content filter ──────────────────
-    Label {
+    QQC2.Label {
         text: i18n("Show:")
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab._simpleLayoutType === 0
         wrapMode: Text.Wrap
@@ -238,7 +239,7 @@ GridLayout {
     RowLayout {
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab._simpleLayoutType === 0
         spacing: Kirigami.Units.largeSpacing
-        ComboBox {
+        QQC2.ComboBox {
             id: simpleHorizContentCombo
             Layout.preferredWidth: 200
             textRole: "text"
@@ -267,7 +268,7 @@ GridLayout {
         }
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Items Order:")
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab._simpleLayoutType !== 2 && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent === "both")
         wrapMode: Text.Wrap
@@ -278,7 +279,7 @@ GridLayout {
     RowLayout {
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab._simpleLayoutType !== 2 && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent === "both")
         spacing: Kirigami.Units.largeSpacing
-        ComboBox {
+        QQC2.ComboBox {
             id: simpleOrderCombo
             Layout.preferredWidth: 200
             textRole: "text"
@@ -303,7 +304,7 @@ GridLayout {
         }
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Widget panel area:")
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple"
         wrapMode: Text.Wrap
@@ -314,7 +315,7 @@ GridLayout {
     RowLayout {
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple"
         spacing: Kirigami.Units.largeSpacing
-        ComboBox {
+        QQC2.ComboBox {
             id: simpleClickAreaModeCombo
             Layout.preferredWidth: 160
             textRole: "text"
@@ -341,7 +342,7 @@ GridLayout {
             }
             onActivated: panelTab.configRoot.st_panelSimpleClickAreaMode = model[currentIndex].value
         }
-        SpinBox {
+        PlasmaComponents3.SpinBox {
             visible: panelTab.configRoot.st_panelSimpleClickAreaMode === "manual"
             from: 20
             to: 600
@@ -349,14 +350,14 @@ GridLayout {
             onValueModified: panelTab.configRoot.st_panelSimpleClickAreaSize = value
             Layout.preferredWidth: 90
         }
-        Label {
+        QQC2.Label {
             visible: panelTab.configRoot.st_panelSimpleClickAreaMode === "manual"
             text: panelTab.configRoot.st_simplePanelIsVertical ? i18n("px height") : i18n("px width")
             opacity: 0.65
         }
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Weather icon style:")
         visible: panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "temp_only")
         wrapMode: Text.Wrap
@@ -367,7 +368,7 @@ GridLayout {
     RowLayout {
         visible: panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "temp_only")
         spacing: Kirigami.Units.largeSpacing
-        ComboBox {
+        QQC2.ComboBox {
             id: simpleIconStyleCombo
             Layout.preferredWidth: 200
             textRole: "text"
@@ -428,7 +429,7 @@ GridLayout {
             // trigger the dialog if another setting would change too.
             onActivated: panelTab.configRoot.requestIconTheme("panel-simple", model[currentIndex].value)
         }
-        Button {
+        QQC2.Button {
             visible: !panelTab.isSystemTrayConfig && panelTab._simpleIconStyle === "custom"
             text: i18n("Configure weather icons…")
             icon.name: "color-picker"
@@ -444,7 +445,7 @@ GridLayout {
     }
 
     // Icon size mode
-    Label {
+    QQC2.Label {
         text: i18n("Icon size:")
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "temp_only")
         wrapMode: Text.Wrap
@@ -455,7 +456,7 @@ GridLayout {
     RowLayout {
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "temp_only")
         spacing: Kirigami.Units.largeSpacing
-        ComboBox {
+        QQC2.ComboBox {
             id: simpleIconSizeModeCombo
             Layout.preferredWidth: 120
             textRole: "text"
@@ -483,7 +484,7 @@ GridLayout {
                 }
             }
         }
-        ComboBox {
+        QQC2.ComboBox {
             id: iconSizeSpin
             enabled: panelTab.configRoot.st_simpleIconSizeMode === "manual"
             Layout.preferredWidth: 90
@@ -537,7 +538,7 @@ GridLayout {
     }
 
     // ── Simple mode: font size ────────────────────────────────────────────────
-    Label {
+    QQC2.Label {
         text: i18n("Font size:")
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         wrapMode: Text.Wrap
@@ -548,7 +549,7 @@ GridLayout {
     RowLayout {
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         spacing: Kirigami.Units.largeSpacing
-        ComboBox {
+        QQC2.ComboBox {
             id: simpleFontSizeModeCombo
             Layout.preferredWidth: 120
             textRole: "text"
@@ -576,7 +577,7 @@ GridLayout {
                 }
             }
         }
-        SpinBox {
+        PlasmaComponents3.SpinBox {
             enabled: panelTab.configRoot.st_simpleFontSizeMode === "manual"
             from: 8
             to: 72
@@ -587,14 +588,14 @@ GridLayout {
             }
             Layout.preferredWidth: 80
         }
-        Label {
+        QQC2.Label {
             text: "px"
             opacity: 0.65
         }
     }
 
     // ── Simple mode: temperature color ───────────────────────────────────────
-    Label {
+    QQC2.Label {
         text: i18n("Temperature color:")
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         wrapMode: Text.Wrap
@@ -623,7 +624,7 @@ GridLayout {
                 onClicked: simpleTempColorDialog.open()
             }
         }
-        TextField {
+        QQC2.TextField {
             Layout.preferredWidth: 110
             readOnly: true
             enabled: !panelTab.configRoot.st_simpleTempColorDynamic
@@ -638,7 +639,7 @@ GridLayout {
                 onClicked: simpleTempColorDialog.open()
             }
         }
-        Button {
+        QQC2.Button {
             text: i18n("Reset")
             visible: (panelTab.configRoot.st_simpleTempColor || "").length > 0
             enabled: !panelTab.configRoot.st_simpleTempColorDynamic
@@ -647,7 +648,7 @@ GridLayout {
     }
 
     // ── Simple mode: temperature color follows the forecast curve ────────────
-    Label {
+    QQC2.Label {
         text: i18n("Color by temperature:")
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         wrapMode: Text.Wrap
@@ -658,21 +659,21 @@ GridLayout {
     RowLayout {
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         spacing: Kirigami.Units.smallSpacing
-        Switch {
+        PlasmaComponents3.Switch {
             checked: panelTab.configRoot.st_simpleTempColorDynamic
             onToggled: panelTab.configRoot.st_simpleTempColorDynamic = checked
 
-            ToolTip.visible: hovered
-            ToolTip.text: i18n("Color the panel temperature with the same cold to hot scale as the forecast curve, instead of a fixed color.")
-            ToolTip.delay: Kirigami.Units.toolTipDelay
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.text: i18n("Color the panel temperature with the same cold to hot scale as the forecast curve, instead of a fixed color.")
+            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
         }
-        Label {
+        QQC2.Label {
             text: panelTab.configRoot.st_simpleTempColorDynamic ? i18n("Enabled") : i18n("Disabled")
             opacity: 0.8
         }
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Temperature shadow:")
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         wrapMode: Text.Wrap
@@ -683,17 +684,17 @@ GridLayout {
     RowLayout {
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         spacing: Kirigami.Units.largeSpacing
-        Switch {
+        PlasmaComponents3.Switch {
             checked: panelTab.configRoot.st_panelSimpleTempShadowEnabled
             onToggled: panelTab.configRoot.st_panelSimpleTempShadowEnabled = checked
         }
-        Label {
+        QQC2.Label {
             text: panelTab.configRoot.st_panelSimpleTempShadowEnabled ? i18n("Enabled") : i18n("Disabled")
             opacity: 0.8
         }
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Shadow intensity:")
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab.configRoot.st_panelSimpleTempShadowEnabled && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         wrapMode: Text.Wrap
@@ -704,7 +705,7 @@ GridLayout {
     RowLayout {
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab.configRoot.st_panelSimpleTempShadowEnabled && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         spacing: Kirigami.Units.largeSpacing
-        Slider {
+        QQC2.Slider {
             id: simpleShadowIntensitySlider
             Layout.preferredWidth: 160
             from: 0.1
@@ -713,14 +714,14 @@ GridLayout {
             value: panelTab.configRoot.st_panelSimpleTempShadowIntensity
             onMoved: panelTab.configRoot.st_panelSimpleTempShadowIntensity = value
         }
-        Label {
+        QQC2.Label {
             text: Math.round(panelTab.configRoot.st_panelSimpleTempShadowIntensity * 100) + "%"
             opacity: 0.65
             Layout.preferredWidth: 40
         }
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Shadow color:")
         visible: !panelTab.isSystemTrayConfig && panelTab._panelInfoMode === "simple" && panelTab.configRoot.st_panelSimpleTempShadowEnabled && (panelTab._simpleLayoutType !== 0 || panelTab.configRoot.st_panelSimpleHorizontalContent !== "icon_only")
         wrapMode: Text.Wrap
@@ -747,7 +748,7 @@ GridLayout {
                 onClicked: simpleShadowColorDialog.open()
             }
         }
-        TextField {
+        QQC2.TextField {
             Layout.preferredWidth: 110
             readOnly: true
             text: {
@@ -760,7 +761,7 @@ GridLayout {
                 onClicked: simpleShadowColorDialog.open()
             }
         }
-        Button {
+        QQC2.Button {
             text: i18n("Reset")
             visible: (panelTab.configRoot.st_panelSimpleTempShadowColor || "").length > 0
             onClicked: panelTab.configRoot.st_panelSimpleTempShadowColor = ""
@@ -775,7 +776,7 @@ GridLayout {
         visible: panelTab._isSimpleCompressed
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Badge position:")
         visible: panelTab._isSimpleCompressed
         wrapMode: Text.Wrap
@@ -786,7 +787,7 @@ GridLayout {
     RowLayout {
         visible: panelTab._isSimpleCompressed
         spacing: Kirigami.Units.largeSpacing
-        ComboBox {
+        QQC2.ComboBox {
             id: badgePosCombo
             Layout.preferredWidth: 200
             textRole: "text"
@@ -828,7 +829,7 @@ GridLayout {
         }
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Badge spacing:")
         visible: panelTab._isSimpleCompressed
         wrapMode: Text.Wrap
@@ -839,19 +840,19 @@ GridLayout {
     RowLayout {
         visible: panelTab._isSimpleCompressed
         spacing: Kirigami.Units.largeSpacing
-        SpinBox {
+        PlasmaComponents3.SpinBox {
             from: -20
             to: 20
             value: panelTab._badgeSpacing
             onValueModified: panelTab._setBadgeSpacing(value)
         }
-        Label {
+        QQC2.Label {
             text: "px"
             opacity: 0.65
         }
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Badge background:")
         visible: panelTab._isSimpleCompressed
         wrapMode: Text.Wrap
@@ -882,7 +883,7 @@ GridLayout {
                 onClicked: badgeColorDialog.open()
             }
         }
-        TextField {
+        QQC2.TextField {
             Layout.preferredWidth: 140
             readOnly: true
             text: {
@@ -895,14 +896,14 @@ GridLayout {
                 onClicked: badgeColorDialog.open()
             }
         }
-        Button {
+        QQC2.Button {
             text: i18n("Reset")
             visible: (panelTab._badgeColor || "").length > 0
             onClicked: panelTab._setBadgeColor("")
         }
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Badge opacity:")
         visible: panelTab._isSimpleCompressed
         wrapMode: Text.Wrap
@@ -913,7 +914,7 @@ GridLayout {
     RowLayout {
         visible: panelTab._isSimpleCompressed
         spacing: Kirigami.Units.largeSpacing
-        Slider {
+        QQC2.Slider {
             id: badgeOpacitySlider
             Layout.preferredWidth: 160
             from: 0.0
@@ -922,7 +923,7 @@ GridLayout {
             value: panelTab._badgeOpacity
             onMoved: panelTab._setBadgeOpacity(value)
         }
-        Label {
+        QQC2.Label {
             text: Math.round(panelTab._badgeOpacity * 100) + "%"
             opacity: 0.65
             Layout.preferredWidth: 40
@@ -940,7 +941,7 @@ GridLayout {
     }
 
     // ── Multiple lines options (hidden in Simple mode) ─────
-    Label {
+    QQC2.Label {
         text: i18n("Scroll interval (sec):")
         visible: panelTab._panelInfoMode === "multiline"
         wrapMode: Text.Wrap
@@ -948,16 +949,16 @@ GridLayout {
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: panelTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    SpinBox {
+    PlasmaComponents3.SpinBox {
         visible: panelTab._panelInfoMode === "multiline"
         from: 1
         to: 30
         value: panelTab.configRoot.st_panelScrollSeconds
         onValueModified: panelTab.configRoot.st_panelScrollSeconds = value
-        ToolTip.text: i18n("How often the rows scroll to reveal the next item")
-        ToolTip.visible: hovered
+        QQC2.ToolTip.text: i18n("How often the rows scroll to reveal the next item")
+        QQC2.ToolTip.visible: hovered
     }
-    Label {
+    QQC2.Label {
         text: i18n("Lines:")
         visible: panelTab._panelInfoMode === "multiline"
         wrapMode: Text.Wrap
@@ -965,16 +966,16 @@ GridLayout {
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: panelTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    SpinBox {
+    PlasmaComponents3.SpinBox {
         visible: panelTab._panelInfoMode === "multiline"
         from: 1
         to: 8
         value: panelTab.configRoot.st_panelMultiLines
         onValueModified: panelTab.configRoot.st_panelMultiLines = value
-        ToolTip.text: i18n("Number of item rows visible at once. Resize the panel height in KDE settings to match.")
-        ToolTip.visible: hovered
+        QQC2.ToolTip.text: i18n("Number of item rows visible at once. Resize the panel height in KDE settings to match.")
+        QQC2.ToolTip.visible: hovered
     }
-    Label {
+    QQC2.Label {
         text: i18n("Scroll animation:")
         visible: panelTab._panelInfoMode === "multiline"
         wrapMode: Text.Wrap
@@ -982,14 +983,14 @@ GridLayout {
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: panelTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    CheckBox {
+    QQC2.CheckBox {
         visible: panelTab._panelInfoMode === "multiline"
         text: i18n("Animate row scrolling")
         checked: panelTab.configRoot.st_panelMultiAnimate
         onToggled: panelTab.configRoot.st_panelMultiAnimate = checked
     }
     // Multiline mode: icon style (symbolic vs colorful)
-    Label {
+    QQC2.Label {
         text: i18n("Main icon style:")
         visible: panelTab._panelInfoMode === "multiline"
         wrapMode: Text.Wrap
@@ -1000,7 +1001,7 @@ GridLayout {
     RowLayout {
         visible: panelTab._panelInfoMode === "multiline"
         spacing: 8
-        ComboBox {
+        QQC2.ComboBox {
             id: mlIconStyleCombo
             Layout.preferredWidth: 180
             textRole: "text"
@@ -1036,7 +1037,7 @@ GridLayout {
             // trigger the dialog if another setting would change too.
             onActivated: panelTab.configRoot.requestIconTheme("panel-multiline", model[currentIndex].value)
         }
-        Button {
+        QQC2.Button {
             visible: panelTab.configRoot.st_panelMultilineIconStyle === "custom"
             text: i18n("Configure…")
             icon.name: "color-picker"
@@ -1048,7 +1049,7 @@ GridLayout {
                 panelTab.pushSubPage();
             }
         }
-        ComboBox {
+        QQC2.ComboBox {
             id: mlIconSizeCombo
             Layout.preferredWidth: 100
             textRole: "text"
@@ -1088,7 +1089,7 @@ GridLayout {
             onActivated: panelTab.configRoot.st_panelMultilineIconSize = sizeModel[currentIndex].value
         }
     }
-    Label {
+    QQC2.Label {
         text: i18n("Item width:")
         visible: panelTab._panelInfoMode !== "simple"
         wrapMode: Text.Wrap
@@ -1100,17 +1101,17 @@ GridLayout {
         Layout.fillWidth: true
         visible: panelTab._panelInfoMode !== "simple"
         spacing: 8
-        SpinBox {
+        PlasmaComponents3.SpinBox {
             from: 0
             to: 600
             value: panelTab.configRoot.st_panelWidth
             onValueModified: panelTab.configRoot.st_panelWidth = value
         }
-        Label {
+        QQC2.Label {
             text: i18n("px")
             opacity: 0.65
         }
-        Label {
+        QQC2.Label {
             text: panelTab._panelInfoMode === "multiline" ? i18n("0 = auto. Increase if items are cut off.") : i18n("0 = auto (120 px per chip). Increase if values are truncated.")
             opacity: 0.65
             font: Kirigami.Theme.smallFont
@@ -1121,7 +1122,7 @@ GridLayout {
         }
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Separator:")
         visible: panelTab._panelInfoMode !== "multiline" && panelTab._panelInfoMode !== "simple"
         wrapMode: Text.Wrap
@@ -1132,7 +1133,7 @@ GridLayout {
     RowLayout {
         visible: panelTab._panelInfoMode !== "multiline" && panelTab._panelInfoMode !== "simple"
         spacing: 6
-        ComboBox {
+        QQC2.ComboBox {
             id: separatorCombo
             Layout.preferredWidth: 185
             model: [
@@ -1179,7 +1180,7 @@ GridLayout {
                     panelTab.configRoot.st_panelSeparator = model[currentIndex].value;
             }
         }
-        TextField {
+        QQC2.TextField {
             Layout.preferredWidth: 72
             visible: separatorCombo.currentIndex === separatorCombo.model.length - 1
             text: panelTab.configRoot.st_panelSeparator
@@ -1187,7 +1188,7 @@ GridLayout {
             onTextChanged: panelTab.configRoot.st_panelSeparator = text
         }
     }
-    Label {
+    QQC2.Label {
         text: i18n("Item spacing:")
         visible: panelTab._panelInfoMode !== "multiline" && panelTab._panelInfoMode !== "simple"
         wrapMode: Text.Wrap
@@ -1198,14 +1199,14 @@ GridLayout {
     RowLayout {
         visible: panelTab._panelInfoMode !== "multiline" && panelTab._panelInfoMode !== "simple"
         spacing: 8
-        SpinBox {
+        PlasmaComponents3.SpinBox {
             id: itemSpacingSpin
             from: -16
             to: 32
             value: panelTab.configRoot.st_panelItemSpacing
             onValueModified: panelTab.configRoot.st_panelItemSpacing = value
         }
-        Label {
+        QQC2.Label {
             text: "px"
             opacity: 0.65
         }
@@ -1218,7 +1219,7 @@ GridLayout {
         text: i18n("Negative spacing pulls panel items closer together than their natural gap and can make icons or text overlap.")
         showCloseButton: false
     }
-    Label {
+    QQC2.Label {
         text: i18n("Fill panel:")
         visible: panelTab._panelInfoMode === "single"
         wrapMode: Text.Wrap
@@ -1226,7 +1227,7 @@ GridLayout {
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: panelTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    CheckBox {
+    QQC2.CheckBox {
         visible: panelTab._panelInfoMode === "single"
         text: i18n("Expand widget to fill available panel space")
         checked: panelTab.configRoot.st_panelFillWidth
@@ -1279,7 +1280,7 @@ GridLayout {
             panelTab.configRoot.st_panelUseSystemFont = false;
         }
     }
-    Label {
+    QQC2.Label {
         text: i18n("Panel font:")
         visible: panelTab._panelInfoMode !== "simple"
         wrapMode: Text.Wrap
@@ -1290,7 +1291,7 @@ GridLayout {
     RowLayout {
         visible: panelTab._panelInfoMode !== "simple"
         spacing: Kirigami.Units.smallSpacing
-        Switch {
+        PlasmaComponents3.Switch {
             id: panelFontSwitch
             checked: !panelTab.configRoot.st_panelUseSystemFont
             onToggled: {
@@ -1303,7 +1304,7 @@ GridLayout {
                 }
             }
         }
-        Label {
+        QQC2.Label {
             text: panelFontSwitch.checked ? i18n("Manual") : i18n("Automatic")
             opacity: 0.8
         }
@@ -1314,7 +1315,7 @@ GridLayout {
         implicitWidth: 0
         implicitHeight: 0
     }
-    Label {
+    QQC2.Label {
         visible: !panelFontSwitch.checked && panelTab._panelInfoMode !== "simple"
         text: i18n("Text will follow the system font and expand to fill the available space.")
         opacity: 0.65
@@ -1333,7 +1334,7 @@ GridLayout {
     RowLayout {
         visible: panelFontSwitch.checked && panelTab._panelInfoMode !== "simple"
         spacing: Kirigami.Units.smallSpacing
-        Button {
+        QQC2.Button {
             text: i18nc("@action:button", "Choose Style\u2026")
             icon.name: "settings-configure"
             onClicked: {
@@ -1351,11 +1352,11 @@ GridLayout {
     ColumnLayout {
         visible: panelFontSwitch.checked && panelTab.configRoot.st_panelFontFamily.length > 0 && panelTab._panelInfoMode !== "simple"
         spacing: 2
-        Label {
+        QQC2.Label {
             text: i18nc("@info %1 size %2 family", "%1pt %2", panelFontDialog.fontChosen.pointSize > 0 ? panelFontDialog.fontChosen.pointSize : (panelTab.configRoot.st_panelFontSize > 0 ? panelTab.configRoot.st_panelFontSize : 11), panelTab.configRoot.st_panelFontFamily)
             font: panelFontDialog.fontChosen
         }
-        Label {
+        QQC2.Label {
             text: i18n("Note: size may be reduced if the panel is not thick enough.")
             font: Kirigami.Theme.smallFont
             opacity: 0.65
@@ -1366,7 +1367,7 @@ GridLayout {
         }
     }
     // Icon theme selector
-    Label {
+    QQC2.Label {
         text: i18n("Icon theme:")
         visible: panelTab._panelInfoMode !== "simple"
         wrapMode: Text.Wrap
@@ -1377,7 +1378,7 @@ GridLayout {
     RowLayout {
         visible: panelTab._panelInfoMode !== "simple"
         spacing: Kirigami.Units.largeSpacing
-        ComboBox {
+        QQC2.ComboBox {
             id: iconThemeCombo
             Layout.preferredWidth: 200
             textRole: "text"
@@ -1423,12 +1424,12 @@ GridLayout {
             // exists in other icon theme settings (see configAppearance.qml).
             onActivated: panelTab.configRoot.requestIconTheme("panel", model[currentIndex].value)
         }
-        Label {
+        QQC2.Label {
             text: i18n("Size:")
             visible: iconThemeCombo.model[iconThemeCombo.currentIndex].value !== "wi-font" && panelTab._panelInfoMode !== "simple"
             opacity: 0.8
         }
-        ComboBox {
+        QQC2.ComboBox {
             id: iconSizeCombo
             visible: iconThemeCombo.model[iconThemeCombo.currentIndex].value !== "wi-font" && panelTab._panelInfoMode !== "simple"
             Layout.preferredWidth: 90
@@ -1478,7 +1479,7 @@ GridLayout {
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             spacing: Kirigami.Units.smallSpacing
-            Label {
+            QQC2.Label {
                 text: i18n("Uses KDE system icons by default. Click the button to customise each item's icon.")
                 opacity: 0.65
                 font: Kirigami.Theme.smallFont
@@ -1488,7 +1489,7 @@ GridLayout {
                 Layout.maximumWidth: 220
             }
         }
-        Button {
+        QQC2.Button {
             text: i18n("Set your own icons\u2026")
             icon.name: "color-picker"
             onClicked: {
@@ -1498,7 +1499,7 @@ GridLayout {
         }
     }
     // Panel items configure button + preview chips
-    Label {
+    QQC2.Label {
         text: i18n("Panel items:")
         visible: panelTab._panelInfoMode !== "simple"
         wrapMode: Text.Wrap
@@ -1527,7 +1528,7 @@ GridLayout {
                         border.width: 1
                         implicitWidth: chipLbl.implicitWidth + 10
                         implicitHeight: chipLbl.implicitHeight + 6
-                        Label {
+                        QQC2.Label {
                             id: chipLbl
                             anchors.centerIn: parent
                             text: {
@@ -1541,7 +1542,7 @@ GridLayout {
                     }
                 }
             }
-            Button {
+            QQC2.Button {
                 text: i18n("Configure\u2026")
                 icon.name: "configure"
                 onClicked: {

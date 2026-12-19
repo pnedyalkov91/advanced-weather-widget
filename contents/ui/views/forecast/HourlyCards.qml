@@ -25,7 +25,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import "../../js/core/weather.js" as W
 import "../../js/core/debug.js" as Dbg
 import "../../js/core/iconResolver.js" as IconResolver
@@ -39,7 +39,7 @@ Item {
     anchors.fill: parent
 
     // ── CARDS LAYOUT ───────────────────────────────────
-    ScrollView {
+    PlasmaComponents3.ScrollView {
         id: hourlyScrollView
         anchors.fill: parent
         anchors.margins: 8
@@ -59,12 +59,12 @@ Item {
             }
         }
         contentWidth: hourlyRow.implicitWidth
-        ScrollBar.vertical.policy: ScrollBar.AlwaysOff
-        ScrollBar.horizontal.policy: ScrollBar.AsNeeded
+        PlasmaComponents3.ScrollBar.vertical.policy: PlasmaComponents3.ScrollBar.AlwaysOff
+        PlasmaComponents3.ScrollBar.horizontal.policy: PlasmaComponents3.ScrollBar.AsNeeded
 
         NumberAnimation {
             id: hourlyWheelAnimation
-            target: hourlyScrollView.ScrollBar.horizontal
+            target: hourlyScrollView.PlasmaComponents3.ScrollBar.horizontal
             property: "position"
             duration: 140
             easing.type: Easing.OutCubic
@@ -130,7 +130,7 @@ Item {
                 var scrollPos = 0;
                 for (var j = 0; j < closestIdx; j++)
                     scrollPos += ((items[j].isSunrise === true || items[j].isSunset === true) ? sunWidth : hourlyWidth) + spacing;
-                var bar = hourlyScrollView.ScrollBar.horizontal;
+                var bar = hourlyScrollView.PlasmaComponents3.ScrollBar.horizontal;
                 var contentW = hourlyRow.implicitWidth || hourlyRow.width;
                 var viewW = hourlyScrollView.width;
                 if (!bar || contentW <= 0 || viewW <= 0) {
@@ -310,7 +310,7 @@ Item {
                                     iconSize: 32
                                     iconColor: fview.themeTextColor
                                 }
-                                Label {
+                                PlasmaComponents3.Label {
                                     Layout.alignment: Qt.AlignHCenter
                                     text: fview.weatherRoot ? fview.weatherRoot.formatTimeForDisplay(modelData.time) : "--"
                                     color: fview.themeTextColor
@@ -333,7 +333,7 @@ Item {
                                 }
                                 spacing: 4
 
-                                Label {
+                                PlasmaComponents3.Label {
                                     Layout.alignment: Qt.AlignHCenter
                                     text: {
                                         if (!modelData.hour || modelData.hour === "--")
@@ -373,7 +373,7 @@ Item {
                                     iconSize: 48
                                 }
 
-                                Label {
+                                PlasmaComponents3.Label {
                                     Layout.alignment: Qt.AlignHCenter
                                     text: fview.weatherRoot ? fview.weatherRoot.tempValue(modelData.tempC) : "--"
                                     color: fview.themeTextColor
@@ -386,7 +386,7 @@ Item {
                                     visible: fview._hourlyShowWind
                                     Layout.alignment: Qt.AlignHCenter
                                     spacing: 4
-                                    Label {
+                                    PlasmaComponents3.Label {
                                         text: fview.weatherRoot && modelData.windKmh !== undefined ? fview.weatherRoot.windValue(modelData.windKmh) : "--"
                                         color: fview.themeTextColor
                                         font: fview.weatherRoot ? fview.weatherRoot.wf(9, false) : Qt.font({})
@@ -411,7 +411,7 @@ Item {
                                         iconColor: fview.themeTextColor
                                         Layout.alignment: Qt.AlignVCenter
                                     }
-                                    Label {
+                                    PlasmaComponents3.Label {
                                         text: fview.weatherRoot ? fview.weatherRoot.pressureValue(modelData.pressureHpa) : "--"
                                         color: fview.themeTextColor
                                         font: fview.weatherRoot ? fview.weatherRoot.wf(9, false) : Qt.font({})
@@ -428,7 +428,7 @@ Item {
                                         iconColor: fview.themeTextColor
                                         Layout.alignment: Qt.AlignVCenter
                                     }
-                                    Label {
+                                    PlasmaComponents3.Label {
                                         text: {
                                             if (!fview.weatherRoot)
                                                 return i18n("No info");
@@ -453,7 +453,7 @@ Item {
                                         iconColor: fview.themeTextColor
                                         Layout.alignment: Qt.AlignVCenter
                                     }
-                                    Label {
+                                    PlasmaComponents3.Label {
                                         text: {
                                             var uv = modelData.uvIndex;
                                             if (W.isNotSupported(uv))
@@ -475,7 +475,7 @@ Item {
                                         iconColor: fview.themeTextColor
                                         Layout.alignment: Qt.AlignVCenter
                                     }
-                                    Label {
+                                    PlasmaComponents3.Label {
                                         text: fview.weatherRoot ? fview.weatherRoot.precipSumText(modelData.precipMm) : "--"
                                         color: fview.themeTextColor
                                         font: fview.weatherRoot ? fview.weatherRoot.wf(9, false) : Qt.font({})
@@ -492,7 +492,7 @@ Item {
                                         iconColor: fview.themeTextColor
                                         Layout.alignment: Qt.AlignVCenter
                                     }
-                                    Label {
+                                    PlasmaComponents3.Label {
                                         text: fview.weatherRoot ? fview.weatherRoot.visibilityValue(modelData.visibilityKm) : "--"
                                         color: fview.themeTextColor
                                         font: fview.weatherRoot ? fview.weatherRoot.wf(9, false) : Qt.font({})
@@ -509,7 +509,7 @@ Item {
                                         iconColor: fview.themeTextColor
                                         Layout.alignment: Qt.AlignVCenter
                                     }
-                                    Label {
+                                    PlasmaComponents3.Label {
                                         text: {
                                             var ppText = W.hourlyPrecipProbText(modelData.precipProb, modelData.code);
                                             if (ppText !== null)
@@ -539,7 +539,7 @@ Item {
                                         opacity: 0.6
                                         Layout.alignment: Qt.AlignVCenter
                                     }
-                                    Label {
+                                    PlasmaComponents3.Label {
                                         text: fview.weatherRoot ? fview.weatherRoot.precipValue(modelData.precipMm) : "--"
                                         color: fview.themeTextColor
                                         opacity: 0.6
@@ -558,7 +558,7 @@ Item {
         anchors.fill: hourlyScrollView
         acceptedButtons: Qt.NoButton
         onWheel: function (wheel) {
-            var bar = hourlyScrollView.ScrollBar.horizontal;
+            var bar = hourlyScrollView.PlasmaComponents3.ScrollBar.horizontal;
             if (typeof Dbg.wheel === "function" && Dbg.enabled())
                 Dbg.wheel("Forecast", "hourly cards", wheel, !bar ? "→ no horizontal scroll bar: ignored" : (fview._hourlyWheelWantsHorizontal(wheel) ? "→ scrolls the cards sideways" : "→ passed to the page (vertical)"), fview._isClassicMouseWheel(wheel));
             if (!bar)

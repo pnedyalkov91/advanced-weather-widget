@@ -78,7 +78,7 @@
  *   vertical touchpad swipes) they fall through to the day list.
  */
 import QtQuick
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "../../js/core/debug.js" as Dbg
@@ -472,7 +472,7 @@ ColumnLayout {
                     radius: 2
                     color: legendItem.modelData.color
                 }
-                Label {
+                PlasmaComponents3.Label {
                     id: legendLabel
                     text: legendItem.modelData.label
                     font: Kirigami.Theme.smallFont
@@ -761,14 +761,14 @@ ColumnLayout {
             interactive: false          // see "drag to scroll" below
             clip: true
 
-            ScrollBar.horizontal: ScrollBar {
+            PlasmaComponents3.ScrollBar.horizontal: PlasmaComponents3.ScrollBar {
                 id: hbar
                 parent: scroller.parent
                 anchors.left: scroller.left
                 anchors.right: scroller.right
                 anchors.top: scroller.bottom
                 visible: root.zoomed && root.showScrollBar
-                policy: ScrollBar.AlwaysOn
+                policy: PlasmaComponents3.ScrollBar.AlwaysOn
             }
 
             Item {
@@ -795,7 +795,7 @@ ColumnLayout {
                 }
                 Repeater {
                     model: area.labelIdx
-                    delegate: Label {
+                    delegate: PlasmaComponents3.Label {
                         required property int modelData
                         visible: root.hoverIndex < 0 && modelData < root.dayCount
                         text: modelData < root.dayCount ? root._dateText(modelData) : ""
@@ -882,7 +882,7 @@ ColumnLayout {
                                         });
                                     }
                                 }
-                                Label {
+                                PlasmaComponents3.Label {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: mark.modelData.label
                                     font: Kirigami.Theme.smallFont
@@ -1032,7 +1032,7 @@ ColumnLayout {
                     }
                 }
 
-                Label {
+                PlasmaComponents3.Label {
                     visible: pinned.hovering
                     text: pinned.hovering ? root._titleText(root.hoverIndex) : ""
                     font: Kirigami.Theme.smallFont
@@ -1118,7 +1118,7 @@ ColumnLayout {
                         x: pinned.badgesRight ? pinned.cursorX + pinned.badgeGap : pinned.cursorX - pinned.badgeGap - width
                         y: pinned.badgeYs[index]
                         // the value (the wind arrow is drawn on the graph itself, not in the badge)
-                        Label {
+                        PlasmaComponents3.Label {
                             id: badgeText
                             anchors.centerIn: parent
                             text: badge.modelData.text
@@ -1144,7 +1144,7 @@ ColumnLayout {
                         var barTop = area.precipBottom - pm / root.precipMax * root.precipPlotH;
                         return Math.max(area.precipTop - root.badgeH / 2, Math.min(area.precipBottom - root.badgeH, barTop - root.badgeH / 2));
                     }
-                    Label {
+                    PlasmaComponents3.Label {
                         id: precipBadgeText
                         anchors.centerIn: parent
                         text: pinned.hoverDay ? root._fmtPrecip(pinned.hoverDay.precipMm) : ""
@@ -1183,13 +1183,13 @@ ColumnLayout {
                                     radius: width / 2
                                     color: modelData.color
                                 }
-                                Label {
+                                PlasmaComponents3.Label {
                                     text: modelData.label + ":"
                                     font: Kirigami.Theme.smallFont
                                     color: Kirigami.Theme.textColor
                                     opacity: 0.75
                                 }
-                                Label {
+                                PlasmaComponents3.Label {
                                     text: modelData.text
                                     font: Kirigami.Theme.smallFont
                                     color: modelData.color
@@ -1236,7 +1236,7 @@ ColumnLayout {
         // ── axis labels, in the left gutter (fixed) ───────────────────
         Repeater {
             model: root.dayCount > 1 ? root.tempScale.ticks : 0
-            delegate: Label {
+            delegate: PlasmaComponents3.Label {
                 required property int index
                 readonly property real value: root.tempScale.hi - index * (root.tempScale.hi - root.tempScale.lo) / (root.tempScale.ticks - 1)
                 text: root._fmtTemp(value)
@@ -1258,7 +1258,7 @@ ColumnLayout {
                     y: area.precipBottom
                 }
             ] : []
-            delegate: Label {
+            delegate: PlasmaComponents3.Label {
                 id: pLabel
                 required property var modelData
                 text: root._fmtPrecip(modelData.v)
@@ -1279,7 +1279,7 @@ ColumnLayout {
             height: totalText.implicitHeight
             radius: 3
             color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.6)
-            Label {
+            PlasmaComponents3.Label {
                 id: totalText
                 anchors.centerIn: parent
                 text: i18nc("@label rain total shown in the chart", "Total: %1", root._fmtPrecip(root.visiblePrecipSum))

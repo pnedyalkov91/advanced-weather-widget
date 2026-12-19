@@ -21,7 +21,8 @@
  * Extracted from configGeneral.qml for readability.
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
+import org.kde.plasma.components as PlasmaComponents3
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "../shared"
@@ -77,12 +78,12 @@ GridLayout {
     RowLayout {
         Layout.columnSpan: providerTab.columns
         spacing: 12
-        Switch {
+        PlasmaComponents3.Switch {
             id: adaptiveSwitch
             checked: providerTab.configRoot.isAdaptive
             onToggled: providerTab.setAdaptive(checked)
         }
-        Label {
+        QQC2.Label {
             text: i18n("Adaptive (auto-fallback)")
             font.bold: true
             verticalAlignment: Text.AlignVCenter
@@ -106,14 +107,14 @@ GridLayout {
 
     // Manual provider selector - always visible now; read-only (disabled)
     // while Adaptive is ON instead of being hidden.
-    Label {
+    QQC2.Label {
         text: i18n("Provider:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: providerTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    ComboBox {
+    QQC2.ComboBox {
         id: providerCombo
         Layout.preferredWidth: 280
         model: providerTab.configRoot.providerModel
@@ -136,7 +137,7 @@ GridLayout {
         implicitWidth: 0
         implicitHeight: 0
     }
-    Label {
+    QQC2.Label {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         visible: providerTab.configRoot.isAdaptive
@@ -152,7 +153,7 @@ GridLayout {
         implicitWidth: 0
         implicitHeight: 0
     }
-    Label {
+    QQC2.Label {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         visible: providerTab.configRoot.isAdaptive === false
@@ -195,7 +196,7 @@ GridLayout {
     // ── API Key section ───────────────────────────────────────
     // Shown only when OpenWeather or WeatherAPI (or another key-requiring
     // provider) is selected
-    Label {
+    QQC2.Label {
         text: {
             if (providerTab.configRoot.isOpenWeather)
                 return i18n("OpenWeatherMap API Key:");
@@ -230,7 +231,7 @@ GridLayout {
             Layout.fillWidth: true
             spacing: 8
 
-            TextField {
+            QQC2.TextField {
                 id: apiKeyField
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
@@ -317,15 +318,15 @@ GridLayout {
                 }
             }
 
-            ToolButton {
+            QQC2.ToolButton {
                 icon.name: "view-visible"
                 checkable: true
                 onCheckedChanged: apiKeyField.echoMode = checked ? TextInput.Normal : TextInput.Password
-                ToolTip.text: i18n("Show/hide key")
-                ToolTip.visible: hovered
+                QQC2.ToolTip.text: i18n("Show/hide key")
+                QQC2.ToolTip.visible: hovered
             }
 
-            Button {
+            QQC2.Button {
                 text: i18n("Clear")
                 icon.name: "edit-clear"
                 visible: apiKeyField.text.length > 0
@@ -353,7 +354,7 @@ GridLayout {
                 }
             }
 
-            Button {
+            QQC2.Button {
                 text: providerTab.configRoot.apiTestState === 1 ? i18n("Testing…") : i18n("Test API Key")
                 icon.name: "network-connect"
                 enabled: apiKeyField.text.trim().length > 0 && providerTab.configRoot.apiTestState !== 1
@@ -406,7 +407,7 @@ GridLayout {
     }
 
     // ── QWeather API Host section ─────────────────────────────
-    Label {
+    QQC2.Label {
         text: i18n("QWeather API Host:")
         visible: providerTab.configRoot.isQWeather && !providerTab.configRoot.isAdaptive
         wrapMode: Text.Wrap
@@ -419,13 +420,13 @@ GridLayout {
         spacing: 8
         visible: providerTab.configRoot.isQWeather && !providerTab.configRoot.isAdaptive
 
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             opacity: 0.7
             text: i18n("Each QWeather project has a unique API host. Find yours at console.qweather.com under your project settings.")
         }
-        TextField {
+        QQC2.TextField {
             id: qwHostField
             Layout.fillWidth: true
             placeholderText: "https://xxxxx.re.qweatherapi.com"
@@ -445,14 +446,14 @@ GridLayout {
         Layout.topMargin: Kirigami.Units.largeSpacing
     }
 
-    Switch {
+    PlasmaComponents3.Switch {
         Layout.columnSpan: providerTab.columns
         text: i18n("Refresh weather automatically")
         checked: providerTab.configRoot.st_autoRefresh
         onToggled: providerTab.configRoot.st_autoRefresh = checked
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Interval:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
@@ -464,13 +465,13 @@ GridLayout {
         enabled: providerTab.configRoot.st_autoRefresh
         opacity: providerTab.configRoot.st_autoRefresh ? 1.0 : 0.5
 
-        SpinBox {
+        PlasmaComponents3.SpinBox {
             from: 5
             to: 180
             value: providerTab.configRoot.st_refreshIntervalMinutes
             onValueModified: providerTab.configRoot.st_refreshIntervalMinutes = value
         }
-        Label {
+        QQC2.Label {
             text: i18n("minutes")
         }
     }

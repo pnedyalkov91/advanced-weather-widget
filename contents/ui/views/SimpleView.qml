@@ -24,7 +24,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
@@ -239,7 +239,7 @@ ColumnLayout {
             spacing: 2
             width: 140
 
-            Label {
+            PlasmaComponents3.Label {
                 text: simpleView._svTemp
                 color: Kirigami.Theme.textColor
                 font { pixelSize: Math.round(Kirigami.Units.gridUnit * 3.8); bold: true }
@@ -247,7 +247,7 @@ ColumnLayout {
                 fontSizeMode: Text.HorizontalFit
                 Layout.maximumWidth: 140
             }
-            Label {
+            PlasmaComponents3.Label {
                 text: simpleView._svFeels
                 color: Kirigami.Theme.textColor
                 opacity: 0.65
@@ -266,7 +266,7 @@ ColumnLayout {
                 iconSize: 96
                 Layout.alignment: Qt.AlignHCenter
             }
-            Label {
+            PlasmaComponents3.Label {
                 text: simpleView._svCond
                 color: Kirigami.Theme.textColor
                 font: weatherRoot ? weatherRoot.wf(11, true) : Qt.font({})
@@ -283,7 +283,7 @@ ColumnLayout {
             spacing: 4
 
             // Wind speed
-            Label {
+            PlasmaComponents3.Label {
                 Layout.alignment: Qt.AlignHCenter
                 text: weatherRoot ? weatherRoot.windValue(weatherRoot.windKmh) : "--"
                 color: Kirigami.Theme.textColor
@@ -339,13 +339,13 @@ ColumnLayout {
                     iconSize: Cfg.of(Plasmoid.id).widgetIconSize || 16
                     opacity: 0.75
                 }
-                Label {
+                PlasmaComponents3.Label {
                     text: weatherRoot ? weatherRoot.formatTimeForDisplay(weatherRoot.sunriseTimeText) : "--"
                     color: Kirigami.Theme.textColor
                     opacity: 0.7
                     font: weatherRoot ? weatherRoot.wf(9, false) : Qt.font({})
                 }
-                Label {
+                PlasmaComponents3.Label {
                     text: "/"
                     color: Kirigami.Theme.textColor
                     opacity: 0.4
@@ -367,7 +367,7 @@ ColumnLayout {
                     iconSize: Cfg.of(Plasmoid.id).widgetIconSize || 16
                     opacity: 0.75
                 }
-                Label {
+                PlasmaComponents3.Label {
                     text: weatherRoot ? weatherRoot.formatTimeForDisplay(weatherRoot.sunsetTimeText) : "--"
                     color: Kirigami.Theme.textColor
                     opacity: 0.7
@@ -390,7 +390,7 @@ ColumnLayout {
             mainItem: ColumnLayout {
                 width: 380
                 spacing: 6
-                Label {
+                PlasmaComponents3.Label {
                     text: simpleView._alertTooltipHtml
                     font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
                     textFormat: Text.RichText
@@ -530,13 +530,13 @@ ColumnLayout {
             boundsBehavior: Flickable.StopAtBounds
             clip: true
 
-            ScrollBar.horizontal: ScrollBar {
+            PlasmaComponents3.ScrollBar.horizontal: PlasmaComponents3.ScrollBar {
                 id: chipsBar
                 parent: chipsFlick.parent
                 anchors.left: chipsFlick.left
                 anchors.right: chipsFlick.right
                 anchors.top: chipsFlick.bottom
-                policy: ScrollBar.AsNeeded
+                policy: PlasmaComponents3.ScrollBar.AsNeeded
             }
 
             // A RowLayout, so that a few chips share the free width (each grows from its content
@@ -602,7 +602,7 @@ ColumnLayout {
                             iconSize: chipRect._iconSz
                         }
 
-                        Label {
+                        PlasmaComponents3.Label {
                             Layout.alignment: Qt.AlignVCenter
                             text: simpleView._chipLabel(chipRect.chipId)
                             color: Kirigami.Theme.textColor
@@ -610,7 +610,7 @@ ColumnLayout {
                             font: weatherRoot ? weatherRoot.wf(10, false) : Qt.font({})
                         }
 
-                        Label {
+                        PlasmaComponents3.Label {
                             Layout.alignment: Qt.AlignVCenter
                             text: simpleView._chipValue(chipRect.chipId)
                             color: Kirigami.Theme.textColor
@@ -908,7 +908,7 @@ ColumnLayout {
             width: Kirigami.Units.iconSizes.small
             height: Kirigami.Units.iconSizes.small
             active: true
-            mainItem: Label {
+            mainItem: PlasmaComponents3.Label {
                 width: Kirigami.Units.gridUnit * 18
                 wrapMode: Text.Wrap
                 text: i18n("Point at a day to see its details. Double-click the graph, or hold Ctrl and scroll the mouse wheel, to zoom in.")
@@ -958,13 +958,13 @@ ColumnLayout {
             boundsBehavior: Flickable.StopAtBounds
             clip: true
 
-            ScrollBar.horizontal: ScrollBar {
+            PlasmaComponents3.ScrollBar.horizontal: PlasmaComponents3.ScrollBar {
                 id: squaresBar
                 parent: squaresFlick.parent
                 anchors.left: squaresFlick.left
                 anchors.right: squaresFlick.right
                 anchors.top: squaresFlick.bottom
-                policy: ScrollBar.AsNeeded
+                policy: PlasmaComponents3.ScrollBar.AsNeeded
             }
 
             Row {
@@ -999,7 +999,7 @@ ColumnLayout {
                         spacing: 1
 
                         // Full day name
-                        Label {
+                        PlasmaComponents3.Label {
                             Layout.alignment: Qt.AlignHCenter
                             text: {
                                 if (!day) return "";
@@ -1022,7 +1022,7 @@ ColumnLayout {
                         }
 
                         // Short date - shown for all days including Today
-                        Label {
+                        PlasmaComponents3.Label {
                             Layout.alignment: Qt.AlignHCenter
                             visible: day && (day.dateStr || day.time)
                             text: {
@@ -1053,7 +1053,7 @@ ColumnLayout {
                                     iconSize: 48
                                 }
 
-                                Label {
+                                PlasmaComponents3.Label {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     width: Math.min(implicitWidth, parent.parent.width - 8)
                                     visible: day && day.code !== undefined
@@ -1073,7 +1073,7 @@ ColumnLayout {
                             spacing: 1
                             visible: Cfg.of(Plasmoid.id).simpleShowForecastCompass !== false && day && !isNaN(day.windKmh)
 
-                            Label {
+                            PlasmaComponents3.Label {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: day ? weatherRoot.windValue(day.windKmh) : ""
                                 color: Kirigami.Theme.textColor
@@ -1107,22 +1107,22 @@ ColumnLayout {
                             Layout.alignment: Qt.AlignHCenter
                             Layout.topMargin: 6
                             spacing: 4
-                            Label {
+                            PlasmaComponents3.Label {
                                 text: "↓"
                                 color: "#42a5f5"
                                 font: weatherRoot ? weatherRoot.wf(10, false) : Qt.font({})
                             }
-                            Label {
+                            PlasmaComponents3.Label {
                                 text: day ? weatherRoot.tempValue(day.minC) : "--"
                                 color: "#42a5f5"
                                 font: weatherRoot ? weatherRoot.wf(10, false) : Qt.font({})
                             }
-                            Label {
+                            PlasmaComponents3.Label {
                                 text: "↑"
                                 color: "#ff6e40"
                                 font: weatherRoot ? weatherRoot.wf(10, true) : Qt.font({ bold: true })
                             }
-                            Label {
+                            PlasmaComponents3.Label {
                                 text: day ? weatherRoot.tempValue(day.maxC) : "--"
                                 color: "#ff6e40"
                                 font: weatherRoot ? weatherRoot.wf(10, true) : Qt.font({ bold: true })

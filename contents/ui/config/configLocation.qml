@@ -16,7 +16,7 @@
  */
 
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
@@ -978,7 +978,7 @@ KCM.SimpleKCM {
                     font: Kirigami.Theme.defaultFont
                     text: i18n("Install it for your distribution:\n  • Fedora / RHEL / Arch: qt6-qtlocation\n  • openSUSE: qt6-location\n  • Debian / Kubuntu / KDE Neon: qml6-module-qtlocation and qml6-module-qtpositioning\n\nYou can still search for a location or enter coordinates manually. Note that auto-detection will continue to work using an IP fallback, but it may be less accurate and won’t update in real time as you move around.")
                 }
-                Button {
+                QQC2.Button {
                     Layout.alignment: Qt.AlignHCenter
                     text: i18n("Open install guide")
                     icon.name: "internet-web-browser"
@@ -1017,14 +1017,14 @@ KCM.SimpleKCM {
                     Layout.preferredWidth: Kirigami.Units.iconSizes.huge
                     Layout.preferredHeight: Kirigami.Units.iconSizes.huge
                 }
-                Label {
+                QQC2.Label {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
                     textFormat: Text.RichText
                     text: root.detectedLocationName && root.detectedLocationName.length > 0 ? i18n("We detected your location as: <b>%1</b>.", root.detectedLocationName) : i18n("We detected your coordinates: <b>%1°, %2°</b>.", root.detectedLatitude.toFixed(4), root.detectedLongitude.toFixed(4))
                 }
-                Label {
+                QQC2.Label {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
@@ -1037,7 +1037,7 @@ KCM.SimpleKCM {
                 ColumnLayout {
                     Layout.alignment: Qt.AlignHCenter
                     spacing: Kirigami.Units.mediumSpacing
-                    Button {
+                    QQC2.Button {
                         Layout.alignment: Qt.AlignHCenter
                         text: i18n("Apply detected location")
                         icon.name: "dialog-ok-apply"
@@ -1047,12 +1047,12 @@ KCM.SimpleKCM {
                     RowLayout {
                         Layout.alignment: Qt.AlignHCenter
                         spacing: Kirigami.Units.mediumSpacing
-                        Button {
+                        QQC2.Button {
                             text: i18n("Search location")
                             icon.name: "edit-find"
                             onClicked: root.chooseManualLocation()
                         }
-                        Button {
+                        QQC2.Button {
                             text: i18n("Enter manually")
                             icon.name: "document-edit"
                             onClicked: {
@@ -1062,7 +1062,7 @@ KCM.SimpleKCM {
                                 root.openManualPage();
                             }
                         }
-                        Button {
+                        QQC2.Button {
                             text: i18n("Choose on map")
                             icon.name: "map-flat"
                             onClicked: {
@@ -1115,7 +1115,7 @@ KCM.SimpleKCM {
                     Layout.preferredWidth: Kirigami.Units.iconSizes.huge
                     Layout.preferredHeight: Kirigami.Units.iconSizes.huge
                 }
-                Label {
+                QQC2.Label {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
@@ -1128,7 +1128,7 @@ KCM.SimpleKCM {
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
                     spacing: Kirigami.Units.mediumSpacing
-                    Button {
+                    QQC2.Button {
                         text: i18n("Yes")
                         icon.name: "dialog-ok-apply"
                         onClicked: {
@@ -1174,7 +1174,7 @@ KCM.SimpleKCM {
                             setDefaultDialog.close();
                         }
                     }
-                    Button {
+                    QQC2.Button {
                         text: i18n("No")
                         icon.name: "dialog-cancel"
                         onClicked: {
@@ -1244,7 +1244,7 @@ KCM.SimpleKCM {
                     Layout.preferredWidth: Kirigami.Units.iconSizes.huge
                     Layout.preferredHeight: Kirigami.Units.iconSizes.huge
                 }
-                Label {
+                QQC2.Label {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
@@ -1256,7 +1256,7 @@ KCM.SimpleKCM {
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
                     spacing: Kirigami.Units.mediumSpacing
-                    Button {
+                    QQC2.Button {
                         text: i18n("Yes, remove it")
                         icon.name: "edit-delete"
                         onClicked: {
@@ -1274,7 +1274,7 @@ KCM.SimpleKCM {
                             deleteLastLocDialog.close();
                         }
                     }
-                    Button {
+                    QQC2.Button {
                         text: i18n("Cancel")
                         icon.name: "dialog-cancel"
                         onClicked: {
@@ -1326,7 +1326,7 @@ KCM.SimpleKCM {
     Component {
         id: mainPage
         Item {
-            ScrollView {
+            QQC2.ScrollView {
                 id: mainScrollView
                 anchors.fill: parent
                 contentWidth: availableWidth
@@ -1335,7 +1335,7 @@ KCM.SimpleKCM {
                     width: mainScrollView.availableWidth
                     spacing: 10
 
-                    ButtonGroup {
+                    QQC2.ButtonGroup {
                         id: locationModeGroup
                     }
 
@@ -1376,24 +1376,24 @@ KCM.SimpleKCM {
                         RowLayout {
                             spacing: Kirigami.Units.smallSpacing
 
-                            RadioButton {
+                            QQC2.RadioButton {
                                 text: i18n("Automatically detect location")
                                 checked: root.st_autoDetectLocation
-                                ButtonGroup.group: locationModeGroup
+                                QQC2.ButtonGroup.group: locationModeGroup
                                 onClicked: {
                                     root._forceConfirmAutoDetect = true;
                                     root.st_autoDetectLocation = true;
                                 }
                             }
 
-                            ToolButton {
+                            QQC2.ToolButton {
                                 visible: true
                                 icon.name: "help-about"
-                                display: AbstractButton.IconOnly
+                                display: QQC2.AbstractButton.IconOnly
                                 text: i18n("Location package notice")
                                 Accessible.name: text
-                                ToolTip.visible: hovered
-                                ToolTip.text: i18n("Auto-detection first asks GeoClue2, the system location service, for your current position. If system location is unavailable, the widget estimates your location from your public IP address, which is usually less precise and only updates when detection runs again.")
+                                QQC2.ToolTip.visible: hovered
+                                QQC2.ToolTip.text: i18n("Auto-detection first asks GeoClue2, the system location service, for your current position. If system location is unavailable, the widget estimates your location from your public IP address, which is usually less precise and only updates when detection runs again.")
                             }
                         }
 
@@ -1402,7 +1402,7 @@ KCM.SimpleKCM {
                             Layout.minimumWidth: 0
                             Layout.leftMargin: 24
                             spacing: 8
-                            Label {
+                            QQC2.Label {
                                 Layout.fillWidth: true
                                 // Without an explicit minimum the label keeps its
                                 // one-line width and is clipped in a narrow window.
@@ -1411,7 +1411,7 @@ KCM.SimpleKCM {
                                 opacity: 0.78
                                 text: root._positioningAvailable ? (root.autoDetectBusy ? i18n("Detecting…") : (root.autoDetectStatus.length > 0 ? root.autoDetectStatus : i18n("Location detection is depending on system configuration and permissions."))) : i18n("GPS / GeoClue2 unavailable (install qt6-qtlocation for best accuracy). Using IP-based detection.")
                             }
-                            Button {
+                            QQC2.Button {
                                 text: i18n("Refresh")
                                 visible: root.st_autoDetectLocation && root._positioningAvailable
                                 enabled: root.st_autoDetectLocation && !root.autoDetectBusy
@@ -1427,10 +1427,10 @@ KCM.SimpleKCM {
                     Item {
                         Layout.preferredHeight: 4
                     }
-                    RadioButton {
+                    QQC2.RadioButton {
                         text: i18n("Use manual location")
                         checked: !root.st_autoDetectLocation || !root._positioningAvailable
-                        ButtonGroup.group: locationModeGroup
+                        QQC2.ButtonGroup.group: locationModeGroup
                         onClicked: root.st_autoDetectLocation = false
                     }
                     GridLayout {
@@ -1444,7 +1444,7 @@ KCM.SimpleKCM {
                         // Hint on its own line with the three buttons right below it
                         // (the buttons wrap onto extra lines in a narrow window).
                         columns: 1
-                        Label {
+                        QQC2.Label {
                             id: manualLocHint
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
@@ -1457,20 +1457,20 @@ KCM.SimpleKCM {
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
                             spacing: 8
-                            Button {
+                            QQC2.Button {
                                 text: i18n("Search Location")
                                 icon.name: "edit-find"
                                 enabled: !root.st_autoDetectLocation
-                                ToolTip.visible: hovered
-                                ToolTip.text: i18n("Search by city or place name. Results show the location name, region, and country, and are suitable for general city-level forecasts rather than exact street-level placement.")
+                                QQC2.ToolTip.visible: hovered
+                                QQC2.ToolTip.text: i18n("Search by city or place name. Results show the location name, region, and country, and are suitable for general city-level forecasts rather than exact street-level placement.")
                                 onClicked: root.openSearchPage()
                             }
-                            Button {
+                            QQC2.Button {
                                 text: i18n("Choose on Map")
                                 icon.name: "map-flat"
                                 enabled: !root.st_autoDetectLocation
-                                ToolTip.visible: hovered
-                                ToolTip.text: i18n("Pick an exact spot on the map for a more local forecast, such as your neighborhood block or a specific landmark.")
+                                QQC2.ToolTip.visible: hovered
+                                QQC2.ToolTip.text: i18n("Pick an exact spot on the map for a more local forecast, such as your neighborhood block or a specific landmark.")
                                 onClicked: {
                                     if (!root._qtLocationAvailable) {
                                         missingLocationDialog.open();
@@ -1479,12 +1479,12 @@ KCM.SimpleKCM {
                                     root.openMapPage();
                                 }
                             }
-                            Button {
+                            QQC2.Button {
                                 text: i18n("Enter Manually")
                                 icon.name: "document-edit"
                                 enabled: !root.st_autoDetectLocation
-                                ToolTip.visible: hovered
-                                ToolTip.text: i18n("Enter exact latitude, longitude, and optional elevation for a more local forecast. You can copy coordinates from OpenStreetMap, GeoNames, or Google Maps.")
+                                QQC2.ToolTip.visible: hovered
+                                QQC2.ToolTip.text: i18n("Enter exact latitude, longitude, and optional elevation for a more local forecast. You can copy coordinates from OpenStreetMap, GeoNames, or Google Maps.")
                                 onClicked: root.openManualPage()
                             }
                         }
@@ -1509,7 +1509,7 @@ KCM.SimpleKCM {
                         }
                     }
 
-                    Label {
+                    QQC2.Label {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         opacity: 0.7
@@ -1587,7 +1587,7 @@ KCM.SimpleKCM {
                                 _renaming = false;
                             }
 
-                            ItemDelegate {
+                            QQC2.ItemDelegate {
                                 id: savedLocDelegate
                                 width: parent.width
                                 implicitHeight: savedLocContent.implicitHeight + 12
@@ -1651,7 +1651,7 @@ KCM.SimpleKCM {
                                         Layout.minimumWidth: 0
                                         spacing: 0
 
-                                        Label {
+                                        QQC2.Label {
                                             Layout.fillWidth: true
                                             Layout.minimumWidth: 0
                                             visible: !savedLocDelegateRoot._renaming
@@ -1660,7 +1660,7 @@ KCM.SimpleKCM {
                                             font.bold: savedLocDelegateRoot._isActive
                                             color: savedLocDelegateRoot._isActive ? Kirigami.Theme.highlightColor : Kirigami.Theme.textColor
                                         }
-                                        TextField {
+                                        QQC2.TextField {
                                             id: renameField
                                             Layout.fillWidth: true
                                             Layout.minimumWidth: 0
@@ -1675,7 +1675,7 @@ KCM.SimpleKCM {
                                             Keys.onReturnPressed: savedLocDelegateRoot._commitRename()
                                             Keys.onEscapePressed: savedLocDelegateRoot._renaming = false
                                         }
-                                        Label {
+                                        QQC2.Label {
                                             Layout.fillWidth: true
                                             Layout.minimumWidth: 0
                                             wrapMode: Text.Wrap
@@ -1693,11 +1693,11 @@ KCM.SimpleKCM {
                                     }
 
                                     // ── Star button (marks default; does NOT reorder) ──
-                                    ToolButton {
+                                    QQC2.ToolButton {
                                         id: starButton
                                         Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
                                         Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
-                                        display: AbstractButton.IconOnly
+                                        display: QQC2.AbstractButton.IconOnly
                                         visible: !savedLocDelegateRoot._renaming
                                         flat: true
 
@@ -1712,8 +1712,8 @@ KCM.SimpleKCM {
                                             radius: 3
                                             color: starButton.pressed ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.3) : (starButton.hovered ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.15) : "transparent")
                                         }
-                                        ToolTip.visible: hovered
-                                        ToolTip.text: savedLocDelegateRoot.starred ? i18n("Default location (click to unset)") : i18n("Set as default location")
+                                        QQC2.ToolTip.visible: hovered
+                                        QQC2.ToolTip.text: savedLocDelegateRoot.starred ? i18n("Default location (click to unset)") : i18n("Set as default location")
                                         onClicked: {
                                             var locs;
                                             try {
@@ -1733,29 +1733,29 @@ KCM.SimpleKCM {
                                     }
 
                                     // Rename buttons
-                                    ToolButton {
+                                    QQC2.ToolButton {
                                         icon.name: "dialog-ok-apply"
-                                        display: AbstractButton.IconOnly
+                                        display: QQC2.AbstractButton.IconOnly
                                         visible: savedLocDelegateRoot._renaming
-                                        ToolTip.visible: hovered
-                                        ToolTip.text: i18n("Confirm rename")
+                                        QQC2.ToolTip.visible: hovered
+                                        QQC2.ToolTip.text: i18n("Confirm rename")
                                         onClicked: savedLocDelegateRoot._commitRename()
                                     }
-                                    ToolButton {
+                                    QQC2.ToolButton {
                                         icon.name: "dialog-cancel"
-                                        display: AbstractButton.IconOnly
+                                        display: QQC2.AbstractButton.IconOnly
                                         visible: savedLocDelegateRoot._renaming
-                                        ToolTip.visible: hovered
-                                        ToolTip.text: i18n("Cancel rename")
+                                        QQC2.ToolTip.visible: hovered
+                                        QQC2.ToolTip.text: i18n("Cancel rename")
                                         onClicked: savedLocDelegateRoot._renaming = false
                                     }
 
-                                    ToolButton {
+                                    QQC2.ToolButton {
                                         icon.name: "edit-rename"
-                                        display: AbstractButton.IconOnly
+                                        display: QQC2.AbstractButton.IconOnly
                                         visible: !savedLocDelegateRoot._renaming
-                                        ToolTip.visible: hovered
-                                        ToolTip.text: i18n("Rename location")
+                                        QQC2.ToolTip.visible: hovered
+                                        QQC2.ToolTip.text: i18n("Rename location")
                                         onClicked: savedLocDelegateRoot._renaming = true
                                     }
 
@@ -1763,12 +1763,12 @@ KCM.SimpleKCM {
                                     // pre-populated with this entry's values. The
                                     // user edits name / lat / lon / altitude /
                                     // timezone and commits via KCM Apply.
-                                    ToolButton {
+                                    QQC2.ToolButton {
                                         icon.name: "configure"
-                                        display: AbstractButton.IconOnly
+                                        display: QQC2.AbstractButton.IconOnly
                                         visible: !savedLocDelegateRoot._renaming
-                                        ToolTip.visible: hovered
-                                        ToolTip.text: i18n("Edit location details")
+                                        QQC2.ToolTip.visible: hovered
+                                        QQC2.ToolTip.text: i18n("Edit location details")
                                         onClicked: {
                                             root.openManualPageForEdit({
                                                 name: savedLocDelegateRoot.name,
@@ -1781,12 +1781,12 @@ KCM.SimpleKCM {
                                         }
                                     }
 
-                                    ToolButton {
+                                    QQC2.ToolButton {
                                         icon.name: "edit-delete"
-                                        display: AbstractButton.IconOnly
+                                        display: QQC2.AbstractButton.IconOnly
                                         visible: !savedLocDelegateRoot._renaming
-                                        ToolTip.visible: hovered
-                                        ToolTip.text: i18n("Remove saved location")
+                                        QQC2.ToolTip.visible: hovered
+                                        QQC2.ToolTip.text: i18n("Remove saved location")
                                         onClicked: {
                                             var locs;
                                             try {

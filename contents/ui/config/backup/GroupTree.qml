@@ -28,7 +28,7 @@
  *   available  {leaf group id: true}   the groups that can be ticked (null: all)
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "../../store/settingsGroups.js" as Groups
@@ -191,22 +191,22 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
 
-        Button {
+        QQC2.Button {
             icon.name: "edit-select-all"
             text: i18n("Select all")
             onClicked: tree.selectAll(true)
         }
-        Button {
+        QQC2.Button {
             icon.name: "edit-select-none"
             text: i18n("Select none")
             onClicked: tree.selectAll(false)
         }
-        Button {
+        QQC2.Button {
             icon.name: "arrow-down-double"
             text: i18n("Expand all")
             onClicked: tree.setOpenAll(true)
         }
-        Button {
+        QQC2.Button {
             icon.name: "arrow-up-double"
             text: i18n("Collapse all")
             onClicked: tree.setOpenAll(false)
@@ -225,19 +225,19 @@ ColumnLayout {
             spacing: 0
 
             // The expand button; a group with nothing under it gets the same space
-            ToolButton {
+            QQC2.ToolButton {
                 id: opener
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 1.5
                 Layout.preferredHeight: Kirigami.Units.gridUnit * 1.5
                 enabled: row.modelData.hasChildren
                 opacity: row.modelData.hasChildren ? 1 : 0
                 icon.name: row.modelData.open ? "arrow-down" : "arrow-right"
-                display: AbstractButton.IconOnly
+                display: QQC2.AbstractButton.IconOnly
                 text: row.modelData.open ? i18n("Collapse") : i18n("Expand")
                 onClicked: tree.toggleOpen(row.modelData.id)
             }
 
-            CheckBox {
+            QQC2.CheckBox {
                 id: box
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0

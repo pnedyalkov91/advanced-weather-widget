@@ -25,7 +25,7 @@
  * Requires: configRoot (the settings page, holds the st_ key), cfgKey, headline, choices
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
@@ -71,13 +71,13 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        Label {
+        QQC2.Label {
             text: opts.headline
             font: Kirigami.Theme.smallFont
             opacity: 0.8
             Layout.fillWidth: true
         }
-        CheckBox {
+        QQC2.CheckBox {
             text: i18n("Enable all")
             tristate: true
             checkState: {
@@ -101,7 +101,7 @@ ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
         Repeater {
             model: opts.choices
-            CheckBox {
+            QQC2.CheckBox {
                 required property var modelData
                 text: modelData.text
                 checked: opts.has(modelData.key)

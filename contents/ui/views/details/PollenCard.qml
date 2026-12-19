@@ -24,7 +24,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../../js/gauges/pollenGauge.js" as PollenGauge
 import "../../js/environment/pollen.js" as Pollen
@@ -78,7 +78,7 @@ Item {
             iconColor: view.iconColorFor(view.accentFor("pollen"))
             Layout.alignment: Qt.AlignVCenter
         }
-        Label {
+        PlasmaComponents3.Label {
             text: view.labelFor("pollen") + ":"
             color: view.themeTextColor
             opacity: 0.55
@@ -98,7 +98,7 @@ Item {
             color: pollenCard.dominant ? Pollen.colorForValue(pollenCard.dominant.value) : "transparent"
             Layout.alignment: Qt.AlignVCenter
         }
-        Label {
+        PlasmaComponents3.Label {
             text: {
                 if (!pollenCard.dominant)
                     return "--";
@@ -220,7 +220,7 @@ Item {
     }
 
     // No reading at all for this location
-    Label {
+    PlasmaComponents3.Label {
         visible: cardItem._isArcExpanded && pollenCard.entries.length === 0
         anchors.top: parent.top
         anchors.topMargin: 12

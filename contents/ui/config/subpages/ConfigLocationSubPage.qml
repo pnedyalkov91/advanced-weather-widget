@@ -20,7 +20,7 @@
  * Requires: required property var configRoot
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "../../js/core/debug.js" as Dbg
@@ -287,13 +287,13 @@ ColumnLayout {
         Layout.bottomMargin: 4
         spacing: 4
 
-        Button {
+        QQC2.Button {
             icon.name: "go-previous"
             text: i18n("Back")
             flat: true
             onClicked: configRoot._goBack()
         }
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             text: i18n("Search Location")
             font.bold: true
@@ -343,13 +343,13 @@ ColumnLayout {
                         Layout.preferredWidth: Kirigami.Units.iconSizes.small
                         Layout.preferredHeight: Kirigami.Units.iconSizes.small
                     }
-                    Label {
+                    QQC2.Label {
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                         font.bold: true
                         text: i18n("Location:") + " " + (currentInfoCard.hasLocation ? configRoot.st_locationName : i18n("None"))
                     }
-                    BusyIndicator {
+                    QQC2.BusyIndicator {
                         visible: searchSubPageRoot.currentInfoBusy
                         running: visible
                         Layout.preferredWidth: Kirigami.Units.iconSizes.small
@@ -358,7 +358,7 @@ ColumnLayout {
                 }
 
                 // Details row - only shown if a location is configured
-                Label {
+                QQC2.Label {
                     Layout.fillWidth: true
                     visible: currentInfoCard.hasLocation
                     wrapMode: Text.WordWrap
@@ -377,7 +377,7 @@ ColumnLayout {
                     }
                 }
 
-                Label {
+                QQC2.Label {
                     Layout.fillWidth: true
                     visible: currentInfoCard.hasLocation
                     wrapMode: Text.WordWrap
@@ -408,7 +408,7 @@ ColumnLayout {
         RowLayout {
             Layout.fillWidth: true
             spacing: 6
-            TextField {
+            QQC2.TextField {
                 id: searchField
                 Layout.fillWidth: true
                 placeholderText: i18n("Enter Location")
@@ -432,7 +432,7 @@ ColumnLayout {
                     searchSubPageRoot.performSearch(text);
                 }
             }
-            ToolButton {
+            QQC2.ToolButton {
                 text: "✕"
                 visible: searchField.text.length > 0
                 onClicked: {
@@ -453,8 +453,8 @@ ColumnLayout {
                 model: searchSubPageRoot.searchResults
                 currentIndex: searchSubPageRoot.selectedIndex
                 visible: searchSubPageRoot.searchResults.length > 0
-                ScrollBar.vertical: ScrollBar {
-                    policy: ScrollBar.AsNeeded
+                QQC2.ScrollBar.vertical: QQC2.ScrollBar {
+                    policy: QQC2.ScrollBar.AsNeeded
                     active: resultsList.moving || hovered
                 }
                 delegate: Rectangle {
@@ -463,7 +463,7 @@ ColumnLayout {
                     width: ListView.view.width
                     height: 36
                     color: index === searchSubPageRoot.selectedIndex ? Kirigami.Theme.highlightColor : "transparent"
-                    Label {
+                    QQC2.Label {
                         anchors.fill: parent
                         anchors.leftMargin: 8
                         anchors.rightMargin: 8
@@ -532,12 +532,12 @@ ColumnLayout {
                 width: parent.width - 32
                 spacing: 10
                 visible: searchSubPageRoot.searchBusy || searchSubPageRoot.searchResults.length === 0
-                BusyIndicator {
+                QQC2.BusyIndicator {
                     anchors.horizontalCenter: parent.horizontalCenter
                     running: searchSubPageRoot.searchBusy
                     visible: searchSubPageRoot.searchBusy
                 }
-                Label {
+                QQC2.Label {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter

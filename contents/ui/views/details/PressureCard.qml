@@ -24,7 +24,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import "../../js/core/weather.js" as W
@@ -61,7 +61,7 @@ Item {
             iconColor: view.iconColorFor(view.accentFor("pressure"))
             Layout.alignment: Qt.AlignVCenter
         }
-        Label {
+        PlasmaComponents3.Label {
             text: view.labelFor("pressure") + ":"
             color: view.themeTextColor
             opacity: 0.55
@@ -92,14 +92,14 @@ Item {
             }
         }
         // which level the value is for
-        Label {
+        PlasmaComponents3.Label {
             text: pressureCard.modeName
             color: view.themeTextColor
             opacity: 0.55
             font: view.weatherRoot ? view.weatherRoot.wf(10, false) : Qt.font({})
             Layout.alignment: Qt.AlignVCenter
         }
-        Label {
+        PlasmaComponents3.Label {
             text: view.weatherRoot ? view.weatherRoot.pressureValue(view.weatherRoot.pressureHpa) : "--"
             color: view.valueColor
             font: view.weatherRoot ? view.weatherRoot.wf(13, true) : Qt.font({

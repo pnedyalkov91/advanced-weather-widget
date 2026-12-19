@@ -35,7 +35,7 @@
  */
 
 import QtQuick
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 
 Rectangle {
@@ -95,7 +95,7 @@ Rectangle {
     }
 
     // ── Temperature label ─────────────────────────────────────────────────
-    Label {
+    PlasmaComponents3.Label {
         id: badgeLabel
         anchors.centerIn: parent
         text: badge.temperatureText

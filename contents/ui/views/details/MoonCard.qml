@@ -24,7 +24,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import "../../js/astronomy/moonphase.js" as Moon
@@ -76,7 +76,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
         }
         // Dim label
-        Label {
+        PlasmaComponents3.Label {
             text: {
                 var m = view.moonMode;
                 if (m === "times")
@@ -102,7 +102,7 @@ Item {
         Item {
             Layout.fillWidth: true
         }
-        Label {
+        PlasmaComponents3.Label {
             text: {
                 if (!view.weatherRoot)
                     return "--";
@@ -288,7 +288,7 @@ Item {
                 iconColor: view.iconColorFor(view.accentViolet)
                 Layout.alignment: Qt.AlignVCenter
             }
-            Label {
+            PlasmaComponents3.Label {
                 text: view.weatherRoot ? view.weatherRoot.moonPhaseLabel() : "--"
                 color: view.accentViolet
                 font: view.weatherRoot ? view.weatherRoot.wf(11, true) : Qt.font({
@@ -304,7 +304,7 @@ Item {
     } // RowLayout (info row)
 
     // ── Time labels positioned under arc horizon dots ──
-    Label {
+    PlasmaComponents3.Label {
         visible: cardItem._isArcExpanded
         x: moonCanvas.width / 2 - moonCard._arcR - implicitWidth / 2
         y: moonCanvas.y + moonCanvas.height - 14 + 8
@@ -314,7 +314,7 @@ Item {
             bold: true
         })
     }
-    Label {
+    PlasmaComponents3.Label {
         visible: cardItem._isArcExpanded
         x: moonCanvas.width / 2 + moonCard._arcR - implicitWidth / 2
         y: moonCanvas.y + moonCanvas.height - 14 + 8

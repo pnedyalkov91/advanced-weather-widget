@@ -24,7 +24,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.plasma.plasmoid
 import "../../components"
 import "../../store"
@@ -104,7 +104,7 @@ Item {
         visible: graphsRoot._hasBar && hourlyStack._on
         spacing: 2
 
-        Label {
+        PlasmaComponents3.Label {
             Layout.fillWidth: true
             elide: Text.ElideRight
             color: fview.themeTextColor
@@ -121,31 +121,31 @@ Item {
                 return i18n("Tip: double-click the graph, or hold Ctrl and scroll the mouse wheel, to zoom in");
             }
         }
-        ToolButton {
+        PlasmaComponents3.ToolButton {
             icon.name: "zoom-out"
-            display: AbstractButton.IconOnly
+            display: PlasmaComponents3.AbstractButton.IconOnly
             enabled: !!hourlyStack.mainItem && hourlyStack.mainItem.zoomed === true
             onClicked: hourlyStack.mainItem.zoomOut()
-            ToolTip.visible: hovered
-            ToolTip.text: i18n("Zoom out")
+            PlasmaComponents3.ToolTip.visible: hovered
+            PlasmaComponents3.ToolTip.text: i18n("Zoom out")
             Accessible.name: i18n("Zoom out")
         }
-        ToolButton {
+        PlasmaComponents3.ToolButton {
             icon.name: "zoom-in"
-            display: AbstractButton.IconOnly
+            display: PlasmaComponents3.AbstractButton.IconOnly
             enabled: !!hourlyStack.mainItem && hourlyStack.mainItem.canZoomIn === true
             onClicked: hourlyStack.mainItem.zoomIn()
-            ToolTip.visible: hovered
-            ToolTip.text: i18n("Zoom in (or double-click the graph, or hold Ctrl and scroll the mouse wheel)")
+            PlasmaComponents3.ToolTip.visible: hovered
+            PlasmaComponents3.ToolTip.text: i18n("Zoom in (or double-click the graph, or hold Ctrl and scroll the mouse wheel)")
             Accessible.name: i18n("Zoom in")
         }
-        ToolButton {
+        PlasmaComponents3.ToolButton {
             icon.name: "zoom-original"
-            display: AbstractButton.IconOnly
+            display: PlasmaComponents3.AbstractButton.IconOnly
             enabled: !!hourlyStack.mainItem && hourlyStack.mainItem.zoomed === true
             onClicked: hourlyStack.mainItem.resetZoom()
-            ToolTip.visible: hovered
-            ToolTip.text: i18n("Restore")
+            PlasmaComponents3.ToolTip.visible: hovered
+            PlasmaComponents3.ToolTip.text: i18n("Restore")
             Accessible.name: i18n("Restore")
         }
     }
@@ -217,7 +217,7 @@ Item {
         }
     }
 
-    Label {
+    PlasmaComponents3.Label {
         anchors.centerIn: parent
         width: parent.width - 24
         visible: fview._chartSource === ""

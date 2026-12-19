@@ -51,7 +51,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Window
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import Qt5Compat.GraphicalEffects
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
@@ -525,7 +525,7 @@ PlasmaCore.ToolTipArea {
                         wiFontReady: wiFontPanel.status === FontLoader.Ready
                         Layout.alignment: Qt.AlignVCenter
                     }
-                    Label {
+                    PlasmaComponents3.Label {
                         // Separator glyphs are trimmed so their only surrounding space
                         // comes from compactRow.spacing (applied once on each side by
                         // the outer RowLayout) rather than also from leading/trailing
@@ -575,7 +575,7 @@ PlasmaCore.ToolTipArea {
                     Layout.minimumHeight: slVertItem.modelData.isSep ? (compactRoot.panelFontPx + 4) : compactRoot.mlVertRowH
 
                     // ── Separator ─────────────────────────────────────
-                    Label {
+                    PlasmaComponents3.Label {
                         visible: slVertItem.modelData.isSep
                         anchors.fill: parent
                         text: slVertItem.modelData.text.trim() || "\u2022"
@@ -603,7 +603,7 @@ PlasmaCore.ToolTipArea {
                             wiFontReady: wiFontPanel.status === FontLoader.Ready
                             Layout.alignment: Qt.AlignVCenter
                         }
-                        Label {
+                        PlasmaComponents3.Label {
                             text: slVertItem.modelData.text
                             font: compactRoot.weatherRoot ? compactRoot.weatherRoot.wpf(compactRoot.mlVertRowH - 4, false) : Qt.font({
                                 pixelSize: compactRoot.mlVertRowH - 4
@@ -720,7 +720,7 @@ PlasmaCore.ToolTipArea {
                                 wiFontReady: wiFontPanel.status === FontLoader.Ready
                                 Layout.alignment: Qt.AlignVCenter
                             }
-                            Label {
+                            PlasmaComponents3.Label {
                                 text: mlRowItem.modelData.text
                                 font: compactRoot.weatherRoot ? compactRoot.weatherRoot.wpf(scrollCol.rowFontPx, false) : Qt.font({
                                     pixelSize: scrollCol.rowFontPx
@@ -808,7 +808,7 @@ PlasmaCore.ToolTipArea {
                                 wiFontReady: wiFontPanel.status === FontLoader.Ready
                                 Layout.alignment: Qt.AlignVCenter
                             }
-                            Label {
+                            PlasmaComponents3.Label {
                                 text: mlRowItemV.modelData.text
                                 font: compactRoot.weatherRoot ? compactRoot.weatherRoot.wpf(scrollColV.rowFontPx, false) : Qt.font({
                                     pixelSize: scrollColV.rowFontPx
@@ -875,7 +875,7 @@ PlasmaCore.ToolTipArea {
                 color: Kirigami.Theme.textColor
                 Layout.alignment: Qt.AlignVCenter
             }
-            Label {
+            PlasmaComponents3.Label {
                 text: i18n("Add a location")
                 font.pixelSize: compactRoot.panelFontPx
                 color: Kirigami.Theme.textColor
@@ -1158,7 +1158,7 @@ PlasmaCore.ToolTipArea {
                         return Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, op);
                     }
 
-                    Label {
+                    PlasmaComponents3.Label {
                         id: compressedBadge
                         anchors.centerIn: parent
                         text: compactRoot._cvTemp

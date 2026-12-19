@@ -19,7 +19,7 @@
  * SectionHeader - a bold section title with a thin rule after it; used by every settings page.
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
@@ -28,7 +28,7 @@ RowLayout {
     Layout.fillWidth: true
     spacing: 8
 
-    Label {
+    QQC2.Label {
         text: parent.title
         font.bold: true
     }

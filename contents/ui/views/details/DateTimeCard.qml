@@ -24,7 +24,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import "../../components"
@@ -66,7 +66,7 @@ Item {
             iconColor: view.iconColorFor(view.accentFor("datetime"))
             Layout.alignment: Qt.AlignVCenter
         }
-        Label {
+        PlasmaComponents3.Label {
             text: view.labelFor("datetime") + ":"
             color: view.themeTextColor
             opacity: 0.55
@@ -76,7 +76,7 @@ Item {
         Item {
             Layout.fillWidth: true
         }
-        Label {
+        PlasmaComponents3.Label {
             text: {
                 var _ = datetimeCard._tick;
                 return view.weatherRoot ? view.weatherRoot.formatDateTimeNow(false) : "--";
@@ -206,7 +206,7 @@ Item {
                         }
                     }
 
-                    Label {
+                    PlasmaComponents3.Label {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
                         text: calItem._viewDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
@@ -246,7 +246,7 @@ Item {
                             required property int index
                             width: dowHeader.width / 7
                             height: 16
-                            Label {
+                            PlasmaComponents3.Label {
                                 anchors.centerIn: parent
                                 text: {
                                     var loc = Qt.locale();
@@ -294,7 +294,7 @@ Item {
                                 color: parent._isToday ? view.themeHighlightColor : "transparent"
                                 opacity: parent._isToday ? 0.9 : 1.0
                             }
-                            Label {
+                            PlasmaComponents3.Label {
                                 anchors.centerIn: parent
                                 visible: parent._valid
                                 text: parent._dayNum

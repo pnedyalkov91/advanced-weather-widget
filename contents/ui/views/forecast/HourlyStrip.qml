@@ -25,7 +25,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../../js/core/weather.js" as W
 import "../../js/core/debug.js" as Dbg
@@ -50,9 +50,9 @@ Item {
         contentWidth: stripContent.width
         contentHeight: stripContent.height
         boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.horizontal: ScrollBar {
+        PlasmaComponents3.ScrollBar.horizontal: PlasmaComponents3.ScrollBar {
             id: stripHBar
-            policy: ScrollBar.AsNeeded
+            policy: PlasmaComponents3.ScrollBar.AsNeeded
             // Feed the real (theme-dependent) scrollbar thickness back to the
             // strip height calc so the reserve matches Breeze's always-visible
             // inline scrollbar as well as the slim default-theme overlay.
@@ -269,7 +269,7 @@ Item {
                         width: stripScrollView.colW
                         height: 18
                         opacity: modelData.isPast === true ? fview._pastHourOpacity : 1.0
-                        Label {
+                        PlasmaComponents3.Label {
                             anchors.centerIn: parent
                             text: {
                                 if (modelData.isSunrise || modelData.isSunset)
@@ -481,7 +481,7 @@ Item {
                         width: stripScrollView.colW
                         height: 32
                         opacity: modelData.isPast === true ? fview._pastHourOpacity : 1.0
-                        Label {
+                        PlasmaComponents3.Label {
                             anchors.centerIn: parent
                             text: (modelData.isSunrise || modelData.isSunset) ? i18n(modelData.isSunrise ? "Sunrise" : "Sunset") : (fview.weatherRoot ? fview.weatherRoot.tempValue(modelData.tempC) : "--")
                             color: fview.themeTextColor
@@ -522,7 +522,7 @@ Item {
                             iconColor: fview.themeTextColor
                             Layout.alignment: Qt.AlignVCenter
                         }
-                        Label {
+                        PlasmaComponents3.Label {
                             visible: !parent._isSun
                             text: {
                                 if (parent._isSun)
@@ -564,7 +564,7 @@ Item {
                         RowLayout {
                             anchors.centerIn: parent
                             spacing: 2
-                            Label {
+                            PlasmaComponents3.Label {
                                 visible: !parent.parent._isSun
                                 text: fview.weatherRoot && modelData.windKmh !== undefined ? fview.weatherRoot.windValue(modelData.windKmh) : "--"
                                 color: fview.themeTextColor
@@ -611,7 +611,7 @@ Item {
                             opacity: 0.7
                             Layout.alignment: Qt.AlignVCenter
                         }
-                        Label {
+                        PlasmaComponents3.Label {
                             visible: !parent._isSun
                             text: fview.weatherRoot ? fview.weatherRoot.pressureValue(modelData.pressureHpa) : "--"
                             color: fview.themeTextColor
@@ -653,7 +653,7 @@ Item {
                             opacity: 0.7
                             Layout.alignment: Qt.AlignVCenter
                         }
-                        Label {
+                        PlasmaComponents3.Label {
                             visible: !parent._isSun
                             text: {
                                 if (!fview.weatherRoot)
@@ -703,7 +703,7 @@ Item {
                             opacity: 0.7
                             Layout.alignment: Qt.AlignVCenter
                         }
-                        Label {
+                        PlasmaComponents3.Label {
                             visible: !parent._isSun
                             text: {
                                 var uv = modelData.uvIndex;
@@ -750,7 +750,7 @@ Item {
                             opacity: 0.7
                             Layout.alignment: Qt.AlignVCenter
                         }
-                        Label {
+                        PlasmaComponents3.Label {
                             visible: !parent._isSun
                             text: fview.weatherRoot ? fview.weatherRoot.precipSumText(modelData.precipMm) : "--"
                             color: fview.themeTextColor
@@ -792,7 +792,7 @@ Item {
                             opacity: 0.7
                             Layout.alignment: Qt.AlignVCenter
                         }
-                        Label {
+                        PlasmaComponents3.Label {
                             visible: !parent._isSun
                             text: fview.weatherRoot ? fview.weatherRoot.visibilityValue(modelData.visibilityKm) : "--"
                             color: fview.themeTextColor
@@ -840,7 +840,7 @@ Item {
                             opacity: 0.7
                             Layout.alignment: Qt.AlignVCenter
                         }
-                        Label {
+                        PlasmaComponents3.Label {
                             visible: !parent._isSun && parent._hasRate
                             text: fview.weatherRoot ? fview.weatherRoot.precipValue(modelData.precipMm) : "--"
                             color: fview.themeTextColor

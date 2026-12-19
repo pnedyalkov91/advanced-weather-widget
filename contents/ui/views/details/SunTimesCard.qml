@@ -24,7 +24,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../../js/astronomy/sunpath.js" as SunPath
 import "../../components"
@@ -79,7 +79,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
         }
         // Dim label - matches standard row style
-        Label {
+        PlasmaComponents3.Label {
             text: {
                 var m = view.sunTimesMode;
                 if (m === "sunrise")
@@ -100,7 +100,7 @@ Item {
             Layout.fillWidth: true
         }
         // Bold value - sunrise / sunset times
-        Label {
+        PlasmaComponents3.Label {
             text: {
                 if (!view.weatherRoot)
                     return "--";
@@ -301,7 +301,7 @@ Item {
             spacing: 2
             Layout.alignment: Qt.AlignVCenter
 
-            Label {
+            PlasmaComponents3.Label {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: {
@@ -321,7 +321,7 @@ Item {
                 elide: Text.ElideRight
             }
 
-            Label {
+            PlasmaComponents3.Label {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: {
@@ -353,7 +353,7 @@ Item {
     } // RowLayout (info row)
 
     // ── Time labels positioned under arc horizon dots ──
-    Label {
+    PlasmaComponents3.Label {
         visible: cardItem._isArcExpanded
         x: sunCanvas.width / 2 - suntimesCard._arcR - implicitWidth / 2
         y: sunCanvas.y + sunCanvas.height - 14 + 8
@@ -368,7 +368,7 @@ Item {
             bold: true
         })
     }
-    Label {
+    PlasmaComponents3.Label {
         visible: cardItem._isArcExpanded
         x: sunCanvas.width / 2 + suntimesCard._arcR - implicitWidth / 2
         y: sunCanvas.y + sunCanvas.height - 14 + 8

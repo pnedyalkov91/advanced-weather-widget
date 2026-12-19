@@ -24,7 +24,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import "../../components"
 
 RowLayout {
@@ -65,7 +65,7 @@ RowLayout {
         iconColor: view.iconColorFor(view.accentFor("suntimes"))
         Layout.alignment: Qt.AlignVCenter
     }
-    Label {
+    PlasmaComponents3.Label {
         text: {
             var m = view.sunTimesMode;
             if (m === "sunrise")
@@ -97,7 +97,7 @@ RowLayout {
             iconColor: view.iconColorFor(view.accentGold)
             Layout.alignment: Qt.AlignVCenter
         }
-        Label {
+        PlasmaComponents3.Label {
             visible: view.showSunrise()
             text: view.weatherRoot ? view.weatherRoot.formatTimeForDisplay(view.weatherRoot.sunriseTimeText) : "--"
             color: view.accentGold
@@ -106,7 +106,7 @@ RowLayout {
             })
         }
         // Separator
-        Label {
+        PlasmaComponents3.Label {
             visible: view.sunTimesMode === "both"
             text: "/"
             color: view.themeTextColor
@@ -121,7 +121,7 @@ RowLayout {
             iconColor: view.iconColorFor(view.accentOrange)
             Layout.alignment: Qt.AlignVCenter
         }
-        Label {
+        PlasmaComponents3.Label {
             visible: view.showSunset()
             text: view.weatherRoot ? view.weatherRoot.formatTimeForDisplay(view.weatherRoot.sunsetTimeText) : "--"
             color: view.accentOrange

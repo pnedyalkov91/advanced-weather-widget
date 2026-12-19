@@ -17,13 +17,12 @@
 
 import QtCore
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as Plasma5Support
-import org.kde.plasma.components as PlasmaComponents
+import org.kde.plasma.components as PlasmaComponents3
 import "tabs"
 import "../js/core/debug.js" as Dbg
 import "../store"
@@ -501,23 +500,23 @@ KCM.AbstractKCM {
     // ══════════════════════════════════════════════════════════════════════
     // TAB BAR - 4 tabs: Provider, Radar, Weather Alerts, Backup
     // ══════════════════════════════════════════════════════════════════════
-    header: PlasmaComponents.TabBar {
+    header: PlasmaComponents3.TabBar {
         id: tabBar
 
-        PlasmaComponents.TabButton {
+        PlasmaComponents3.TabButton {
             icon.name: "network-connect"
             text: i18n("Provider")
         }
-        PlasmaComponents.TabButton {
+        PlasmaComponents3.TabButton {
             icon.name: "weather-showers-scattered"
             // Named like the popup's tab: LibreWXR plays the weather maps.
             text: root.st_radarProvider === "librewxr" ? i18n("Weather Maps") : i18n("Radar")
         }
-        PlasmaComponents.TabButton {
+        PlasmaComponents3.TabButton {
             icon.name: "dialog-warning"
             text: i18n("Weather Alerts")
         }
-        PlasmaComponents.TabButton {
+        PlasmaComponents3.TabButton {
             icon.name: "document-save"
             text: i18n("Backup")
         }

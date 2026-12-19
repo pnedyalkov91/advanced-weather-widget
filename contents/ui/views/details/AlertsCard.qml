@@ -25,7 +25,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
@@ -246,7 +246,7 @@ Item {
             iconColor: view.iconColorFor(view.accentFor("alerts"))
             Layout.alignment: Qt.AlignVCenter
         }
-        Label {
+        PlasmaComponents3.Label {
             text: view.labelFor("alerts") + ":"
             color: view.themeTextColor
             opacity: 0.55
@@ -256,7 +256,7 @@ Item {
         Item {
             Layout.fillWidth: true
         }
-        Label {
+        PlasmaComponents3.Label {
             text: view.weatherRoot ? view.weatherRoot.alertsText() : "--"
             color: view.valueColor
             font: view.weatherRoot ? view.weatherRoot.wf(13, true) : Qt.font({
@@ -299,7 +299,7 @@ Item {
             iconColor: view.iconColorFor(view.accentFor("alerts"))
             Layout.alignment: Qt.AlignVCenter
         }
-        Label {
+        PlasmaComponents3.Label {
             text: view.labelFor("alerts") + ":"
             color: view.themeTextColor
             opacity: 0.55
@@ -316,7 +316,7 @@ Item {
             color: alertsCard.alerts.length > 0 ? alertsCard.alertColorText(alertsCard.alerts[0].color) : "#999"
             Layout.alignment: Qt.AlignVCenter
         }
-        Label {
+        PlasmaComponents3.Label {
             text: alertsCard.alerts.length > 0 ? (alertsCard.alerts[0].displayName || alertsCard.alerts[0].headline || "") : ""
             color: alertsCard.alerts.length > 0 ? alertsCard.alertColorText(alertsCard.alerts[0].color) : view.themeTextColor
             font: view.weatherRoot ? view.weatherRoot.wf(11, true) : Qt.font({
@@ -333,14 +333,14 @@ Item {
             mainItem: ColumnLayout {
                 width: 380
                 spacing: 6
-                Label {
+                PlasmaComponents3.Label {
                     text: alertsCard.alerts.length > 0 ? alertsCard.alertTooltipTitle(alertsCard.alerts[0]) : ""
                     font.bold: true
                     wrapMode: Text.Wrap
                     width: parent.width
                     Layout.fillWidth: true
                 }
-                Label {
+                PlasmaComponents3.Label {
                     text: alertsCard.alerts.length > 0 ? alertsCard.alertTooltipSub(alertsCard.alerts[0]) : ""
                     textFormat: Text.RichText
                     wrapMode: Text.Wrap
@@ -396,7 +396,7 @@ Item {
             iconColor: view.iconColorFor(view.accentFor("alerts"))
             Layout.alignment: Qt.AlignVCenter
         }
-        Label {
+        PlasmaComponents3.Label {
             text: view.labelFor("alerts") + ":"
             color: view.themeTextColor
             opacity: 0.55
@@ -437,7 +437,7 @@ Item {
             }
             Layout.alignment: Qt.AlignVCenter
         }
-        Label {
+        PlasmaComponents3.Label {
             text: {
                 var a = alertsCard.todayAlerts[alertsCard.safeIndex];
                 return a ? (a.displayName || a.headline || "") : "";
@@ -482,7 +482,7 @@ Item {
             mainItem: ColumnLayout {
                 width: 380
                 spacing: 6
-                Label {
+                PlasmaComponents3.Label {
                     text: {
                         var a = alertsCard.todayAlerts[alertsCard.safeIndex];
                         return alertsCard.alertTooltipTitle(a);
@@ -494,7 +494,7 @@ Item {
                     width: parent.width
                     Layout.fillWidth: true
                 }
-                Label {
+                PlasmaComponents3.Label {
                     text: {
                         var a = alertsCard.todayAlerts[alertsCard.safeIndex];
                         return a ? alertsCard.alertTooltipSub(a) : "";

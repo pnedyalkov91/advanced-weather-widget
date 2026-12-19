@@ -20,7 +20,7 @@
  * Requires: required property var configRoot
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "../../js/core/debug.js" as Dbg
@@ -312,13 +312,13 @@ ColumnLayout {
         Layout.bottomMargin: 4
         spacing: 4
 
-        Button {
+        QQC2.Button {
             icon.name: "go-previous"
             text: i18n("Back")
             flat: true
             onClicked: configRoot._goBack()
         }
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             text: i18n("Choose on Map")
             font.bold: true
@@ -332,7 +332,7 @@ ColumnLayout {
         Layout.rightMargin: 8
         spacing: 4
 
-        ComboBox {
+        QQC2.ComboBox {
             id: searchModeCombo
             model: [i18n("Location name"), i18n("Coordinates")]
             currentIndex: _searchMode
@@ -344,7 +344,7 @@ ColumnLayout {
         }
 
         // ── Location name mode ──────────────────────────────────────
-        TextField {
+        QQC2.TextField {
             id: mapSearchField
             Layout.fillWidth: true
             visible: _searchMode === 0
@@ -353,7 +353,7 @@ ColumnLayout {
         }
 
         // ── Coordinates mode ────────────────────────────────────────
-        TextField {
+        QQC2.TextField {
             id: latField
             Layout.preferredWidth: 120
             visible: _searchMode === 1
@@ -365,7 +365,7 @@ ColumnLayout {
             }
             onAccepted: mapSubPageRoot._navigateToCoordinates()
         }
-        TextField {
+        QQC2.TextField {
             id: lonField
             Layout.preferredWidth: 120
             visible: _searchMode === 1
@@ -376,7 +376,7 @@ ColumnLayout {
             onAccepted: mapSubPageRoot._navigateToCoordinates()
         }
 
-        Button {
+        QQC2.Button {
             icon.name: "search"
             text: i18n("Find")
             onClicked: {
@@ -387,7 +387,7 @@ ColumnLayout {
             }
         }
 
-        BusyIndicator {
+        QQC2.BusyIndicator {
             visible: _mapSearchBusy
             running: _mapSearchBusy
             Layout.preferredWidth: 24
@@ -416,7 +416,7 @@ ColumnLayout {
         clip: true
         model: _mapSearchResults
 
-        delegate: ItemDelegate {
+        delegate: QQC2.ItemDelegate {
             width: searchResultsListView.width
             text: modelData.name
             icon.name: "mark-location"
@@ -461,7 +461,7 @@ ColumnLayout {
             }
         }
 
-        Label {
+        QQC2.Label {
             anchors.centerIn: parent
             width: parent.width - 2 * Kirigami.Units.gridUnit
             horizontalAlignment: Text.AlignHCenter
@@ -501,7 +501,7 @@ ColumnLayout {
                     Layout.preferredHeight: Kirigami.Units.iconSizes.medium
                 }
 
-                Label {
+                QQC2.Label {
                     Layout.fillWidth: true
                     text: mapSubPageRoot.lookupBusy ? i18n("Looking up location…") : (mapSubPageRoot.selectedName.length > 0 ? mapSubPageRoot.selectedName : i18n("Unknown location"))
                     font.bold: true
@@ -515,14 +515,14 @@ ColumnLayout {
                     Layout.preferredHeight: Kirigami.Units.iconSizes.medium
                     visible: !isNaN(mapSubPageRoot.selectedTemperature) && !mapSubPageRoot.lookupBusy
                 }
-                Label {
+                QQC2.Label {
                     text: !isNaN(mapSubPageRoot.selectedTemperature) ? Math.round(mapSubPageRoot.selectedTemperature) + mapSubPageRoot.selectedTemperatureUnit + "  ·  " + mapSubPageRoot._wmoDescription(mapSubPageRoot.selectedWeatherCode) : ""
                     font.italic: true
                     opacity: 0.85
                     visible: !isNaN(mapSubPageRoot.selectedTemperature) && !mapSubPageRoot.lookupBusy
                 }
 
-                BusyIndicator {
+                QQC2.BusyIndicator {
                     visible: mapSubPageRoot.lookupBusy
                     running: mapSubPageRoot.lookupBusy
                     Layout.preferredWidth: 20
@@ -536,33 +536,33 @@ ColumnLayout {
                 columnSpacing: 12
                 rowSpacing: 4
 
-                Label {
+                QQC2.Label {
                     text: i18n("Lat:")
                     opacity: 0.7
                 }
-                Label {
+                QQC2.Label {
                     text: isNaN(mapSubPageRoot.selectedLat) ? "-" : mapSubPageRoot.selectedLat.toFixed(5) + "°"
                 }
-                Label {
+                QQC2.Label {
                     text: i18n("Lon:")
                     opacity: 0.7
                 }
-                Label {
+                QQC2.Label {
                     text: isNaN(mapSubPageRoot.selectedLon) ? "-" : mapSubPageRoot.selectedLon.toFixed(5) + "°"
                 }
 
-                Label {
+                QQC2.Label {
                     text: i18n("Altitude:")
                     opacity: 0.7
                 }
-                Label {
+                QQC2.Label {
                     text: mapSubPageRoot.selectedAltitude !== 0 ? mapSubPageRoot.selectedAltitude + " m" : "-"
                 }
-                Label {
+                QQC2.Label {
                     text: i18n("Timezone:")
                     opacity: 0.7
                 }
-                Label {
+                QQC2.Label {
                     text: mapSubPageRoot.selectedTimezone.length > 0 ? mapSubPageRoot.selectedTimezone : "-"
                 }
             }
@@ -570,7 +570,7 @@ ColumnLayout {
     }
 
     // Hint when no location is selected
-    Label {
+    QQC2.Label {
         Layout.fillWidth: true
         Layout.topMargin: 4
         Layout.bottomMargin: 4

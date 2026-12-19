@@ -21,7 +21,8 @@
  * Extracted from configAppearance.qml for readability.
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
+import org.kde.plasma.components as PlasmaComponents3
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "../shared"
@@ -56,7 +57,7 @@ GridLayout {
     }
 
     // ── Enable / Disable tooltip ──────────────────────────
-    Label {
+    QQC2.Label {
         text: i18n("Tooltip:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
@@ -65,12 +66,12 @@ GridLayout {
     }
     RowLayout {
         spacing: Kirigami.Units.smallSpacing
-        Switch {
+        PlasmaComponents3.Switch {
             id: tooltipEnabledSwitch
             checked: tooltipTab.configRoot.st_tooltipEnabled
             onToggled: tooltipTab.configRoot.st_tooltipEnabled = checked
         }
-        Label {
+        QQC2.Label {
             text: tooltipEnabledSwitch.checked ? i18n("Enabled") : i18n("Disabled")
             opacity: 0.8
         }
@@ -83,7 +84,7 @@ GridLayout {
     }
 
     // ── Location name style ──────────────────────────
-    Label {
+    QQC2.Label {
         text: i18n("Location name:")
         visible: tooltipTab.configRoot.st_tooltipEnabled
         wrapMode: Text.Wrap
@@ -93,7 +94,7 @@ GridLayout {
     }
     RowLayout {
         visible: tooltipTab.configRoot.st_tooltipEnabled
-        ComboBox {
+        QQC2.ComboBox {
             id: ttLocationWrapCombo
             Layout.preferredWidth: 200
             textRole: "text"
@@ -121,7 +122,7 @@ GridLayout {
     // ── Tooltip size ─────────────────────────────────
 
     // Width
-    Label {
+    QQC2.Label {
         text: i18n("Tooltip width:")
         visible: tooltipTab.configRoot.st_tooltipEnabled
         wrapMode: Text.Wrap
@@ -132,7 +133,7 @@ GridLayout {
     RowLayout {
         visible: tooltipTab.configRoot.st_tooltipEnabled
         spacing: Kirigami.Units.smallSpacing
-        ComboBox {
+        QQC2.ComboBox {
             id: ttWidthModeCombo
             Layout.preferredWidth: 120
             textRole: "text"
@@ -155,7 +156,7 @@ GridLayout {
             }
             onActivated: tooltipTab.configRoot.st_tooltipWidthMode = model[currentIndex].value
         }
-        SpinBox {
+        PlasmaComponents3.SpinBox {
             visible: tooltipTab.configRoot.st_tooltipWidthMode === "manual"
             from: 200
             to: 800
@@ -163,7 +164,7 @@ GridLayout {
             value: tooltipTab.configRoot.st_tooltipWidthManual
             onValueModified: tooltipTab.configRoot.st_tooltipWidthManual = value
         }
-        Label {
+        QQC2.Label {
             visible: tooltipTab.configRoot.st_tooltipWidthMode === "manual"
             text: i18n("px")
             opacity: 0.7
@@ -171,7 +172,7 @@ GridLayout {
     }
 
     // Height
-    Label {
+    QQC2.Label {
         text: i18n("Tooltip height:")
         visible: tooltipTab.configRoot.st_tooltipEnabled
         wrapMode: Text.Wrap
@@ -182,7 +183,7 @@ GridLayout {
     RowLayout {
         visible: tooltipTab.configRoot.st_tooltipEnabled
         spacing: Kirigami.Units.smallSpacing
-        ComboBox {
+        QQC2.ComboBox {
             id: ttHeightModeCombo
             Layout.preferredWidth: 120
             textRole: "text"
@@ -205,7 +206,7 @@ GridLayout {
             }
             onActivated: tooltipTab.configRoot.st_tooltipHeightMode = model[currentIndex].value
         }
-        SpinBox {
+        PlasmaComponents3.SpinBox {
             visible: tooltipTab.configRoot.st_tooltipHeightMode === "manual"
             from: 100
             to: 800
@@ -213,13 +214,13 @@ GridLayout {
             value: tooltipTab.configRoot.st_tooltipHeightManual
             onValueModified: tooltipTab.configRoot.st_tooltipHeightManual = value
         }
-        Label {
+        QQC2.Label {
             visible: tooltipTab.configRoot.st_tooltipHeightMode === "manual"
             text: i18n("px")
             opacity: 0.7
         }
     }
-    Label {
+    QQC2.Label {
         text: i18n("Prefix style:")
         visible: tooltipTab.configRoot.st_tooltipEnabled
         wrapMode: Text.Wrap
@@ -230,19 +231,19 @@ GridLayout {
     RowLayout {
         visible: tooltipTab.configRoot.st_tooltipEnabled
         spacing: Kirigami.Units.smallSpacing
-        Switch {
+        PlasmaComponents3.Switch {
             id: ttUseIconsSwitch
             checked: tooltipTab.configRoot.st_tooltipUseIcons
             onToggled: tooltipTab.configRoot.st_tooltipUseIcons = checked
         }
-        Label {
+        QQC2.Label {
             text: ttUseIconsSwitch.checked ? i18n("Icons") : i18n("Text labels (Temperature, Wind\u2026)")
             opacity: 0.8
         }
     }
 
     // ── Tooltip icon theme selector (hidden in Text mode or disabled tooltip) ──
-    Label {
+    QQC2.Label {
         text: i18n("Icon theme:")
         visible: tooltipTab.configRoot.st_tooltipEnabled && tooltipTab.configRoot.st_tooltipUseIcons
         wrapMode: Text.Wrap
@@ -253,7 +254,7 @@ GridLayout {
     RowLayout {
         spacing: Kirigami.Units.largeSpacing
         visible: tooltipTab.configRoot.st_tooltipEnabled && tooltipTab.configRoot.st_tooltipUseIcons
-        ComboBox {
+        QQC2.ComboBox {
             id: ttIconThemeCombo
             Layout.preferredWidth: 200
             textRole: "text"
@@ -299,12 +300,12 @@ GridLayout {
             // exists in other icon theme settings (see configAppearance.qml).
             onActivated: tooltipTab.configRoot.requestIconTheme("tooltip", model[currentIndex].value)
         }
-        Label {
+        QQC2.Label {
             text: i18n("Size:")
             visible: ttIconThemeCombo.model[ttIconThemeCombo.currentIndex].value !== "wi-font"
             opacity: 0.8
         }
-        ComboBox {
+        QQC2.ComboBox {
             id: ttIconSizeCombo
             visible: ttIconThemeCombo.model[ttIconThemeCombo.currentIndex].value !== "wi-font"
             Layout.preferredWidth: 90
@@ -354,7 +355,7 @@ GridLayout {
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             spacing: Kirigami.Units.smallSpacing
-            Label {
+            QQC2.Label {
                 text: i18n("Uses KDE system icons by default. Click the button to customise each item's icon.")
                 opacity: 0.65
                 font: Kirigami.Theme.smallFont
@@ -364,7 +365,7 @@ GridLayout {
                 Layout.maximumWidth: 220
             }
         }
-        Button {
+        QQC2.Button {
             text: i18n("Set your own icons\u2026")
             icon.name: "color-picker"
             onClicked: {
@@ -380,7 +381,7 @@ GridLayout {
         Layout.topMargin: Kirigami.Units.largeSpacing
         visible: tooltipTab.configRoot.st_tooltipEnabled
     }
-    Label {
+    QQC2.Label {
         text: i18n("Tooltip items:")
         visible: tooltipTab.configRoot.st_tooltipEnabled
         wrapMode: Text.Wrap
@@ -409,7 +410,7 @@ GridLayout {
                         border.width: 1
                         implicitWidth: ttChipLbl.implicitWidth + 10
                         implicitHeight: ttChipLbl.implicitHeight + 6
-                        Label {
+                        QQC2.Label {
                             id: ttChipLbl
                             anchors.centerIn: parent
                             text: {
@@ -423,7 +424,7 @@ GridLayout {
                     }
                 }
             }
-            Button {
+            QQC2.Button {
                 text: i18n("Configure\u2026")
                 icon.name: "configure"
                 onClicked: {

@@ -21,7 +21,8 @@
  * Extracted from configAppearance.qml for readability.
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
+import org.kde.plasma.components as PlasmaComponents3
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "../shared"
@@ -70,7 +71,7 @@ GridLayout {
         title: i18n("Display")
         Layout.columnSpan: miscTab.columns
     }
-    Label {
+    QQC2.Label {
         text: i18n("Round values:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
@@ -79,17 +80,17 @@ GridLayout {
     }
     RowLayout {
         spacing: 12
-        Switch {
+        PlasmaComponents3.Switch {
             id: roundValuesSwitch
             checked: miscTab.configRoot.st_roundValues
             onToggled: miscTab.configRoot.st_roundValues = checked
         }
-        Label {
+        QQC2.Label {
             text: roundValuesSwitch.checked ? i18n("Values are rounded to whole numbers") : i18n("Values show decimal places")
             opacity: 0.8
         }
     }
-    Label {
+    QQC2.Label {
         text: i18n("Show temperature unit:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
@@ -98,12 +99,12 @@ GridLayout {
     }
     RowLayout {
         spacing: 12
-        Switch {
+        PlasmaComponents3.Switch {
             id: showTempUnitSwitch
             checked: miscTab.configRoot.st_showTempUnit
             onToggled: miscTab.configRoot.st_showTempUnit = checked
         }
-        Label {
+        QQC2.Label {
             text: showTempUnitSwitch.checked ? i18n("Showing °C / °F after values") : i18n("Showing ° only")
             opacity: 0.8
         }
@@ -114,7 +115,7 @@ GridLayout {
         Layout.columnSpan: miscTab.columns
         Layout.topMargin: Kirigami.Units.largeSpacing
     }
-    Label {
+    QQC2.Label {
         text: i18n("Show both units:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
@@ -123,17 +124,17 @@ GridLayout {
     }
     RowLayout {
         spacing: 12
-        Switch {
+        PlasmaComponents3.Switch {
             id: dualTempSwitch
             checked: miscTab.configRoot.st_dualTempEnabled
             onToggled: miscTab.configRoot.st_dualTempEnabled = checked
         }
-        Label {
+        QQC2.Label {
             text: dualTempSwitch.checked ? i18n("Displaying °C and °F together") : i18n("Showing primary unit only")
             opacity: 0.8
         }
     }
-    Label {
+    QQC2.Label {
         text: i18n("Swap order:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
@@ -144,17 +145,17 @@ GridLayout {
         enabled: miscTab.configRoot.st_dualTempEnabled
         opacity: enabled ? 1.0 : 0.5
         spacing: 12
-        Switch {
+        PlasmaComponents3.Switch {
             id: dualTempSwapSwitch
             checked: miscTab.configRoot.st_dualTempSwapOrder
             onToggled: miscTab.configRoot.st_dualTempSwapOrder = checked
         }
-        Label {
+        QQC2.Label {
             text: dualTempSwapSwitch.checked ? i18n("Secondary unit shown first (e.g. °F / °C)") : i18n("Primary unit shown first (e.g. °C / °F)")
             opacity: 0.8
         }
     }
-    Label {
+    QQC2.Label {
         text: i18n("Separator:")
         visible: miscTab.configRoot.st_dualTempEnabled
         wrapMode: Text.Wrap
@@ -165,20 +166,20 @@ GridLayout {
     RowLayout {
         visible: miscTab.configRoot.st_dualTempEnabled
         spacing: Kirigami.Units.smallSpacing
-        TextField {
+        QQC2.TextField {
             id: dualTempSepField
             Layout.preferredWidth: 80
             Component.onCompleted: text = miscTab.configRoot.st_dualTempSeparator
             onTextChanged: miscTab.configRoot.st_dualTempSeparator = text.length > 0 ? text : " / "
             onEditingFinished: miscTab.configRoot.st_dualTempSeparator = text.length > 0 ? text : " / "
         }
-        Label {
+        QQC2.Label {
             text: i18n("Preview: 20°C") + (dualTempSepField.text || " / ") + i18n("68°F")
             opacity: 0.65
             font: Kirigami.Theme.smallFont
         }
     }
-    Label {
+    QQC2.Label {
         text: i18n("Show in:")
         visible: miscTab.configRoot.st_dualTempEnabled
         wrapMode: Text.Wrap
@@ -191,17 +192,17 @@ GridLayout {
         Layout.minimumWidth: 0
         visible: miscTab.configRoot.st_dualTempEnabled
         spacing: Kirigami.Units.largeSpacing
-        Switch {
+        PlasmaComponents3.Switch {
             text: i18n("Widget")
             checked: miscTab.configRoot.st_dualTempInWidget
             onToggled: miscTab.configRoot.st_dualTempInWidget = checked
         }
-        Switch {
+        PlasmaComponents3.Switch {
             text: i18n("Panel")
             checked: miscTab.configRoot.st_dualTempInPanel
             onToggled: miscTab.configRoot.st_dualTempInPanel = checked
         }
-        Switch {
+        PlasmaComponents3.Switch {
             text: i18n("Tooltip")
             checked: miscTab.configRoot.st_dualTempInTooltip
             onToggled: miscTab.configRoot.st_dualTempInTooltip = checked
@@ -216,7 +217,7 @@ GridLayout {
         Layout.columnSpan: miscTab.columns
         Layout.topMargin: Kirigami.Units.largeSpacing
     }
-    Label {
+    QQC2.Label {
         text: i18n("Default air pressure level:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
@@ -227,7 +228,7 @@ GridLayout {
         Layout.fillWidth: true
         Layout.minimumWidth: 0
         spacing: Kirigami.Units.smallSpacing
-        ComboBox {
+        QQC2.ComboBox {
             id: pressureModeCombo
             Layout.preferredWidth: 350
             textRole: "text"
@@ -246,7 +247,7 @@ GridLayout {
                 miscTab.configRoot.st_pressureMode = model[index].value;
             }
         }
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             Layout.maximumWidth: Kirigami.Units.gridUnit * 22
             wrapMode: Text.Wrap
@@ -266,7 +267,7 @@ GridLayout {
         Layout.columnSpan: miscTab.columns
         Layout.topMargin: Kirigami.Units.largeSpacing
     }
-    Label {
+    QQC2.Label {
         text: i18n("Date format:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
@@ -275,7 +276,7 @@ GridLayout {
     }
     RowLayout {
         spacing: Kirigami.Units.smallSpacing
-        ComboBox {
+        QQC2.ComboBox {
             id: dateFormatCombo
             Layout.preferredWidth: 200
             textRole: "text"
@@ -330,7 +331,7 @@ GridLayout {
                     miscTab.configRoot.st_displayDateFormat = val;
             }
         }
-        TextField {
+        QQC2.TextField {
             id: dateCustomField
             visible: dateFormatCombo.currentIndex === dateFormatCombo._presets.length - 1
             Layout.preferredWidth: 140
@@ -358,7 +359,7 @@ GridLayout {
         onLinkActivated: link => Qt.openUrlExternally(link)
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Time format:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
@@ -367,7 +368,7 @@ GridLayout {
     }
     RowLayout {
         spacing: Kirigami.Units.smallSpacing
-        ComboBox {
+        QQC2.ComboBox {
             id: timeFormatCombo
             Layout.preferredWidth: 200
             textRole: "text"
@@ -414,7 +415,7 @@ GridLayout {
                     miscTab.configRoot.st_displayTimeFormat = val;
             }
         }
-        TextField {
+        QQC2.TextField {
             id: timeCustomField
             visible: timeFormatCombo.currentIndex === timeFormatCombo._presets.length - 1
             Layout.preferredWidth: 140
@@ -432,12 +433,12 @@ GridLayout {
                     miscTab.configRoot.st_displayTimeFormat = text.trim();
             }
         }
-        Label {
+        QQC2.Label {
             visible: !timeCustomField.visible && miscTab.timeFormatValue !== "locale"
             text: i18n("Use 24-hour format:")
             opacity: 0.8
         }
-        Switch {
+        PlasmaComponents3.Switch {
             id: time24hSwitch
             visible: !timeCustomField.visible && miscTab.timeFormatValue !== "locale"
             checked: {
@@ -474,14 +475,14 @@ GridLayout {
         onLinkActivated: link => Qt.openUrlExternally(link)
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Preview:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: miscTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    Label {
+    QQC2.Label {
         Layout.fillWidth: true
         Layout.minimumWidth: 0
         wrapMode: Text.WordWrap
@@ -494,7 +495,7 @@ GridLayout {
         implicitWidth: 0
         implicitHeight: 0
     }
-    Label {
+    QQC2.Label {
         text: i18n("Applies everywhere: panel, tooltip, widget header, Details, Forecast, Radar and History. Where space is tight (forecast and history lists, alerts), \"Region default (long)\" is shown in its short form.")
         wrapMode: Text.WordWrap
         opacity: 0.65
@@ -509,14 +510,14 @@ GridLayout {
         Layout.columnSpan: miscTab.columns
         Layout.topMargin: Kirigami.Units.largeSpacing
     }
-    Label {
+    QQC2.Label {
         text: i18n("Unit preset:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: miscTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    ComboBox {
+    QQC2.ComboBox {
         id: unitsModeCombo
         Layout.preferredWidth: 270
         model: [
@@ -588,14 +589,14 @@ GridLayout {
         Layout.columnSpan: miscTab.columns
         Layout.topMargin: Kirigami.Units.largeSpacing
     }
-    Label {
+    QQC2.Label {
         text: i18n("Temperature:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: miscTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    ComboBox {
+    QQC2.ComboBox {
         id: tempUnitCombo
         enabled: miscTab.configRoot.st_unitsMode === "custom"
         opacity: enabled ? 1.0 : 0.5
@@ -621,14 +622,14 @@ GridLayout {
         onActivated: if (miscTab.configRoot.st_unitsMode === "custom")
             miscTab.configRoot.st_temperatureUnit = model[currentIndex].value
     }
-    Label {
+    QQC2.Label {
         text: i18n("Wind speed:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: miscTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    ComboBox {
+    QQC2.ComboBox {
         id: windUnitCombo
         enabled: miscTab.configRoot.st_unitsMode === "custom"
         opacity: enabled ? 1.0 : 0.5
@@ -662,14 +663,14 @@ GridLayout {
         onActivated: if (miscTab.configRoot.st_unitsMode === "custom")
             miscTab.configRoot.st_windSpeedUnit = model[currentIndex].value
     }
-    Label {
+    QQC2.Label {
         text: i18n("Pressure:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: miscTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    ComboBox {
+    QQC2.ComboBox {
         id: pressUnitCombo
         enabled: miscTab.configRoot.st_unitsMode === "custom"
         opacity: enabled ? 1.0 : 0.5
@@ -705,7 +706,7 @@ GridLayout {
         implicitWidth: 0
         implicitHeight: 0
     }
-    Label {
+    QQC2.Label {
         text: i18n("Individual dropdowns are editable only in Custom mode.\nOther presets set units automatically.")
         wrapMode: Text.WordWrap
         opacity: 0.65
@@ -720,14 +721,14 @@ GridLayout {
         Layout.columnSpan: miscTab.columns
         Layout.topMargin: Kirigami.Units.largeSpacing
     }
-    Label {
+    QQC2.Label {
         text: i18n("Show air quality standards:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: miscTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    Switch {
+    PlasmaComponents3.Switch {
         id: aqiShowUsSwitch
         text: i18n("US AQI (0-500)")
         checked: miscTab.configRoot.st_aqiShowUs
@@ -739,7 +740,7 @@ GridLayout {
         implicitWidth: 0
         implicitHeight: 0
     }
-    Switch {
+    PlasmaComponents3.Switch {
         id: aqiShowEuSwitch
         text: i18n("European CAQI (0-100+)")
         checked: miscTab.configRoot.st_aqiShowEu
@@ -751,7 +752,7 @@ GridLayout {
         implicitWidth: 0
         implicitHeight: 0
     }
-    Switch {
+    PlasmaComponents3.Switch {
         id: aqiShowCaSwitch
         text: i18n("Canadian AQHI (1-10+)")
         checked: miscTab.configRoot.st_aqiShowCa
@@ -763,7 +764,7 @@ GridLayout {
         implicitWidth: 0
         implicitHeight: 0
     }
-    Label {
+    QQC2.Label {
         text: i18n("Pirate Weather returns one native index per request, so each enabled standard needs its own air-quality request. The live endpoint may also need a dev-endpoint fallback. Other providers can return multiple standards together.")
         wrapMode: Text.WordWrap
         opacity: 0.65
@@ -772,14 +773,14 @@ GridLayout {
         Layout.minimumWidth: 0
         Layout.maximumWidth: 340
     }
-    Label {
+    QQC2.Label {
         text: i18n("Air Quality index standard:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: miscTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    ComboBox {
+    QQC2.ComboBox {
         id: aqiStandardCombo
         Layout.preferredWidth: 270
         enabled: !(miscTab.configRoot.st_aqiShowUs || miscTab.configRoot.st_aqiShowEu || miscTab.configRoot.st_aqiShowCa)
@@ -811,7 +812,7 @@ GridLayout {
         implicitWidth: 0
         implicitHeight: 0
     }
-    Label {
+    QQC2.Label {
         text: (miscTab.configRoot.st_aqiShowUs || miscTab.configRoot.st_aqiShowEu || miscTab.configRoot.st_aqiShowCa) ? i18n("Turn off all three switches above to pick a single standard here instead.") : i18n("Automatic uses Pirate Weather's location-specific scale where available; other providers use US AQI globally, European CAQI in Europe, or Canadian AQHI in Canada.")
         wrapMode: Text.WordWrap
         opacity: 0.65
@@ -825,7 +826,7 @@ GridLayout {
         title: i18n("Debug")
         Layout.columnSpan: miscTab.columns
     }
-    Label {
+    QQC2.Label {
         text: i18n("Debug mode:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
@@ -834,12 +835,12 @@ GridLayout {
     }
     RowLayout {
         spacing: 12
-        Switch {
+        PlasmaComponents3.Switch {
             id: debugModeSwitch
             checked: miscTab.configRoot.st_debugMode
             onToggled: miscTab.configRoot.st_debugMode = checked
         }
-        Label {
+        QQC2.Label {
             text: debugModeSwitch.checked ? i18n("Detailed log output is on") : i18n("Off (warnings and errors are always logged)")
             opacity: 0.8
         }

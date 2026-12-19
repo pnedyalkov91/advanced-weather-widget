@@ -10,7 +10,7 @@
  */
 
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import QtQuick.Dialogs as QtDialogs
 import org.kde.kirigami as Kirigami
@@ -19,7 +19,7 @@ import "../../js/core/configUtils.js" as ConfigUtils
 // Editor of one temperature palette of the radar map: its name, then 2 to 12
 // points, each a temperature and a color, with a gradient between them.
 // Temperatures show and are typed in the widget's unit, and are kept in °C.
-Dialog {
+QQC2.Dialog {
     id: tempPaletteDialog
 
     property int index: -1          // palette edited; -1 for a new one
@@ -84,16 +84,16 @@ Dialog {
     function check() {
         var problem = ConfigUtils.tempPaletteProblem(nameField.text, stops, takenNames);
         errorLabel.text = problem === "name" ? i18n("Give the palette a name.") : problem === "taken" ? i18n("Another palette has this name.") : problem === "order" ? i18n("Each temperature must be higher than the one before.") : problem === "count" ? i18n("A palette has 2 to 12 colors.") : "";
-        var ok = standardButton(Dialog.Ok);
+        var ok = standardButton(QQC2.Dialog.Ok);
         if (ok)
             ok.enabled = problem === "";
     }
 
-    parent: Overlay.overlay
+    parent: QQC2.Overlay.overlay
     anchors.centerIn: parent
     modal: true
     title: index < 0 ? i18n("New temperature palette") : i18n("Edit temperature palette")
-    standardButtons: Dialog.Ok | Dialog.Cancel
+    standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
     // The rows are made when the editor opens: the popup follows the
     // column's size only when told to.
     contentWidth: editorColumn.implicitWidth
@@ -108,7 +108,7 @@ Dialog {
         anchors.fill: parent
         spacing: Kirigami.Units.smallSpacing
 
-        TextField {
+        QQC2.TextField {
             id: nameField
             Layout.fillWidth: true
             placeholderText: i18n("Palette name")
@@ -119,14 +119,14 @@ Dialog {
             visible: false
         }
         // Up to 12 rows: past a few, they scroll.
-        ScrollView {
+        QQC2.ScrollView {
             Layout.fillWidth: true
             Layout.preferredHeight: Math.min(rowsColumn.implicitHeight, Kirigami.Units.gridUnit * 16)
             contentWidth: rowsColumn.implicitWidth
             contentHeight: rowsColumn.implicitHeight
             // Room for the vertical bar, so no row is cut.
             implicitWidth: rowsColumn.implicitWidth + effectiveScrollBarWidth
-            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+            QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
 
             ColumnLayout {
                 id: rowsColumn
@@ -145,7 +145,7 @@ Dialog {
 
                         // A click opens the color window; right-click, Ctrl+C and
                         // Ctrl+V copy or paste the color.
-                        Button {
+                        QQC2.Button {
                             id: stopColorButton
                             implicitWidth: 48
                             Accessible.name: i18n("Temperature color")
@@ -166,9 +166,9 @@ Dialog {
                                 stopColorDialog.open();
                             }
 
-                            ToolTip.visible: hovered && !stopColorMenu.visible
-                            ToolTip.text: i18n("%1. Right-click to copy or paste it.", stopRow.stop.color)
-                            ToolTip.delay: Kirigami.Units.toolTipDelay
+                            QQC2.ToolTip.visible: hovered && !stopColorMenu.visible
+                            QQC2.ToolTip.text: i18n("%1. Right-click to copy or paste it.", stopRow.stop.color)
+                            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
 
                             Keys.onPressed: event => {
                                 if (event.matches(StandardKey.Copy)) {
@@ -183,15 +183,15 @@ Dialog {
                                 acceptedButtons: Qt.RightButton
                                 onTapped: stopColorMenu.popup()
                             }
-                            Menu {
+                            QQC2.Menu {
                                 id: stopColorMenu
                                 onAboutToShow: tempPaletteDialog.readClipboardColor()
-                                MenuItem {
+                                QQC2.MenuItem {
                                     icon.name: "edit-copy"
                                     text: i18n("Copy color")
                                     onTriggered: tempPaletteDialog.copyColor(stopRow.index)
                                 }
-                                MenuItem {
+                                QQC2.MenuItem {
                                     icon.name: "edit-paste"
                                     text: i18n("Paste color")
                                     enabled: tempPaletteDialog.clipboardColor !== ""
@@ -199,10 +199,10 @@ Dialog {
                                 }
                             }
                         }
-                        Label {
+                        QQC2.Label {
                             text: i18n("at")
                         }
-                        TextField {
+                        QQC2.TextField {
                             Layout.preferredWidth: Kirigami.Units.gridUnit * 4
                             text: String(ConfigUtils.tempToUnit(stopRow.stop.t, tempPaletteDialog.unit))
                             validator: DoubleValidator {
@@ -212,24 +212,24 @@ Dialog {
                             inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onEditingFinished: tempPaletteDialog.setStop(stopRow.index, "t", ConfigUtils.tempFromUnit(Number(text.replace(",", ".")), tempPaletteDialog.unit))
                         }
-                        Label {
+                        QQC2.Label {
                             text: tempPaletteDialog.unitLabel
                         }
-                        ToolButton {
+                        QQC2.ToolButton {
                             icon.name: "list-remove"
                             text: i18n("Remove")
-                            display: AbstractButton.IconOnly
+                            display: QQC2.AbstractButton.IconOnly
                             enabled: tempPaletteDialog.stops.length > 2
                             onClicked: tempPaletteDialog.removeStop(stopRow.index)
-                            ToolTip.visible: hovered
-                            ToolTip.text: text
-                            ToolTip.delay: Kirigami.Units.toolTipDelay
+                            QQC2.ToolTip.visible: hovered
+                            QQC2.ToolTip.text: text
+                            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                         }
                     }
                 }
             }
         }
-        Button {
+        QQC2.Button {
             icon.name: "list-add"
             text: i18n("Add a color")
             enabled: tempPaletteDialog.stops.length > 0 && tempPaletteDialog.stops.length < 12
@@ -238,7 +238,7 @@ Dialog {
                 tempPaletteDialog.check();
             }
         }
-        Label {
+        QQC2.Label {
             id: errorLabel
             Layout.fillWidth: true
             wrapMode: Text.WordWrap

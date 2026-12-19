@@ -24,7 +24,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../../components"
 
@@ -61,7 +61,7 @@ Item {
             iconColor: view.iconColorFor(view.accentFor(gaugeCard.gid))
             Layout.alignment: Qt.AlignVCenter
         }
-        Label {
+        PlasmaComponents3.Label {
             text: view.labelFor(gaugeCard.gid) + ":"
             color: view.themeTextColor
             opacity: 0.55
@@ -72,7 +72,7 @@ Item {
         Item {
             Layout.fillWidth: true
         }
-        Label {
+        PlasmaComponents3.Label {
             text: view._detailValue(gaugeCard.gid)
             color: view.valueColor
             font: view.weatherRoot ? view.weatherRoot.wf(13, true) : Qt.font({

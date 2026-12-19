@@ -22,7 +22,7 @@
  * Reaches by name (declared in configAppearance.qml, found through the enclosing scope): stack, iconConfigDialog, conditionIconDialog
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
@@ -49,29 +49,29 @@ ColumnLayout {
     property string _savedOrder: _cfg("ItemOrder")
     property string _savedIcons: _cfg("ItemIcons")
 
-    Dialog {
+    QQC2.Dialog {
         id: leaveDialog
         title: i18n("Apply Settings?")
         modal: true
-        parent: Overlay.overlay
+        parent: QQC2.Overlay.overlay
         anchors.centerIn: parent
-        standardButtons: Dialog.NoButton
-        Label {
+        standardButtons: QQC2.Dialog.NoButton
+        QQC2.Label {
             text: keepChangesText
             wrapMode: Text.WordWrap
         }
-        footer: DialogButtonBox {
-            Button {
+        footer: QQC2.DialogButtonBox {
+            QQC2.Button {
                 text: i18n("Keep Changes")
-                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+                QQC2.DialogButtonBox.buttonRole: QQC2.DialogButtonBox.AcceptRole
                 onClicked: {
                     leaveDialog.accept();
                     stack.pop();
                 }
             }
-            Button {
+            QQC2.Button {
                 text: i18n("Discard")
-                DialogButtonBox.buttonRole: DialogButtonBox.DestructiveRole
+                QQC2.DialogButtonBox.buttonRole: QQC2.DialogButtonBox.DestructiveRole
                 onClicked: {
                     _setCfg("ItemOrder", pageRoot._savedOrder);
                     _setCfg("ItemIcons", pageRoot._savedIcons);
@@ -79,9 +79,9 @@ ColumnLayout {
                     stack.pop();
                 }
             }
-            Button {
+            QQC2.Button {
                 text: i18n("Cancel")
-                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+                QQC2.DialogButtonBox.buttonRole: QQC2.DialogButtonBox.RejectRole
                 onClicked: leaveDialog.close()
             }
         }
@@ -94,7 +94,7 @@ ColumnLayout {
         Layout.rightMargin: 8
         Layout.bottomMargin: 4
         spacing: 4
-        Button {
+        QQC2.Button {
             icon.name: "go-previous"
             text: i18n("Back")
             flat: true
@@ -106,7 +106,7 @@ ColumnLayout {
                     stack.pop();
             }
         }
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             text: pageTitle
             font.bold: true
@@ -115,7 +115,7 @@ ColumnLayout {
     Kirigami.Separator {
         Layout.fillWidth: true
     }
-    ScrollView {
+    QQC2.ScrollView {
         Layout.fillWidth: true
         Layout.fillHeight: true
         clip: true
@@ -149,7 +149,7 @@ ColumnLayout {
                     id: delegateCol
                     spacing: 0
                     width: parent.width
-                    ItemDelegate {
+                    QQC2.ItemDelegate {
                         id: rowDelegate
                         Layout.fillWidth: true
                         hoverEnabled: true
@@ -398,13 +398,13 @@ ColumnLayout {
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 0
-                                Label {
+                                QQC2.Label {
                                     Layout.fillWidth: true
                                     text: model.itemLabel
                                     elide: Text.ElideRight
                                     opacity: model.itemEnabled ? 1.0 : 0.55
                                 }
-                                Label {
+                                QQC2.Label {
                                     Layout.fillWidth: true
                                     text: model.itemDesc
                                     font: Kirigami.Theme.smallFont
@@ -413,7 +413,7 @@ ColumnLayout {
                                 }
                             }
                             // Sun times / Moon phase configure button (all themes)
-                            ToolButton {
+                            QQC2.ToolButton {
                                 visible: model.itemId === "suntimes" || model.itemId === "moonphase"
                                 enabled: model.itemEnabled
                                 opacity: model.itemEnabled ? 1.0 : 0.3
@@ -422,8 +422,8 @@ ColumnLayout {
                                 icon.name: "configure"
                                 checkable: true
                                 checked: delegateRoot.settingsExpanded
-                                ToolTip.visible: hovered
-                                ToolTip.text: {
+                                QQC2.ToolTip.visible: hovered
+                                QQC2.ToolTip.text: {
                                     if (model.itemId === "suntimes")
                                         return i18n("Sun times options");
                                     if (model.itemId === "moonphase")
@@ -433,15 +433,15 @@ ColumnLayout {
                                 onClicked: delegateRoot.settingsExpanded = !delegateRoot.settingsExpanded
                             }
                             // Configure icon button (custom theme, suntimes/moonphase) - opens icon-config dialog
-                            ToolButton {
+                            QQC2.ToolButton {
                                 visible: _cfg("IconTheme") === "custom" && (model.itemId === "suntimes" || model.itemId === "moonphase")
                                 enabled: model.itemEnabled
                                 opacity: model.itemEnabled ? 1.0 : 0.3
                                 implicitWidth: Kirigami.Units.iconSizes.medium
                                 implicitHeight: Kirigami.Units.iconSizes.medium
                                 icon.name: "color-picker"
-                                ToolTip.visible: hovered
-                                ToolTip.text: i18n("Configure icon\u2026")
+                                QQC2.ToolTip.visible: hovered
+                                QQC2.ToolTip.text: i18n("Configure icon\u2026")
                                 onClicked: {
                                     iconConfigDialog.context = kind;
                                     iconConfigDialog.itemId = model.itemId;
@@ -453,15 +453,15 @@ ColumnLayout {
                                 }
                             }
                             // Configure icon button (custom theme, other items) - opens condition or item dialog
-                            ToolButton {
+                            QQC2.ToolButton {
                                 visible: _cfg("IconTheme") === "custom" && model.itemId !== "suntimes" && model.itemId !== "moonphase"
                                 enabled: model.itemEnabled
                                 opacity: model.itemEnabled ? 1.0 : 0.3
                                 implicitWidth: Kirigami.Units.iconSizes.medium
                                 implicitHeight: Kirigami.Units.iconSizes.medium
                                 icon.name: "color-picker"
-                                ToolTip.visible: hovered
-                                ToolTip.text: i18n("Configure icon…")
+                                QQC2.ToolTip.visible: hovered
+                                QQC2.ToolTip.text: i18n("Configure icon…")
                                 onClicked: {
                                     if (model.itemId === "condition") {
                                         conditionIconDialog.openWithContext(kind);
@@ -477,26 +477,26 @@ ColumnLayout {
                                 }
                             }
                             // Eye toggle
-                            ToolButton {
+                            QQC2.ToolButton {
                                 implicitWidth: Kirigami.Units.iconSizes.medium
                                 implicitHeight: Kirigami.Units.iconSizes.medium
                                 enabled: model.itemEnabled
                                 opacity: model.itemEnabled ? 1.0 : 0.25
                                 icon.name: model.itemShowIcon ? "view-visible" : "view-hidden"
-                                ToolTip.visible: hovered
-                                ToolTip.text: model.itemShowIcon ? i18n("Hide prefix icon") : i18n("Show prefix icon")
+                                QQC2.ToolTip.visible: hovered
+                                QQC2.ToolTip.text: model.itemShowIcon ? i18n("Hide prefix icon") : i18n("Show prefix icon")
                                 onClicked: {
                                     workingModel.setProperty(model.index, "itemShowIcon", !model.itemShowIcon);
                                     _apply();
                                 }
                             }
                             // Enable/disable (font-enable / font-disable)
-                            ToolButton {
+                            QQC2.ToolButton {
                                 implicitWidth: Kirigami.Units.iconSizes.medium
                                 implicitHeight: Kirigami.Units.iconSizes.medium
                                 icon.name: model.itemEnabled ? "font-enable" : "font-disable"
-                                ToolTip.visible: hovered
-                                ToolTip.text: model.itemEnabled ? i18n("Disable item") : i18n("Enable item")
+                                QQC2.ToolTip.visible: hovered
+                                QQC2.ToolTip.text: model.itemEnabled ? i18n("Disable item") : i18n("Enable item")
                                 onClicked: {
                                     var idx = model.index;
                                     var nowOn = !model.itemEnabled;
@@ -530,12 +530,12 @@ ColumnLayout {
                         Layout.rightMargin: Kirigami.Units.largeSpacing
                         Layout.bottomMargin: Kirigami.Units.smallSpacing
                         spacing: Kirigami.Units.largeSpacing
-                        Label {
+                        QQC2.Label {
                             text: i18n("Sun times mode:")
                             font: Kirigami.Theme.smallFont
                             opacity: 0.8
                         }
-                        ComboBox {
+                        QQC2.ComboBox {
                             Layout.fillWidth: true
                             model: sunTimesModes
                             textRole: "text"
@@ -557,12 +557,12 @@ ColumnLayout {
                         Layout.rightMargin: Kirigami.Units.largeSpacing
                         Layout.bottomMargin: Kirigami.Units.smallSpacing
                         spacing: Kirigami.Units.largeSpacing
-                        Label {
+                        QQC2.Label {
                             text: i18n("Moon phase mode:")
                             font: Kirigami.Theme.smallFont
                             opacity: 0.8
                         }
-                        ComboBox {
+                        QQC2.ComboBox {
                             Layout.fillWidth: true
                             model: [
                                 {
@@ -624,7 +624,7 @@ ColumnLayout {
         Layout.margins: Kirigami.Units.smallSpacing
         spacing: Kirigami.Units.smallSpacing
 
-        Label {
+        QQC2.Label {
             text: i18n("Button guide")
             font.bold: true
             opacity: 0.85
@@ -642,7 +642,7 @@ ColumnLayout {
                     implicitWidth: Kirigami.Units.iconSizes.small
                     implicitHeight: Kirigami.Units.iconSizes.small
                 }
-                Label {
+                QQC2.Label {
                     text: i18n("Drag to reorder enabled items")
                     font: Kirigami.Theme.smallFont
                     opacity: 0.75
@@ -658,7 +658,7 @@ ColumnLayout {
                     implicitWidth: Kirigami.Units.iconSizes.small
                     implicitHeight: Kirigami.Units.iconSizes.small
                 }
-                Label {
+                QQC2.Label {
                     text: i18n("Choose a custom icon for this item")
                     font: Kirigami.Theme.smallFont
                     opacity: 0.75
@@ -673,7 +673,7 @@ ColumnLayout {
                     implicitWidth: Kirigami.Units.iconSizes.small
                     implicitHeight: Kirigami.Units.iconSizes.small
                 }
-                Label {
+                QQC2.Label {
                     text: showIconTip
                     font: Kirigami.Theme.smallFont
                     opacity: 0.75
@@ -688,7 +688,7 @@ ColumnLayout {
                     implicitWidth: Kirigami.Units.iconSizes.small
                     implicitHeight: Kirigami.Units.iconSizes.small
                 }
-                Label {
+                QQC2.Label {
                     text: enableTip
                     font: Kirigami.Theme.smallFont
                     opacity: 0.75

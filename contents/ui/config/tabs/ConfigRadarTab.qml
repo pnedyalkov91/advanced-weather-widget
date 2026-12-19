@@ -21,7 +21,7 @@
  * Extracted from configGeneral.qml for readability.
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import QtQuick.Dialogs as QtDialogs
@@ -138,7 +138,7 @@ GridLayout {
             onToggled: radarTab.configRoot.st_radarKeepLoaded = checked
         }
 
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             opacity: 0.7
@@ -154,7 +154,7 @@ GridLayout {
             onToggled: radarTab.configRoot.st_weatherMapPrepareLayers = checked
         }
 
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             visible: radarTab.newMapSettings
             wrapMode: Text.WordWrap
@@ -215,7 +215,7 @@ GridLayout {
         visible: radarTab.configRoot.st_radarGpuWorkaround
         Layout.fillWidth: true
 
-        Button {
+        QQC2.Button {
             text: radarTab.configRoot.radarGpuTestState === 1 ? i18n("Checking…") : i18n("Check Status")
             icon.name: "view-refresh"
             enabled: radarTab.configRoot.radarGpuTestState !== 1
@@ -273,14 +273,14 @@ GridLayout {
         Layout.preferredHeight: Kirigami.Units.smallSpacing
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Radar provider:")
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
         Layout.topMargin: radarTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
     }
-    ComboBox {
+    QQC2.ComboBox {
         id: radarProviderCombo
         Layout.preferredWidth: 280
         model: [
@@ -320,7 +320,7 @@ GridLayout {
 
     // LibreWXR is self-hostable, so let the user point the radar and the
     // alerts provider at their own instance instead of the public API.
-    Label {
+    QQC2.Label {
         text: i18n("LibreWXR server:")
         visible: radarTab.configRoot.st_radarProvider === "librewxr"
         wrapMode: Text.Wrap
@@ -333,7 +333,7 @@ GridLayout {
         spacing: 8
         visible: radarTab.configRoot.st_radarProvider === "librewxr"
 
-        TextField {
+        QQC2.TextField {
             id: librewxrUrlField
             Layout.fillWidth: true
             placeholderText: "https://api.librewxr.net"
@@ -343,7 +343,7 @@ GridLayout {
             onEditingFinished: radarTab.configRoot.st_librewxrUrl = text.trim()
         }
 
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             opacity: 0.7
@@ -356,7 +356,7 @@ GridLayout {
     // (vector base maps, the wind files, MapLibre from unpkg.com...); on a
     // network where one of them is blocked it stays empty, while the 1.8.x map,
     // which needs fewer, keeps working.
-    Label {
+    QQC2.Label {
         text: i18n("Compatibility:")
         visible: radarTab.configRoot.st_radarProvider === "librewxr"
         wrapMode: Text.Wrap
@@ -376,7 +376,7 @@ GridLayout {
             onToggled: radarTab.configRoot.st_librewxrCompat182 = checked
         }
 
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             opacity: 0.7
@@ -401,7 +401,7 @@ GridLayout {
 
     // How dark the night gets on the map at its deepest, when day and night
     // are shown (the button on the map switches them).
-    Label {
+    QQC2.Label {
         text: i18n("Night darkness:")
         visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
@@ -417,7 +417,7 @@ GridLayout {
         RowLayout {
             spacing: Kirigami.Units.smallSpacing
 
-            Slider {
+            QQC2.Slider {
                 objectName: "nightDepthSlider"
                 Layout.preferredWidth: 220
                 from: 10
@@ -426,12 +426,12 @@ GridLayout {
                 value: radarTab.configRoot.st_librewxrNightDepth
                 onMoved: radarTab.configRoot.st_librewxrNightDepth = Math.round(value)
             }
-            Label {
+            QQC2.Label {
                 text: i18n("%1 %", radarTab.configRoot.st_librewxrNightDepth)
             }
         }
 
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             opacity: 0.7
@@ -441,7 +441,7 @@ GridLayout {
 
     // The globe's atmosphere lights its day side; at full strength it washes
     // the map out.
-    Label {
+    QQC2.Label {
         text: i18n("Globe glow:")
         visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
@@ -457,7 +457,7 @@ GridLayout {
         RowLayout {
             spacing: Kirigami.Units.smallSpacing
 
-            Slider {
+            QQC2.Slider {
                 objectName: "globeGlowSlider"
                 Layout.preferredWidth: 220
                 from: 0
@@ -466,12 +466,12 @@ GridLayout {
                 value: radarTab.configRoot.st_librewxrGlow
                 onMoved: radarTab.configRoot.st_librewxrGlow = Math.round(value)
             }
-            Label {
+            QQC2.Label {
                 text: i18n("%1 %", radarTab.configRoot.st_librewxrGlow)
             }
         }
 
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             opacity: 0.7
@@ -490,7 +490,7 @@ GridLayout {
     // Open-Meteo, not from the LibreWXR server. It redraws the map at
     // every frame, so the frame-rate budget is what the CPU cost
     // depends on; the rate rises with the wind speed inside the range.
-    Label {
+    QQC2.Label {
         text: i18n("Wind animation:")
         visible: radarTab.configRoot.st_radarProvider === "librewxr"
         wrapMode: Text.Wrap
@@ -503,7 +503,7 @@ GridLayout {
         spacing: 8
         visible: radarTab.configRoot.st_radarProvider === "librewxr"
 
-        ComboBox {
+        QQC2.ComboBox {
             id: windQualityCombo
             Layout.preferredWidth: 280
             model: [
@@ -525,7 +525,7 @@ GridLayout {
             onActivated: radarTab.configRoot.st_librewxrWindQuality = model[currentIndex].value
         }
 
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             opacity: 0.7
@@ -535,7 +535,7 @@ GridLayout {
     }
 
     // Wind palettes: the default one, and the ones made here, kept by name.
-    Label {
+    QQC2.Label {
         text: i18n("Wind palette:")
         visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
@@ -548,7 +548,7 @@ GridLayout {
         spacing: Kirigami.Units.smallSpacing
         visible: radarTab.newMapSettings
 
-        ComboBox {
+        QQC2.ComboBox {
             id: windPaletteCombo
             width: Math.min(200, parent.width)
             model: [i18n("Default")].concat(radarTab.windPalettes.map(function (p) {
@@ -564,18 +564,18 @@ GridLayout {
             }
             onActivated: radarTab.configRoot.st_librewxrWindPalette = currentIndex === 0 ? "" : radarTab.windPalettes[currentIndex - 1].name
         }
-        Button {
+        QQC2.Button {
             icon.name: "list-add"
             text: i18n("New…")
             onClicked: windPaletteDialog.openFor(-1)
         }
-        Button {
+        QQC2.Button {
             icon.name: "document-edit"
             text: i18n("Edit…")
             enabled: windPaletteCombo.currentIndex > 0
             onClicked: windPaletteDialog.openFor(windPaletteCombo.currentIndex - 1)
         }
-        Button {
+        QQC2.Button {
             icon.name: "edit-delete"
             text: i18n("Delete")
             enabled: windPaletteCombo.currentIndex > 0
@@ -596,7 +596,7 @@ GridLayout {
 
     // Temperature palettes: the three that come with the widget, and the ones
     // made here, kept by name.
-    Label {
+    QQC2.Label {
         text: i18n("Temperature palette:")
         visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
@@ -609,7 +609,7 @@ GridLayout {
         spacing: Kirigami.Units.smallSpacing
         visible: radarTab.newMapSettings
 
-        ComboBox {
+        QQC2.ComboBox {
             id: tempPaletteCombo
             readonly property int builtins: ConfigUtils.TEMP_BUILTINS.length
             width: Math.min(200, parent.width)
@@ -630,7 +630,7 @@ GridLayout {
             }
             onActivated: radarTab.configRoot.st_librewxrTempPalette = currentIndex < builtins ? ConfigUtils.TEMP_BUILTINS[currentIndex].id : radarTab.tempPalettes[currentIndex - builtins].name
         }
-        Button {
+        QQC2.Button {
             icon.name: "list-add"
             text: i18n("New…")
             onClicked: {
@@ -640,7 +640,7 @@ GridLayout {
                 tempPaletteDialog.openFor(-1, "", ConfigUtils.tempPaletteStops(radarTab.configRoot.st_librewxrTempPalette, radarTab.configRoot.st_librewxrTempPalettes));
             }
         }
-        Button {
+        QQC2.Button {
             icon.name: "document-edit"
             text: i18n("Edit…")
             enabled: tempPaletteCombo.currentIndex >= tempPaletteCombo.builtins
@@ -654,7 +654,7 @@ GridLayout {
                 tempPaletteDialog.openFor(k, radarTab.tempPalettes[k].name, ConfigUtils.tempPaletteStops(radarTab.tempPalettes[k].name, radarTab.configRoot.st_librewxrTempPalettes));
             }
         }
-        Button {
+        QQC2.Button {
             icon.name: "edit-delete"
             text: i18n("Delete")
             enabled: tempPaletteCombo.currentIndex >= tempPaletteCombo.builtins
@@ -667,7 +667,7 @@ GridLayout {
     }
 
     // A see-through layer leaves the base map and its names readable.
-    Label {
+    QQC2.Label {
         text: i18n("Temperature opacity:")
         visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
@@ -679,7 +679,7 @@ GridLayout {
         spacing: Kirigami.Units.smallSpacing
         visible: radarTab.newMapSettings
 
-        Slider {
+        QQC2.Slider {
             Layout.preferredWidth: 220
             from: 0
             to: 100
@@ -687,20 +687,20 @@ GridLayout {
             value: radarTab.configRoot.st_librewxrTempOpacity
             onMoved: radarTab.configRoot.st_librewxrTempOpacity = Math.round(value)
         }
-        Label {
+        QQC2.Label {
             text: i18n("%1 %", radarTab.configRoot.st_librewxrTempOpacity)
         }
     }
 
     // Zones of one color every few degrees, or a smooth gradient.
-    Label {
+    QQC2.Label {
         text: i18n("Temperature bands:")
         visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
     }
-    ComboBox {
+    QQC2.ComboBox {
         readonly property var steps: [0, 2, 2.5, 5, 10]
         visible: radarTab.newMapSettings
         Layout.preferredWidth: 200
@@ -724,7 +724,7 @@ GridLayout {
     // being the sources' numbers in the list file (SOURCES in
     // glue-webcams.js); a number alone, as saved before, hides that source
     // on every continent.
-    Label {
+    QQC2.Label {
         text: i18n("Webcam sources:")
         visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
@@ -833,16 +833,16 @@ GridLayout {
                 RowLayout {
                     spacing: 0
 
-                    ToolButton {
+                    QQC2.ToolButton {
                         icon.name: continentBox.expanded ? "arrow-down" : (Qt.application.layoutDirection === Qt.RightToLeft ? "arrow-left" : "arrow-right")
-                        display: AbstractButton.IconOnly
+                        display: QQC2.AbstractButton.IconOnly
                         text: continentBox.expanded ? i18n("Hide the sources") : i18n("Show the sources")
-                        ToolTip.text: text
-                        ToolTip.visible: hovered
-                        ToolTip.delay: Kirigami.Units.toolTipDelay
+                        QQC2.ToolTip.text: text
+                        QQC2.ToolTip.visible: hovered
+                        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                         onClicked: continentBox.expanded = !continentBox.expanded
                     }
-                    CheckBox {
+                    QQC2.CheckBox {
                         text: i18nc("@option:check continent and its number of webcams", "%1 (%2)", continentBox.modelData.name, webcamSources.total(continentBox.modelData.ct).toLocaleString(Qt.locale(), "f", 0))
                         checkState: continentBox.shownCount === 0 ? Qt.Unchecked : continentBox.shownCount === continentBox.listed.length ? Qt.Checked : Qt.PartiallyChecked
                         // All shown: hide them all; otherwise show them all.
@@ -863,7 +863,7 @@ GridLayout {
 
                     Repeater {
                         model: continentBox.listed
-                        delegate: CheckBox {
+                        delegate: QQC2.CheckBox {
                             required property var modelData
                             text: i18nc("@option:check webcam source and its number of cameras", "%1 (%2)", modelData.name, webcamSources.count(continentBox.modelData.ct, modelData.n).toLocaleString(Qt.locale(), "f", 0))
                             checked: webcamSources.isShown(continentBox.modelData.ct, modelData.n)
@@ -874,7 +874,7 @@ GridLayout {
             }
         }
 
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             opacity: 0.7
@@ -884,7 +884,7 @@ GridLayout {
 
     // The user's own webcams, one by one: the same as a right click on the
     // map adds (JSON [{lon, lat, name, url}]), at most 200.
-    Label {
+    QQC2.Label {
         text: i18n("My webcams:")
         visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
@@ -920,33 +920,33 @@ GridLayout {
                 required property int index
                 Layout.fillWidth: true
 
-                Label {
+                QQC2.Label {
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                     text: modelData.name || modelData.url
-                    ToolTip.text: modelData.url + "\n" + Number(modelData.lat).toFixed(4) + ", " + Number(modelData.lon).toFixed(4)
-                    ToolTip.visible: camHover.hovered
-                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                    QQC2.ToolTip.text: modelData.url + "\n" + Number(modelData.lat).toFixed(4) + ", " + Number(modelData.lon).toFixed(4)
+                    QQC2.ToolTip.visible: camHover.hovered
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                     HoverHandler {
                         id: camHover
                     }
                 }
-                ToolButton {
+                QQC2.ToolButton {
                     icon.name: "document-edit"
-                    display: AbstractButton.IconOnly
+                    display: QQC2.AbstractButton.IconOnly
                     text: i18n("Edit this webcam")
-                    ToolTip.text: text
-                    ToolTip.visible: hovered
-                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                    QQC2.ToolTip.text: text
+                    QQC2.ToolTip.visible: hovered
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                     onClicked: webcamDialog.openFor(index)
                 }
-                ToolButton {
+                QQC2.ToolButton {
                     icon.name: "list-remove"
-                    display: AbstractButton.IconOnly
+                    display: QQC2.AbstractButton.IconOnly
                     text: i18n("Remove this webcam")
-                    ToolTip.text: text
-                    ToolTip.visible: hovered
-                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                    QQC2.ToolTip.text: text
+                    QQC2.ToolTip.visible: hovered
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                     onClicked: {
                         var next = myWebcams.cams.slice();
                         next.splice(index, 1);
@@ -956,14 +956,14 @@ GridLayout {
             }
         }
 
-        Button {
+        QQC2.Button {
             icon.name: "list-add"
             text: i18n("Add a webcam…")
             enabled: myWebcams.cams.length < 200
             onClicked: webcamDialog.openFor(-1)
         }
 
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             opacity: 0.7
@@ -972,7 +972,7 @@ GridLayout {
 
         // Editor of one webcam: name, picture address, place as
         // "latitude, longitude" (as copied from most maps).
-        Dialog {
+        QQC2.Dialog {
             id: webcamDialog
 
             property int index: -1   // webcam edited; -1 for a new one
@@ -994,17 +994,17 @@ GridLayout {
                 open();
             }
 
-            parent: Overlay.overlay
+            parent: QQC2.Overlay.overlay
             anchors.centerIn: parent
             modal: true
             width: Math.min(parent ? parent.width - Kirigami.Units.gridUnit * 2 : 600, Kirigami.Units.gridUnit * 30)
             title: index >= 0 ? i18n("Edit a webcam") : i18n("Add a webcam")
-            standardButtons: Dialog.Ok | Dialog.Cancel
+            standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
             onOpened: okButton().enabled = Qt.binding(function () {
                 return webcamDialog.urlOk && webcamDialog.place !== null;
             })
             function okButton() {
-                return standardButton(Dialog.Ok);
+                return standardButton(QQC2.Dialog.Ok);
             }
             onAccepted: {
                 if (!urlOk || !place)
@@ -1027,26 +1027,26 @@ GridLayout {
                 anchors.fill: parent
                 columns: 2
 
-                Label {
+                QQC2.Label {
                     text: i18n("Name:")
                 }
-                TextField {
+                QQC2.TextField {
                     id: camNameField
                     Layout.fillWidth: true
                     placeholderText: i18n("Optional")
                 }
-                Label {
+                QQC2.Label {
                     text: i18n("Picture or stream:")
                 }
-                TextField {
+                QQC2.TextField {
                     id: camUrlField
                     Layout.fillWidth: true
                     placeholderText: "https://…/webcam.jpg"
                 }
-                Label {
+                QQC2.Label {
                     text: i18n("Latitude, longitude:")
                 }
-                TextField {
+                QQC2.TextField {
                     id: camPlaceField
                     Layout.fillWidth: true
                     placeholderText: "48.58, 7.75"
@@ -1058,7 +1058,7 @@ GridLayout {
     // The user's own lists of webcams, in the format of the widget's list
     // (vendor/webcams.json.gz), gzipped or not. They stay on the user's
     // computer, so a list made for oneself can hold any camera.
-    Label {
+    QQC2.Label {
         text: i18n("Webcam lists:")
         visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
@@ -1363,16 +1363,16 @@ GridLayout {
                 Layout.leftMargin: Kirigami.Units.gridUnit * 1.5 * modelData.depth
                 spacing: 0
 
-                ToolButton {
+                QQC2.ToolButton {
                     // A row that does not unfold keeps the room of the arrow.
                     opacity: listRow.unfolds ? 1 : 0
                     enabled: listRow.unfolds
                     icon.name: listRow.expanded ? "arrow-down" : (Qt.application.layoutDirection === Qt.RightToLeft ? "arrow-left" : "arrow-right")
-                    display: AbstractButton.IconOnly
+                    display: QQC2.AbstractButton.IconOnly
                     text: listRow.kind === "list" ? (listRow.expanded ? i18n("Hide the places") : i18n("Show the places")) : (listRow.expanded ? i18n("Hide the lists") : i18n("Show the lists"))
-                    ToolTip.text: text
-                    ToolTip.visible: hovered && listRow.unfolds
-                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                    QQC2.ToolTip.text: text
+                    QQC2.ToolTip.visible: hovered && listRow.unfolds
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                     // Everything read first: a change of openDirs or fileInfo
                     // rebuilds the rows, this one with them.
                     onClicked: {
@@ -1384,13 +1384,13 @@ GridLayout {
                             lists.readFile(m.url);
                     }
                 }
-                Label {
+                QQC2.Label {
                     visible: listRow.kind === "note"
                     Layout.fillWidth: true
                     opacity: 0.7
                     text: listRow.modelData.name || ""
                 }
-                CheckBox {
+                QQC2.CheckBox {
                     visible: listRow.kind !== "note"
                     Layout.fillWidth: true
                     text: {
@@ -1429,39 +1429,39 @@ GridLayout {
                         else if (listRow.kind === "country")
                             webcamLists.setPlaces(m.index, [m.token], !m.on);
                     }
-                    ToolTip.text: listRow.folder ? decodeURIComponent(listRow.modelData.key) : (listRow.kind === "list" ? listRow.modelData.url : "")
-                    ToolTip.visible: hovered && ToolTip.text !== ""
-                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                    QQC2.ToolTip.text: listRow.folder ? decodeURIComponent(listRow.modelData.key) : (listRow.kind === "list" ? listRow.modelData.url : "")
+                    QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                 }
-                ToolButton {
+                QQC2.ToolButton {
                     opacity: listRow.folder || listRow.kind === "list" ? 1 : 0
                     enabled: listRow.folder || listRow.kind === "list"
                     icon.name: "list-remove"
-                    display: AbstractButton.IconOnly
+                    display: QQC2.AbstractButton.IconOnly
                     text: listRow.folder ? i18n("Remove these lists") : i18n("Remove this list")
-                    ToolTip.text: text
-                    ToolTip.visible: hovered && enabled
-                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                    QQC2.ToolTip.text: text
+                    QQC2.ToolTip.visible: hovered && enabled
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                     onClicked: webcamLists.remove(listRow.folder ? listRow.modelData.indexes : [listRow.modelData.index])
                 }
             }
         }
 
         RowLayout {
-            Button {
+            QQC2.Button {
                 icon.name: "list-add"
                 text: i18n("Add lists…")
                 enabled: webcamLists.lists.length < 200
                 onClicked: webcamListDialog.open()
             }
-            Button {
+            QQC2.Button {
                 icon.name: "folder-add"
                 text: i18n("Add a folder…")
                 enabled: webcamLists.lists.length < 200
                 onClicked: webcamFolderDialog.open()
-                ToolTip.text: i18n("Adds every list of the folder and of its subfolders")
-                ToolTip.visible: hovered
-                ToolTip.delay: Kirigami.Units.toolTipDelay
+                QQC2.ToolTip.text: i18n("Adds every list of the folder and of its subfolders")
+                QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
             }
         }
 
@@ -1498,7 +1498,7 @@ GridLayout {
             }))
         }
 
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             opacity: 0.7
@@ -1516,14 +1516,14 @@ GridLayout {
     }
 
     // How the Weather Maps' buttons, sliders and choices are drawn.
-    Label {
+    QQC2.Label {
         text: i18n("Map controls:")
         visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
     }
-    ComboBox {
+    QQC2.ComboBox {
         readonly property var styles: ["plasma", "custom"]
         visible: radarTab.newMapSettings
         Layout.preferredWidth: 200
@@ -1533,14 +1533,14 @@ GridLayout {
     }
 
     // Icons of the Weather Maps' layers and radar menu.
-    Label {
+    QQC2.Label {
         text: i18n("Map icon theme:")
         visible: radarTab.newMapSettings
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
     }
-    ComboBox {
+    QQC2.ComboBox {
         readonly property var themes: ["weathermap", "symbolic", "flat-color", "3d-oxygen", "meteocons", "kde"]
         visible: radarTab.newMapSettings
         Layout.preferredWidth: 200
@@ -1614,7 +1614,7 @@ GridLayout {
         visible: radarTab.cacheShown
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Maximum size:")
         visible: radarTab.cacheShown
         wrapMode: Text.Wrap
@@ -1626,7 +1626,7 @@ GridLayout {
         visible: radarTab.cacheShown
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
-        ComboBox {
+        QQC2.ComboBox {
             Layout.preferredWidth: 200
             model: radarTab.cacheSizes.map(function (mb) {
                 return radarTab.sizeText(mb * 1048576);
@@ -1634,13 +1634,13 @@ GridLayout {
             currentIndex: Math.max(0, radarTab.cacheSizes.indexOf(radarTab.configRoot.st_weatherMapCacheMB))
             onActivated: radarTab.configRoot.st_weatherMapCacheMB = radarTab.cacheSizes[currentIndex]
         }
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             opacity: 0.7
             text: i18n("Map tiles already seen stay on disk, so they are not downloaded a second time. A new size applies the next time Plasma starts.")
         }
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             visible: radarTab.cacheSizeWaits
             wrapMode: Text.WordWrap
@@ -1648,7 +1648,7 @@ GridLayout {
         }
     }
 
-    Label {
+    QQC2.Label {
         text: i18n("Used:")
         visible: radarTab.cacheShown
         wrapMode: Text.Wrap
@@ -1659,16 +1659,16 @@ GridLayout {
         visible: radarTab.cacheShown
         Layout.fillWidth: true
         spacing: Kirigami.Units.largeSpacing
-        Label {
+        QQC2.Label {
             text: radarTab.configRoot.mapCacheUsedBytes < 0 ? i18n("Checking…") : i18nc("cache space used, of its maximum size", "%1 of %2", radarTab.sizeText(radarTab.configRoot.mapCacheUsedBytes), radarTab.sizeText(radarTab.cacheMaxBytes))
         }
-        Button {
+        QQC2.Button {
             icon.name: "edit-clear-all"
             text: i18n("Clear Cache")
             enabled: radarTab.cacheClearState !== "asked"
             onClicked: radarTab.clearCache()
         }
-        Label {
+        QQC2.Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             opacity: 0.7
@@ -1700,7 +1700,7 @@ GridLayout {
 
     // Editor of one palette: its name, then 8 levels, each a color and the
     // speed it goes up to (the last one has no limit).
-    Dialog {
+    QQC2.Dialog {
         id: windPaletteDialog
 
         property int index: -1       // palette edited; -1 for a new one
@@ -1790,16 +1790,16 @@ GridLayout {
                     problem = i18n("Each level must go higher than the one before.");
             }
             errorLabel.text = problem;
-            var ok = standardButton(Dialog.Ok);
+            var ok = standardButton(QQC2.Dialog.Ok);
             if (ok)
                 ok.enabled = problem === "";
         }
 
-        parent: Overlay.overlay
+        parent: QQC2.Overlay.overlay
         anchors.centerIn: parent
         modal: true
         title: index < 0 ? i18n("New wind palette") : i18n("Edit wind palette")
-        standardButtons: Dialog.Ok | Dialog.Cancel
+        standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
         onAccepted: {
             var entry = {
                 name: nameField.text.trim(),
@@ -1821,7 +1821,7 @@ GridLayout {
         ColumnLayout {
             spacing: Kirigami.Units.smallSpacing
 
-            TextField {
+            QQC2.TextField {
                 id: nameField
                 Layout.fillWidth: true
                 placeholderText: i18n("Palette name")
@@ -1846,7 +1846,7 @@ GridLayout {
                     // level, or dropped from another application, becomes
                     // that level's color. A click opens the color window,
                     // except the one Qt sends at the end of a drag.
-                    Button {
+                    QQC2.Button {
                         id: levelColorButton
                         objectName: "windLevelColor"
                         property bool dragged: false   // a drag left from this press
@@ -1872,9 +1872,9 @@ GridLayout {
                             levelColorDialog.open();
                         }
 
-                        ToolTip.visible: hovered && !levelColorDrag.active && !levelColorMenu.visible
-                        ToolTip.text: i18n("%1. Right-click to copy or paste it, drag it onto another level.", levelRow.levelColor)
-                        ToolTip.delay: Kirigami.Units.toolTipDelay
+                        QQC2.ToolTip.visible: hovered && !levelColorDrag.active && !levelColorMenu.visible
+                        QQC2.ToolTip.text: i18n("%1. Right-click to copy or paste it, drag it onto another level.", levelRow.levelColor)
+                        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
 
                         Keys.onPressed: event => {
                             if (event.matches(StandardKey.Copy)) {
@@ -1924,15 +1924,15 @@ GridLayout {
                             }
                         }
 
-                        Menu {
+                        QQC2.Menu {
                             id: levelColorMenu
                             onAboutToShow: windPaletteDialog.readClipboardColor()
-                            MenuItem {
+                            QQC2.MenuItem {
                                 icon.name: "edit-copy"
                                 text: i18n("Copy color")
                                 onTriggered: windPaletteDialog.copyColor(levelRow.index)
                             }
-                            MenuItem {
+                            QQC2.MenuItem {
                                 icon.name: "edit-paste"
                                 text: i18n("Paste color")
                                 enabled: windPaletteDialog.clipboardColor !== ""
@@ -1940,10 +1940,10 @@ GridLayout {
                             }
                         }
                     }
-                    Label {
+                    QQC2.Label {
                         text: levelRow.index < 7 ? i18n("up to") : (windPaletteDialog.levels.length ? i18n("above %1 %2", radarTab.windToUnit(windPaletteDialog.levels[6].max), windPaletteDialog.unitLabel) : "")
                     }
-                    TextField {
+                    QQC2.TextField {
                         visible: levelRow.index < 7
                         Layout.preferredWidth: Kirigami.Units.gridUnit * 4
                         text: windPaletteDialog.levels.length && levelRow.index < 7 ? String(radarTab.windToUnit(windPaletteDialog.levels[levelRow.index].max)) : ""
@@ -1955,13 +1955,13 @@ GridLayout {
                         inputMethodHints: Qt.ImhFormattedNumbersOnly
                         onEditingFinished: windPaletteDialog.setLevel(levelRow.index, "max", radarTab.windFromUnit(Number(text.replace(",", "."))))
                     }
-                    Label {
+                    QQC2.Label {
                         visible: levelRow.index < 7
                         text: windPaletteDialog.unitLabel
                     }
                 }
             }
-            Button {
+            QQC2.Button {
                 icon.name: "edit-reset"
                 text: i18n("Default colors and limits")
                 onClicked: {
@@ -1974,7 +1974,7 @@ GridLayout {
                     windPaletteDialog.check();
                 }
             }
-            Label {
+            QQC2.Label {
                 id: errorLabel
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap

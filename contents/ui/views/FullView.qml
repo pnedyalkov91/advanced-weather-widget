@@ -20,11 +20,10 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
 import QtQuick.Window          // for Screen
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
-import org.kde.plasma.components as PlasmaComponents
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.plasma.extras as PlasmaExtras
 
 import "../js/core/weather.js" as W
@@ -410,7 +409,7 @@ Rectangle {
                 height: 64
                 opacity: 0.4
             }
-            Label {
+            PlasmaComponents3.Label {
                 Layout.alignment: Qt.AlignHCenter
                 text: i18n("No location set")
                 // #2: textColor instead of hardcoded white
@@ -419,7 +418,7 @@ Rectangle {
                     bold: true
                 })
             }
-            Button {
+            PlasmaComponents3.Button {
                 Layout.alignment: Qt.AlignHCenter
                 text: i18n("Set Location…")
                 icon.name: "mark-location"
@@ -457,7 +456,7 @@ Rectangle {
                 visible: fullView._hdrShowLocation
             }
 
-            Label {
+            PlasmaComponents3.Label {
                 id: headerLocationLabel
                 visible: fullView._hdrShowLocation
                 Layout.fillWidth: !headerDateTimeLabel.visible
@@ -470,7 +469,7 @@ Rectangle {
             }
 
             // ── Header date / time ────────────────────────────────────────
-            Label {
+            PlasmaComponents3.Label {
                 id: headerDateTimeLabel
                 Layout.fillWidth: true
                 visible: fullView._hdrShowDateTime
@@ -502,34 +501,34 @@ Rectangle {
             // ── Expand / collapse all Details cards ───────────────────────
             // Leftmost of the buttons, so it appearing / disappearing on tab
             // change does not move the ones that are always there.
-            ToolButton {
+            PlasmaComponents3.ToolButton {
                 id: toggleAllCardsBtn
                 icon.name: fullView._detailsAllExpanded ? "arrow-up-double" : "arrow-down-double"
                 flat: true
-                display: AbstractButton.IconOnly
+                display: PlasmaComponents3.AbstractButton.IconOnly
                 width: 22
                 height: 22
                 visible: fullView._hdrShowToggleAll
-                ToolTip.visible: hovered
-                ToolTip.text: fullView._detailsAllExpanded ? i18n("Collapse all cards") : i18n("Expand all cards")
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: fullView._detailsAllExpanded ? i18n("Collapse all cards") : i18n("Expand all cards")
                 onClicked: if (fullView._detailsView)
                     fullView._detailsView.toggleAllExpanded()
             }
 
             // ── Location switcher dropdown ────────────────────────────────
-            ToolButton {
+            PlasmaComponents3.ToolButton {
                 id: locationSwitcherBtn
                 icon.name: "go-down"
                 flat: true
-                display: AbstractButton.IconOnly
+                display: PlasmaComponents3.AbstractButton.IconOnly
                 width: 20
                 height: 20
                 visible: fullView._hdrShowSwitcher
-                ToolTip.visible: hovered
-                ToolTip.text: i18n("Switch location")
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: i18n("Switch location")
                 onClicked: locationMenu.open()
 
-                Menu {
+                PlasmaComponents3.Menu {
                     id: locationMenu
                     y: locationSwitcherBtn.height
 
@@ -544,7 +543,7 @@ Rectangle {
                                 return [];
                             }
                         }
-                        delegate: MenuItem {
+                        delegate: PlasmaComponents3.MenuItem {
                             required property var modelData
                             required property int index
                             readonly property bool isActive: {
@@ -564,41 +563,41 @@ Rectangle {
                 }
             }
 
-            PlasmaComponents.ToolButton {
+            PlasmaComponents3.ToolButton {
                 id: pinButton
                 checkable: true
                 checked: Cfg.of(Plasmoid.id).keepOpen || false
                 icon.name: "window-pin"
                 flat: true
-                display: AbstractButton.IconOnly
+                display: PlasmaComponents3.AbstractButton.IconOnly
                 width: 26
                 height: 26
                 visible: fullView._hdrShowPin  // never on desktop (Planar) or in tray (Plasma's own pin is in native header)
-                ToolTip.visible: hovered
-                ToolTip.text: checked ? i18n("Unpin widget") : i18n("Keep widget open")
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: checked ? i18n("Unpin widget") : i18n("Keep widget open")
                 onToggled: {
                     Cfg.of(Plasmoid.id).keepOpen = checked;
                 }
             }
 
-            ToolButton {
+            PlasmaComponents3.ToolButton {
                 icon.name: "find-location"
                 flat: true
-                display: AbstractButton.IconOnly
+                display: PlasmaComponents3.AbstractButton.IconOnly
                 width: 22
                 height: 22
                 visible: fullView._hdrShowDetect
-                ToolTip.visible: hovered
-                ToolTip.text: i18n("Detect / change location…")
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: i18n("Detect / change location…")
                 onClicked: if (weatherRoot)
                     weatherRoot.openLocationSettings()
             }
 
             // Toggles the popup between the simple and the advanced layout
             // (same setting as Widget > General > Layout mode).
-            ToolButton {
+            PlasmaComponents3.ToolButton {
                 flat: true
-                display: AbstractButton.IconOnly
+                display: PlasmaComponents3.AbstractButton.IconOnly
                 // Drawn for the widget: it shows the view a click switches to (framed curve = advanced, three columns = simple).
                 // Drawn as a mask so it takes the theme text colour (icon.color does not
                 // tint a file icon here, it stayed dark on dark themes).
@@ -619,12 +618,12 @@ Rectangle {
                 width: 26
                 height: 26
                 visible: fullView._hdrShowLayout
-                ToolTip.visible: hovered
-                ToolTip.text: fullView.isSimpleMode ? i18n("Switch to advanced view") : i18n("Switch to simple view")
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: fullView.isSimpleMode ? i18n("Switch to advanced view") : i18n("Switch to simple view")
                 onClicked: fullView.switchLayoutMode()
             }
 
-            Label {
+            PlasmaComponents3.Label {
                 visible: fullView._hdrShowUpdating
                 text: i18n("Updating…")
                 // #2
@@ -632,17 +631,17 @@ Rectangle {
                 font: weatherRoot ? weatherRoot.wf(10, false) : Qt.font({})
             }
 
-            ToolButton {
+            PlasmaComponents3.ToolButton {
                 icon.name: "view-refresh"
                 enabled: weatherRoot && !weatherRoot.loading
                 opacity: enabled ? 0.6 : 0.25
                 flat: true
-                display: AbstractButton.IconOnly
+                display: PlasmaComponents3.AbstractButton.IconOnly
                 width: 26
                 height: 26
                 visible: fullView._hdrShowRefresh
-                ToolTip.visible: hovered
-                ToolTip.text: i18n("Refresh")
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: i18n("Refresh")
                 onClicked: {
                     if (weatherRoot)
                         weatherRoot.refreshWeather(true);
@@ -689,7 +688,7 @@ Rectangle {
                 spacing: 1
                 width: 130
 
-                Label {
+                PlasmaComponents3.Label {
                     text: fullView._fvTemp
                     // #2
                     color: Kirigami.Theme.textColor
@@ -701,14 +700,14 @@ Rectangle {
                     fontSizeMode: Text.HorizontalFit
                     Layout.maximumWidth: 130
                 }
-                Label {
+                PlasmaComponents3.Label {
                     text: fullView._fvCondition
                     color: Kirigami.Theme.textColor
                     font: weatherRoot ? weatherRoot.wf(15, true) : Qt.font({})
                     wrapMode: Text.WordWrap
                     Layout.maximumWidth: 130
                 }
-                Label {
+                PlasmaComponents3.Label {
                     text: fullView._fvFeelsLike
                     color: Kirigami.Theme.textColor
                     font: weatherRoot ? weatherRoot.wf(10, false) : Qt.font({})
@@ -734,13 +733,13 @@ Rectangle {
                 ColumnLayout {
                     spacing: 1
                     Layout.alignment: Qt.AlignHCenter
-                    Label {
+                    PlasmaComponents3.Label {
                         Layout.alignment: Qt.AlignHCenter
                         text: i18nc("@label daily maximum temperature", "High")
                         color: Kirigami.Theme.textColor
                         font: weatherRoot ? weatherRoot.wf(9, false) : Qt.font({})
                     }
-                    Label {
+                    PlasmaComponents3.Label {
                         Layout.alignment: Qt.AlignHCenter
                         text: fullView._fvHigh
                         color: "#ff6e40"
@@ -754,13 +753,13 @@ Rectangle {
                 ColumnLayout {
                     spacing: 1
                     Layout.alignment: Qt.AlignHCenter
-                    Label {
+                    PlasmaComponents3.Label {
                         Layout.alignment: Qt.AlignHCenter
                         text: i18nc("@label daily minimum temperature", "Low")
                         color: Kirigami.Theme.textColor
                         font: weatherRoot ? weatherRoot.wf(9, false) : Qt.font({})
                     }
-                    Label {
+                    PlasmaComponents3.Label {
                         Layout.alignment: Qt.AlignHCenter
                         text: fullView._fvLow
                         color: "#42a5f5"
@@ -821,7 +820,7 @@ Rectangle {
                                     duration: 140
                                 }
                             }
-                            Label {
+                            PlasmaComponents3.Label {
                                 anchors.centerIn: parent
                                 text: parent.modelData.label
                                 // #2
@@ -904,7 +903,7 @@ Rectangle {
                         weatherRoot: fullView.weatherRoot
                     }
                 }
-                BusyIndicator {
+                PlasmaComponents3.BusyIndicator {
                     anchors.centerIn: parent
                     running: detailsLoader.status === Loader.Loading
                     visible: running
@@ -923,13 +922,13 @@ Rectangle {
                     property bool _loaded: false
                     onItemChanged: Qt.callLater(function () { forecastLoader._loaded = forecastLoader.item !== null; })
                     active: forecastTab.StackLayout.isCurrentItem || fullView._preloadPopup || (_loaded && fullView._keepHiddenTabs)
-                    sourceComponent: ScrollView {
+                    sourceComponent: PlasmaComponents3.ScrollView {
                         id: forecastScrollView
                         clip: true
                         // Expose the inner ForecastView for external activation
                         property alias forecastViewItem: forecastView
-                        ScrollBar.vertical.policy: ScrollBar.AsNeeded
-                        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                        PlasmaComponents3.ScrollBar.vertical.policy: PlasmaComponents3.ScrollBar.AsNeeded
+                        PlasmaComponents3.ScrollBar.horizontal.policy: PlasmaComponents3.ScrollBar.AlwaysOff
                         implicitHeight: forecastView.implicitHeight
                         // No contentWidth binding: availableWidth depends on the
                         // scrollbar, which depends on implicitWidth, which depends
@@ -944,7 +943,7 @@ Rectangle {
                         }
                     }
                 }
-                BusyIndicator {
+                PlasmaComponents3.BusyIndicator {
                     anchors.centerIn: parent
                     running: forecastLoader.status === Loader.Loading
                     visible: running
@@ -968,7 +967,7 @@ Rectangle {
                         keepLoaded: fullView._keepRadarLoaded
                     }
                 }
-                BusyIndicator {
+                PlasmaComponents3.BusyIndicator {
                     anchors.centerIn: parent
                     running: radarLoader.status === Loader.Loading
                     visible: running
@@ -996,7 +995,7 @@ Rectangle {
                         resolveConditionIconFn: fullView.resolveConditionIcon
                     }
                 }
-                BusyIndicator {
+                PlasmaComponents3.BusyIndicator {
                     anchors.centerIn: parent
                     running: historyLoader.status === Loader.Loading
                     visible: running
@@ -1008,7 +1007,7 @@ Rectangle {
         Item {
             Layout.preferredHeight: 6
         }
-        Label {
+        PlasmaComponents3.Label {
             Layout.fillWidth: true
             visible: Cfg.of(Plasmoid.id).showUpdateText !== false && weatherRoot && !weatherRoot.loading && (weatherRoot.updateText || "").length > 0
             text: {
