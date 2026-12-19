@@ -127,8 +127,6 @@ GridLayout {
         onActivated: {
             providerTab.configRoot.st_weatherProvider = providerTab.configRoot.providerModel[currentIndex].value;
             providerTab.configRoot.apiTestState = 0;
-            providerTab.configRoot.locationCheckState = 0;
-            providerTab.configRoot.verifyProviderLocation();
         }
     }
 
@@ -192,22 +190,6 @@ GridLayout {
         HoverHandler {
             cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor
         }
-    }
-
-    Kirigami.InlineMessage {
-        Layout.columnSpan: providerTab.columns
-        Layout.fillWidth: true
-        visible: providerTab.configRoot.locationCheckState === 2
-        type: Kirigami.MessageType.Positive
-        text: providerTab.configRoot.locationCheckMessage
-    }
-
-    Kirigami.InlineMessage {
-        Layout.columnSpan: providerTab.columns
-        Layout.fillWidth: true
-        visible: providerTab.configRoot.locationCheckState === 3
-        type: Kirigami.MessageType.Error
-        text: providerTab.configRoot.locationCheckMessage
     }
 
     // ── API Key section ───────────────────────────────────────

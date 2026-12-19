@@ -22,8 +22,6 @@ import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import "../js/core/debug.js" as Dbg
-import "../js/core/appInfo.js" as AppInfo
-import "../js/core/bbcLocator.js" as BbcLocator
 import "../js/core/configUtils.js" as ConfigUtils
 import "../store"
 
@@ -367,8 +365,6 @@ KCM.SimpleKCM {
         st_altitude = Cfg.of(Plasmoid.id).altitude;
         st_locationName = Cfg.of(Plasmoid.id).locationName;
         st_countryCode = Cfg.of(Plasmoid.id).countryCode;
-
-        verifyProviderLocation(detectedLatitude, detectedLongitude);
     }
     function chooseManualLocation() {
         _forceConfirmAutoDetect = false;
@@ -411,100 +407,6 @@ KCM.SimpleKCM {
     }
 
     property string preferredLanguage: Qt.locale().name.split("_")[0]
-
-    // ── Provider location check state ───────────────────────────────────
-    // 0 = idle, 1 = checking, 2 = ok, 3 = error
-    property int locationCheckState: 0
-    property string locationCheckMessage: ""
-
-    function verifyProviderLocation(lat, lon) {
-        var provider = st_weatherProvider;
-        if (provider === "adaptive" || provider === "openMeteo") {
-            locationCheckState = 0;
-            return;  // Open-Meteo always works
-        }
-        locationCheckState = 1;
-        locationCheckMessage = i18n("Checking location availability…");
-
-        var req = Dbg.xhr("Config/Location", "verifyProviderLocation");
-        var url;
-        if (provider === "openWeather") {
-            var owKey = (Cfg.of(Plasmoid.id).owApiKey || "").trim();
-            if (!owKey) {
-                locationCheckState = 0;
-                return;
-            }
-            url = "https://api.openweathermap.org/data/2.5/weather?lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon) + "&units=metric&appid=" + encodeURIComponent(owKey);
-        } else if (provider === "weatherApi") {
-            var waKey = (Cfg.of(Plasmoid.id).waApiKey || "").trim();
-            if (!waKey) {
-                locationCheckState = 0;
-                return;
-            }
-            url = "https://api.weatherapi.com/v1/current.json?key=" + encodeURIComponent(waKey) + "&q=" + encodeURIComponent(lat + "," + lon);
-        } else if (provider === "pirateWeather") {
-            var pwKey = (Cfg.of(Plasmoid.id).pwApiKey || "").trim();
-            if (!pwKey) {
-                locationCheckState = 0;
-                return;
-            }
-            url = "https://api.pirateweather.net/forecast/" + encodeURIComponent(pwKey) + "/" + lat + "," + lon + "?units=ca&exclude=minutely,hourly,daily,alerts";
-        } else if (provider === "metno") {
-            url = "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon);
-        } else if (provider === "bbc") {
-            url = BbcLocator.locatorUrl(lat, lon);
-        } else if (provider === "qWeather") {
-            var qwKey = (Cfg.of(Plasmoid.id).qwApiKey || "").trim();
-            if (!qwKey) {
-                locationCheckState = 0;
-                return;
-            }
-            var qwHost = (Cfg.of(Plasmoid.id).qwApiHost || "").trim();
-            if (!qwHost)
-                qwHost = "https://devapi.qweather.com";
-            qwHost = qwHost.replace(/\/+$/, "");
-            var qwLoc = encodeURIComponent(parseFloat(lon).toFixed(2) + "," + parseFloat(lat).toFixed(2));
-            url = qwHost + "/v7/weather/now?location=" + qwLoc + "&unit=m";
-        } else {
-            locationCheckState = 0;
-            return;
-        }
-        req.open("GET", url);
-        if (provider === "qWeather") {
-            var _qwKey = (Cfg.of(Plasmoid.id).qwApiKey || "").trim();
-            req.setRequestHeader("X-QW-Api-Key", _qwKey);
-        } else if (provider === "metno")
-            req.setRequestHeader("User-Agent", AppInfo.USER_AGENT);
-        req.onreadystatechange = function () {
-            if (req.readyState !== XMLHttpRequest.DONE)
-                return;
-            var pLabel = providerDisplayNameFor(provider);
-            if (req.status === 200) {
-                locationCheckState = 2;
-                locationCheckMessage = i18n("Location is available on %1.", pLabel);
-            } else {
-                locationCheckState = 3;
-                locationCheckMessage = i18n("Location is not available on %1 (HTTP %2). Try a different provider or location.", pLabel, req.status);
-            }
-        };
-        req.send();
-    }
-
-    function providerDisplayNameFor(p) {
-        if (p === "openWeather")
-            return "OpenWeatherMap";
-        if (p === "weatherApi")
-            return "WeatherAPI.com";
-        if (p === "metno")
-            return "met.no";
-        if (p === "bbc")
-            return "BBC Weather";
-        if (p === "pirateWeather")
-            return "Pirate Weather";
-        if (p === "qWeather")
-            return "QWeather";
-        return "Open-Meteo";
-    }
 
     // Some OSM names mix Cyrillic with look-alike Latin letters - Photon returns the
     // Bulgarian country name with a Latin "a" in the middle. It looks identical but is a
@@ -1011,8 +913,6 @@ KCM.SimpleKCM {
             }
         };
         tzReq.send();
-
-        verifyProviderLocation(lat, lon);
     }
 
     onSt_autoDetectLocationChanged: {
@@ -1908,20 +1808,6 @@ KCM.SimpleKCM {
                                 }
                             }
                         }
-                    }
-
-                    Kirigami.InlineMessage {
-                        Layout.fillWidth: true
-                        visible: root.locationCheckState === 2
-                        type: Kirigami.MessageType.Positive
-                        text: root.locationCheckMessage
-                    }
-
-                    Kirigami.InlineMessage {
-                        Layout.fillWidth: true
-                        visible: root.locationCheckState === 3
-                        type: Kirigami.MessageType.Error
-                        text: root.locationCheckMessage
                     }
 
                     Item {

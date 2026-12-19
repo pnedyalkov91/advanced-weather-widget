@@ -26,8 +26,6 @@ import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.components as PlasmaComponents
 import "tabs"
 import "../js/core/debug.js" as Dbg
-import "../js/core/appInfo.js" as AppInfo
-import "../js/core/bbcLocator.js" as BbcLocator
 import "../store"
 
 KCM.AbstractKCM {
@@ -316,185 +314,6 @@ KCM.AbstractKCM {
         }
     }
 
-    // ── Provider location check state ─────────────────────────────────
-    // 0 = idle, 1 = checking, 2 = ok, 3 = error
-    property int locationCheckState: 0
-    property string locationCheckMessage: ""
-    property int _locGen: 0
-
-    // Mirrors WeatherService.qml's _isSpainLocation() - this config page runs
-    // in its own QML context with no access to the running WeatherService
-    // instance, so the same countryCode-with-bbox-fallback check is
-    // duplicated here rather than shared.
-    function _isSpainLocation() {
-        var cc = Cfg.of(Plasmoid.id).countryCode || "";
-        if (cc.length > 0)
-            return cc === "ES";
-        var lat = Cfg.of(Plasmoid.id).latitude;
-        var lon = Cfg.of(Plasmoid.id).longitude;
-        if (isNaN(lat) || isNaN(lon))
-            return false;
-        if (lat >= 35.8 && lat <= 43.9 && lon >= -9.5 && lon <= 4.4)
-            return true;    // peninsula + Balearics
-        if (lat >= 27.5 && lat <= 29.5 && lon >= -18.3 && lon <= -13.3)
-            return true;    // Canary Islands
-        return false;
-    }
-
-    function verifyProviderLocation() {
-        _locGen++;
-        var myGen = _locGen;
-        var lat = Cfg.of(Plasmoid.id).latitude;
-        var lon = Cfg.of(Plasmoid.id).longitude;
-        if (!lat && !lon) {
-            locationCheckState = 0;
-            return;
-        }
-        var provider = st_weatherProvider;
-        if (provider === "adaptive" || provider === "openMeteo") {
-            locationCheckState = 0;
-            return;  // Open-Meteo/adaptive always works
-        }
-        locationCheckState = 1;
-        locationCheckMessage = i18n("Checking location availability…");
-
-        var req = Dbg.xhr("Config/General", "verifyProviderLocation");
-        var url;
-        if (provider === "openWeather") {
-            var owKey = (st_owApiKey || "").trim();
-            if (!owKey) {
-                locationCheckState = 0;
-                return;
-            }
-            url = "https://api.openweathermap.org/data/2.5/weather?lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon) + "&units=metric&appid=" + encodeURIComponent(owKey);
-        } else if (provider === "weatherApi") {
-            var waKey = (st_waApiKey || "").trim();
-            if (!waKey) {
-                locationCheckState = 0;
-                return;
-            }
-            url = "https://api.weatherapi.com/v1/current.json?key=" + encodeURIComponent(waKey) + "&q=" + encodeURIComponent(lat + "," + lon);
-        } else if (provider === "pirateWeather") {
-            var pwKey = (st_pwApiKey || "").trim();
-            if (!pwKey) {
-                locationCheckState = 0;
-                return;
-            }
-            url = "https://api.pirateweather.net/forecast/" + encodeURIComponent(pwKey) + "/" + lat + "," + lon + "?units=ca&exclude=minutely,hourly,daily,alerts";
-        } else if (provider === "visualCrossing") {
-            var vcKey = (st_vcApiKey || "").trim();
-            if (!vcKey) {
-                locationCheckState = 0;
-                return;
-            }
-            url = "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/" + lat + "," + lon + "?key=" + encodeURIComponent(vcKey) + "&unitGroup=metric&include=current";
-        } else if (provider === "tomorrowIo") {
-            var tioKey = (st_tioApiKey || "").trim();
-            if (!tioKey) {
-                locationCheckState = 0;
-                return;
-            }
-            url = "https://api.tomorrow.io/v4/weather/realtime?location=" + lat + "," + lon + "&units=metric&apikey=" + encodeURIComponent(tioKey);
-        } else if (provider === "stormGlass") {
-            // No location probe: every request counts against StormGlass' 10 a day on the free plan,
-            // and its point endpoint accepts any coordinates. The "Test API key" button (an explicit
-            // click) and the first refresh still tell the person if the key or place does not work.
-            locationCheckState = 0;
-            return;
-        } else if (provider === "weatherbit") {
-            var wbKey = (st_wbApiKey || "").trim();
-            if (!wbKey) {
-                locationCheckState = 0;
-                return;
-            }
-            url = "https://api.weatherbit.io/v2.0/current?lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon) + "&key=" + encodeURIComponent(wbKey) + "&units=M";
-        } else if (provider === "metno") {
-            url = "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon);
-        } else if (provider === "bbc") {
-            // BBC has no key; verify by resolving the nearest location id.
-            url = BbcLocator.locatorUrl(lat, lon);
-        } else if (provider === "qWeather") {
-            var qwKey = (st_qwApiKey || "").trim();
-            if (!qwKey) {
-                locationCheckState = 0;
-                return;
-            }
-            var qwHost = (st_qwApiHost || "").trim();
-            if (!qwHost)
-                qwHost = "https://devapi.qweather.com";
-            qwHost = qwHost.replace(/\/+$/, "");
-            var qwLoc = encodeURIComponent(lon.toFixed(2) + "," + lat.toFixed(2));
-            url = qwHost + "/v7/weather/now?location=" + qwLoc + "&unit=m";
-        } else if (provider === "aemet") {
-            var aeKey = (st_aemetApiKey || "").trim();
-            if (!aeKey) {
-                locationCheckState = 0;
-                return;
-            }
-            if (!root._isSpainLocation()) {
-                locationCheckState = 3;
-                locationCheckMessage = i18n("AEMET only covers Spain - this location has no coverage.");
-                return;
-            }
-            // AEMET has no lat/lon endpoint - only the first ("self-discovery")
-            // hop is checked here, against a fixed always-valid municipio
-            // (28079 = Madrid), just to confirm the key/connectivity work.
-            // The real per-location municipio resolution happens at refresh
-            // time in the widget itself.
-            url = "https://opendata.aemet.es/opendata/api/prediccion/especifica/municipio/diaria/28079?api_key=" + encodeURIComponent(aeKey);
-        } else {
-            locationCheckState = 0;
-            return;
-        }
-        req.open("GET", url);
-        if (provider === "metno")
-            req.setRequestHeader("User-Agent", AppInfo.USER_AGENT);
-        if (provider === "stormGlass")
-            req.setRequestHeader("Authorization", (st_sgApiKey || "").trim());
-        if (provider === "qWeather")
-            req.setRequestHeader("X-QW-Api-Key", (st_qwApiKey || "").trim());
-        req.onreadystatechange = function () {
-            if (req.readyState !== XMLHttpRequest.DONE)
-                return;
-            if (_locGen !== myGen)
-                return;
-            var pLabel = root.providerDisplayName(provider);
-            if (provider === "aemet") {
-                if (req.status === 200) {
-                    try {
-                        var aeBody = JSON.parse(req.responseText);
-                        if (aeBody.estado !== 200 || typeof aeBody.datos !== "string") {
-                            locationCheckState = 3;
-                            locationCheckMessage = i18n("AEMET error (code %1). Check your API key.", aeBody.estado);
-                            return;
-                        }
-                    } catch (e) {
-                        locationCheckState = 3;
-                        locationCheckMessage = i18n("Invalid response from AEMET.");
-                        return;
-                    }
-                    // Deliberately just the one request - it's enough to
-                    // confirm the key/connectivity/location work, without an
-                    // extra hop to the short-lived "datos" URL.
-                    locationCheckState = 2;
-                    locationCheckMessage = i18n("Location is available on %1.", pLabel);
-                } else {
-                    locationCheckState = 3;
-                    locationCheckMessage = i18n("Location is not available on %1 (HTTP %2). Try a different provider or location.", pLabel, req.status);
-                }
-                return;
-            }
-            if (req.status === 200) {
-                locationCheckState = 2;
-                locationCheckMessage = i18n("Location is available on %1.", pLabel);
-            } else {
-                locationCheckState = 3;
-                locationCheckMessage = i18n("Location is not available on %1 (HTTP %2). Try a different provider or location.", pLabel, req.status);
-            }
-        };
-        req.send();
-    }
-
     function providerDisplayName(p) {
         if (p === "openWeather")
             return "OpenWeatherMap";
@@ -609,7 +428,6 @@ KCM.AbstractKCM {
                 apiTestState = 2;
                 var pLabel = root.providerDisplayName(root.st_weatherProvider);
                 apiTestMessage = i18n("Connection successful! %1 key is valid.", pLabel);
-                root.verifyProviderLocation();
             } else if (req.status === 401 || req.status === 403) {
                 apiTestState = 3;
                 apiTestMessage = i18n("Invalid API key. Please check and try again.");

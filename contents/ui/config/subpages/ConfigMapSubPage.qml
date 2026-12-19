@@ -78,7 +78,6 @@ ColumnLayout {
             configRoot.st_timezone = selectedTimezone;
         if (selectedCountryCode.length > 0)
             configRoot.st_countryCode = selectedCountryCode;
-        configRoot.verifyProviderLocation(selectedLat, selectedLon);
 
         if (!isDup) {
             configRoot.duplicateWarning = "";

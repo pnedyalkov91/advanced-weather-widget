@@ -417,7 +417,6 @@ ColumnLayout {
                     searchSubPageRoot.selectedResult = null;
                     searchSubPageRoot.selectedIndex = -1;
                     resultsList.currentIndex = -1;
-                    configRoot.locationCheckState = 0;
                     if (text.trim().length < 2) {
                         searchSubPageRoot.searchResults = [];
                         searchSubPageRoot.searchBusy = false;
@@ -559,20 +558,6 @@ ColumnLayout {
             showCloseButton: true
             onVisibleChanged: if (!visible)
                 configRoot.duplicateWarning = ""
-        }
-
-        Kirigami.InlineMessage {
-            Layout.fillWidth: true
-            visible: configRoot.locationCheckState === 2
-            type: Kirigami.MessageType.Positive
-            text: configRoot.locationCheckMessage
-        }
-
-        Kirigami.InlineMessage {
-            Layout.fillWidth: true
-            visible: configRoot.locationCheckState === 3
-            type: Kirigami.MessageType.Error
-            text: configRoot.locationCheckMessage
         }
 
         Kirigami.InlineMessage {
