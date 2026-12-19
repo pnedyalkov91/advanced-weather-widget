@@ -40,6 +40,11 @@ GridLayout {
     // children with a maximum width would otherwise cap the grid itself and make
     // it flip between one and two columns
     Layout.maximumWidth: Number.POSITIVE_INFINITY
+    // The tab takes the width the window gives it, whatever its children would like:
+    // otherwise the two-column mode (which needs more than the 30 grid units that
+    // switch to it) keeps the tab wider than a window that was made narrower, and
+    // the right side is cut.
+    Layout.minimumWidth: 0
     Layout.alignment: Qt.AlignTop
     // Label and control on one line when there is room (like the wide mode of
     // Kirigami.FormLayout); the label goes above its control in a narrow window.
@@ -537,14 +542,15 @@ GridLayout {
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
     }
-    RowLayout {
+    // A Flow, not a row: in a narrow window the buttons go under the list
+    Flow {
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
         visible: radarTab.newMapSettings
 
         ComboBox {
             id: windPaletteCombo
-            Layout.preferredWidth: 200
+            width: Math.min(200, parent.width)
             model: [i18n("Default")].concat(radarTab.windPalettes.map(function (p) {
                 return p.name;
             }))
@@ -597,7 +603,8 @@ GridLayout {
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
     }
-    RowLayout {
+    // A Flow, not a row: in a narrow window the buttons go under the list
+    Flow {
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
         visible: radarTab.newMapSettings
@@ -605,7 +612,7 @@ GridLayout {
         ComboBox {
             id: tempPaletteCombo
             readonly property int builtins: ConfigUtils.TEMP_BUILTINS.length
-            Layout.preferredWidth: 200
+            width: Math.min(200, parent.width)
             model: radarTab.tempBuiltinNames.concat(radarTab.tempPalettes.map(function (p) {
                 return p.name;
             }))

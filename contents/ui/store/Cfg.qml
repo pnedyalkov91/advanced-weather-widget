@@ -734,31 +734,6 @@ QtObject {
         return true;
     }
 
-    // Make the settings of another widget (the shared ones) the settings of all
-    // widgets. Its API keys come with them.
-    function adoptInstance(id, uid) {
-        var e = _s.entries[id];
-        if (!e || e.mode !== "database" || uid === "")
-            return false;
-        flush(id);
-        var db = _db();
-        var ok = db ? db.write(function (tx) {
-            if (!Sql.getInstance(tx, uid))
-                return false;
-            if (Sql.isShared(tx))
-                Sql.adoptSettings(tx, uid, reg._now());
-            else
-                return false;
-            return true;
-        }) : undefined;
-        if (ok !== true)
-            return false;
-        _load(e, false);
-        _bump(e);
-        restaged(id);
-        return true;
-    }
-
     // The text of a backup file (see settingsBackup.js)
     // groups: the leaf group ids to save (settingsGroups.js); all when missing
     function exportSettings(id, includeApiKeys, groups) {

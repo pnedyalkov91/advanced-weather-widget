@@ -84,30 +84,20 @@ ColumnLayout {
         locator.connectSource(script);
     }
 
-    function placeName(place) {
-        switch (place) {
-        case "desktop":
-            return i18n("Desktop");
-        case "panel-horizontal":
-            return i18n("Horizontal panel");
-        case "panel-vertical":
-            return i18n("Vertical panel");
-        case "tray":
-            return i18n("System tray");
-        default:
-            return i18n("Unknown place");
-        }
-    }
-
-    // "Horizontal panel · Sofia"
-    function widgetName(place, label) {
-        return placeName(place) + (label ? " \u00B7 " + label : "");
-    }
-
     function formatSize(bytes) {
         if (bytes >= 1048576)
             return i18n("%1 MB", (bytes / 1048576).toFixed(1));
         return i18n("%1 KB", Math.max(1, Math.round(bytes / 1024)));
+    }
+
+    // How the migration message looks: done, not finished, or nothing to do
+    function migrationType() {
+        var m = storage.migration || ({});
+        if (m.state === "moved")
+            return Kirigami.MessageType.Positive;
+        if (m.state === "failed")
+            return Kirigami.MessageType.Warning;
+        return Kirigami.MessageType.Information;
     }
 
     function migrationText() {
@@ -138,6 +128,13 @@ ColumnLayout {
         target.type = type;
         target.text = text;
         target.visible = true;
+    }
+
+    // An explanation: an inline message the user can close
+    component InfoMessage: Kirigami.InlineMessage {
+        Layout.fillWidth: true
+        showCloseButton: true
+        type: Kirigami.MessageType.Information
     }
 
     component SectionMessage: Kirigami.InlineMessage {
@@ -244,27 +241,36 @@ ColumnLayout {
             hasPlace = hasPlace || ids[i] === "location.place";
             hasSaved = hasSaved || ids[i] === "location.saved";
         }
-        var lines = [i18n("Groups of settings to restore from the file: %1. Settings in them that differ from the default: %2. The settings in the other groups stay as they are.", ids.length, n)];
+        var rows = [];
         if (hasPlace)
-            lines.push(i18n("The location of this widget is replaced; other widgets keep theirs."));
+            rows.push({kind: "ok", label: i18n("Location of this widget"), note: i18n("replaced - other widgets keep theirs")});
         if (hasSaved && info.locations > 0)
-            lines.push(i18n("Saved locations: %1.", info.locations));
+            rows.push({kind: "ok", label: i18n("Saved locations"), note: String(info.locations)});
+        if (ids.indexOf("general.provider") >= 0)
+            rows.push(info.includesApiKeys ? {kind: "ok", label: i18n("API keys"), note: i18n("replaced by the ones in the file")} : {kind: "off", label: i18n("API keys"), note: i18n("not in the file - left unchanged")});
+        rows.push({kind: "warn", label: i18n("Changes here that are not applied yet"), note: i18n("dropped")});
+        var hint = i18n("The settings in the other groups stay as they are.");
         if (info.exportedAt !== "") {
             var when = new Date(info.exportedAt);
             if (!isNaN(when.getTime()))
-                lines.push(i18n("Saved on %1.", when.toLocaleString(Qt.locale(), Locale.ShortFormat)));
+                hint = i18n("Saved on %1.", when.toLocaleString(Qt.locale(), Locale.ShortFormat)) + " " + hint;
         }
-        var keysInGroup = ids.indexOf("general.provider") >= 0;
-        if (keysInGroup)
-            lines.push(info.includesApiKeys ? i18n("The file contains API keys; they replace the ones now in use.") : i18n("The file has no API keys; the ones now in use stay."));
-        lines.push(i18n("Changes in this dialog that are not applied yet are dropped."));
-        confirm.ask(i18n("Restore the chosen settings?"), lines.join("\n"), function () {
-            if (Cfg.restoreSettings(backupTab.appletId, backupTab.pendingRestore, restoreTree.tickedIds))
-                backupTab.showMessage(Kirigami.MessageType.Positive, i18n("The settings were restored."), "restore");
-            else
-                backupTab.showMessage(Kirigami.MessageType.Error, i18n("The settings could not be restored."), "restore");
-            backupTab.pendingRestore = null;
-            backupTab.refresh();
+        confirm.ask({
+            title: i18n("Restore settings"),
+            icon: "document-revert",
+            text: i18n("Restore <b>%1</b> groups of settings from the file? <b>%2</b> of their settings differ from the default.", ids.length, n),
+            rows: rows,
+            hint: hint,
+            okText: i18n("Restore"),
+            okIcon: "document-revert",
+            action: function () {
+                if (Cfg.restoreSettings(backupTab.appletId, backupTab.pendingRestore, restoreTree.tickedIds))
+                    backupTab.showMessage(Kirigami.MessageType.Positive, i18n("The settings were restored."), "restore");
+                else
+                    backupTab.showMessage(Kirigami.MessageType.Error, i18n("The settings could not be restored."), "restore");
+                backupTab.pendingRestore = null;
+                backupTab.refresh();
+            }
         });
     }
 
@@ -301,24 +307,9 @@ ColumnLayout {
         }
     }
 
-    // One question for all the things that need a yes
-    Kirigami.PromptDialog {
+    // One question for all the things that need a yes (design of the Apply icon theme dialog)
+    ConfirmDialog {
         id: confirm
-        property var confirmedAction: null
-        standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
-        onAccepted: {
-            var action = confirmedAction;
-            confirmedAction = null;
-            if (action)
-                action();
-        }
-        onRejected: confirmedAction = null
-        function ask(heading, text, action) {
-            title = heading;
-            subtitle = text;
-            confirmedAction = action;
-            open();
-        }
     }
 
     // ── Storage ─────────────────────────────────────────────────────────
@@ -333,10 +324,8 @@ ColumnLayout {
     SectionHeader {
         title: i18n("Storage")
     }
-    Label {
-        Layout.fillWidth: true
-        wrapMode: Text.WordWrap
-        text: backupTab.inDatabase ? i18n("This widget (%1) keeps its settings in a database, not in plasma-org.kde.plasma.desktop-appletsrc.", backupTab.widgetName(backupTab.storage.place, Cfg.of(backupTab.appletId).locationName)) : i18n("This widget (%1) keeps its settings in plasma-org.kde.plasma.desktop-appletsrc.", backupTab.widgetName(backupTab.storage.place, Cfg.of(backupTab.appletId).locationName))
+    InfoMessage {
+        text: backupTab.inDatabase ? (backupTab.storage.shared === true ? i18n("The settings are kept in a database, not in plasma-org.kde.plasma.desktop-appletsrc.\nThe provider, API keys, appearance, notification settings and the list of saved places are the same in every widget. The place each widget shows is its own, so a panel and the desktop can show different places; a new widget starts with the place of another one. The popup size, open cards, notifications already sent and the weather data are also kept for each widget.") : i18n("The settings are kept in a database, not in plasma-org.kde.plasma.desktop-appletsrc.\nEach widget has its own settings. A widget that has none yet starts as a copy of the shared ones.")) : i18n("The settings are kept in plasma-org.kde.plasma.desktop-appletsrc.")
     }
     RowLayout {
         Layout.fillWidth: true
@@ -346,6 +335,7 @@ ColumnLayout {
         }
         TextField {
             Layout.fillWidth: true
+            Layout.minimumWidth: 0
             readOnly: true
             selectByMouse: true
             text: backupTab.dbLocated ? (backupTab.dbPath !== "" ? backupTab.dbPath : i18n("%1 (not found; it is in the QML/OfflineStorage/Databases folder of the Plasma data folder)", backupTab.dbFileName)) : ""
@@ -379,14 +369,6 @@ ColumnLayout {
             backupTab.refresh();
         }
     }
-    Label {
-        Layout.fillWidth: true
-        visible: backupTab.inDatabase
-        wrapMode: Text.WordWrap
-        color: Kirigami.Theme.disabledTextColor
-        text: backupTab.storage.shared === true ? i18n("The provider, API keys, appearance, notification settings and the list of saved places are the same in every widget. The place each widget shows is its own, so a panel and the desktop can show different places; a new widget starts with the place of another one. The popup size, open cards, notifications already sent and the weather data are also kept for each widget.") : i18n("Each widget has its own settings. A widget that has none yet starts as a copy of the shared ones.")
-    }
-
     SectionMessage {
         id: msgStorage
     }
@@ -396,22 +378,9 @@ ColumnLayout {
         title: i18n("Where the data is")
         Layout.topMargin: Kirigami.Units.largeSpacing
     }
-    Label {
-        Layout.fillWidth: true
-        wrapMode: Text.WordWrap
+    InfoMessage {
+        type: backupTab.migrationType()
         text: backupTab.migrationText()
-    }
-    Button {
-        visible: backupTab.inDatabase && backupTab.storage.shared === true && (backupTab.storage.ownSettings || 0) > 0
-        icon.name: "edit-copy"
-        text: i18n("Use this widget's own settings for all widgets")
-        onClicked: confirm.ask(i18n("Replace the shared settings?"), i18n("The settings that all widgets use are replaced by the %1 settings this widget had before.", backupTab.storage.ownSettings), function () {
-            if (Cfg.adoptInstance(backupTab.appletId, backupTab.storage.uid))
-                backupTab.showMessage(Kirigami.MessageType.Positive, i18n("The settings were replaced."), "status");
-            else
-                backupTab.showMessage(Kirigami.MessageType.Error, i18n("The settings could not be replaced."), "status");
-            backupTab.refresh();
-        })
     }
     SectionMessage {
         id: msgStatus
@@ -506,17 +475,13 @@ ColumnLayout {
             text: backupTab.inDatabase ? "3" : "0"
         }
     }
-    Label {
-        Layout.fillWidth: true
-        wrapMode: Text.WordWrap
-        color: Kirigami.Theme.disabledTextColor
+    InfoMessage {
         text: backupTab.inDatabase ? i18n("After the move the appletsrc column should be 0 except for the three entries the widget needs to find its data (instanceUid, storageMode, settingsRevision).") : i18n("The database is not used, so the settings are all in appletsrc.")
     }
-    Label {
+    Kirigami.InlineMessage {
         Layout.fillWidth: true
         visible: backupTab.inDatabase && backupTab.storage.legacy && backupTab.storage.legacy.keys.length > 0
-        wrapMode: Text.WrapAnywhere
-        color: Kirigami.Theme.neutralTextColor
+        type: Kirigami.MessageType.Warning
         text: backupTab.storage.legacy ? i18n("Still in appletsrc: %1", backupTab.storage.legacy.keys.join(", ")) : ""
     }
     Button {
@@ -530,9 +495,7 @@ ColumnLayout {
         title: i18n("Backup")
         Layout.topMargin: Kirigami.Units.largeSpacing
     }
-    Label {
-        Layout.fillWidth: true
-        wrapMode: Text.WordWrap
+    InfoMessage {
         text: i18n("Save the settings of this widget to a file. Tick what to save: whole groups such as General, Appearance or Notifications, or only some of their parts (open a group with its arrow). Weather data and remembered items are not part of it.")
     }
     GroupTree {
@@ -549,11 +512,10 @@ ColumnLayout {
             backupTab.summary = Cfg.backupSummary(backupTab.appletId, checked);
         }
     }
-    Label {
+    Kirigami.InlineMessage {
         Layout.fillWidth: true
         visible: backupTab.includeApiKeys
-        wrapMode: Text.WordWrap
-        color: Kirigami.Theme.neutralTextColor
+        type: Kirigami.MessageType.Warning
         text: i18n("API keys are saved as plain text. Keep the file private and do not share it.")
     }
     Button {
@@ -574,9 +536,7 @@ ColumnLayout {
         title: i18n("Restore")
         Layout.topMargin: Kirigami.Units.largeSpacing
     }
-    Label {
-        Layout.fillWidth: true
-        wrapMode: Text.WordWrap
+    InfoMessage {
         text: i18n("Read the settings from a backup file. You choose which groups to restore, and are asked before anything changes. What you do not tick stays as it is.")
     }
     Button {
@@ -599,8 +559,9 @@ ColumnLayout {
         GroupTree {
             id: restoreTree
         }
-        RowLayout {
+        Flow {
             Layout.fillWidth: true
+            spacing: Kirigami.Units.smallSpacing
             Button {
                 icon.name: "document-revert"
                 text: i18n("Restore the ticked groups…")
@@ -623,51 +584,92 @@ ColumnLayout {
         title: i18n("Reset and delete")
         Layout.topMargin: Kirigami.Units.largeSpacing
     }
-    Label {
-        Layout.fillWidth: true
-        wrapMode: Text.WordWrap
+    InfoMessage {
+        type: Kirigami.MessageType.Warning
         text: i18n("These act at once and cannot be undone. Save a backup first if you may want the settings again.")
     }
-    RowLayout {
+    // One line when there is room; in a narrow window the buttons wrap
+    Flow {
         Layout.fillWidth: true
+        spacing: Kirigami.Units.smallSpacing
         Button {
             icon.name: "edit-clear-history"
             text: i18n("Clear cache and remembered items")
-            onClicked: confirm.ask(i18n("Clear the cache?"), i18n("Weather and history data kept for faster start, and remembered items such as the popup size and the notifications already sent, are removed. Your settings stay. The widget fetches the data again, and a notification that was already shown may be shown once more."), function () {
-                if (Cfg.clearCache(backupTab.appletId))
-                    backupTab.showMessage(Kirigami.MessageType.Positive, i18n("The cache was cleared."), "reset");
-                else
-                    backupTab.showMessage(Kirigami.MessageType.Error, i18n("The cache could not be cleared."), "reset");
-                backupTab.refresh();
+            onClicked: confirm.ask({
+                title: i18n("Clear cache"),
+                icon: "edit-clear-history",
+                text: i18n("Clear the cache and the remembered items of this widget?"),
+                rows: [
+                    {kind: "ok", label: i18n("Weather and history data"), note: i18n("will be removed")},
+                    {kind: "ok", label: i18n("Popup size, open cards, notifications already sent"), note: i18n("will be removed")},
+                    {kind: "off", label: i18n("Settings, location and API keys"), note: i18n("stay as they are")}
+                ],
+                hint: i18n("The widget fetches the data again, and a notification that was already shown may be shown once more."),
+                okText: i18n("Clear cache"),
+                okIcon: "edit-clear-history",
+                action: function () {
+                    if (Cfg.clearCache(backupTab.appletId))
+                        backupTab.showMessage(Kirigami.MessageType.Positive, i18n("The cache was cleared."), "reset");
+                    else
+                        backupTab.showMessage(Kirigami.MessageType.Error, i18n("The cache could not be cleared."), "reset");
+                    backupTab.refresh();
+                }
             })
         }
-    }
-    RowLayout {
-        Layout.fillWidth: true
         Button {
             icon.name: "edit-undo"
             text: i18n("Reset all settings to defaults")
-            onClicked: confirm.ask(i18n("Reset all settings?"), i18n("Every setting of this widget goes back to its default, including the location, saved locations and API keys."), function () {
-                if (Cfg.resetSettings(backupTab.appletId))
-                    backupTab.showMessage(Kirigami.MessageType.Positive, i18n("The settings were reset."), "reset");
-                else
-                    backupTab.showMessage(Kirigami.MessageType.Error, i18n("The settings could not be reset."), "reset");
-                backupTab.refresh();
+            onClicked: confirm.ask({
+                title: i18n("Reset settings"),
+                icon: "edit-undo",
+                text: i18n("Set <b>every setting</b> of this widget back to its default?"),
+                rows: [
+                    {kind: "warn", label: i18n("Location and saved locations"), note: i18n("will be reset")},
+                    {kind: "warn", label: i18n("API keys"), note: i18n("will be removed")},
+                    {kind: "warn", label: i18n("Provider, appearance and notification settings"), note: i18n("will be reset")},
+                    {kind: "off", label: i18n("Weather data and remembered items"), note: i18n("stay as they are")}
+                ],
+                hint: i18n("This cannot be undone. Save a backup first if you may want the settings again."),
+                okText: i18n("Reset settings"),
+                okIcon: "edit-undo",
+                action: function () {
+                    if (Cfg.resetSettings(backupTab.appletId))
+                        backupTab.showMessage(Kirigami.MessageType.Positive, i18n("The settings were reset."), "reset");
+                    else
+                        backupTab.showMessage(Kirigami.MessageType.Error, i18n("The settings could not be reset."), "reset");
+                    backupTab.refresh();
+                }
             })
         }
-    }
-    RowLayout {
-        Layout.fillWidth: true
         Button {
             icon.name: "edit-delete"
             text: i18n("Delete all data of this widget")
-            onClicked: confirm.ask(i18n("Delete all data of this widget?"), backupTab.storage.shared === true ? i18n("The settings that all widgets share, and the place, remembered items and cache of this widget, are removed from the database. Every widget starts again with the shared defaults.") : i18n("The settings, place, remembered items and cache of this widget are removed from the database. The widget starts again with the defaults."), function () {
-                if (Cfg.deleteAll(backupTab.appletId))
-                    backupTab.showMessage(Kirigami.MessageType.Positive, i18n("The data of this widget was deleted."), "reset");
+            onClicked: {
+                var shared = backupTab.storage.shared === true;
+                var rows = [];
+                if (shared)
+                    rows.push({kind: "warn", label: i18n("Settings that all widgets share"), note: i18n("will be deleted")});
                 else
-                    backupTab.showMessage(Kirigami.MessageType.Error, i18n("The data could not be deleted."), "reset");
-                backupTab.refresh();
-            })
+                    rows.push({kind: "warn", label: i18n("Settings of this widget"), note: i18n("will be deleted")});
+                rows.push({kind: "warn", label: i18n("Location of this widget"), note: i18n("will be deleted")});
+                rows.push({kind: "warn", label: i18n("Remembered items and cache"), note: i18n("will be deleted")});
+                confirm.ask({
+                    title: i18n("Delete all data"),
+                    icon: "edit-delete",
+                    text: i18n("Delete <b>all data</b> of this widget from the database?"),
+                    rows: rows,
+                    hint: shared ? i18n("Every widget starts again with the shared defaults. This cannot be undone.") : i18n("The widget starts again with the defaults. This cannot be undone."),
+                    okText: i18n("Delete all data"),
+                    okIcon: "edit-delete",
+                    action: function () {
+                        if (Cfg.deleteAll(backupTab.appletId))
+                            backupTab.showMessage(Kirigami.MessageType.Positive, i18n("The data of this widget was deleted."), "reset");
+                        else
+                            backupTab.showMessage(Kirigami.MessageType.Error, i18n("The data could not be deleted."), "reset");
+                        backupTab.refresh();
+                    }
+                });
+            }
         }
     }
 

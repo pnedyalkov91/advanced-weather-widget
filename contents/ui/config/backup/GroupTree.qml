@@ -186,7 +186,8 @@ ColumnLayout {
         selectionEdited();
     }
 
-    RowLayout {
+    // A Flow, not a row: in a narrow window the buttons wrap instead of cutting the page
+    Flow {
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
 
@@ -199,9 +200,6 @@ ColumnLayout {
             icon.name: "edit-select-none"
             text: i18n("Select none")
             onClicked: tree.selectAll(false)
-        }
-        Item {
-            Layout.fillWidth: true
         }
         Button {
             icon.name: "arrow-down-double"

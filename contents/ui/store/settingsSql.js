@@ -326,12 +326,6 @@ function loadProfile(tx, uid, profileUid, kinds) {
     return out;
 }
 
-// Make another widget's settings the shared ones
-function adoptSettings(tx, fromUid, now) {
-    tx.executeSql("DELETE FROM settings WHERE uid = ? AND kind = 'setting'", [SHARED]);
-    copyKinds(tx, fromUid, SHARED, ["setting"], now);
-}
-
 // A widget that has no place of its own yet (a new one) starts with the place of the
 // widget that has the most: a copy, done once (`placed_<uid>`), so that resetting the
 // place later does not bring a place back
