@@ -46,6 +46,7 @@
 .import "../../js/core/debug.js" as Dbg
 .import "../../js/core/appInfo.js" as AppInfo
 .import "../common.js" as Common
+.import "alertTypes.js" as AlertTypes
 
 // Small bounding box (± ~0.05° ≈ 5.5 km) around the point so the area query
 // reliably catches alerts whose polygons contain the location without pulling
@@ -291,9 +292,11 @@ function _parseCapDocument(doc, userLat, userLon, preferredLang) {
         // Classify from the event name first (most authoritative - e.g. a
         // "Red Flag Warning" whose body also mentions "thunderstorms" is a
         // fire alert), then fall back to headline, then the full description.
-        awarenessTypeNum = _awarenessFromText(_capText(localInfo, "event").toLowerCase())
-            || _awarenessFromText(_capText(localInfo, "headline").toLowerCase())
-            || _awarenessFromText(_capText(localInfo, "description").toLowerCase());
+        awarenessTypeNum = AlertTypes.awarenessFromTexts([
+            _capText(localInfo, "event"),
+            _capText(localInfo, "headline"),
+            _capText(localInfo, "description")
+        ]);
     }
 
     // ── Point-in-area filtering ───────────────────────────────────────
@@ -417,9 +420,11 @@ function _parseCapText(text, userLat, userLon) {
         else if (sevText === "minor") color = "yellow";
     }
     if (awarenessTypeNum === 0) {
-        awarenessTypeNum = _awarenessFromText(_tag(info, "event").toLowerCase())
-            || _awarenessFromText(_tag(info, "headline").toLowerCase())
-            || _awarenessFromText(_tag(info, "description").toLowerCase());
+        awarenessTypeNum = AlertTypes.awarenessFromTexts([
+            _tag(info, "event"),
+            _tag(info, "headline"),
+            _tag(info, "description")
+        ]);
     }
 
     var displayName = _tag(info, "event") || eventType || _tag(info, "headline") || "";
@@ -456,29 +461,6 @@ function _earlierIso(a, b) {
     if (isNaN(ta)) return isNaN(tb) ? "" : b;
     if (isNaN(tb)) return a;
     return ta <= tb ? a : b;
-}
-
-/**
- * Derive a MeteoAlarm-style awareness-type number from free alert text.
- * Ordered specific → generic; mirrors the keyword mapping in
- * librewxrAlerts.js so per-type notification settings and
- * icons work for feeds that lack the awareness_type CAP parameter.
- */
-function _awarenessFromText(text) {
-    if (!text) return 0;
-    if (text.indexOf("tornado") >= 0) return 1;
-    if (text.indexOf("thunder") >= 0) return 3;
-    if (text.indexOf("blizzard") >= 0 || text.indexOf("snow") >= 0 || text.indexOf("ice") >= 0) return 2;
-    if (text.indexOf("avalanche") >= 0) return 9;
-    if (text.indexOf("coastal") >= 0 || text.indexOf("tsunami") >= 0 || text.indexOf("storm surge") >= 0) return 7;
-    if (text.indexOf("fire") >= 0 || text.indexOf("red flag") >= 0) return 8;
-    if (text.indexOf("fog") >= 0) return 4;
-    if (text.indexOf("heat") >= 0) return 5;
-    if (text.indexOf("cold") >= 0 || text.indexOf("freeze") >= 0 || text.indexOf("frost") >= 0 || text.indexOf("chill") >= 0) return 6;
-    if (text.indexOf("flood") >= 0) return 11;
-    if (text.indexOf("rain") >= 0) return 10;
-    if (text.indexOf("wind") >= 0) return 1;
-    return 0;
 }
 
 // ── DOM helpers ───────────────────────────────────────────────────────

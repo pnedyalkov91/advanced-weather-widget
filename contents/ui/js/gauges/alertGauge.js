@@ -25,7 +25,9 @@
  * (MeteoAlarm awareness_type numbers, as in DetailsView.alertTypeGlyph):
  *   1 wind, 2 snow / ice, 3 thunderstorm, 4 fog, 5 high temperature,
  *   6 low temperature, 7 coastal, 8 forest fire, 9 avalanche, 10 rain,
- *   11 flooding, 12 rain-flood. Anything else gets a warning triangle.
+ *   11 flooding, 12 rain-flood. Anything else (including the 101-109 "Others"
+ *   types, which have a glyph and notification icon but no scene) gets a
+ *   warning triangle.
  */
 .pragma library
 .import "gaugeCommon.js" as GC

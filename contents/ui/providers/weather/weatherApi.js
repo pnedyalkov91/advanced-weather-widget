@@ -25,6 +25,7 @@
 
 .import "../../js/core/debug.js" as Dbg
 .import "../common.js" as Common
+.import "../alerts/alertTypes.js" as AlertTypes
 .import "../../js/network/sharedGet.js" as Shared
 
 function _apiTimeTo24h(s) {
@@ -223,7 +224,7 @@ function _parseAlerts(r, alerts) {
             event: a.event || "",
             area: a.areas || "",
             color: color,
-            awarenessType: 0,
+            awarenessType: AlertTypes.awarenessFromTexts([a.event, a.headline, a.desc]),
             onset: a.effective || "",
             effective: a.effective || "",
             expires: a.expires || "",

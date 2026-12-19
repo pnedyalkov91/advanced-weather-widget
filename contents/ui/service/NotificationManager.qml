@@ -102,7 +102,8 @@ Item {
 
     // Dedicated notification for weather alerts. When repeat is enabled it stays
     // open (no auto-timeout) and offers Dismiss / Postpone actions. When repeat is
-    // disabled it is shown once as a normal auto-closing notification with no actions.
+    // disabled (the default) it is shown once as a normal auto-closing
+    // notification with no actions.
     Notification {
         id: weatherAlertNotification
         componentName: "plasma_workspace"
@@ -188,16 +189,14 @@ Item {
 
     NotificationAction {
         id: postponeAlertAction
-        // No fixed "%1 min" label: the actual postpone delay is computed
-        // per-alert (halfway to its expiry, capped by the repeat-interval
-        // setting), so a static minute count here would often be wrong.
+        // No "%1 min" in the label: the delay is the repeat interval from the
+        // settings, which can change after the notification is shown.
         label: i18n("Postpone")
         onActivated: manager._postponeAlertNotification()
     }
 
     /** Normalizes an alert's awareness type to one of the configurable types
-     *  (folds rain-flood 12 → rain 10; everything unknown → 10/rain is NOT assumed,
-     *  unknown stays 0 and is treated as always-allowed with the global interval). */
+     *  (folds rain-flood 12 → rain 10; unknown stays 0 and is always allowed). */
     function _alertConfigType(awarenessType) {
         var t = parseInt(awarenessType, 10);
         if (isNaN(t))
@@ -207,12 +206,8 @@ Item {
         return t;
     }
 
-    /** Default repeat interval (minutes) for alert types that haven't set
-     *  their own - there is no global "Repeat reminder every" setting anymore;
-     *  each alert type carries its own interval. */
-    readonly property int _defaultAlertRepeatMinutes: 30
-
-    /** Parsed JSON map: awareness type → { enabled, minutes }. */
+    /** Parsed JSON map: awareness type → { enabled }. (Older versions also
+     *  stored a per-type "minutes"; it is ignored now - one timer for all.) */
     property var _alertTypeSettings: ({})
     function _loadAlertTypeSettings() {
         try {
@@ -235,14 +230,12 @@ Item {
         return s.enabled === true;
     }
 
-    /** Per-type repeat interval in minutes, falling back to the default. */
-    function _alertTypeRepeatMinutes(awarenessType) {
-        var t = _alertConfigType(awarenessType);
-        var s = (t !== 0) ? _alertTypeSettings[t] : null;
-        var m = (s && s.minutes !== undefined) ? parseInt(s.minutes, 10) : NaN;
+    /** The one repeat / postpone interval (minutes) shared by every alert. */
+    function _alertRepeatMs() {
+        var m = parseInt(Cfg.of(Plasmoid.id).alertNotificationsRepeatMinutes, 10);
         if (isNaN(m))
-            m = _defaultAlertRepeatMinutes;
-        return Math.max(1, Math.min(720, m));
+            m = 30;
+        return Math.max(1, Math.min(720, m)) * 60000;
     }
 
     function _resetAlertNotificationState() {
@@ -444,9 +437,9 @@ Item {
     }
 
     /** Whether the persistent alert notification should repeat (and offer
-     *  Dismiss/Postpone). When false, each alert is shown exactly once. */
+     *  Dismiss/Postpone). When false (the default), each alert is shown exactly once. */
     function _alertNotificationRepeatEnabled() {
-        return Cfg.of(Plasmoid.id).alertNotificationsRepeatEnabled !== false;
+        return Cfg.of(Plasmoid.id).alertNotificationsRepeatEnabled === true;
     }
 
     /** Looks up (or lazily creates) the per-alert state entry for a fingerprint. */
@@ -471,27 +464,12 @@ Item {
         _persistAlertNotificationState();
     }
 
-    /** Postpone duration: halfway between now and the alert's expiry, capped
-     *  by the alert type's own repeat interval as a maximum - so a multi-day
-     *  alert doesn't go silent for absurdly long, but a soon-to-expire alert
-     *  gets a shorter, more relevant snooze instead of always waiting the
-     *  full repeat interval. */
-    function _alertPostponeMs(expiresMs, awarenessType) {
-        var maxMs = _alertTypeRepeatMinutes(awarenessType) * 60000;
-        if (!expiresMs)
-            return maxMs;
-        var untilExpiry = expiresMs - Date.now();
-        if (untilExpiry <= 0)
-            return maxMs;
-        return Math.min(maxMs, Math.max(60000, Math.round(untilExpiry / 2)));
-    }
-
     function _postponeAlertNotification() {
         if (!_activeAlertNotificationFingerprint)
             return;
         var entry = _alertEntry(_activeAlertNotificationFingerprint);
         entry.dismissed = false;
-        entry.nextDueMs = Date.now() + _alertPostponeMs(entry.expiresMs, entry.awarenessType);
+        entry.nextDueMs = Date.now() + _alertRepeatMs();
         _persistAlertNotificationState();
     }
 
@@ -642,6 +620,33 @@ Item {
         case 11:
             stem = "flood";
             break;                // flooding
+        case 101:
+            stem = "tornado";
+            break;               // tornado
+        case 102:
+            stem = "hurricane";
+            break;             // tropical cyclone
+        case 103:
+            stem = "tsunami";
+            break;               // tsunami
+        case 104:
+            stem = "earthquake";
+            break;             // earthquake
+        case 105:
+            stem = "volcano";
+            break;               // volcano
+        case 106:
+            stem = "sandstorm";
+            break;             // dust / sandstorm
+        case 107:
+            stem = "storm-hail-heavy";
+            break;     // hail
+        case 108:
+            stem = "smog";
+            break;                  // air quality / smoke
+        case 109:
+            stem = "small-craft-advisory";
+            break; // marine / gale
         }
         return _bundledAlertIcon(stem);
     }
@@ -791,10 +796,10 @@ Item {
      * Weather-alert notifications fire whenever a new alert becomes active
      * (no day/time schedule - alerts are checked on every weather refresh,
      * which polls every refreshIntervalMinutes). While an alert remains
-     * active, the notification repeats every per-type interval
-     * (_alertTypeRepeatMinutes, default 30) until the user dismisses it (no
-     * repeat until a new alert appears) or postpones it (repeats again after
-     * the postpone interval).
+     * active and "Repeat reminder until dismissed" is on, the notification
+     * repeats every _alertRepeatMs() (one interval for all alerts, default 30
+     * minutes) until the user dismisses it (no repeat until a new alert
+     * appears) or postpones it (the same interval, counted from the click).
      *
      * State is tracked per alert *identity* (fingerprint: name+source+
      * onset+expires), not per location - so dismissing/postponing an alert
@@ -840,7 +845,6 @@ Item {
                     nextDueMs: 0,
                     expiresMs: 0,
                     shownOnce: false,
-                    awarenessType: 0,
                     upcomingNotified: false
                 };
                 _alertNotificationState[fp] = entry;
@@ -852,13 +856,6 @@ Item {
                 entry.expiresMs = expMs;
                 didChange = true;
             }
-            // Track the type so Postpone can use the per-type interval as its cap.
-            var awType = parseInt(a.awarenessType, 10) || 0;
-            if (awType !== entry.awarenessType) {
-                entry.awarenessType = awType;
-                didChange = true;
-            }
-
             if (!_isAlertActiveNow(a, now)) {
                 // Not started yet - a single, non-critical heads-up, once.
                 if (upcomingEnabled && !entry.upcomingNotified && a.onset && new Date(a.onset) > now) {
@@ -873,7 +870,7 @@ Item {
             if (isNewAlert) {
                 _sendAlertNotification(a);
                 entry.shownOnce = true;
-                entry.nextDueMs = nowMs + _alertTypeRepeatMinutes(a.awarenessType) * 60000;
+                entry.nextDueMs = nowMs + _alertRepeatMs();
                 didChange = true;
                 continue;
             }
@@ -888,7 +885,7 @@ Item {
 
             if (nowMs >= entry.nextDueMs) {
                 _sendAlertNotification(a);
-                entry.nextDueMs = nowMs + _alertTypeRepeatMinutes(a.awarenessType) * 60000;
+                entry.nextDueMs = nowMs + _alertRepeatMs();
                 didChange = true;
             }
         }

@@ -28,6 +28,7 @@
 
 .import "../../js/core/debug.js" as Dbg
 .import "../common.js" as Common
+.import "../alerts/alertTypes.js" as AlertTypes
 .import "../../js/network/sharedGet.js" as Shared
 .import "../../js/environment/airQuality.js" as AQI
 
@@ -299,7 +300,7 @@ function _parseAlerts(r, alerts) {
             event: a.title || "",
             area: regions,
             color: color,
-            awarenessType: 0,
+            awarenessType: AlertTypes.awarenessFromTexts([a.title, a.description]),
             onset: a.time ? new Date(a.time * 1000).toISOString() : "",
             effective: a.time ? new Date(a.time * 1000).toISOString() : "",
             expires: a.expires ? new Date(a.expires * 1000).toISOString() : "",

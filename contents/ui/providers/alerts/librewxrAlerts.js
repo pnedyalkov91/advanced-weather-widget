@@ -35,6 +35,7 @@
 
 .import "../../js/core/debug.js" as Dbg
 .import "../../js/core/appInfo.js" as AppInfo
+.import "alertTypes.js" as AlertTypes
 
 /**
  * Main entry point - called from WeatherService._fetchAlertsIfNeeded()
@@ -106,26 +107,12 @@ function _parseLibreWxrAlerts(data) {
         else if (severity === "moderate") color = "orange";
         else if (severity === "minor") color = "yellow";
 
-        // Derive a MeteoAlarm-style awareness type from the alert text so
-        // per-type notification settings and icons keep working (keyword
-        // mapping, ordered specific → generic: this text includes the full
-        // description, where a thunderstorm alert also mentions "wind gusts"
-        // and a flood alert mentions "rain". Non-English feeds fall back to
-        // 0 = generic, which is always allowed).
-        var awarenessType = 0;
-        var text = ((p.title || "") + " " + (p.description || "")).toLowerCase();
-        if (text.indexOf("tornado") >= 0) awarenessType = 1;
-        else if (text.indexOf("thunder") >= 0) awarenessType = 3;
-        else if (text.indexOf("blizzard") >= 0 || text.indexOf("snow") >= 0 || text.indexOf("ice") >= 0) awarenessType = 2;
-        else if (text.indexOf("avalanche") >= 0) awarenessType = 9;
-        else if (text.indexOf("coastal") >= 0 || text.indexOf("tsunami") >= 0 || text.indexOf("storm surge") >= 0) awarenessType = 7;
-        else if (text.indexOf("fire") >= 0) awarenessType = 8;
-        else if (text.indexOf("fog") >= 0) awarenessType = 4;
-        else if (text.indexOf("heat") >= 0) awarenessType = 5;
-        else if (text.indexOf("cold") >= 0 || text.indexOf("freeze") >= 0 || text.indexOf("frost") >= 0 || text.indexOf("chill") >= 0) awarenessType = 6;
-        else if (text.indexOf("flood") >= 0) awarenessType = 11;
-        else if (text.indexOf("rain") >= 0) awarenessType = 10;
-        else if (text.indexOf("wind") >= 0) awarenessType = 1;
+        // Derive an awareness type from the alert text so per-type
+        // notification settings and icons keep working (see alertTypes.js).
+        // The title decides when it can: the description of a thunderstorm
+        // alert also mentions "wind gusts" and a flood alert mentions "rain".
+        // Non-English feeds fall back to 0 = generic, which is always allowed.
+        var awarenessType = AlertTypes.awarenessFromTexts([p.title, p.description]);
 
         var area = Array.isArray(p.regions) ? p.regions.join(", ") : "";
 

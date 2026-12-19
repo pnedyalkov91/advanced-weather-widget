@@ -380,7 +380,8 @@ QtObject {
     property var alertNotificationsPurpleEnabled: true
     property var alertNotificationsCriticalEnabled: true
     property var alertNotificationsUpcomingEnabled: true
-    property var alertNotificationsRepeatEnabled: true
+    property var alertNotificationsRepeatEnabled: false
+    property var alertNotificationsRepeatMinutes: 30
     property var alertNotificationsTypeSettings: "{}"
     property var alertNotificationsSoundYellowEnabled: false
     property var alertNotificationsSoundOrangeEnabled: false
@@ -708,6 +709,7 @@ QtObject {
     onAlertNotificationsCriticalEnabledChanged: _changed("alertNotificationsCriticalEnabled")
     onAlertNotificationsUpcomingEnabledChanged: _changed("alertNotificationsUpcomingEnabled")
     onAlertNotificationsRepeatEnabledChanged: _changed("alertNotificationsRepeatEnabled")
+    onAlertNotificationsRepeatMinutesChanged: _changed("alertNotificationsRepeatMinutes")
     onAlertNotificationsTypeSettingsChanged: _changed("alertNotificationsTypeSettings")
     onAlertNotificationsSoundYellowEnabledChanged: _changed("alertNotificationsSoundYellowEnabled")
     onAlertNotificationsSoundOrangeEnabledChanged: _changed("alertNotificationsSoundOrangeEnabled")

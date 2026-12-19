@@ -26,6 +26,7 @@
 
 .import "../../js/core/debug.js" as Dbg
 .import "../common.js" as Common
+.import "../alerts/alertTypes.js" as AlertTypes
 .import "../../js/network/sharedGet.js" as Shared
 .import "../../js/network/refusals.js" as Refusals
 
@@ -223,7 +224,7 @@ function _parseAlerts(r, alerts) {
             event: a.event || "",
             area: "",
             color: "orange",
-            awarenessType: 0,
+            awarenessType: AlertTypes.awarenessFromTexts([a.event, a.headline, desc]),
             onset: a.onset || "",
             effective: a.onset || "",
             expires: a.ends || "",

@@ -406,6 +406,7 @@ var TREE = [
                     "alertNotificationsCriticalEnabled",
                     "alertNotificationsUpcomingEnabled",
                     "alertNotificationsRepeatEnabled",
+                    "alertNotificationsRepeatMinutes",
                     "alertNotificationsTypeSettings",
                     "alertNotificationsSoundYellowEnabled",
                     "alertNotificationsSoundOrangeEnabled",

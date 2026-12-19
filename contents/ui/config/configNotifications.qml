@@ -43,7 +43,8 @@ KCM.SimpleKCM {
     property bool st_alertNotificationsPurpleEnabled: true
     property bool st_alertNotificationsCriticalEnabled: true
     property bool st_alertNotificationsUpcomingEnabled: true
-    property bool st_alertNotificationsRepeatEnabled: true
+    property bool st_alertNotificationsRepeatEnabled: false
+    property int st_alertNotificationsRepeatMinutes: 30
     property bool st_alertNotificationsIncludeTests: false
     property string st_alertNotificationsTypeSettings: "{}"
 
@@ -77,10 +78,11 @@ KCM.SimpleKCM {
         }
     }
 
-    // Parsed working copy of the per-type settings JSON map.
+    // Parsed working copy of the per-type settings JSON map: type -> { enabled }.
     property var alertTypeSettings: ({})
 
-    // Canonical MeteoAlarm awareness types shown in the per-type list.
+    // The MeteoAlarm awareness types (numbers 1-11).
+    // Keep both lists in step with providers/alerts/alertTypes.js.
     readonly property var alertTypeList: [
         {
             type: 1,
@@ -128,26 +130,69 @@ KCM.SimpleKCM {
         }
     ]
 
+    // More types: hazards MeteoAlarm has no number for, mostly US / non-European
+    // events (NWS, JMA, BoM, ...). Shown in the same list as the ones above.
+    // Numbers start at 101 so they can never clash with a number a feed sends itself.
+    readonly property var alertTypeListOthers: [
+        {
+            type: 101,
+            name: i18n("Tornado")
+        },
+        {
+            type: 102,
+            name: i18n("Hurricane/Typhoon/Cyclone")
+        },
+        {
+            type: 103,
+            name: i18n("Tsunami")
+        },
+        {
+            type: 104,
+            name: i18n("Earthquake")
+        },
+        {
+            type: 105,
+            name: i18n("Volcano")
+        },
+        {
+            type: 106,
+            name: i18n("Dust/Sandstorm")
+        },
+        {
+            type: 107,
+            name: i18n("Hail")
+        },
+        {
+            type: 108,
+            name: i18n("Air quality/Smoke")
+        },
+        {
+            type: 109,
+            name: i18n("Marine/Gale")
+        }
+    ]
+
     function alertTypeEnabled(t) {
         var s = alertTypeSettings[t];
         return (!s || s.enabled === undefined) ? true : s.enabled === true;
     }
-    // Default repeat interval for types that haven't set their own. Matches
-    // NotificationManager.qml's _defaultAlertRepeatMinutes - there is no global interval.
-    readonly property int defaultAlertRepeatMinutes: 30
-    function alertTypeMinutes(t) {
-        var s = alertTypeSettings[t];
-        var m = (s && s.minutes !== undefined) ? parseInt(s.minutes, 10) : NaN;
-        return isNaN(m) ? defaultAlertRepeatMinutes : Math.max(1, Math.min(720, m));
-    }
-    function setAlertType(t, enabled, minutes) {
+    // Only the switched-off types are stored (on is the default), so the map
+    // stays small and an old per-type "minutes" value is dropped on the next save.
+    function setAlertType(t, enabled) {
         var copy = {};
-        for (var k in alertTypeSettings)
-            copy[k] = alertTypeSettings[k];
-        copy[t] = {
-            enabled: enabled,
-            minutes: minutes
-        };
+        for (var k in alertTypeSettings) {
+            var e = alertTypeSettings[k];
+            if (e && e.enabled === false)
+                copy[k] = {
+                    enabled: false
+                };
+        }
+        if (enabled)
+            delete copy[t];
+        else
+            copy[t] = {
+                enabled: false
+            };
         alertTypeSettings = copy;
         st_alertNotificationsTypeSettings = JSON.stringify(copy);
     }
@@ -562,6 +607,35 @@ KCM.SimpleKCM {
                 onToggled: root.st_alertNotificationsRepeatEnabled = checked
             }
 
+            // One timer for every alert: it sets how often an alert is repeated
+            // and how long the Postpone button waits.
+            Flow {
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                visible: root.st_alertNotificationsRepeatEnabled
+                enabled: root.st_alertNotificationsEnabled
+                opacity: enabled ? 1.0 : 0.5
+                spacing: 8
+                Label {
+                    text: i18n("Repeat and postpone every:")
+                    height: repeatMinutesSpin.height
+                    verticalAlignment: Text.AlignVCenter
+                }
+                SpinBox {
+                    id: repeatMinutesSpin
+                    from: 1
+                    to: 720
+                    stepSize: 1
+                    value: root.st_alertNotificationsRepeatMinutes
+                    onValueModified: root.st_alertNotificationsRepeatMinutes = value
+                }
+                Label {
+                    text: i18n("minutes")
+                    height: repeatMinutesSpin.height
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+
             Kirigami.InlineMessage {
                 Layout.fillWidth: true
                 type: Kirigami.MessageType.Information
@@ -586,48 +660,51 @@ KCM.SimpleKCM {
                 text: root.st_alertNotificationsIncludeTests ? i18n("Routine tests (for example \"Required Weekly Test\") will show a notification, but never play an alert sound.") : i18n("Routine tests (for example \"Required Weekly Test\") are ignored: no notification and no sound.")
             }
 
-            // ── Per-type overrides ─────────────────────────────────────────
-            Label {
-                Layout.topMargin: 4
-                enabled: root.st_alertNotificationsEnabled
-                opacity: enabled ? 1.0 : 0.5
-                text: i18n("Per alert type:")
-                font.bold: true
-            }
-
+            // ── Per-type switches ──────────────────────────────────────────
+            // One flat Flow (no groups): several types share a line and wrap
+            // only when the page is too narrow, instead of one type per line.
             Kirigami.InlineMessage {
                 Layout.fillWidth: true
                 type: Kirigami.MessageType.Information
                 showCloseButton: true
                 visible: root.st_alertNotificationsEnabled
-                text: i18n("Disable a type to silence it, or give it its own repeat interval. The interval is used only when 'Repeat reminder until dismissed' is on.")
+                text: i18n("Turn a type off to stop notifications for it. Alerts that cannot be told apart by type are always notified.")
             }
 
-            Repeater {
-                model: root.alertTypeList
-                delegate: RowLayout {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    enabled: root.st_alertNotificationsEnabled
-                    opacity: enabled ? 1.0 : 0.5
-                    spacing: 8
-
-                    WrappingSwitch {
+            Flow {
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                Layout.topMargin: 4
+                enabled: root.st_alertNotificationsEnabled
+                opacity: enabled ? 1.0 : 0.5
+                spacing: 10
+                // Never shown: only gives the label the height of a switch.
+                Switch {
+                    id: typeSwitchMetrics
+                    visible: false
+                }
+                Label {
+                    text: i18n("Alert types:")
+                    font.bold: true
+                    height: typeSwitchMetrics.implicitHeight
+                    verticalAlignment: Text.AlignVCenter
+                }
+                Repeater {
+                    model: root.alertTypeList
+                    delegate: Switch {
+                        required property var modelData
                         text: modelData.name
                         checked: root.alertTypeEnabled(modelData.type)
-                        onToggled: root.setAlertType(modelData.type, checked, root.alertTypeMinutes(modelData.type))
+                        onToggled: root.setAlertType(modelData.type, checked)
                     }
-                    SpinBox {
-                        enabled: root.st_alertNotificationsRepeatEnabled && root.alertTypeEnabled(modelData.type)
-                        opacity: enabled ? 1.0 : 0.5
-                        from: 1
-                        to: 720
-                        stepSize: 1
-                        value: root.alertTypeMinutes(modelData.type)
-                        onValueModified: root.setAlertType(modelData.type, root.alertTypeEnabled(modelData.type), value)
-                    }
-                    Label {
-                        text: i18n("minutes")
+                }
+                Repeater {
+                    model: root.alertTypeListOthers
+                    delegate: Switch {
+                        required property var modelData
+                        text: modelData.name
+                        checked: root.alertTypeEnabled(modelData.type)
+                        onToggled: root.setAlertType(modelData.type, checked)
                     }
                 }
             }

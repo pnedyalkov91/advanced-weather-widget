@@ -1453,7 +1453,7 @@ PlasmoidItem {
         function onAlertNotificationsIncludeTestsChanged() {
             notifier._evaluateNotifications();
         }
-        function onNotificationAlertsRepeatMinutesChanged() {
+        function onAlertNotificationsRepeatMinutesChanged() {
             notifier._evaluateNotifications();
         }
         function onAlertNotificationsTypeSettingsChanged() {

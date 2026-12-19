@@ -137,7 +137,9 @@ Item {
     // Map MeteoAlarm awareness_type number to Weather Icons glyph
     // 1=Wind, 2=Snow/Ice, 3=Thunderstorm, 4=Fog,
     // 5=High temp, 6=Low temp, 7=Coastal, 8=Fire,
-    // 9=Avalanche, 10=Rain, 11=Flooding, 12=Rain-Flood
+    // 9=Avalanche, 10=Rain, 11=Flooding, 12=Rain-Flood,
+    // 101-109 = "Others": Tornado, Tropical cyclone, Tsunami, Earthquake,
+    // Volcano, Dust/Sandstorm, Hail, Air quality/Smoke, Marine/Gale
     function alertTypeIcon(typeNum) {
         return view.weatherRoot ? view.weatherRoot.alertTypeGlyph(typeNum) : "\uf0ce";
     }

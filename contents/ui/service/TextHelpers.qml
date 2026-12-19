@@ -222,6 +222,25 @@ Item {
             return "\uF04E"; // flooding
         case 12:
             return "\uF019"; // rain-flood
+        // "Others" (see providers/alerts/alertTypes.js)
+        case 101:
+            return "\uF056"; // tornado
+        case 102:
+            return "\uF073"; // tropical cyclone
+        case 103:
+            return "\uF0C5"; // tsunami
+        case 104:
+            return "\uF0C6"; // earthquake
+        case 105:
+            return "\uF0C8"; // volcano
+        case 106:
+            return "\uF082"; // dust / sandstorm
+        case 107:
+            return "\uF015"; // hail
+        case 108:
+            return "\uF062"; // air quality / smoke
+        case 109:
+            return "\uF0CC"; // marine / gale
         default:
             return "\uF0CE"; // generic warning
         }
