@@ -97,8 +97,7 @@ Item {
                     return;
                 }
                 _tries = 0;
-                var now = new Date();
-                var nowM = now.getHours() * 60 + now.getMinutes();
+                var nowM = fview._nowMins();
                 var target = -1;
                 var minDiff = 86400;
                 for (var i = 0; i < items.length; i++) {
@@ -150,8 +149,7 @@ Item {
             // otherwise it would always look "in the past" and get filtered/greyed out of "today".
             var nowMins = -1;
             if (fview._rowIsToday(dayItem.dataIndex)) {
-                var _now = new Date();
-                nowMins = _now.getHours() * 60 + _now.getMinutes() - 60;
+                nowMins = fview._nowMins() - 60;
             }
             var source;
             if (fview.showPastHoursGreyed) {
@@ -256,6 +254,40 @@ Item {
                 }
             }
 
+            // ── Click layer: a click on an hour opens its page ──
+            // (handlers, not MouseAreas: a drag along the strip still reaches the Flickable)
+            Repeater {
+                model: stripScrollView._hourlyWithSun
+                delegate: Item {
+                    id: hit
+                    required property var modelData
+                    required property int index
+                    readonly property bool isSun: modelData.isSunrise === true || modelData.isSunset === true
+                    x: index * (stripScrollView.colW + stripScrollView.colSpacing)
+                    width: stripScrollView.colW
+                    height: stripContent.height
+                    Rectangle {
+                        anchors.fill: parent
+                        color: fview.themeTextColor
+                        opacity: hitHover.hovered && !hit.isSun ? 0.07 : 0
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: 120
+                            }
+                        }
+                    }
+                    HoverHandler {
+                        id: hitHover
+                        enabled: !hit.isSun
+                        cursorShape: Qt.PointingHandCursor
+                    }
+                    TapHandler {
+                        enabled: !hit.isSun
+                        onTapped: fview.openHour(hit.modelData)
+                    }
+                }
+            }
+
             // ── Row 0: time labels ──────────────────────
             Row {
                 id: stripTimeRow
@@ -331,6 +363,53 @@ Item {
                 }
             }
 
+            // ── Row 1b: the condition as text (two lines at most) ─────
+            Row {
+                id: stripCondRow
+                x: 0
+                y: stripIconRow.y + stripIconRow.height + 2
+                spacing: stripScrollView.colSpacing
+                Repeater {
+                    model: stripScrollView._hourlyWithSun
+                    delegate: Item {
+                        required property var modelData
+                        width: stripScrollView.colW
+                        height: 28
+                        opacity: modelData.isPast === true ? fview._pastHourOpacity : 1.0
+                        Text {
+                            anchors {
+                                left: parent.left
+                                right: parent.right
+                                leftMargin: 3
+                                rightMargin: 3
+                                verticalCenter: parent.verticalCenter
+                            }
+                            horizontalAlignment: Text.AlignHCenter
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: 2
+                            elide: Text.ElideRight
+                            visible: !(modelData.isSunrise || modelData.isSunset)
+                            text: {
+                                if (!fview.weatherRoot || modelData.code === undefined || modelData.isSunrise || modelData.isSunset)
+                                    return "";
+                                var night = false;
+                                if (modelData.hour && modelData.hour !== "--") {
+                                    var hm = SunPath.parseMins(modelData.hour);
+                                    var rs = SunPath.parseMins(dayItem._daySunriseText);
+                                    var st = SunPath.parseMins(dayItem._daySunsetText);
+                                    if (hm >= 0 && rs >= 0 && st >= 0)
+                                        night = hm < rs || hm >= st;
+                                }
+                                return fview.weatherRoot.weatherCodeToText(modelData.code, night);
+                            }
+                            color: fview.themeTextColor
+                            opacity: 0.8
+                            font: fview.weatherRoot ? fview.weatherRoot.wf(9, false) : Qt.font({})
+                        }
+                    }
+                }
+            }
+
             // ── Trend line canvas ────────────────────────
             // Taller than just the curve's own band: it extends all the
             // way to the bottom of the strip so the temperature color
@@ -341,7 +420,7 @@ Item {
             Canvas {
                 id: trendCanvas
                 x: 0
-                y: stripIconRow.y + stripIconRow.height + 2
+                y: stripCondRow.y + stripCondRow.height + 2
                 width: stripContent.width
                 height: stripContent.height - y
                 property var temps: stripContent._temps
@@ -550,7 +629,7 @@ Item {
                 id: stripWindRow
                 x: 0
                 y: stripPrecipRow.visible ? (stripPrecipRow.y + stripPrecipRow.height + 2) : stripPrecipRow.y
-                height: 28
+                height: 34
                 visible: fview._hourlyShowWind
                 spacing: stripScrollView.colSpacing
                 Repeater {
@@ -575,7 +654,7 @@ Item {
                                 visible: !parent.parent._isSun && fview.weatherRoot && !isNaN(modelData.windDeg)
                                 text: W.windDirectionGlyph(modelData.windDeg)
                                 font.family: fview.wiFontLoader.status === FontLoader.Ready ? fview.wiFontLoader.font.family : ""
-                                font.pixelSize: 24
+                                font.pixelSize: 30
                                 color: fview.themeTextColor
                                 opacity: 0.7
                             }

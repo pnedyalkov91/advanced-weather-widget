@@ -949,11 +949,11 @@ PlasmoidItem {
     function isNightTime() {
         return conditions.isNightTime();
     }
-    function moonPhaseLabel() {
-        return conditions.moonPhaseLabel();
+    function moonPhaseLabel(date) {
+        return conditions.moonPhaseLabel(date);
     }
-    function moonPhaseGlyph() {
-        return conditions.moonPhaseGlyph();
+    function moonPhaseGlyph(date) {
+        return conditions.moonPhaseGlyph(date);
     }
 
     onWeatherAlertsChanged: {

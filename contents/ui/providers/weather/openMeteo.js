@@ -54,6 +54,68 @@ function _pickField(entry, backupEntry, key, flag) {
     return backupEntry ? backupEntry[key] : v;
 }
 
+// ── Extra detail fields (shown on the day / hour pages of the Forecast tab) ───────────────────
+// Daily: what the daily summary has beyond the basics. All of them are optional: a model that does not
+// supply one answers null, which becomes NaN here and simply leaves the tile out.
+var DAILY_EXTRA_PARAMS = ",apparent_temperature_max,apparent_temperature_min,rain_sum,showers_sum,"
+    + "precipitation_hours,wind_gusts_10m_max,daylight_duration,sunshine_duration,"
+    + "shortwave_radiation_sum,et0_fao_evapotranspiration";
+var DAILY_EXTRA_FIELDS = ["apparentMaxC", "apparentMinC", "rainMm", "showersMm", "precipHours",
+    "gustKmh", "daylightSec", "sunshineSec", "radiationMJ", "et0Mm"];
+function _dailyExtras(d, i) {
+    function g(name) {
+        return (d.daily && d.daily[name]) ? _num(d.daily[name][i]) : NaN;
+    }
+    return {
+        apparentMaxC: g("apparent_temperature_max"),
+        apparentMinC: g("apparent_temperature_min"),
+        rainMm: g("rain_sum"),
+        showersMm: g("showers_sum"),
+        precipHours: g("precipitation_hours"),
+        gustKmh: g("wind_gusts_10m_max"),
+        daylightSec: g("daylight_duration"),
+        sunshineSec: g("sunshine_duration"),
+        radiationMJ: g("shortwave_radiation_sum"),
+        et0Mm: g("et0_fao_evapotranspiration")
+    };
+}
+// Hourly: the same idea
+var HOURLY_EXTRA_PARAMS = ",dew_point_2m,apparent_temperature,surface_pressure,cloud_cover,wind_gusts_10m,"
+    + "snow_depth,snowfall,rain,showers,freezing_level_height,cape,is_day,shortwave_radiation";
+var HOURLY_EXTRA_FIELDS = ["dewPointC", "apparentC", "pressureStationHpa", "cloudPct", "gustKmh",
+    "snowDepthCm", "snowfallCm", "rainMm", "showersMm", "freezingLevelM", "capeJkg", "isDay", "radiationWm2"];
+function _hourlyExtras(d, i) {
+    function g(name) {
+        return (d.hourly && d.hourly[name]) ? _num(d.hourly[name][i]) : NaN;
+    }
+    var snowM = g("snow_depth");
+    return {
+        dewPointC: g("dew_point_2m"),
+        apparentC: g("apparent_temperature"),
+        pressureStationHpa: g("surface_pressure"),
+        cloudPct: g("cloud_cover"),
+        gustKmh: g("wind_gusts_10m"),
+        snowDepthCm: isNaN(snowM) ? NaN : snowM * 100,
+        snowfallCm: g("snowfall"),
+        rainMm: g("rain"),
+        showersMm: g("showers"),
+        freezingLevelM: g("freezing_level_height"),
+        capeJkg: g("cape"),
+        isDay: g("is_day"),
+        radiationWm2: g("shortwave_radiation")
+    };
+}
+// Fills the extra fields of `merged` from the primary entry, and from the backup where the primary has none
+// (without touching the "backup model used" flag: the extras are never a reason for a second request)
+function _mergeExtras(merged, entry, backupEntry, names) {
+    for (var i = 0; i < names.length; ++i) {
+        var v = entry ? entry[names[i]] : undefined;
+        if (v === null || v === undefined || (typeof v === "number" && isNaN(v)))
+            v = backupEntry ? backupEntry[names[i]] : NaN;
+        merged[names[i]] = v;
+    }
+}
+
 function fetchCurrent(service, chain, idx) {
     var gen = service._refreshGen;
     var r = service.weatherRoot;
@@ -69,7 +131,7 @@ function fetchCurrent(service, chain, idx) {
         + "dew_point_2m,visibility,is_day,precipitation,uv_index,snow_depth"
         + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,"
         + "precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,"
-        + "uv_index_max,pressure_msl_mean,visibility_mean"
+        + "uv_index_max,pressure_msl_mean,visibility_mean" + DAILY_EXTRA_PARAMS
         + W.openMeteoModelParam(service.openMeteoModel, service.countryCode);
 
     var req = Dbg.xhr("Open-Meteo", "fetchCurrent");
@@ -192,7 +254,7 @@ function _parseDailyArray(d, requestedDays) {
     if (d.daily && d.daily.time) {
         var maxD = Math.min(requestedDays, d.daily.time.length);
         for (var i = 0; i < maxD; ++i)
-            nd.push({
+            nd.push(Object.assign({
                 day: Qt.formatDate(new Date(d.daily.time[i]), "ddd"),
                 dateStr: d.daily.time[i],
                 maxC: d.daily.temperature_2m_max[i],
@@ -206,7 +268,7 @@ function _parseDailyArray(d, requestedDays) {
                 uvMax: d.daily.uv_index_max ? d.daily.uv_index_max[i] : NaN,
                 pressureHpa: d.daily.pressure_msl_mean ? d.daily.pressure_msl_mean[i] : NaN,
                 visibilityKm: d.daily.visibility_mean ? d.daily.visibility_mean[i] / 1000.0 : NaN
-            });
+            }, _dailyExtras(d, i)));
     }
     return nd;
 }
@@ -249,7 +311,7 @@ function _fetchBackup(service, gen, requestedDays, callback) {
         + "dew_point_2m,visibility,is_day,precipitation,uv_index,snow_depth"
         + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,"
         + "precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,"
-        + "uv_index_max,pressure_msl_mean,visibility_mean";
+        + "uv_index_max,pressure_msl_mean,visibility_mean" + DAILY_EXTRA_PARAMS;
 
     var req = Dbg.xhr("Open-Meteo", "_fetchBackup");
     req.open("GET", url);
@@ -302,6 +364,7 @@ function _mergeDailyArrays(primary, backup, requestedDays) {
         // Only flagged when a field actually came from the blend - a day
         // can trip _isDailyIncomplete and still have every field filled by
         // the primary model except the one that triggered the check.
+        _mergeExtras(mergedEntry, entry, backupEntry, DAILY_EXTRA_FIELDS);
         if (flag.used) mergedEntry.isBackupModel = true;
         merged.push(mergedEntry);
     }
@@ -353,7 +416,7 @@ function _hourlyUrl(service, firstDate, endDate, withModel) {
         + service.latitude
         + "&longitude=" + service.longitude
         + "&timezone=" + encodeURIComponent(tz.length > 0 ? tz : "auto")
-        + "&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,relative_humidity_2m,precipitation_probability,precipitation,pressure_msl,visibility,uv_index"
+        + "&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,relative_humidity_2m,precipitation_probability,precipitation,pressure_msl,visibility,uv_index" + HOURLY_EXTRA_PARAMS
         + "&start_date=" + firstDate + "&end_date=" + endDate
         + (withModel ? W.openMeteoModelParam(service.openMeteoModel, service.countryCode) : "");
 }
@@ -489,6 +552,7 @@ function _parseHourlyArray(d, dateStr, nextDateStr) {
                 visibilityKm: d.hourly.visibility ? d.hourly.visibility[i] / 1000.0 : NaN,
                 uvIndex: d.hourly.uv_index ? d.hourly.uv_index[i] : NaN
             };
+            Object.assign(entry, _hourlyExtras(d, i));
             if (isClosing) entry.isNextDay = true;
             arr.push(entry);
         }
@@ -538,6 +602,7 @@ function _mergeHourlyArrays(primary, backup) {
         var mergedEntry = {};
         for (var k = 0; k < fields.length; ++k)
             mergedEntry[fields[k]] = _pickField(entry, backupEntry, fields[k], flag);
+        _mergeExtras(mergedEntry, entry, backupEntry, HOURLY_EXTRA_FIELDS);
         if (flag.used) mergedEntry.isBackupModel = true;
         // Neither field is in `fields` (nothing to backfill per-field) -
         // carry the flag itself across the merge so the closing midnight

@@ -457,6 +457,9 @@
     <entry name="forecastHourlyLayout" type="String"><default>cards</default></entry>
     <entry name="forecastAutoOpen"     type="Bool"><default>true</default></entry>
     <entry name="forecastExpandAll"    type="Bool"><default>false</default></entry>
+    <!-- Forecast tab: layout tabs (Daily / Hourly) in the header, and the slide / fade between layouts -->
+    <entry name="forecastShowLayoutTabs" type="Bool"><default>true</default></entry>
+    <entry name="forecastAnimations"   type="Bool"><default>true</default></entry>
     <entry name="forecastShowPastHours" type="Bool"><default>false</default></entry>
 
     <!-- ── Widget - daily forecast extra stats ───────────────────────── -->

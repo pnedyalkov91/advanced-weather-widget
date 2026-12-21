@@ -192,7 +192,12 @@ function _hourlyDay(d, W, dateStr) {
                 precipMm: (ts.data && ts.data.next_1_hours
                     && ts.data.next_1_hours.details
                     && ts.data.next_1_hours.details.precipitation_amount !== undefined)
-                    ? ts.data.next_1_hours.details.precipitation_amount : NaN
+                    ? ts.data.next_1_hours.details.precipitation_amount : NaN,
+                // the rest of the hour's details (shown on the hour page)
+                pressureHpa: det.air_pressure_at_sea_level !== undefined ? det.air_pressure_at_sea_level : NaN,
+                dewPointC: det.dew_point_temperature !== undefined ? det.dew_point_temperature : NaN,
+                cloudPct: det.cloud_area_fraction !== undefined ? det.cloud_area_fraction : NaN,
+                gustKmh: det.wind_speed_of_gust !== undefined ? det.wind_speed_of_gust * 3.6 : NaN
             };
             if (isTarget) {
                 arr.push(entry);

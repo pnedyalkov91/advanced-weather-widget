@@ -2030,50 +2030,6 @@ ColumnLayout {
                 ]
             }
             QQC2.Label {
-                text: i18n("Auto-open hourly forecast:")
-                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
-                wrapMode: Text.Wrap
-                Layout.maximumWidth: Kirigami.Units.gridUnit * 14
-                Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-                Layout.topMargin: _form3.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
-            }
-            RowLayout {
-                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
-                PlasmaComponents3.Switch {
-                    id: forecastAutoOpenSwitch
-                    checked: widgetTab.configRoot.st_forecastAutoOpen
-                    onToggled: widgetTab.configRoot.st_forecastAutoOpen = checked
-                }
-                QQC2.Label {
-                    text: forecastAutoOpenSwitch.checked ? i18n("Opens today's hourly forecast automatically (or the next available day)") : i18n("All days start collapsed")
-                    wrapMode: Text.WordWrap
-                    Layout.fillWidth: true
-                    opacity: 0.7
-                }
-            }
-            QQC2.Label {
-                text: i18n("Expand all days:")
-                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
-                wrapMode: Text.Wrap
-                Layout.maximumWidth: Kirigami.Units.gridUnit * 14
-                Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-                Layout.topMargin: _form3.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
-            }
-            RowLayout {
-                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
-                PlasmaComponents3.Switch {
-                    id: forecastExpandAllSwitch
-                    checked: widgetTab.configRoot.st_forecastExpandAll
-                    onToggled: widgetTab.configRoot.st_forecastExpandAll = checked
-                }
-                QQC2.Label {
-                    text: forecastExpandAllSwitch.checked ? i18n("All days show hourly forecast when opening the tab") : i18n("Only the clicked day expands")
-                    wrapMode: Text.WordWrap
-                    Layout.fillWidth: true
-                    opacity: 0.7
-                }
-            }
-            QQC2.Label {
                 text: i18n("Show past weather info for today:")
                 visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 wrapMode: Text.Wrap
@@ -2131,8 +2087,16 @@ ColumnLayout {
                 textRole: "text"
                 readonly property var _opts: [
                     {
-                        text: i18n("Standard"),
+                        text: i18nc("@item forecast layout, one row per day", "List"),
                         value: "rows"
+                    },
+                    {
+                        text: i18n("Cards"),
+                        value: "cards"
+                    },
+                    {
+                        text: i18n("Strip"),
+                        value: "strip"
                     },
                     {
                         text: i18n("Graphs"),
@@ -2293,6 +2257,10 @@ ColumnLayout {
                 visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 textRole: "text"
                 readonly property var _opts: [
+                    {
+                        text: i18nc("@item forecast layout, one row per hour", "List"),
+                        value: "rows"
+                    },
                     {
                         text: i18n("Cards"),
                         value: "cards"

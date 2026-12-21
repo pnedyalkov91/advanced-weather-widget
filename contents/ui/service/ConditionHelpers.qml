@@ -382,11 +382,12 @@ Item {
     // Moon phase helpers  (i18n wrapping for labels done here)
     // ══════════════════════════════════════════════════════════════════════
 
-    function moonPhaseLabel() {
+    /** `date` (optional): the phase on that day, instead of now (the forecast's day / hour pages) */
+    function moonPhaseLabel(date) {
         void (_nowTick);
         // Each string is a literal so xgettext can extract all 8 translations.
         // moonPhaseNameKey() returns the English key; we map it here.
-        var key = Moon.moonPhaseNameKey(Moon.moonAgeFromPhase(SC.getMoonIllumination(new Date()).phase));
+        var key = Moon.moonPhaseNameKey(Moon.moonAgeFromPhase(SC.getMoonIllumination(date || new Date()).phase));
         if (key === "New Moon")
             return i18n("New Moon");
         if (key === "Waxing Crescent")
@@ -406,9 +407,9 @@ Item {
         return key; // fallback: untranslated (should never be reached)
     }
 
-    function moonPhaseGlyph() {
+    function moonPhaseGlyph(date) {
         void (_nowTick);
-        return Moon.moonPhaseFontIcon(Moon.moonAgeFromPhase(SC.getMoonIllumination(new Date()).phase));
+        return Moon.moonPhaseFontIcon(Moon.moonAgeFromPhase(SC.getMoonIllumination(date || new Date()).phase));
     }
 
     /** Compute moonrise / moonset using suncalc.js and update root properties */

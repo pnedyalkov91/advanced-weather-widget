@@ -156,7 +156,8 @@ function getMoonTimes(date, lat, lng, utcOffsetMins) {
                  ? utcOffsetMins : 0;
 
     // Build a Date representing local midnight at the location in UTC
-    var nowUTC   = new Date();
+    // (`date` is the day to compute; a missing or invalid one means now)
+    var nowUTC   = (date instanceof Date && !isNaN(date.getTime())) ? date : new Date();
     var localMs  = nowUTC.getTime() + offset * 60000;
     var localNow = new Date(localMs);
     var t0 = new Date(Date.UTC(

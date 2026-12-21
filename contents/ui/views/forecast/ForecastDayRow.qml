@@ -16,7 +16,7 @@
  */
 
 /**
- * ForecastDayRow.qml - The collapsed row of one forecast day (weekday, icon, temperatures, precipitation, expand chevron)
+ * ForecastDayRow.qml - The row of one forecast day in the list layout (weekday, icon, condition, rain, temperatures); a click opens the day
  *
  * Was an inline block of ForecastView.qml; moved here unchanged except for the scope it used to inherit:
  *   fview      the ForecastView (was `forecastRoot`)
@@ -39,11 +39,11 @@ Rectangle {
     required property var dayItem
 
     width: parent.width
-    // With the daily graph the rows are not listed (the graphs show the same
+    // With the daily cards / strip / graph the rows are not listed (they show the same
     // values); an opened day gets a separator instead, see hourlySeparator
-    height: fview.dailyGraphs ? 0 : Math.max(52, rowLayoutInner.implicitHeight + 12)
+    height: fview.dailyRows ? Math.max(52, rowLayoutInner.implicitHeight + 12) : 0
     visible: height > 0
-    color: (rowMouse.containsMouse || (fview.expandAll && !fview._collapsedDays[fview.weatherRoot.dailyData[dayItem.dataIndex].dateStr || ""]) || fview.expandedIndex === dayItem.index) ? Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.08) : "transparent"
+    color: rowHover.hovered ? Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.08) : "transparent"
     Behavior on color {
         ColorAnimation {
             duration: 120
@@ -59,17 +59,8 @@ Rectangle {
         }
         spacing: 0
 
-        // ── visibility flags for the optional per-day stat items,
-        // used to decide when to show a "•" separator between them ──
-        readonly property bool _windVisible: fview.showWind && (((Cfg.of(Plasmoid.id).weatherProvider || "adaptive") === "aemet") || !isNaN(fview.weatherRoot.dailyData[dayItem.dataIndex].windKmh))
-        readonly property bool _pressureVisible: Cfg.of(Plasmoid.id).forecastShowPressure === true
-        readonly property bool _kpVisible: Cfg.of(Plasmoid.id).forecastShowKpIndex === true
-        readonly property bool _uvVisible: Cfg.of(Plasmoid.id).forecastShowUvIndex === true
-        readonly property bool _precipVisible: Cfg.of(Plasmoid.id).forecastShowPrecipSum === true
-        readonly property bool _visibilityVisible: Cfg.of(Plasmoid.id).forecastShowVisibility === true
-
         Kirigami.Icon {
-            source: ((fview.expandAll && !fview._collapsedDays[fview.weatherRoot.dailyData[dayItem.dataIndex].dateStr || ""]) || fview.expandedIndex === dayItem.index) ? "arrow-down" : "arrow-right"
+            source: "arrow-right"
             width: 14
             height: 14
             opacity: 0.45
@@ -122,214 +113,48 @@ Rectangle {
             Layout.rightMargin: 4
         }
 
-        PlasmaComponents3.Label {
+        // the condition, and under it the details that are switched on (wind, pressure ...)
+        ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
-            text: fview.weatherRoot.weatherCodeToText(fview.weatherRoot.dailyData[dayItem.dataIndex].code)
-            color: fview.themeTextColor
-            font: fview.weatherRoot.wf(11, false)
-            wrapMode: Text.WordWrap
+            spacing: 3
+            PlasmaComponents3.Label {
+                Layout.fillWidth: true
+                text: fview.weatherRoot.weatherCodeToText(fview.weatherRoot.dailyData[dayItem.dataIndex].code)
+                color: fview.themeTextColor
+                font: fview.weatherRoot.wf(11, false)
+                wrapMode: Text.WordWrap
+            }
+            StatFlow {
+                Layout.fillWidth: true
+                Layout.preferredHeight: implicitHeight
+                visible: items.length > 0
+                fview: dayRow.fview
+                items: dayRow.fview.statItems(dayRow.fview.weatherRoot.dailyData[dayItem.dataIndex], false, false)
+                fontPx: 9
+                iconSize: 13
+            }
         }
 
         Item {
             Layout.preferredWidth: 5
         }
 
-        RowLayout {
-            visible: rowLayoutInner._windVisible
+        // the rain: [umbrella] chance · [drop] amount, or what the provider gives of the two
+        RainLabel {
+            id: rainItem
+            readonly property var _d: fview.weatherRoot.dailyData[dayItem.dataIndex]
+            fview: dayRow.fview
+            prob: _d.precipProb
+            mm: _d.precipMm
+            showAmount: !fview._dailyPrecipSumOn
+            iconSize: fview.iconSz
+            fontPx: 10
+            visible: fview._isNum(_d.precipProb) || (showAmount && fview._isNum(_d.precipMm) && _d.precipMm > 0)
             Layout.alignment: Qt.AlignVCenter
-            Layout.preferredWidth: Math.max(fview._forecastWindColumnWidth, implicitWidth)
-            Layout.minimumWidth: fview._forecastWindColumnWidth
-            Layout.maximumWidth: Math.max(fview._forecastWindColumnWidth, implicitWidth)
-            spacing: 1
-
-            Item {
-                Layout.fillWidth: true
-            }
-
-            Item {
-                visible: !isNaN(fview.weatherRoot.dailyData[dayItem.dataIndex].windDir)
-                implicitWidth: fview.iconSz
-                implicitHeight: fview.iconSz
-                Layout.alignment: Qt.AlignVCenter
-
-                Text {
-                    anchors.centerIn: parent
-                    text: W.windDirectionGlyph(fview.weatherRoot.dailyData[dayItem.dataIndex].windDir)
-                    color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.72)
-                    font.family: fview.wiFontLoader.status === FontLoader.Ready ? fview.wiFontLoader.font.family : ""
-                    font.pixelSize: fview.iconSz
-                }
-            }
-
-            PlasmaComponents3.Label {
-                text: fview.weatherRoot.windValue(fview.weatherRoot.dailyData[dayItem.dataIndex].windKmh)
-                color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.72)
-                font: fview.weatherRoot.wf(10, false)
-                elide: Text.ElideRight
-            }
-
-            Item {
-                Layout.fillWidth: true
-            }
-        }
-
-        PlasmaComponents3.Label {
-            visible: rowLayoutInner._pressureVisible && rowLayoutInner._windVisible
-            Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: 6
-            text: "•"
-            color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.4)
-            font: fview.weatherRoot.wf(10, false)
-        }
-
-        RowLayout {
-            visible: Cfg.of(Plasmoid.id).forecastShowPressure === true
-            Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: 6
-            Layout.preferredWidth: Math.max(fview._forecastStatColumnWidth, implicitWidth)
-            Layout.minimumWidth: fview._forecastStatColumnWidth
-            Layout.maximumWidth: Math.max(fview._forecastStatColumnWidth, implicitWidth)
-            spacing: 4
-            WeatherIcon {
-                iconInfo: IconResolver.resolve("pressure", fview.iconSz, fview.iconsBaseDir, fview.itemsIconTheme)
-                iconSize: fview.iconSz
-            }
-            PlasmaComponents3.Label {
-                text: fview.weatherRoot.pressureValue(fview.weatherRoot.dailyData[dayItem.dataIndex].pressureHpa)
-                color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.72)
-                font: fview.weatherRoot.wf(10, false)
-            }
-        }
-
-        PlasmaComponents3.Label {
-            visible: rowLayoutInner._kpVisible && (rowLayoutInner._windVisible || rowLayoutInner._pressureVisible)
-            Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: 6
-            text: "•"
-            color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.4)
-            font: fview.weatherRoot.wf(10, false)
-        }
-
-        RowLayout {
-            visible: Cfg.of(Plasmoid.id).forecastShowKpIndex === true
-            Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: 6
-            Layout.preferredWidth: Math.max(fview._forecastStatColumnWidth, implicitWidth)
-            Layout.minimumWidth: fview._forecastStatColumnWidth
-            Layout.maximumWidth: Math.max(fview._forecastStatColumnWidth, implicitWidth)
-            spacing: 4
-            WeatherIcon {
-                iconInfo: IconResolver.resolve("spaceweather", fview.iconSz, fview.iconsBaseDir, fview.itemsIconTheme)
-                iconSize: fview.iconSz
-            }
-            PlasmaComponents3.Label {
-                text: {
-                    var e = fview.weatherRoot.kpForecastForDate(fview.weatherRoot.dailyData[dayItem.dataIndex].dateStr || "");
-                    if (!e || isNaN(e.kp))
-                        return i18n("No information");
-                    return "Kp " + e.kp.toFixed(1) + " (" + (e.gScale || "G0") + ")";
-                }
-                color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.72)
-                font: fview.weatherRoot.wf(10, false)
-            }
-        }
-
-        PlasmaComponents3.Label {
-            visible: rowLayoutInner._uvVisible && (rowLayoutInner._windVisible || rowLayoutInner._pressureVisible || rowLayoutInner._kpVisible)
-            Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: 6
-            text: "•"
-            color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.4)
-            font: fview.weatherRoot.wf(10, false)
-        }
-
-        RowLayout {
-            visible: Cfg.of(Plasmoid.id).forecastShowUvIndex === true
-            Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: 6
-            Layout.preferredWidth: Math.max(fview._forecastStatColumnWidth, implicitWidth)
-            Layout.minimumWidth: fview._forecastStatColumnWidth
-            Layout.maximumWidth: Math.max(fview._forecastStatColumnWidth, implicitWidth)
-            spacing: 4
-            WeatherIcon {
-                iconInfo: IconResolver.resolve("uvindex", fview.iconSz, fview.iconsBaseDir, fview.itemsIconTheme)
-                iconSize: fview.iconSz
-            }
-            PlasmaComponents3.Label {
-                text: {
-                    var uv = fview.weatherRoot.dailyData[dayItem.dataIndex].uvMax;
-                    return isNaN(uv) ? "--" : "UV " + uv.toFixed(1);
-                }
-                color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.72)
-                font: fview.weatherRoot.wf(10, false)
-            }
-        }
-
-        PlasmaComponents3.Label {
-            visible: rowLayoutInner._precipVisible && (rowLayoutInner._windVisible || rowLayoutInner._pressureVisible || rowLayoutInner._kpVisible || rowLayoutInner._uvVisible)
-            Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: 6
-            text: "•"
-            color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.4)
-            font: fview.weatherRoot.wf(10, false)
-        }
-
-        RowLayout {
-            visible: Cfg.of(Plasmoid.id).forecastShowPrecipSum === true
-            Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: 6
-            Layout.preferredWidth: Math.max(fview._forecastStatColumnWidth, implicitWidth)
-            Layout.minimumWidth: fview._forecastStatColumnWidth
-            Layout.maximumWidth: Math.max(fview._forecastStatColumnWidth, implicitWidth)
-            spacing: 4
-            WeatherIcon {
-                iconInfo: IconResolver.resolve("precipsum", fview.iconSz, fview.iconsBaseDir, fview.itemsIconTheme)
-                iconSize: fview.iconSz
-            }
-            PlasmaComponents3.Label {
-                text: fview.weatherRoot.precipSumText(fview.weatherRoot.dailyData[dayItem.dataIndex].precipMm)
-                color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.72)
-                font: fview.weatherRoot.wf(10, false)
-            }
-        }
-
-        PlasmaComponents3.Label {
-            visible: rowLayoutInner._visibilityVisible && (rowLayoutInner._windVisible || rowLayoutInner._pressureVisible || rowLayoutInner._kpVisible || rowLayoutInner._uvVisible || rowLayoutInner._precipVisible)
-            Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: 6
-            text: "•"
-            color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.4)
-            font: fview.weatherRoot.wf(10, false)
-        }
-
-        RowLayout {
-            visible: Cfg.of(Plasmoid.id).forecastShowVisibility === true
-            Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: 6
-            Layout.preferredWidth: Math.max(fview._forecastStatColumnWidth, implicitWidth)
-            Layout.minimumWidth: fview._forecastStatColumnWidth
-            Layout.maximumWidth: Math.max(fview._forecastStatColumnWidth, implicitWidth)
-            spacing: 4
-            WeatherIcon {
-                iconInfo: IconResolver.resolve("visibility", fview.iconSz, fview.iconsBaseDir, fview.itemsIconTheme)
-                iconSize: fview.iconSz
-            }
-            PlasmaComponents3.Label {
-                text: fview.weatherRoot.visibilityValue(fview.weatherRoot.dailyData[dayItem.dataIndex].visibilityKm)
-                color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.72)
-                font: fview.weatherRoot.wf(10, false)
-            }
-        }
-
-        PlasmaComponents3.Label {
-            visible: rowLayoutInner._windVisible || rowLayoutInner._pressureVisible || rowLayoutInner._kpVisible || rowLayoutInner._uvVisible || rowLayoutInner._precipVisible || rowLayoutInner._visibilityVisible
-            Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: 6
-            Layout.rightMargin: 6
-            text: "•"
-            color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.4)
-            font: fview.weatherRoot.wf(10, false)
+            Layout.preferredWidth: implicitWidth
+            Layout.preferredHeight: implicitHeight
+            Layout.rightMargin: 14
         }
 
         RowLayout {
@@ -359,33 +184,12 @@ Rectangle {
         }
     }
 
-    MouseArea {
-        id: rowMouse
-        anchors.fill: parent
-        hoverEnabled: true
+    HoverHandler {
+        id: rowHover
         cursorShape: Qt.PointingHandCursor
-        onClicked: {
-            var dateStr = fview.weatherRoot.dailyData[dayItem.dataIndex].dateStr || "";
-            if (fview.expandAll) {
-                // Toggle this specific day's collapsed state
-                var col = Object.assign({}, fview._collapsedDays);
-                if (col[dateStr]) {
-                    delete col[dateStr];
-                } else {
-                    col[dateStr] = true;
-                }
-                fview._collapsedDays = col;
-            } else {
-                if (fview.expandedIndex === dayItem.index) {
-                    fview.expandedIndex = -1;
-                } else {
-                    fview.expandedIndex = dayItem.index;
-                    if (fview.weatherRoot) {
-                        fview.weatherRoot.hourlyData = [];
-                        fview.weatherRoot.fetchHourlyForDate(dateStr);
-                    }
-                }
-            }
-        }
+    }
+    // a click opens the page of the day
+    TapHandler {
+        onTapped: fview.openDay(dayItem.dataIndex)
     }
 }

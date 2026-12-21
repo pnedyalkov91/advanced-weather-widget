@@ -33,6 +33,9 @@ Item {
     id: dailyGraphBox
     required property var fview
 
+    // all the graphs are loaded (or there is nothing to load): the layout switch waits for this
+    readonly property bool chartReady: !dailyStack._on || dailyStack.ready
+
     width: parent.width
     visible: fview.dailyGraphs && fview._dailyChartDays.length > 1
     height: visible ? dailyGraphCol.implicitHeight + 12 : 0
@@ -99,7 +102,7 @@ Item {
                         var b = fview._dailyChartDays[Math.min(c.visibleLast, fview._dailyChartDays.length - 1)];
                         return a && b ? fview.weatherRoot.formatIsoDate(a.dateStr, true) + " – " + fview.weatherRoot.formatIsoDate(b.dateStr, true) : "";
                     }
-                    return fview.expandAll ? i18n("Tip: double-click the graph, or hold Ctrl and scroll the mouse wheel, to zoom in") : i18n("Click a day to show its hourly forecast. Double-click the graph to zoom in");
+                    return i18n("Click a day to see it in detail. Double-click the graph to zoom in");
                 }
             }
             PlasmaComponents3.ToolButton {
@@ -149,7 +152,7 @@ Item {
             outerFlickable: fview._outerFlickable
             outerScroll: fview._scrollParentVertically
             selectable: true
-            selectedIndex: fview.expandAll ? -1 : fview.expandedIndex
+            selectedIndex: -1
             onDaySelected: function (i) {
                 fview._selectDay(i);
             }

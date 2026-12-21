@@ -1586,6 +1586,8 @@ KCM.AbstractKCM {
     property string st_forecastHourlyLayout: "cards"
     property bool st_forecastAutoOpen: true
     property bool st_forecastExpandAll: false
+    property bool st_forecastShowLayoutTabs: true
+    property bool st_forecastAnimations: true
     property bool st_forecastShowPastHours: false
     property bool st_forecastShowTemp: true
     property bool st_forecastShowWind: true

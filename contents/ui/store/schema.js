@@ -252,6 +252,8 @@ var ENTRIES = {
     forecastHourlyLayout: { t: "S", d: "cards", k: "setting" },
     forecastAutoOpen: { t: "B", d: true, k: "setting" },
     forecastExpandAll: { t: "B", d: false, k: "setting" },
+    forecastShowLayoutTabs: { t: "B", d: true, k: "setting" },
+    forecastAnimations: { t: "B", d: true, k: "setting" },
     forecastShowPastHours: { t: "B", d: false, k: "setting" },
     forecastShowWind: { t: "B", d: true, k: "setting" },
     forecastShowPressure: { t: "B", d: false, k: "setting" },

@@ -316,6 +316,8 @@ var TREE = [
                             "forecastHourlyLayout",
                             "forecastAutoOpen",
                             "forecastExpandAll",
+                            "forecastShowLayoutTabs",
+                            "forecastAnimations",
                             "forecastShowPastHours",
                             "forecastShowWind",
                             "forecastShowPressure",

@@ -18,20 +18,18 @@
 /**
  * ForecastView.qml - "Forecast" tab of the main widget popup
  *
- * Layouts (Appearance → Widget → Forecast):
- *   Daily forecast layout  "rows" (Standard) or "graphs": one temperature /
- *                          precipitation graph of all the days with an icon per
- *                          day; clicking a day opens its hourly forecast below
- *   Hourly layout          "cards", "strip" or "graphs": the hourly forecast of
- *                          an opened day as a graph (temperature line, icons,
- *                          precipitation bars, sunrise / sunset marks)
- *   In both graph layouts each stat that is switched on (wind, pressure, Kp, UV,
- *   precipitation sum, visibility) has a graph of its own below the temperature
- *   graph (components/ForecastChartStack.qml); an opened day is headed by an
- *   "Hourly forecast for <date>" separator, which closes the day when clicked.
+ * Three pages, one inside the other (the page slides in from the side, see forecast/AnimatedLayoutHost.qml):
+ *   days   the days in the layout of the header's tab bar: List (rows), Cards, Strip or Graphs.
+ *          They show the temperatures, the condition and the rain, and the details that are switched on in the settings
+ *          (wind, pressure ...) - all of them are on the pages
+ *   day    a click on a day: its weather in detail (wind, pressure, UV, sunrise / sunset ...) and its
+ *          hourly forecast as List, Cards, Strip or Graphs (forecast/DayPage.qml)
+ *   hour   a click on an hour: the details of that hour (forecast/HourPage.qml)
+ * The header (forecast/ForecastHeader.qml) has the layout tabs of the days, or the back button.
+ * With the graph layouts the temperature graph can be joined by a graph per detail (wind, pressure ...);
+ * see _showStatsInLayouts.
  * The graphs use components/history/HistoryChartGraphs.qml (Qt Graphs) and fall back to
- * components/history/HistoryChartKQC.qml (KDE Quick Charts), the same charts as the
- * History tab.
+ * components/history/HistoryChartKQC.qml (KDE Quick Charts), the same charts as the History tab.
  */
 import QtQuick
 import QtQuick.Layouts
@@ -57,32 +55,210 @@ Item {
     // froze popup opening while hundreds of delegate items were alive.
     readonly property color themeTextColor: Kirigami.Theme.textColor
     readonly property color themeBackgroundColor: Kirigami.Theme.backgroundColor
+    readonly property color themeHighlightColor: Kirigami.Theme.highlightColor
     property var weatherRoot
     property var verticalScrollView
-    property int expandedIndex: -1
-    // Daily layout "Graphs", one day open at a time: the open day's hourly forecast is folded
-    // away (only its "Hourly forecast for ..." separator stays) - click the separator to toggle
-    property bool hourlyCollapsed: false
-    onExpandedIndexChanged: hourlyCollapsed = false
 
-    // ── Auto-open: expand the first available day's hourly forecast ────────
-    readonly property bool autoOpen: Cfg.of(Plasmoid.id).forecastAutoOpen !== false
-    property bool _autoOpenDone: false
-    // Which day/location/provider the open first day's hours were fetched for (see _doAutoOpen)
-    property string _autoOpenKey: ""
+    // ── Pages: days → day → hour ────────────────────────────────────────────
+    property string page: "days"
+    // Index (in weatherRoot.dailyData) of the open day, and the open hour (an entry of weatherRoot.hourlyData)
+    property int dayDataIndex: -1
+    property bool _daySwitching: false
+    property var hourEntry: null
+    // (FullView asks whether the forecast has been "activated" - there is nothing to open automatically any more)
+    property bool _autoOpenDone: true
 
-    // ── Expand-all: show hourly for every day simultaneously ───────────────
-    readonly property bool expandAll: Cfg.of(Plasmoid.id).forecastExpandAll === true
-    // Per-day hourly cache: maps dateStr → hourly array; populated progressively
-    property var _perDayHourlyData: ({})
-    // Per-day loading state: maps dateStr → true while a fetch is in flight
-    property var _loadingDays: ({})
-    // Set of dateStr values the user has manually collapsed in expandAll mode
-    property var _collapsedDays: ({})
-    property var _expandAllQueue: []
-    property int _expandAllActiveFetches: 0
-    property int _expandAllFetchGeneration: 0
-    readonly property int _expandAllMaxConcurrentFetches: 1
+    readonly property var hourlyTabModel: [
+        {
+            key: "rows",
+            label: i18nc("@item forecast layout, one row per hour", "List")
+        },
+        {
+            key: "cards",
+            label: i18n("Cards")
+        },
+        {
+            key: "strip",
+            label: i18n("Strip")
+        },
+        {
+            key: "graphs",
+            label: i18n("Graphs")
+        }
+    ]
+
+    // The hours of the open day that can be stepped through on the hour page
+    readonly property var hourNav: {
+        var d = weatherRoot ? weatherRoot.hourlyData : null;
+        return d ? d.filter(function (h) {
+            return h.isNextDay !== true;
+        }) : [];
+    }
+    readonly property int hourNavIndex: {
+        if (!hourEntry)
+            return -1;
+        for (var i = 0; i < hourNav.length; ++i) {
+            var h = hourNav[i];
+            if ((h.timeIso !== undefined && h.timeIso === hourEntry.timeIso) || (h.timeIso === undefined && h.hour === hourEntry.hour))
+                return i;
+        }
+        return -1;
+    }
+
+    /** "Today" or the weekday of the day at weatherRoot.dailyData[di] */
+    function dayTitle(di) {
+        if (!weatherRoot || di < 0 || di >= weatherRoot.dailyData.length)
+            return "";
+        if (_rowIsToday(di))
+            return i18n("Today");
+        var parts = (weatherRoot.dailyData[di].dateStr || "").split("-");
+        return parts.length === 3 ? Qt.locale().dayName(new Date(parts[0], parts[1] - 1, parts[2]).getDay(), Locale.LongFormat) : "";
+    }
+
+    readonly property string pageTitle: {
+        if (!weatherRoot || page === "days")
+            return "";
+        var ds = (dayDataIndex >= 0 && dayDataIndex < weatherRoot.dailyData.length) ? (weatherRoot.dailyData[dayDataIndex].dateStr || "") : "";
+        var date = ds ? weatherRoot.formatIsoDate(ds, true) : "";
+        var name = dayTitle(dayDataIndex);
+        var day = name !== "" ? name + (date !== "" ? ", " + date : "") : date;
+        if (page === "day")
+            return day;
+        return (hourEntry ? weatherRoot.formatTimeForDisplay(hourEntry.hour) + " · " : "") + day;
+    }
+
+    /** Opens the page of the day at weatherRoot.dailyData[di] and loads its hours.
+     *  Changing the day on the day page slides the old day out and the new one in (towards the left when
+     *  the new day comes after the old one). */
+    function openDay(di) {
+        if (!weatherRoot || di < 0 || di >= weatherRoot.dailyData.length)
+            return;
+        if (page === "day" && dayDataIndex !== di) {
+            var dir = di > dayDataIndex ? 1 : -1;
+            pageHost.transitionWith(dir, function () {
+                forecastRoot._applyDay(di, true);
+            });
+            return;
+        }
+        _applyDay(di, false);
+    }
+
+    function _applyDay(di, rebuild) {
+        // (changing day while on the day page builds the page anew: no scroll positions or zoom of the last day)
+        if (rebuild) {
+            _daySwitching = true;
+            Qt.callLater(function () {
+                forecastRoot._daySwitching = false;
+            });
+            scrollToTop();
+        }
+        dayDataIndex = di;
+        hourEntry = null;
+        weatherRoot.hourlyData = [];
+        weatherRoot.fetchHourlyForDate(weatherRoot.dailyData[di].dateStr || "");
+        page = "day";
+    }
+
+    function openHour(entry) {
+        if (!entry)
+            return;
+        hourEntry = entry;
+        page = "hour";
+    }
+
+    // The first / last day that can be opened (the range the daily layouts and the day chooser show)
+    readonly property int _firstDay: showToday ? 0 : 1
+    readonly property int _lastDay: weatherRoot ? Math.min(Cfg.of(Plasmoid.id).forecastDays, weatherRoot.dailyData.length) - 1 : -1
+    function hasDay(di) {
+        return !!weatherRoot && di >= _firstDay && di <= _lastDay;
+    }
+    // while the hours of another day load for the hour page: +1 opens its first hour, -1 its last
+    property int _pendingStep: 0
+
+    /** The hour page steps to the hour before (-1) / after (+1); at the end of the day it goes on with the next
+     *  (or the previous) day */
+    function stepHour(delta) {
+        var i = hourNavIndex + delta;
+        if (i >= 0 && i < hourNav.length) {
+            hourEntry = hourNav[i];
+            return;
+        }
+        if (hourNavIndex >= 0)
+            gotoDayHour(dayDataIndex + delta, delta > 0 ? 1 : -1);
+    }
+
+    /** Shows the hour page of another day: its first (which: 1) or last (-1) hour, once its hours are loaded */
+    function gotoDayHour(di, which) {
+        if (!hasDay(di))
+            return;
+        _pendingStep = which;
+        dayDataIndex = di;
+        weatherRoot.hourlyData = [];
+        weatherRoot.fetchHourlyForDate(weatherRoot.dailyData[di].dateStr || "");
+    }
+
+    function goBack() {
+        if (page === "hour")
+            page = "day";
+        else if (page === "day")
+            page = "days";
+    }
+
+    function scrollToTop() {
+        var f = _outerFlickable;
+        if (f)
+            f.contentY = f.originY || 0;
+    }
+
+    /** A click on day `index` of the daily layouts (the delegate index: it counts from the first day shown) */
+    function _selectDay(index) {
+        openDay(showToday ? index : index + 1);
+    }
+
+    /** "NNE" for 22 degrees */
+    function compassText(deg) {
+        var names = [i18nc("compass direction", "N"), i18nc("compass direction", "NNE"), i18nc("compass direction", "NE"), i18nc("compass direction", "ENE"), i18nc("compass direction", "E"), i18nc("compass direction", "ESE"), i18nc("compass direction", "SE"), i18nc("compass direction", "SSE"), i18nc("compass direction", "S"), i18nc("compass direction", "SSW"), i18nc("compass direction", "SW"), i18nc("compass direction", "WSW"), i18nc("compass direction", "W"), i18nc("compass direction", "WNW"), i18nc("compass direction", "NW"), i18nc("compass direction", "NNW")];
+        return names[Math.floor((((deg % 360) + 360) % 360 + 11.25) / 22.5) % 16];
+    }
+
+    /** The rain of a day as one text: "90% · 50.0 mm" (chance / amount), only the chance when nothing is expected
+     *  to fall, only the amount when the provider gives no chance, "" when it has neither.
+     *  `sep` goes between the two (" · " by default). */
+    function rainText(prob, mm, sep) {
+        var parts = [];
+        if (_isNum(prob))
+            parts.push(Math.round(prob) + "%");
+        if (_isNum(mm) && mm > 0 && weatherRoot)
+            parts.push(weatherRoot.precipSumText(mm));
+        return parts.join(sep === undefined ? " · " : sep);
+    }
+
+    /** The air quality and pollen of the days whose pages were opened (forecast/EnvForecast.qml) */
+    readonly property alias envForecast: envForecastImpl
+    EnvForecast {
+        id: envForecastImpl
+    }
+
+    /** Sunrise / sunset ("HH:mm" or "--") of the daily entry `d` (the current ones when it has none) */
+    function daySunrise(d) {
+        if (d && d.sunriseTimeText)
+            return d.sunriseTimeText;
+        return weatherRoot ? weatherRoot.sunriseTimeText : "--";
+    }
+    function daySunset(d) {
+        if (d && d.sunsetTimeText)
+            return d.sunsetTimeText;
+        return weatherRoot ? weatherRoot.sunsetTimeText : "--";
+    }
+
+    /** "9 h 41 min" between two "HH:mm" times, "" when either is unknown */
+    function daylightText(rise, set_) {
+        var a = SunPath.parseMins(rise), b = SunPath.parseMins(set_);
+        if (a < 0 || b < 0 || b <= a)
+            return "";
+        var m = b - a;
+        return i18nc("daylight length: hours, minutes", "%1 h %2 min", Math.floor(m / 60), m % 60);
+    }
 
     // ── Past hours (today): grey out in place instead of removing ──────────
     // Off by default - "today"'s already-passed hours are filtered out of the
@@ -91,181 +267,66 @@ Item {
     readonly property bool showPastHoursGreyed: Cfg.of(Plasmoid.id).forecastShowPastHours === true
     readonly property real _pastHourOpacity: 0.4
 
-    function _cancelExpandAllFetch(clearData) {
-        _expandAllFetchGeneration++;
-        _expandAllQueue = [];
-        _expandAllActiveFetches = 0;
-        expandAllFetchPump.stop();
-        _loadingDays = {};
-        if (clearData)
-            _perDayHourlyData = {};
-    }
-
-    // reload=true: new weather data has just arrived, so every day is asked from the provider again;
-    // otherwise days whose hours were fetched in full a moment ago are reused.
-    property bool _expandAllReload: false
-    function _startExpandAll(reload) {
-        _expandAllReload = reload === true;
-        Dbg.log("Forecast", "expand-all started (" + (reload === true ? "new weather data → every day is asked again" : "cached hours are reused when fresh") + "), popup visible=" + forecastRoot.visible + ", forecast days in data=" + (weatherRoot ? weatherRoot.dailyData.length : 0));
-        if (!weatherRoot || weatherRoot.dailyData.length === 0)
-            return;
-        _expandAllFetchGeneration++;
-        _expandAllQueue = [];
-        _expandAllActiveFetches = 0;
-        _perDayHourlyData = {};
-        var loading = {};
-        var total = Math.min(Cfg.of(Plasmoid.id).forecastDays, weatherRoot.dailyData.length);
-        var startDi = forecastRoot.showToday ? 0 : 1;
-        for (var di = startDi; di < total; di++) {
-            var dateStr = weatherRoot.dailyData[di].dateStr || "";
-            if (!dateStr)
-                continue;
-            _expandAllQueue.push(dateStr);
-            loading[dateStr] = true;
-        }
-        _loadingDays = loading;
-        expandAllFetchPump.restart();
-    }
-
-    function _pumpExpandAllQueue() {
-        if (!expandAll || !weatherRoot)
-            return;
-        var generation = _expandAllFetchGeneration;
-        while (_expandAllActiveFetches < _expandAllMaxConcurrentFetches && _expandAllQueue.length > 0) {
-            var dateStr = _expandAllQueue.shift();
-            _expandAllActiveFetches++;
-            (function (ds, gen) {
-                    weatherRoot.fetchHourlyForDateDirect(ds, function (hourlyArr) {
-                        if (gen !== forecastRoot._expandAllFetchGeneration)
-                            return;
-                        var dataUpd = Object.assign({}, forecastRoot._perDayHourlyData);
-                        dataUpd[ds] = hourlyArr || [];
-                        forecastRoot._perDayHourlyData = dataUpd;
-                        var loadDone = Object.assign({}, forecastRoot._loadingDays);
-                        delete loadDone[ds];
-                        forecastRoot._loadingDays = loadDone;
-                        forecastRoot._expandAllActiveFetches = Math.max(0, forecastRoot._expandAllActiveFetches - 1);
-                        if (forecastRoot._expandAllQueue.length > 0)
-                            expandAllFetchPump.restart();
-                    }, !forecastRoot._expandAllReload);
-                })(dateStr, generation);
-        }
-    }
-
-    Timer {
-        id: expandAllFetchPump
-        interval: 80
-        repeat: false
-        onTriggered: forecastRoot._pumpExpandAllQueue()
-    }
-
     function activateForecast() {
-        _autoOpenDone = false;
-        _collapsedDays = {};
-        _loadingDays = {};
-        if (expandAll) {
-            _autoOpenDone = true;
-            _perDayHourlyData = {};
-            _startExpandAll();
-        } else {
-            _cancelExpandAllFetch(true);
-            _doAutoOpen();
-        }
-    }
-
-    onExpandAllChanged: {
-        if (expandAll) {
-            expandedIndex = -1;
-            _autoOpenDone = true;
-            _collapsedDays = {};
-            _loadingDays = {};
-            if (visible && weatherRoot && weatherRoot.dailyData.length > 0)
-                _startExpandAll();
-        } else {
-            _cancelExpandAllFetch(true);
-            _collapsedDays = {};
-            _autoOpenDone = false;
-            if (visible)
-                _doAutoOpen();
-        }
-    }
-
-    onAutoOpenChanged: {
-        _autoOpenDone = false;
-        if (visible && !expandAll)
-            _doAutoOpen();
-    }
-
-    function _doAutoOpen(reload) {
-        if (_autoOpenDone)
-            return;
-        if (!weatherRoot || weatherRoot.dailyData.length === 0)
-            return;
+        // the popup was opened (or the tab shown): start at the days
         _autoOpenDone = true;
-        if (expandAll) {
-            Dbg.log("Forecast", "Forecast tab shown → expand-all is on, loading every day");
-            _startExpandAll();
-            return;
-        }
-        if (!autoOpen)
-            return;
-        Dbg.log("Forecast", "Forecast tab shown → opening the first day automatically" + (reload === true ? " (new weather data)" : ""));
-        var firstDataIndex = forecastRoot.showToday ? 0 : 1;
-        if (firstDataIndex >= weatherRoot.dailyData.length)
-            return;
-        var firstDate = weatherRoot.dailyData[firstDataIndex].dateStr || "";
-        var openKey = firstDate + "|" + Cfg.of(Plasmoid.id).latitude + "," + Cfg.of(Plasmoid.id).longitude + "|" + (Cfg.of(Plasmoid.id).weatherProvider || "");
-        // Coming back to the Forecast tab (or reopening the popup) with the first day still open for the
-        // same day, place and provider: keep its hours on screen while they reload, instead of emptying
-        // the panel and showing "Loading hourly data..." every time.
-        var keepHours = forecastRoot.expandedIndex === 0 && weatherRoot.hourlyData && weatherRoot.hourlyData.length > 0 && forecastRoot._autoOpenKey === openKey;
-        forecastRoot.expandedIndex = 0;
-        if (!keepHours)
-            weatherRoot.hourlyData = [];
-        forecastRoot._autoOpenKey = openKey;
-        weatherRoot.fetchHourlyForDate(firstDate, reload === true);
+        page = "days";
+        dayDataIndex = -1;
+        hourEntry = null;
     }
 
     onVisibleChanged: {
-        if (visible) {
+        if (visible)
             activateForecast();
-        } else {
-            _cancelExpandAllFetch(false);
-        }
     }
 
     Connections {
         target: weatherRoot
         function onDailyDataChanged() {
-            if (!forecastRoot.visible) {
-                forecastRoot._autoOpenDone = false;
-                forecastRoot._cancelExpandAllFetch(true);
+            if (!forecastRoot.visible || forecastRoot.page === "days")
+                return;
+            // new weather data: load the hours of the open day again (the old ones stay up meanwhile)
+            if (forecastRoot.dayDataIndex < weatherRoot.dailyData.length)
+                weatherRoot.fetchHourlyForDate(weatherRoot.dailyData[forecastRoot.dayDataIndex].dateStr || "", true);
+            else
+                forecastRoot.activateForecast();
+        }
+        function onHourlyDataChanged() {
+            // the hours of the day the hour page has stepped into: open the first / last of them
+            if (forecastRoot._pendingStep !== 0 && forecastRoot.page === "hour") {
+                var nav = forecastRoot.hourNav;
+                if (nav.length > 0) {
+                    forecastRoot.hourEntry = forecastRoot._pendingStep > 0 ? nav[0] : nav[nav.length - 1];
+                    forecastRoot._pendingStep = 0;
+                    forecastRoot.scrollToTop();
+                }
                 return;
             }
-            if (forecastRoot.expandAll) {
-                // expandAll always re-fetches when new data arrives -
-                // independent of autoOpen and _autoOpenDone.
-                forecastRoot._perDayHourlyData = {};
-                forecastRoot._loadingDays = {};
-                forecastRoot._startExpandAll(true);
-            } else if (forecastRoot.expandedIndex >= 0) {
-                // A day is already expanded (auto-opened or clicked) - re-fetch
-                // its hourly data so the panel doesn't keep showing the forecast
-                // from before the refresh. Keep the old data on screen while the
-                // fetch is in flight to avoid a collapse/flash.
-                var dataIndex = forecastRoot.showToday ? forecastRoot.expandedIndex : forecastRoot.expandedIndex + 1;
-                if (dataIndex < weatherRoot.dailyData.length)
-                    weatherRoot.fetchHourlyForDate(weatherRoot.dailyData[dataIndex].dateStr || "", true);
-                else
-                    forecastRoot.expandedIndex = -1;
+            // the open hour follows the reloaded hours
+            if (forecastRoot.page !== "hour" || !forecastRoot.hourEntry)
+                return;
+            var i = forecastRoot.hourNavIndex;
+            if (i < 0) {
+                var d = forecastRoot.hourNav;
+                for (var k = 0; k < d.length; ++k)
+                    if (d[k].hour === forecastRoot.hourEntry.hour) {
+                        forecastRoot.hourEntry = d[k];
+                        return;
+                    }
             } else {
-                forecastRoot._doAutoOpen(true);
+                forecastRoot.hourEntry = forecastRoot.hourNav[i];
             }
         }
     }
 
+    // the mouse's "back" button
+    TapHandler {
+        acceptedButtons: Qt.BackButton
+        onTapped: forecastRoot.goBack()
+    }
+
     // Set implicit height based on content
-    implicitHeight: (weatherRoot && weatherRoot.dailyData.length > 0) ? forecastColumn.height : (emptyLabel.implicitHeight + 40)
+    implicitHeight: (weatherRoot && weatherRoot.dailyData.length > 0) ? layoutHeader.height + pageHost.height : (emptyLabel.implicitHeight + 40)
 
     // Font for weather icons (wind direction glyph)
     FontLoader {
@@ -296,14 +357,117 @@ Item {
     readonly property bool showToday: Cfg.of(Plasmoid.id).forecastShowToday !== false
 
     /** True when daily row `di` is really today's date (see weatherRoot.isDailyRowToday). */
+    // The time now AT THE LOCATION in minutes since midnight - the hours of the forecast are the location's
+    // hours, which are not the computer's when the location is in another time zone.
+    function _nowMins() {
+        // (an offset of 0 may just mean "not supplied", as isTodayDateStr notes: then it is the computer's clock)
+        var off = weatherRoot ? weatherRoot.locationUtcOffsetMins : 0;
+        return SunPath.nowMinsAt(off ? off : undefined);
+    }
     function _rowIsToday(di) {
         return !!weatherRoot && weatherRoot.isDailyRowToday(di);
     }
+    // Wind, pressure, Kp, UV, precipitation sum and visibility are shown in the layouts (and graphs) when they are
+    // switched on in the settings, "Show in daily forecast" / "Show in hourly forecast" - as in 1.9.x. All the
+    // details are on the day / hour pages, whatever the switches say.
+    readonly property bool _showStatsInLayouts: true
     readonly property bool showWind: Cfg.of(Plasmoid.id).forecastShowWind !== false
-    readonly property string hourlyLayout: Cfg.of(Plasmoid.id).forecastHourlyLayout || "cards"
-    // "graphs" = the days as one graph (Daily layout); anything else = the standard rows
-    readonly property bool dailyGraphs: Cfg.of(Plasmoid.id).forecastLayout === "graphs"
+    readonly property bool _dailyPrecipSumOn: Cfg.of(Plasmoid.id).forecastShowPrecipSum === true
+    /** how many of the details are switched on for the days (the cards and the strip leave room for each) */
+    readonly property int _dailyStatCount: {
+        var c = Cfg.of(Plasmoid.id), n = 0;
+        if (c.forecastShowWind !== false) n++;
+        if (c.forecastShowPressure === true) n++;
+        if (c.forecastShowKpIndex === true) n++;
+        if (c.forecastShowUvIndex === true) n++;
+        if (c.forecastShowPrecipSum === true) n++;
+        if (c.forecastShowVisibility === true) n++;
+        return n;
+    }
+
+    /**
+     * The details that are switched on in the settings for a day (hourly: false) or an hour (hourly: true), for
+     * StatFlow: [{key, icon, glyph (the wind direction), text}]. `e` is the entry of weatherRoot.dailyData or of
+     * the hours. A detail the forecast has no value for is left out - or, with keepEmpty, shown as "--" (the cards
+     * keep their lines aligned that way).
+     */
+    function statItems(e, hourly, keepEmpty) {
+        var out = [];
+        var wr = weatherRoot;
+        if (!wr || !e)
+            return out;
+        var cfg = Cfg.of(Plasmoid.id);
+        var on = hourly ? {
+            wind: cfg.forecastHourlyShowWind !== false,
+            pressure: cfg.forecastHourlyShowPressure === true,
+            kp: cfg.forecastHourlyShowKpIndex === true,
+            uv: cfg.forecastHourlyShowUvIndex === true,
+            precip: cfg.forecastHourlyShowPrecipSum === true,
+            vis: cfg.forecastHourlyShowVisibility === true
+        } : {
+            wind: cfg.forecastShowWind !== false,
+            pressure: cfg.forecastShowPressure === true,
+            kp: cfg.forecastShowKpIndex === true,
+            uv: cfg.forecastShowUvIndex === true,
+            precip: cfg.forecastShowPrecipSum === true,
+            vis: cfg.forecastShowVisibility === true
+        };
+        function add(key, icon, text, glyph) {
+            if (text === "" || text === null || text === undefined) {
+                if (!keepEmpty)
+                    return;
+                text = "--";
+            }
+            out.push({
+                key: key,
+                icon: icon,
+                glyph: glyph || "",
+                text: text
+            });
+        }
+        var dir = hourly ? e.windDeg : e.windDir;
+        if (on.wind)
+            add("wind", "wind", _isNum(e.windKmh) ? wr.windValue(e.windKmh) : "", _isNum(dir) ? W.windDirectionGlyph(dir) : "");
+        if (on.pressure)
+            add("pressure", "pressure", _isNum(e.pressureHpa) ? wr.pressureValue(e.pressureHpa) : "");
+        if (on.kp) {
+            var date = e.dateStr || (hourly ? (weatherRoot.dailyData[dayDataIndex] || {}).dateStr : "") || "";
+            var k = (hourly ? wr.kpForecastForHour(date, e.hour || "") : null) || wr.kpForecastForDate(date);
+            add("kp", "spaceweather", (k && _isNum(k.kp)) ? "Kp " + k.kp.toFixed(1) + " (" + (k.gScale || "G0") + ")" : "");
+        }
+        if (on.uv) {
+            var uv = hourly ? e.uvIndex : e.uvMax;
+            add("uv", "uvindex", _isNum(uv) ? "UV " + uv.toFixed(1) : "");
+        }
+        if (on.precip)
+            add("precip", "precipsum", _isNum(e.precipMm) ? wr.precipSumText(e.precipMm) : "");
+        if (on.vis)
+            add("vis", "visibility", _isNum(e.visibilityKm) ? wr.visibilityValue(e.visibilityKm) : "");
+        return out;
+    }
+    // Hourly layout: "rows" (List), "cards" (also for an unknown value), "strip" or "graphs"
+    readonly property string hourlyLayout: {
+        var v = Cfg.of(Plasmoid.id).forecastHourlyLayout;
+        return (v === "rows" || v === "strip" || v === "graphs") ? v : "cards";
+    }
+    // Daily layout as chosen: "rows" (also for an unknown value), "cards", "strip" or "graphs"
+    readonly property string dailyLayout: {
+        var v = Cfg.of(Plasmoid.id).forecastLayout;
+        return (v === "cards" || v === "strip" || v === "graphs") ? v : "rows";
+    }
+    // The daily layout that is on screen. It follows dailyLayout one frame later, when the page has
+    // been photographed for the slide / fade (see bodyHost): build everything from this value.
+    readonly property string dailyShown: bodyHost.shownKey
+    // "graphs" = the days as one graph; "rows" = the list; "cards" / "strip" = a row of
+    // cards / slim columns.
+    readonly property bool dailyGraphs: dailyShown === "graphs"
+    readonly property bool dailyRows: dailyShown === "rows"
     readonly property bool hourlyGraphs: hourlyLayout === "graphs"
+
+    // Slide / fade between layouts: the Forecast settings switch, and the desktop's own animation
+    // speed (Kirigami.Units durations are 0 when the user turned animations off)
+    readonly property bool animationsEnabled: Cfg.of(Plasmoid.id).forecastAnimations !== false && Kirigami.Units.longDuration > 0
+    readonly property int _motionMs: Math.round(Kirigami.Units.veryLongDuration * 0.9)
     // How the "Graphs" layouts arrange their graphs (the "Graphs style" settings):
     //   "separate" (default) one graph for each detail that is switched on; the pointer is shared:
     //                        pointing at a day / hour in one graph shows its value in all of them
@@ -312,7 +476,6 @@ Item {
     // (anything else, e.g. an empty value or an older "linked", counts as "separate")
     readonly property bool dailyCombined: Cfg.of(Plasmoid.id).forecastGraphsMode === "compact"
     readonly property bool hourlyCombined: Cfg.of(Plasmoid.id).forecastHourlyGraphsMode === "compact"
-    onDailyGraphsChanged: hourlyCollapsed = false
     readonly property bool _forecastDualTemp: Cfg.of(Plasmoid.id).dualTempEnabled === true && Cfg.of(Plasmoid.id).dualTempInWidget !== false
     readonly property bool _forecastShowTempUnit: Cfg.of(Plasmoid.id).showTempUnit === true
     readonly property int _forecastWindColumnWidth: 104
@@ -322,12 +485,12 @@ Item {
     // ── Hourly forecast extra stats ─────────────────────────────────
 
     readonly property bool _hourlyShowPrecipProb: Cfg.of(Plasmoid.id).forecastHourlyShowPrecipProb !== false
-    readonly property bool _hourlyShowWind: Cfg.of(Plasmoid.id).forecastHourlyShowWind !== false
-    readonly property bool _hourlyShowPressure: Cfg.of(Plasmoid.id).forecastHourlyShowPressure === true
-    readonly property bool _hourlyShowKpIndex: Cfg.of(Plasmoid.id).forecastHourlyShowKpIndex === true
-    readonly property bool _hourlyShowUvIndex: Cfg.of(Plasmoid.id).forecastHourlyShowUvIndex === true
-    readonly property bool _hourlyShowPrecipSum: Cfg.of(Plasmoid.id).forecastHourlyShowPrecipSum === true
-    readonly property bool _hourlyShowVisibility: Cfg.of(Plasmoid.id).forecastHourlyShowVisibility === true
+    readonly property bool _hourlyShowWind: _showStatsInLayouts && Cfg.of(Plasmoid.id).forecastHourlyShowWind !== false
+    readonly property bool _hourlyShowPressure: _showStatsInLayouts && Cfg.of(Plasmoid.id).forecastHourlyShowPressure === true
+    readonly property bool _hourlyShowKpIndex: _showStatsInLayouts && Cfg.of(Plasmoid.id).forecastHourlyShowKpIndex === true
+    readonly property bool _hourlyShowUvIndex: _showStatsInLayouts && Cfg.of(Plasmoid.id).forecastHourlyShowUvIndex === true
+    readonly property bool _hourlyShowPrecipSum: _showStatsInLayouts && Cfg.of(Plasmoid.id).forecastHourlyShowPrecipSum === true
+    readonly property bool _hourlyShowVisibility: _showStatsInLayouts && Cfg.of(Plasmoid.id).forecastHourlyShowVisibility === true
     readonly property int _hourlyExtraRowCount: {
         var c = 0;
         if (forecastRoot._hourlyShowPressure)
@@ -342,10 +505,12 @@ Item {
             c++;
         return c;
     }
-    readonly property int _hourlyCardHeight: 200 + _hourlyExtraRowCount * 26
+    // room under the hourly Cards for their scroll bar
+    readonly property int _hourlyScrollbarSpace: 14
+    readonly property int _hourlyCardHeight: 200 + 30 + (_hourlyShowWind ? 10 : 0) + _hourlyExtraRowCount * 26
     // Sum of strip rows always shown: time(18) + icon(60) + trend(56) + temp(32) + 3×2 spacing
-    readonly property int _hourlyStripBaseHeight: 172
-    readonly property int _hourlyStripContentHeight: _hourlyStripBaseHeight + (_hourlyShowPrecipProb ? 20 : 0) + (_hourlyShowWind ? 30 : 0) + _hourlyExtraRowCount * 20 + (!_hourlyShowPrecipSum ? 20 : 0)
+    readonly property int _hourlyStripBaseHeight: 202
+    readonly property int _hourlyStripContentHeight: _hourlyStripBaseHeight + (_hourlyShowPrecipProb ? 20 : 0) + (_hourlyShowWind ? 36 : 0) + _hourlyExtraRowCount * 20 + (!_hourlyShowPrecipSum ? 20 : 0)
     // Reserve room for the horizontal scrollbar so it never covers the last row or the
     // day-section divider. Breeze (and other classic themes) render an always-visible,
     // thicker inline scrollbar than the default Plasma overlay, so size the reserve to
@@ -507,36 +672,6 @@ Item {
     }
 
 
-    /** Open the hourly forecast of the day at delegate index `index` - the same as
-     *  clicking its row in the standard layout. Clicking the day that is already
-     *  open only unfolds it when it was folded (a double click on the graph zooms; the
-     *  separator above the open day's hourly forecast folds / unfolds it). */
-    function _selectDay(index) {
-        if (!weatherRoot)
-            return;
-        var di = showToday ? index : index + 1;
-        if (di < 0 || di >= weatherRoot.dailyData.length)
-            return;
-        if (expandAll) {
-            // all days are open unless closed by hand: open the one that was
-            var ds = weatherRoot.dailyData[di].dateStr || "";
-            if (_collapsedDays[ds]) {
-                var col = Object.assign({}, _collapsedDays);
-                delete col[ds];
-                _collapsedDays = col;
-            }
-            return;
-        }
-        if (expandedIndex === index) {
-            // the day is already the open one: a click on its graph unfolds it again
-            hourlyCollapsed = false;
-            return;
-        }
-        expandedIndex = index;
-        weatherRoot.hourlyData = [];
-        weatherRoot.fetchHourlyForDate(weatherRoot.dailyData[di].dateStr || "");
-    }
-
     // The days of the daily graph - the same days the standard rows show
     readonly property var _dailyChartDays: {
         var out = [];
@@ -560,6 +695,7 @@ Item {
                 maxC: d.maxC,
                 minC: d.minC,
                 precipMm: d.precipMm,
+                precipProb: d.precipProb,
                 code: d.code,
                 // the metric graphs
                 windKmh: d.windKmh,
@@ -629,24 +765,27 @@ Item {
         return n;
     }
 
-    /** The graphs below the temperature graph, for the entries `items`: one for each stat
-     *  that is switched on (the same switches as the stat rows / cards use) and has data.
-     *  `hourly` picks the hourly switches instead of the daily ones. */
+    /** The graphs below the temperature graph, for the entries `items`: one for each detail that is switched on in the settings
+     *  ("Show in daily / hourly forecast": wind, pressure, Kp, UV, precipitation sum, visibility) and that the
+     *  forecast has data for (the "Graphs" layouts show them: the "Extended" style draws one graph for each, the "Compact" style lists them for the day / hour
+     *  under the pointer). The layouts other than the graphs show no such details (see _showStatsInLayouts).
+     *  `hourly` is kept for the callers. */
     function _metricList(items, hourly) {
         var out = [];
         var wr = weatherRoot;
+        var cfg = Cfg.of(Plasmoid.id);
         if (!wr || !items || items.length < 2)
             return out;
-        var cfg = Cfg.of(Plasmoid.id);
+        // the switches "Show in daily / hourly forecast" of the settings (the same as in 1.9.x)
         var on = hourly ? {
-            wind: _hourlyShowWind,
-            pressure: _hourlyShowPressure,
-            kp: _hourlyShowKpIndex,
-            uv: _hourlyShowUvIndex,
-            precip: _hourlyShowPrecipSum,
-            vis: _hourlyShowVisibility
+            wind: cfg.forecastHourlyShowWind !== false,
+            pressure: cfg.forecastHourlyShowPressure === true,
+            kp: cfg.forecastHourlyShowKpIndex === true,
+            uv: cfg.forecastHourlyShowUvIndex === true,
+            precip: cfg.forecastHourlyShowPrecipSum === true,
+            vis: cfg.forecastHourlyShowVisibility === true
         } : {
-            wind: showWind,
+            wind: cfg.forecastShowWind !== false,
             pressure: cfg.forecastShowPressure === true,
             kp: cfg.forecastShowKpIndex === true,
             uv: cfg.forecastShowUvIndex === true,
@@ -823,8 +962,7 @@ Item {
         var rise = SunPath.parseMins(sunriseText), set_ = SunPath.parseMins(sunsetText);
         var nowMins = -1;
         if (forecastRoot._rowIsToday(dataIndex)) {
-            var now = new Date();
-            nowMins = now.getHours() * 60 + now.getMinutes() - 60;
+            nowMins = forecastRoot._nowMins() - 60;
         }
         var items = [], anyProb = false;
         for (var i = 0; i < hourly.length; ++i) {
@@ -853,7 +991,7 @@ Item {
                 anyProb = true;
             // Kp: the 3-hour NOAA period, else the day's value (as the strip / cards do)
             var kpv = NaN, kpg = "";
-            if (_hourlyShowKpIndex && dayDate) {
+            if (Cfg.of(Plasmoid.id).forecastHourlyShowKpIndex === true && dayDate) {
                 var ke = weatherRoot.kpForecastForHour(dayDate, key) || weatherRoot.kpForecastForDate(dayDate);
                 if (ke && isFinite(ke.kp)) {
                     kpv = ke.kp;
@@ -884,6 +1022,7 @@ Item {
                 precipSum: h.precipMm,
                 visibilityKm: h.visibilityKm,
                 code: h.code || 0,
+                entry: h,
                 minutes: m,
                 isNight: night,
                 hourText: label,
@@ -947,288 +1086,132 @@ Item {
         font: weatherRoot ? weatherRoot.wf(12, false) : Qt.font({})
     }
 
-    Column {
-        id: forecastColumn
+    // ── Header: the layout tabs ───────────────────────────────────────────
+    // Sticks to the top of the popup while the forecast scrolls under it.
+    ForecastHeader {
+        id: layoutHeader
+        fview: forecastRoot
+        blurSource: pageHost
         width: parent.width
-        spacing: 0
-        visible: weatherRoot && weatherRoot.dailyData.length > 0
+        z: 5
+        y: {
+            var f = forecastRoot._outerFlickable;
+            if (!f)
+                return 0;
+            var off = f.contentY - (f.originY || 0);
+            // (the view is as tall as its implicitHeight: the page gets no height of its own)
+            return Math.max(0, Math.min(off, Math.max(0, forecastRoot.implicitHeight - height)));
+        }
+        stuck: y > 0.5
 
-        // ── Daily layout "Graphs": all the days as one graph ──────────────
-        // Click a day to open its hourly forecast below (the same panel the
-        // standard layout opens under a day's row).
-        DailyGraphBox {
-            fview: forecastRoot
+        // (a stuck header has a background: clicks in its empty parts must not reach the forecast under it)
+        MouseArea {
+            anchors.fill: parent
+            enabled: layoutHeader.stuck
+            z: -1
+        }
+    }
+
+    // ── Body: everything below the header: the page that is open. A change of page slides it out and the
+    // next one in (the layouts of the days and of the hours have such a host of their own).
+    // It is clipped at the bottom edge of the header: the page does not show through (or behind) the header
+    // when it is stuck - what is behind the header there is the blurred copy the header draws itself.
+    Item {
+        id: pageClip
+        y: layoutHeader.y + layoutHeader.height
+        width: parent.width
+        height: Math.max(0, layoutHeader.height + pageHost.height - y)
+        clip: true
+    }
+    AnimatedLayoutHost {
+        id: pageHost
+        parent: pageClip
+        y: layoutHeader.height - pageClip.y
+        width: parent.width
+        visible: weatherRoot && weatherRoot.dailyData.length > 0
+        targetKey: forecastRoot.page
+        order: ["days", "day", "hour"]
+        animate: forecastRoot.animationsEnabled
+        duration: forecastRoot._motionMs
+        contentHeight: pageHost.shownKey === "days" ? bodyHost.height : (pageHost.shownKey === "day" ? (dayLoader.item ? dayLoader.item.implicitHeight : 0) : (hourLoader.item ? hourLoader.item.implicitHeight : 0))
+        onSwitched: forecastRoot.scrollToTop()
+
+        Loader {
+            id: dayLoader
+            width: parent.width
+            active: pageHost.shownKey === "day" && !forecastRoot._daySwitching
+            sourceComponent: DayPage {
+                fview: forecastRoot
+            }
+        }
+        Loader {
+            id: hourLoader
+            width: parent.width
+            active: pageHost.shownKey === "hour"
+            sourceComponent: HourPage {
+                fview: forecastRoot
+            }
         }
 
-        Repeater {
-            model: {
-                if (!weatherRoot || weatherRoot.dailyData.length === 0)
-                    return 0;
-                var total = Math.min(Cfg.of(Plasmoid.id).forecastDays, weatherRoot.dailyData.length);
-                return forecastRoot.showToday ? total : Math.max(0, total - 1);
-            }
+        // ── the days: a change of their layout slides the days out and the new layout in ──
+        AnimatedLayoutHost {
+            id: bodyHost
+            width: parent.width
+            visible: pageHost.shownKey === "days"
+            targetKey: forecastRoot.dailyLayout
+            order: ["rows", "cards", "strip", "graphs"]
+            animate: forecastRoot.animationsEnabled
+            duration: forecastRoot._motionMs
+            contentHeight: forecastColumn.height
+            // the daily graph is built asynchronously: the old layout stays until its charts are ready
+            contentReady: !forecastRoot.dailyGraphs || dailyGraphsBox.chartReady
 
-            delegate: Column {
-                id: dayDelegate
-                required property int index
-                readonly property int dataIndex: forecastRoot.showToday ? index : index + 1
+            Column {
+                id: forecastColumn
                 width: parent.width
                 spacing: 0
 
-                // Whether this day's hourly forecast is open
-                readonly property bool _isExpanded: forecastRoot.expandAll ? !forecastRoot._collapsedDays[(weatherRoot && weatherRoot.dailyData[dataIndex] ? weatherRoot.dailyData[dataIndex].dateStr : "") || ""] : (forecastRoot.expandedIndex === index && !forecastRoot.hourlyCollapsed)
-                // The day has an hourly forecast section (its separator is shown in the
-                // "Graphs" layout), whether that is unfolded or folded
-                readonly property bool _isOpenDay: forecastRoot.expandAll || forecastRoot.expandedIndex === index
-
-                // Per-delegate hourly data: in expandAll mode pulls from the
-                // per-day cache; in single-expand mode uses weatherRoot.hourlyData
-                // (only valid for the currently expanded day).
-                property var _dayHourlyData: {
-                    var dateStr = (weatherRoot && weatherRoot.dailyData[dataIndex]) ? (weatherRoot.dailyData[dataIndex].dateStr || "") : "";
-                    if (forecastRoot.expandAll && dateStr) {
-                        if (forecastRoot._collapsedDays[dateStr])
-                            return [];
-                        return forecastRoot._perDayHourlyData[dateStr] || [];
-                    }
-                    if (!forecastRoot.expandAll && forecastRoot.expandedIndex === index)
-                        return weatherRoot ? weatherRoot.hourlyData : [];
-                    return [];
-                }
-
-                readonly property string _daySunriseText: {
-                    if (weatherRoot && weatherRoot.dailyData[dataIndex] && weatherRoot.dailyData[dataIndex].sunriseTimeText)
-                        return weatherRoot.dailyData[dataIndex].sunriseTimeText;
-                    return weatherRoot ? weatherRoot.sunriseTimeText : "--";
-                }
-
-                readonly property string _daySunsetText: {
-                    if (weatherRoot && weatherRoot.dailyData[dataIndex] && weatherRoot.dailyData[dataIndex].sunsetTimeText)
-                        return weatherRoot.dailyData[dataIndex].sunsetTimeText;
-                    return weatherRoot ? weatherRoot.sunsetTimeText : "--";
-                }
-
-                readonly property bool _dayOutsideQWeatherHourlyRange: {
-                    if ((Cfg.of(Plasmoid.id).weatherProvider || "adaptive") !== "qWeather")
-                        return false;
-                    var ds = (weatherRoot && weatherRoot.dailyData[dataIndex]) ? (weatherRoot.dailyData[dataIndex].dateStr || "") : "";
-                    if (!ds)
-                        return false;
-                    var parts = ds.split("-");
-                    if (parts.length < 3)
-                        return false;
-                    var year = parseInt(parts[0], 10);
-                    var month = parseInt(parts[1], 10) - 1;
-                    var day = parseInt(parts[2], 10);
-                    if (isNaN(year) || isNaN(month) || isNaN(day))
-                        return false;
-                    var dayStartMs = new Date(year, month, day, 0, 0, 0, 0).getTime();
-                    var hourlyLimitMs = (new Date()).getTime() + 168 * 3600 * 1000;
-                    return dayStartMs >= hourlyLimitMs;
-                }
-
-                readonly property bool _dayOutsideAemetHourlyRange: {
-                    if ((Cfg.of(Plasmoid.id).weatherProvider || "adaptive") !== "aemet")
-                        return false;
-                    if (!weatherRoot || !weatherRoot.dailyData || !weatherRoot.dailyData[0] || !weatherRoot.dailyData[dataIndex])
-                        return false;
-                    // AEMET's "horaria" product covers today + tomorrow BY
-                    // CALENDAR DAY - day 3 onward has only the 7-day "diaria"
-                    // summary, with no hourly breakdown. This used to compare
-                    // the day's midnight against a rolling (now + 48h), which
-                    // is wrong at every hour of the day: day+2's midnight is
-                    // always earlier than now+48h, so the third day was never
-                    // flagged and sat on "Loading hourly data…" forever even
-                    // though there was nothing to load. Compare calendar dates
-                    // instead, relative to the forecast's own "today"
-                    // (dailyData[0] - AEMET's own local date, the same source
-                    // as every row's dateStr) rather than the device clock, so
-                    // a device/municipality timezone difference can't shift it.
-                    var todayParts = (weatherRoot.dailyData[0].dateStr || "").split("-");
-                    var dayParts = (weatherRoot.dailyData[dataIndex].dateStr || "").split("-");
-                    if (todayParts.length < 3 || dayParts.length < 3)
-                        return false;
-                    var todayUtc = Date.UTC(parseInt(todayParts[0], 10), parseInt(todayParts[1], 10) - 1, parseInt(todayParts[2], 10));
-                    var dayUtc = Date.UTC(parseInt(dayParts[0], 10), parseInt(dayParts[1], 10) - 1, parseInt(dayParts[2], 10));
-                    if (isNaN(todayUtc) || isNaN(dayUtc))
-                        return false;
-                    return Math.round((dayUtc - todayUtc) / 86400000) >= 2;
-                }
-
-                readonly property bool _dayIsLoading: {
-                    var dateStr = (weatherRoot && weatherRoot.dailyData[dataIndex]) ? (weatherRoot.dailyData[dataIndex].dateStr || "") : "";
-                    if (forecastRoot.expandAll && dateStr && !forecastRoot._collapsedDays[dateStr])
-                        return !!forecastRoot._loadingDays[dateStr];
-                    return false;
-                }
-
-                // ── day row ─────────────────────────────────────────
-                ForecastDayRow {
+                // A click on a day opens its page (forecast/DayPage.qml)
+                DailyCards {
                     fview: forecastRoot
-                    dayItem: dayDelegate
+                }
+                DailyStrip {
+                    fview: forecastRoot
+                }
+                DailyGraphBox {
+                    id: dailyGraphsBox
+                    fview: forecastRoot
                 }
 
-                // ── Daily layout "Graphs": heading of an opened day's hourly forecast ──
-                // A line, "Hourly forecast for <date>" and a line. Clicking it folds / unfolds the day.
-                Item {
-                    id: hourlySeparator
-                    width: parent.width
-                    visible: forecastRoot.dailyGraphs && _isOpenDay
-                    height: visible ? Math.max(34, sepLabel.implicitHeight + 16) : 0
-
-                    MouseArea {
-                        id: sepMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        PlasmaComponents3.ToolTip.visible: containsMouse
-                        PlasmaComponents3.ToolTip.delay: 600
-                        PlasmaComponents3.ToolTip.text: _isExpanded ? i18n("Click to hide the hourly forecast") : i18n("Click to show the hourly forecast")
-                        onClicked: {
-                            var dateStr = weatherRoot.dailyData[dataIndex].dateStr || "";
-                            if (forecastRoot.expandAll) {
-                                var col = Object.assign({}, forecastRoot._collapsedDays);
-                                if (col[dateStr])
-                                    delete col[dateStr];
-                                else
-                                    col[dateStr] = true;
-                                forecastRoot._collapsedDays = col;
-                            } else if (forecastRoot.expandedIndex === index) {
-                                forecastRoot.hourlyCollapsed = !forecastRoot.hourlyCollapsed;
-                            }
-                        }
+                // the list
+                Repeater {
+                    // (the rows are only built while the list is the layout: the other layouts do not keep
+                    // them around, invisible)
+                    model: {
+                        if (!weatherRoot || weatherRoot.dailyData.length === 0 || !forecastRoot.dailyRows)
+                            return 0;
+                        var total = Math.min(Cfg.of(Plasmoid.id).forecastDays, weatherRoot.dailyData.length);
+                        return forecastRoot.showToday ? total : Math.max(0, total - 1);
                     }
 
-                    RowLayout {
-                        anchors {
-                            fill: parent
-                            leftMargin: 10
-                            rightMargin: 14
-                        }
-                        spacing: 10
+                    delegate: Column {
+                        id: dayDelegate
+                        required property int index
+                        readonly property int dataIndex: forecastRoot.showToday ? index : index + 1
+                        width: parent.width
+                        spacing: 0
 
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 1
-                            Layout.alignment: Qt.AlignVCenter
-                            color: forecastRoot.themeTextColor
-                            opacity: sepMouse.containsMouse ? 0.45 : 0.25
-                        }
-                        Kirigami.Icon {
-                            source: _isExpanded ? "arrow-down" : "arrow-right"
-                            Layout.preferredWidth: 14
-                            Layout.preferredHeight: 14
-                            Layout.alignment: Qt.AlignVCenter
-                            opacity: sepMouse.containsMouse ? 0.8 : 0.5
-                        }
-                        PlasmaComponents3.Label {
-                            id: sepLabel
-                            Layout.alignment: Qt.AlignVCenter
-                            Layout.maximumWidth: Math.max(60, hourlySeparator.width - 80)
-                            elide: Text.ElideRight
-                            color: forecastRoot.themeTextColor
-                            font: weatherRoot ? weatherRoot.wf(10, true) : Qt.font({})
-                            text: {
-                                if (!weatherRoot || !weatherRoot.dailyData[dataIndex])
-                                    return "";
-                                var ds = weatherRoot.dailyData[dataIndex].dateStr || "";
-                                var name = i18n("Today");
-                                if (!forecastRoot._rowIsToday(dataIndex)) {
-                                    var parts = ds.split("-");
-                                    name = parts.length === 3 ? Qt.locale().dayName(new Date(parts[0], parts[1] - 1, parts[2]).getDay(), Locale.LongFormat) : "";
-                                }
-                                var date = ds ? weatherRoot.formatIsoDate(ds, true) : "";
-                                return i18n("Hourly forecast for %1", name !== "" ? name + ", " + date : date);
-                            }
+                        ForecastDayRow {
+                            fview: forecastRoot
+                            dayItem: dayDelegate
                         }
                         Rectangle {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 1
-                            Layout.alignment: Qt.AlignVCenter
-                            color: forecastRoot.themeTextColor
-                            opacity: sepMouse.containsMouse ? 0.45 : 0.25
+                            width: parent.width
+                            height: 1
+                            visible: forecastRoot.dailyRows
+                            color: Qt.rgba(forecastRoot.themeTextColor.r, forecastRoot.themeTextColor.g, forecastRoot.themeTextColor.b, 0.08)
                         }
                     }
-                }
-
-                // ── inline hourly panel ─────────────────────────────
-                Rectangle {
-                    id: hourlyPanel
-                    width: parent.width
-                    // Graphs: as tall as the chart (a fixed guess until it is loaded)
-                    readonly property real _graphPanelHeight: hourlyLoader.item && hourlyLoader.item.ready ? hourlyLoader.item.fullHeight : (hourlyLoader.item && hourlyLoader.item.expectedHeight > 0 ? hourlyLoader.item.expectedHeight : forecastRoot._hourlyGraphGuess)
-                    height: _isExpanded ? (forecastRoot.hourlyLayout === "strip" ? forecastRoot._hourlyStripHeight : (forecastRoot.hourlyGraphs ? _graphPanelHeight : forecastRoot._hourlyCardHeight + 40)) : 0
-                    visible: height > 0
-                    clip: true
-                    color: Qt.rgba(forecastRoot.themeTextColor.r, forecastRoot.themeTextColor.g, forecastRoot.themeTextColor.b, 0.04)
-                    // (not for the graphs: their height is set once the charts are ready, and an
-                    // animation running while the page is re-laid out makes it shake)
-                    Behavior on height {
-                        enabled: !forecastRoot.hourlyGraphs
-                        NumberAnimation {
-                            duration: 200
-                            easing.type: Easing.InOutQuad
-                        }
-                    }
-
-                    // Per-day loading spinner (expandAll parallel fetch)
-                    PlasmaComponents3.BusyIndicator {
-                        anchors.centerIn: parent
-                        running: _dayIsLoading
-                        visible: _dayIsLoading
-                    }
-
-                    // Plain loading text for single-expand mode
-                    PlasmaComponents3.Label {
-                        anchors.centerIn: parent
-                        width: parent.width - 24
-                        visible: !_dayIsLoading && _isExpanded && _dayHourlyData.length === 0
-                        text: _dayOutsideQWeatherHourlyRange ? i18n("QWeather provides hourly forecasts for up to 168 hours (7 days). Daily forecast is still available for this date.") : _dayOutsideAemetHourlyRange ? i18n("AEMET provides hourly forecasts for up to 48 hours. Daily forecast is still available for this date.") : (((Cfg.of(Plasmoid.id).weatherProvider || "adaptive") === "aemet") && weatherRoot && weatherRoot.aemetRateLimited) ? i18n("AEMET: request limit reached for the moment. This will retry automatically - please wait a minute.") : i18n("Loading hourly data…")
-                        color: forecastRoot.themeTextColor
-                        font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
-                        wrapMode: Text.Wrap
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-
-                    // Only instantiate the heavy hourly UI for the expanded day.
-                    Loader {
-                        id: hourlyLoader
-                        anchors.fill: parent
-                        active: _isExpanded && weatherRoot && _dayHourlyData.length > 0
-                        asynchronous: true
-                        sourceComponent: forecastRoot.hourlyLayout === "strip" ? stripHourlyComponent : (forecastRoot.hourlyGraphs ? graphsHourlyComponent : cardsHourlyComponent)
-                    }
-
-                    Component {
-                        id: graphsHourlyComponent
-                        HourlyGraphs {
-                            fview: forecastRoot
-                            dayItem: dayDelegate
-                        }
-                    }
-
-                    Component {
-                        id: stripHourlyComponent
-                        HourlyStrip {
-                            fview: forecastRoot
-                            dayItem: dayDelegate
-                        }
-                    }
-
-                    Component {
-                        id: cardsHourlyComponent
-                        HourlyCards {
-                            fview: forecastRoot
-                            dayItem: dayDelegate
-                        }
-                    }
-                }
-
-                Rectangle {
-                    width: parent.width
-                    height: 1
-                    visible: forecastRoot.dailyGraphs ? _isOpenDay : _isExpanded
-                    color: Qt.rgba(forecastRoot.themeTextColor.r, forecastRoot.themeTextColor.g, forecastRoot.themeTextColor.b, 0.08)
                 }
             }
         }

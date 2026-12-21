@@ -326,6 +326,8 @@ QtObject {
     property var forecastHourlyLayout: "cards"
     property var forecastAutoOpen: true
     property var forecastExpandAll: false
+    property var forecastShowLayoutTabs: true
+    property var forecastAnimations: true
     property var forecastShowPastHours: false
     property var forecastShowWind: true
     property var forecastShowPressure: false
@@ -656,6 +658,8 @@ QtObject {
     onForecastHourlyLayoutChanged: _changed("forecastHourlyLayout")
     onForecastAutoOpenChanged: _changed("forecastAutoOpen")
     onForecastExpandAllChanged: _changed("forecastExpandAll")
+    onForecastShowLayoutTabsChanged: _changed("forecastShowLayoutTabs")
+    onForecastAnimationsChanged: _changed("forecastAnimations")
     onForecastShowPastHoursChanged: _changed("forecastShowPastHours")
     onForecastShowWindChanged: _changed("forecastShowWind")
     onForecastShowPressureChanged: _changed("forecastShowPressure")

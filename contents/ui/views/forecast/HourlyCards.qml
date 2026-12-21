@@ -39,10 +39,13 @@ Item {
     anchors.fill: parent
 
     // ── CARDS LAYOUT ───────────────────────────────────
-    PlasmaComponents3.ScrollView {
+    // (a Flickable, like the strip: it follows a drag of the mouse and the wheel alike)
+    Flickable {
         id: hourlyScrollView
         anchors.fill: parent
         anchors.margins: 8
+        // the room for the scroll bar under the cards (DayPage makes the panel that much taller)
+        anchors.bottomMargin: 8 + fview._hourlyScrollbarSpace
         clip: true
         // Today's row stays invisible until it is scrolled to the current hour
         opacity: (fview._rowIsToday(dayItem.dataIndex) && !scrollTimer._placed) ? 0 : 1
@@ -51,21 +54,22 @@ Item {
                 duration: 120
             }
         }
-        // ScrollView itself does not have flickableDirection.
-        // This property needs to be set on the internal flickableItem.
-        Component.onCompleted: {
-            if (hourlyScrollView.flickableItem) {
-                hourlyScrollView.flickableItem.flickableDirection = Flickable.HorizontalFlick;
-            }
-        }
+        flickableDirection: Flickable.HorizontalFlick
+        boundsBehavior: Flickable.StopAtBounds
         contentWidth: hourlyRow.implicitWidth
-        PlasmaComponents3.ScrollBar.vertical.policy: PlasmaComponents3.ScrollBar.AlwaysOff
-        PlasmaComponents3.ScrollBar.horizontal.policy: PlasmaComponents3.ScrollBar.AsNeeded
+        contentHeight: height
+        PlasmaComponents3.ScrollBar.horizontal: PlasmaComponents3.ScrollBar {
+            parent: hourlyScrollView.parent
+            anchors.top: hourlyScrollView.bottom
+            anchors.left: hourlyScrollView.left
+            anchors.right: hourlyScrollView.right
+            policy: PlasmaComponents3.ScrollBar.AsNeeded
+        }
 
         NumberAnimation {
             id: hourlyWheelAnimation
-            target: hourlyScrollView.PlasmaComponents3.ScrollBar.horizontal
-            property: "position"
+            target: hourlyScrollView
+            property: "contentX"
             duration: 140
             easing.type: Easing.OutCubic
         }
@@ -104,8 +108,7 @@ Item {
                     scrollTimer._retry();
                     return;
                 }
-                var now = new Date();
-                var currentTotalMins = now.getHours() * 60 + now.getMinutes();
+                var currentTotalMins = fview._nowMins();
                 var closestIdx = -1;
                 var minDiff = 86400;
                 for (var i = 0; i < items.length; i++) {
@@ -130,19 +133,16 @@ Item {
                 var scrollPos = 0;
                 for (var j = 0; j < closestIdx; j++)
                     scrollPos += ((items[j].isSunrise === true || items[j].isSunset === true) ? sunWidth : hourlyWidth) + spacing;
-                var bar = hourlyScrollView.PlasmaComponents3.ScrollBar.horizontal;
-                var contentW = hourlyRow.implicitWidth || hourlyRow.width;
+                var contentW = hourlyScrollView.contentWidth;
                 var viewW = hourlyScrollView.width;
-                if (!bar || contentW <= 0 || viewW <= 0) {
+                if (contentW <= 0 || viewW <= 0) {
                     scrollTimer._retry();
                     return;
                 }
                 scrollTimer._tries = 0;
                 scrollTimer._placed = true;
-                if (contentW > viewW) {
-                    var maxPos = Math.max(0, contentW - viewW);
-                    bar.position = Math.min(scrollPos, maxPos) / contentW;
-                }
+                if (contentW > viewW)
+                    hourlyScrollView.contentX = Math.min(scrollPos, contentW - viewW);
             }
         }
         Connections {
@@ -204,8 +204,7 @@ Item {
                 // look "in the past" and get filtered/greyed out of "today".
                 var nowMins = -1;
                 if (fview._rowIsToday(dayItem.dataIndex)) {
-                    var _now = new Date();
-                    nowMins = _now.getHours() * 60 + _now.getMinutes() - 60;
+                    nowMins = fview._nowMins() - 60;
                 }
                 var source;
                 if (fview.showPastHoursGreyed) {
@@ -326,6 +325,25 @@ Item {
                     Component {
                         id: hourCardComp
                         Item {
+                            // a click opens the page of the hour (handlers: a drag along the cards still scrolls them)
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: 8
+                                color: fview.themeTextColor
+                                opacity: cardHover.hovered ? 0.08 : 0
+                                Behavior on opacity {
+                                    NumberAnimation {
+                                        duration: 120
+                                    }
+                                }
+                            }
+                            HoverHandler {
+                                id: cardHover
+                                cursorShape: Qt.PointingHandCursor
+                            }
+                            TapHandler {
+                                onTapped: fview.openHour(modelData)
+                            }
                             ColumnLayout {
                                 anchors {
                                     fill: parent
@@ -373,6 +391,38 @@ Item {
                                     iconSize: 48
                                 }
 
+                                // the condition as text (two lines at most, always room for two)
+                                Text {
+                                    id: hourCond
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 2 * condMetrics.height
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                    wrapMode: Text.WordWrap
+                                    maximumLineCount: 2
+                                    elide: Text.ElideRight
+                                    text: {
+                                        if (!fview.weatherRoot || modelData.code === undefined)
+                                            return "";
+                                        var night = false;
+                                        if (modelData.hour && modelData.hour !== "--") {
+                                            var hm = SunPath.parseMins(modelData.hour);
+                                            var rs = SunPath.parseMins(dayItem._daySunriseText);
+                                            var st = SunPath.parseMins(dayItem._daySunsetText);
+                                            if (hm >= 0 && rs >= 0 && st >= 0)
+                                                night = hm < rs || hm >= st;
+                                        }
+                                        return fview.weatherRoot.weatherCodeToText(modelData.code, night);
+                                    }
+                                    color: fview.themeTextColor
+                                    opacity: 0.8
+                                    font: fview.weatherRoot ? fview.weatherRoot.wf(9, false) : Qt.font({})
+                                    FontMetrics {
+                                        id: condMetrics
+                                        font: hourCond.font
+                                    }
+                                }
+
                                 PlasmaComponents3.Label {
                                     Layout.alignment: Qt.AlignHCenter
                                     text: fview.weatherRoot ? fview.weatherRoot.tempValue(modelData.tempC) : "--"
@@ -395,7 +445,7 @@ Item {
                                         visible: fview.weatherRoot && !isNaN(modelData.windDeg)
                                         text: W.windDirectionGlyph(modelData.windDeg)
                                         font.family: fview.wiFontLoader.status === FontLoader.Ready ? fview.wiFontLoader.font.family : ""
-                                        font.pixelSize: 20
+                                        font.pixelSize: 28
                                         color: fview.themeTextColor
                                         Layout.alignment: Qt.AlignVCenter
                                     }
@@ -558,11 +608,8 @@ Item {
         anchors.fill: hourlyScrollView
         acceptedButtons: Qt.NoButton
         onWheel: function (wheel) {
-            var bar = hourlyScrollView.PlasmaComponents3.ScrollBar.horizontal;
             if (typeof Dbg.wheel === "function" && Dbg.enabled())
-                Dbg.wheel("Forecast", "hourly cards", wheel, !bar ? "→ no horizontal scroll bar: ignored" : (fview._hourlyWheelWantsHorizontal(wheel) ? "→ scrolls the cards sideways" : "→ passed to the page (vertical)"), fview._isClassicMouseWheel(wheel));
-            if (!bar)
-                return;
+                Dbg.wheel("Forecast", "hourly cards", wheel, fview._hourlyWheelWantsHorizontal(wheel) ? "→ scrolls the cards sideways" : "→ passed to the page (vertical)", fview._isClassicMouseWheel(wheel));
             if (fview._hourlyWheelWantsHorizontal(wheel)) {
                 var delta = wheel.angleDelta.x !== 0 ? wheel.angleDelta.x : fview._wheelDeltaX(wheel);
                 var pixelDelta = wheel.angleDelta.x === 0 && wheel.pixelDelta.x !== 0;
@@ -570,9 +617,9 @@ Item {
                     delta = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : fview._wheelDeltaY(wheel);
                     pixelDelta = wheel.angleDelta.y === 0 && wheel.pixelDelta.y !== 0;
                 }
-                var maxPos = Math.max(0, 1.0 - bar.size);
-                var targetPos = pixelDelta ? Math.max(0, Math.min(maxPos, bar.position - delta / Math.max(1, hourlyRow.implicitWidth))) : Math.max(0, Math.min(maxPos, bar.position - (delta / 120) * 0.15));
-                hourlyWheelAnimation.to = targetPos;
+                var maxX = Math.max(0, hourlyScrollView.contentWidth - hourlyScrollView.width);
+                var base = hourlyWheelAnimation.running ? hourlyWheelAnimation.to : hourlyScrollView.contentX;
+                hourlyWheelAnimation.to = Math.max(0, Math.min(maxX, pixelDelta ? base - delta : base - (delta / 120) * (hourlyRow._stretchedCardWidth + hourlyRow.spacing) * 2));
                 hourlyWheelAnimation.restart();
                 wheel.accepted = true;
             } else {

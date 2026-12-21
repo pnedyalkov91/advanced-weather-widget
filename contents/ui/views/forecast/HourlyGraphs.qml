@@ -118,7 +118,7 @@ Item {
                     var b = it[Math.min(c.visibleLast, it.length - 1)];
                     return a && b ? a.hourText + " – " + b.hourText : "";
                 }
-                return i18n("Tip: double-click the graph, or hold Ctrl and scroll the mouse wheel, to zoom in");
+                return i18n("Click an hour to see it in detail. Double-click the graph to zoom in");
             }
         }
         PlasmaComponents3.ToolButton {
@@ -165,6 +165,12 @@ Item {
         metrics: graphsRoot._metrics
         showMain: graphsRoot._showMain
         combined: fview.hourlyCombined
+        selectable: true
+        onDaySelected: function (i) {
+            var it = graphsRoot._data.items[i];
+            if (it && it.entry)
+                fview.openHour(it.entry);
+        }
         detailMetrics: graphsRoot._detailMetrics
         mainIndex: graphsRoot._mainIndex
         outerFlickable: fview._outerFlickable
