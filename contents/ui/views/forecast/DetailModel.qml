@@ -240,7 +240,7 @@ Item {
         var feelMax = n(d.apparentMaxC) ? d.apparentMaxC : _max(_vals(hours, "apparentC"));
         var feelMin = n(d.apparentMinC) ? d.apparentMinC : _min(_vals(hours, "apparentC"));
         if (n(feelMax) && n(feelMin))
-            wx.push(_tile("feelslike", i18n("Feels like"), wr.tempValue(feelMax) + " / " + wr.tempValue(feelMin), i18n("Highest / lowest")));
+            wx.push(_tile("feelslike", i18n("Feels like"), wr.tempValue(feelMin) + " / " + wr.tempValue(feelMax), i18n("Lowest / highest")));
         var hum = _vals(hours, "humidity");
         if (hum.length > 0)
             wx.push(_tile("humidity", i18n("Humidity"), _pct(_mean(hum)), i18n("Average") + " · " + _pct(_min(hum)) + " – " + _pct(_max(hum))));

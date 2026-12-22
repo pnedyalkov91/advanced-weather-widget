@@ -152,11 +152,9 @@ Item {
                     Layout.alignment: Qt.AlignVCenter
                     spacing: 4
                     PlasmaComponents3.Label {
-                        text: page._day && weatherRoot ? weatherRoot.tempValue(page._day.maxC) : "--"
-                        color: "#ff6e40"
-                        font: weatherRoot ? weatherRoot.wf(18, true) : Qt.font({
-                            bold: true
-                        })
+                        text: page._day && weatherRoot ? weatherRoot.tempValue(page._day.minC) : "--"
+                        color: "#42a5f5"
+                        font: weatherRoot ? weatherRoot.wf(14, false) : Qt.font({})
                     }
                     PlasmaComponents3.Label {
                         text: "/"
@@ -165,9 +163,11 @@ Item {
                         font: weatherRoot ? weatherRoot.wf(14, false) : Qt.font({})
                     }
                     PlasmaComponents3.Label {
-                        text: page._day && weatherRoot ? weatherRoot.tempValue(page._day.minC) : "--"
-                        color: "#42a5f5"
-                        font: weatherRoot ? weatherRoot.wf(14, false) : Qt.font({})
+                        text: page._day && weatherRoot ? weatherRoot.tempValue(page._day.maxC) : "--"
+                        color: "#ff6e40"
+                        font: weatherRoot ? weatherRoot.wf(18, true) : Qt.font({
+                            bold: true
+                        })
                     }
                 }
             }

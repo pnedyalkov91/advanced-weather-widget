@@ -174,6 +174,7 @@ Item {
     }
     // while the hours of another day load for the hour page: +1 opens its first hour, -1 its last
     property int _pendingStep: 0
+    property string _pendingHourText: ""
 
     /** The hour page steps to the hour before (-1) / after (+1); at the end of the day it goes on with the next
      *  (or the previous) day */
@@ -211,10 +212,18 @@ Item {
     }
 
     /** Shows the hour page of another day: its first (which: 1) or last (-1) hour, once its hours are loaded */
-    function gotoDayHour(di, which) {
+    /** Opens the same hour of the day before / after (`delta` -1 / 1): the first / last hour when that day has
+     *  no such hour */
+    function stepDay(delta) {
+        if (!hourEntry)
+            return;
+        gotoDayHour(dayDataIndex + delta, delta > 0 ? 1 : -1, hourEntry.hour);
+    }
+    function gotoDayHour(di, which, hourText) {
         if (!hasDay(di))
             return;
         _pendingStep = which;
+        _pendingHourText = hourText || "";
         dayDataIndex = di;
         weatherRoot.hourlyData = [];
         weatherRoot.fetchHourlyForDate(weatherRoot.dailyData[di].dateStr || "");
@@ -321,7 +330,16 @@ Item {
                 if (nav.length > 0) {
                     var step = forecastRoot._pendingStep;
                     forecastRoot._pendingStep = 0;
-                    forecastRoot.showHour(step > 0 ? nav[0] : nav[nav.length - 1], step);
+                    var pick = step > 0 ? nav[0] : nav[nav.length - 1];
+                    if (forecastRoot._pendingHourText !== "") {
+                        for (var q = 0; q < nav.length; ++q)
+                            if (nav[q].isNextDay !== true && nav[q].hour === forecastRoot._pendingHourText) {
+                                pick = nav[q];
+                                break;
+                            }
+                        forecastRoot._pendingHourText = "";
+                    }
+                    forecastRoot.showHour(pick, step);
                     forecastRoot.scrollToTop();
                 }
                 return;
@@ -383,6 +401,26 @@ Item {
     /** True when daily row `di` is really today's date (see weatherRoot.isDailyRowToday). */
     // The time now AT THE LOCATION in minutes since midnight - the hours of the forecast are the location's
     // hours, which are not the computer's when the location is in another time zone.
+    /** True for an hour of today that has passed (the same rule as the strip and the cards: the current hour
+     *  is not past yet) */
+    function hourIsPast(h) {
+        if (!h || h.isNextDay === true || !_rowIsToday(dayDataIndex))
+            return false;
+        var m = SunPath.parseMins(h.hour);
+        return m >= 0 && m < _nowMins() - 60;
+    }
+
+    /** True when the open hour falls between sunset and sunrise (for its icon) */
+    readonly property bool hourIsNight: {
+        if (!hourEntry || !hourEntry.hour || !weatherRoot)
+            return false;
+        var day = (dayDataIndex >= 0 && dayDataIndex < weatherRoot.dailyData.length) ? weatherRoot.dailyData[dayDataIndex] : null;
+        var rise = day && day.sunriseTimeText ? day.sunriseTimeText : weatherRoot.sunriseTimeText;
+        var set_ = day && day.sunsetTimeText ? day.sunsetTimeText : weatherRoot.sunsetTimeText;
+        var m = SunPath.parseMins(hourEntry.hour), r = SunPath.parseMins(rise), s = SunPath.parseMins(set_);
+        return (m >= 0 && r >= 0 && s >= 0) ? (m < r || m >= s) : false;
+    }
+
     function _nowMins() {
         // (an offset of 0 may just mean "not supplied", as isTodayDateStr notes: then it is the computer's clock)
         var off = weatherRoot ? weatherRoot.locationUtcOffsetMins : 0;

@@ -34,6 +34,7 @@ import QtQuick.Effects
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.plasma.plasmoid
 import "../../store"
+import "../../components"
 
 Item {
     id: header
@@ -272,12 +273,65 @@ Item {
         }
         Text {
             Layout.fillWidth: true
+            // (on the hour page the title takes the room it needs, the condition follows it)
+            Layout.maximumWidth: header.onHour ? Math.ceil(titleMetrics.advanceWidth) + 2 : 100000
+            Layout.minimumWidth: header.onHour ? 60 : 0
             elide: Text.ElideRight
             text: fview.pageTitle
+            color: header.textColor
+            // an hour that has passed (today) is a little fainter
+            opacity: header.onHour && fview.hourIsPast(fview.hourEntry) ? 0.6 : 1
+            font: fview.weatherRoot ? fview.weatherRoot.wf(11, true) : Qt.font({
+                bold: true
+            })
+        }
+        TextMetrics {
+            id: titleMetrics
+            font: fview.weatherRoot ? fview.weatherRoot.wf(11, true) : Qt.font({
+                bold: true
+            })
+            text: fview.pageTitle
+        }
+        // on the hour page: the weather of the hour
+        WeatherIcon {
+            visible: header.onHour
+            Layout.alignment: Qt.AlignVCenter
+            iconInfo: fview.hourEntry ? fview.resolveConditionIcon(fview.hourEntry.code || 0, fview.hourIsNight, fview.iconSz) : null
+            iconSize: 28
+        }
+        Text {
+            visible: header.onHour
+            Layout.fillWidth: true
+            Layout.maximumWidth: Math.ceil(conditionMetrics.advanceWidth) + 2
+            Layout.minimumWidth: 0
+            Layout.alignment: Qt.AlignVCenter
+            elide: Text.ElideRight
+            text: fview.hourEntry && fview.weatherRoot && fview.hourEntry.code !== undefined ? fview.weatherRoot.weatherCodeToText(fview.hourEntry.code, fview.hourIsNight) : ""
+            color: header.textColor
+            opacity: 0.85
+            font: fview.weatherRoot ? fview.weatherRoot.wf(11, false) : Qt.font({})
+        }
+        // (the natural widths of the title and of the condition: they take that much room, and give way when it is short)
+        TextMetrics {
+            id: conditionMetrics
+            font: fview.weatherRoot ? fview.weatherRoot.wf(11, false) : Qt.font({})
+            text: fview.hourEntry && fview.weatherRoot && fview.hourEntry.code !== undefined ? fview.weatherRoot.weatherCodeToText(fview.hourEntry.code, fview.hourIsNight) : ""
+        }
+        // the temperature of the hour, after its condition
+        Text {
+            visible: header.onHour
+            Layout.alignment: Qt.AlignVCenter
+            text: fview.hourEntry && fview.weatherRoot ? fview.weatherRoot.tempValue(fview.hourEntry.tempC) : ""
             color: header.textColor
             font: fview.weatherRoot ? fview.weatherRoot.wf(11, true) : Qt.font({
                 bold: true
             })
+        }
+        // (the room that is left)
+        Item {
+            visible: header.onHour
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
         }
         // on the day page: the layout of the hours (it writes the same setting the settings page does)
         LayoutTabs {

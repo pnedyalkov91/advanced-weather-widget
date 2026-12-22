@@ -17,8 +17,8 @@
 
 /**
  * HourPage.qml - the page of one hour: temperature, condition and the details of the hour (wind, humidity,
- * chance and amount of precipitation, pressure, UV, visibility ...). The arrows step to the hour before /
- * after it, over midnight into the previous / next day.
+ * chance and amount of precipitation, pressure, UV, visibility ...). Its time, icon and condition, and the
+ * arrows that step to the hour before / after it (over midnight into the previous / next day), are in the header.
  *
  *   fview   the ForecastView (it knows the open hour: hourEntry, and the hours of the day: hourNav)
  */
@@ -65,89 +65,10 @@ Item {
         width: parent.width
         spacing: 0
 
-        // ── the hour, with the arrows to its neighbours ──────────────────
+        // (the hour itself - its time, icon and condition - and the arrows to the neighbouring hours are in the header)
         Item {
-            width: parent.width
-            height: Math.max(110, hero.implicitHeight + 32)
-
-            RowLayout {
-                anchors {
-                    fill: parent
-                    leftMargin: 6
-                    rightMargin: 6
-                }
-                spacing: 4
-
-                PlasmaComponents3.ToolButton {
-                    Layout.alignment: Qt.AlignVCenter
-                    icon.name: "go-previous"
-                    display: PlasmaComponents3.AbstractButton.IconOnly
-                    enabled: page._navIndex > 0 || (page._navIndex === 0 && fview.hasDay(fview.dayDataIndex - 1))
-                    onClicked: fview.stepHour(-1)
-                    PlasmaComponents3.ToolTip.visible: hovered
-                    PlasmaComponents3.ToolTip.text: page._navIndex === 0 ? i18n("Previous day, last hour") : i18n("Previous hour")
-                    Accessible.name: i18n("Previous hour")
-                }
-
-                ColumnLayout {
-                    id: hero
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                    spacing: 2
-
-                    PlasmaComponents3.Label {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: {
-                            if (!page._h || !weatherRoot)
-                                return "";
-                            var day = fview.dayTitle(fview.dayDataIndex);
-                            return weatherRoot.formatTimeForDisplay(page._h.hour) + (day !== "" ? " · " + day : "");
-                        }
-                        color: fview.themeTextColor
-                        font: weatherRoot ? weatherRoot.wf(12, true) : Qt.font({
-                            bold: true
-                        })
-                    }
-                    RowLayout {
-                        Layout.alignment: Qt.AlignHCenter
-                        spacing: 10
-                        WeatherIcon {
-                            Layout.alignment: Qt.AlignVCenter
-                            iconInfo: page._h ? fview.resolveConditionIcon(page._h.code || 0, page._isNight, fview.iconSz) : null
-                            iconSize: 56
-                        }
-                        PlasmaComponents3.Label {
-                            Layout.alignment: Qt.AlignVCenter
-                            text: page._h && weatherRoot ? weatherRoot.tempValue(page._h.tempC) : "--"
-                            color: fview.themeTextColor
-                            font: weatherRoot ? weatherRoot.wf(24, true) : Qt.font({
-                                bold: true
-                            })
-                        }
-                    }
-                    PlasmaComponents3.Label {
-                        Layout.alignment: Qt.AlignHCenter
-                        Layout.fillWidth: true
-                        horizontalAlignment: Text.AlignHCenter
-                        wrapMode: Text.WordWrap
-                        text: page._h && weatherRoot && page._h.code !== undefined ? weatherRoot.weatherCodeToText(page._h.code, page._isNight) : ""
-                        color: fview.themeTextColor
-                        opacity: 0.85
-                        font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
-                    }
-                }
-
-                PlasmaComponents3.ToolButton {
-                    Layout.alignment: Qt.AlignVCenter
-                    icon.name: "go-next"
-                    display: PlasmaComponents3.AbstractButton.IconOnly
-                    enabled: page._navIndex >= 0 && (page._navIndex < page._navCount - 1 || fview.hasDay(fview.dayDataIndex + 1))
-                    onClicked: fview.stepHour(1)
-                    PlasmaComponents3.ToolTip.visible: hovered
-                    PlasmaComponents3.ToolTip.text: page._navIndex === page._navCount - 1 ? i18n("Next day, first hour") : i18n("Next hour")
-                    Accessible.name: i18n("Next hour")
-                }
-            }
+            width: 1
+            height: 8
         }
 
         DetailSections {

@@ -26,6 +26,7 @@
  */
 import QtQuick
 import QtQuick.Controls as QQC
+import org.kde.plasma.components as PlasmaComponents3
 import "../../store"
 
 Item {
@@ -60,6 +61,7 @@ Item {
             out.push({
                 entry: h,
                 closing: h.isNextDay === true,
+                past: fview.hourIsPast(h),
                 time: wr.formatTimeForDisplay(h.hour),
                 temp: (typeof h.tempC === "number" && isFinite(h.tempC)) ? wr.tempValue(h.tempC) : ""
             });
@@ -87,11 +89,41 @@ Item {
     onCurrentPosChanged: Qt.callLater(_reveal)
     Component.onCompleted: Qt.callLater(_reveal)
 
+    // The arrows at the two ends of the hours: the same hour of the day before / after
+    PlasmaComponents3.ToolButton {
+        id: previousDay
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.leftMargin: 2
+        height: chooser.chipsH
+        icon.name: "go-previous"
+        display: PlasmaComponents3.AbstractButton.IconOnly
+        enabled: chooser.fview.hasDay(chooser.fview.dayDataIndex - 1)
+        onClicked: chooser.fview.stepDay(-1)
+        PlasmaComponents3.ToolTip.visible: hovered
+        PlasmaComponents3.ToolTip.text: i18n("Previous day")
+        Accessible.name: i18n("Previous day")
+    }
+    PlasmaComponents3.ToolButton {
+        id: nextDay
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.rightMargin: 2
+        height: chooser.chipsH
+        icon.name: "go-next"
+        display: PlasmaComponents3.AbstractButton.IconOnly
+        enabled: chooser.fview.hasDay(chooser.fview.dayDataIndex + 1)
+        onClicked: chooser.fview.stepDay(1)
+        PlasmaComponents3.ToolTip.visible: hovered
+        PlasmaComponents3.ToolTip.text: i18n("Next day")
+        Accessible.name: i18n("Next day")
+    }
+
     Flickable {
         id: flick
         anchors {
-            left: parent.left
-            right: parent.right
+            left: previousDay.right
+            right: nextDay.left
             top: parent.top
         }
         height: chooser.chipsH
@@ -163,6 +195,8 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: chip.modelData.time
                             color: chip.ink
+                            // an hour that has passed (today) is fainter
+                            opacity: chip.modelData.past ? 0.55 : 1
                             font: chooser.weatherRoot ? chooser.weatherRoot.wf(9, chip.current) : Qt.font({
                                 bold: chip.current,
                                 pixelSize: 10
@@ -172,7 +206,7 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: chip.modelData.temp
                             color: chip.ink
-                            opacity: 0.7
+                            opacity: chip.modelData.past ? 0.4 : 0.7
                             font: chooser.weatherRoot ? chooser.weatherRoot.wf(9, false) : Qt.font({
                                 pixelSize: 10
                             })
