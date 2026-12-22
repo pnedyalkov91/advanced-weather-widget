@@ -187,7 +187,7 @@ Item {
                             if (chip.modelData.closing)
                                 chooser.fview.gotoDayHour(chooser.fview.dayDataIndex + 1, 1);
                             else if (!chip.current)
-                                chooser.fview.hourEntry = chip.modelData.entry;
+                                chooser.fview.showHour(chip.modelData.entry);
                         }
                     }
                 }

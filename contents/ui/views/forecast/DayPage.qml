@@ -174,7 +174,7 @@ Item {
         }
 
 
-        // ── the hours: heading + their layout tabs ───────────────────────
+        // ── the hours: heading (their layout tabs are in the header) ────────────────────────
         Item {
             width: parent.width
             height: hourlyBar.implicitHeight + 16
@@ -207,27 +207,6 @@ Item {
                         bold: true
                     })
                 }
-                Item {
-                    width: parent.width
-                    height: hourlyTabs.height
-                    LayoutTabs {
-                        id: hourlyTabs
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: Math.min(implicitWidth, parent.width)
-                        accessibleName: i18n("Hourly forecast layout")
-                        model: fview.hourlyTabModel
-                        currentKey: fview.hourlyLayout
-                        textColor: fview.themeTextColor
-                        labelFont: weatherRoot ? weatherRoot.wf(10, false) : Qt.font({
-                            pixelSize: 11
-                        })
-                        showLabels: page.width >= 400
-                        animate: fview.animationsEnabled
-                        onActivated: function (key) {
-                            Cfg.of(Plasmoid.id).forecastHourlyLayout = key;
-                        }
-                    }
-                }
             }
         }
 
@@ -255,6 +234,11 @@ Item {
                 anchors.fill: parent
                 targetKey: fview.hourlyLayout
                 order: ["rows", "cards", "strip", "graphs"]
+                // The list and the cards come in live (no picture of the old layout: the rows / cards come in one
+                // after the other themselves). The strip and the graphs are big and built asynchronously, so they
+                // keep the picture of the old layout on screen while they are built.
+                liveKeys: ["rows", "cards"]
+                itemKeys: ["rows", "cards"]
                 animate: fview.animationsEnabled
                 duration: fview._motionMs
                 contentReady: !hourlyLoader.active || (hourlyLoader.status === Loader.Ready && (!hourlyLoader.item || hourlyLoader.item.ready !== false))
@@ -274,7 +258,8 @@ Item {
                     id: hourlyLoader
                     anchors.fill: parent
                     active: !!weatherRoot && hourlyPanel._hasHours
-                    asynchronous: true
+                    // (the list and the cards are built at once, so that the layout is there for its entrance)
+                    asynchronous: fview.hourlyLayout === "strip" || fview.hourlyLayout === "graphs"
                     sourceComponent: {
                         switch (hourlyHost.shownKey) {
                         case "rows":

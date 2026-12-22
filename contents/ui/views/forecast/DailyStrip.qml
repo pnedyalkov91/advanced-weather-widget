@@ -176,45 +176,40 @@ Item {
                             width: body.colW
                             height: body.stripH
 
-                            // ── entrance ──
-                            opacity: 0
-                            transform: Translate {
-                                id: rise
-                                y: 10
+                            // ── entrance: the column slides in, grows and fades in, one after the other (CardEntrance);
+                            // a column far outside the row is not drawn at all (zero opacity, it keeps its place) ──
+                            readonly property real slotX: 8 + index * body.colW
+                            readonly property bool onScreen: slotX + width > scroller.flickable.contentX - width && slotX < scroller.flickable.contentX + scroller.flickable.width + width
+                            opacity: onScreen ? stage.progress : 0
+                            transform: [
+                                Translate {
+                                    x: stage.dx
+                                },
+                                Scale {
+                                    xScale: stage.s
+                                    yScale: stage.s
+                                    origin.x: col.width / 2
+                                    origin.y: col.height / 2
+                                }
+                            ]
+                            CardEntrance {
+                                id: stage
+                                index: col.index
+                                duration: Math.round(dailyStrip.fview._motionMs * 0.9)
+                                stagger: Math.round(dailyStrip.fview._motionMs * 0.1)
                             }
-                            SequentialAnimation {
-                                id: enter
-                                PauseAnimation {
-                                    duration: Math.min(col.index, 10) * 30
-                                }
-                                ParallelAnimation {
-                                    NumberAnimation {
-                                        target: col
-                                        property: "opacity"
-                                        to: 1
-                                        duration: 260
-                                        easing.type: Easing.OutCubic
-                                    }
-                                    NumberAnimation {
-                                        target: rise
-                                        property: "y"
-                                        to: 0
-                                        duration: 340
-                                        easing.type: Easing.OutCubic
-                                    }
-                                }
-                                ScriptAction {
-                                    script: col.grown = true
+                            // (the temperature bar grows in once the column is there)
+                            Connections {
+                                target: stage
+                                function onProgressChanged() {
+                                    if (stage.progress >= 0.85)
+                                        col.grown = true;
                                 }
                             }
                             Component.onCompleted: {
-                                if (body.entering && dailyStrip.fview.animationsEnabled) {
-                                    enter.start();
-                                } else {
-                                    opacity = 1;
-                                    rise.y = 0;
-                                    grown = true;
-                                }
+                                stage.start(body.entering && (scroller.flickable.width <= 0 || col.slotX < scroller.flickable.width), dailyStrip.fview.animationsEnabled);
+                                if (stage.progress >= 1)
+                                    col.grown = true;
                             }
 
                             // the highlight behind the open day

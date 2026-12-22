@@ -180,11 +180,34 @@ Item {
     function stepHour(delta) {
         var i = hourNavIndex + delta;
         if (i >= 0 && i < hourNav.length) {
-            hourEntry = hourNav[i];
+            showHour(hourNav[i], delta);
             return;
         }
         if (hourNavIndex >= 0)
             gotoDayHour(dayDataIndex + delta, delta > 0 ? 1 : -1);
+    }
+
+    /** Switches the hour page to `entry`: the old hour slides out and the new one in (towards the left when the
+     *  new hour comes later; `dir` says so when the hour is not one of this day's, -1 / 1) */
+    function showHour(entry, dir) {
+        if (!entry || entry === hourEntry)
+            return;
+        if (dir === undefined || dir === 0) {
+            var from = hourNavIndex, to = -1;
+            for (var i = 0; i < hourNav.length; ++i)
+                if (hourNav[i] === entry || (hourNav[i].timeIso !== undefined && hourNav[i].timeIso === entry.timeIso)) {
+                    to = i;
+                    break;
+                }
+            dir = (from >= 0 && to >= 0 && to < from) ? -1 : 1;
+        }
+        if (page !== "hour") {
+            hourEntry = entry;
+            return;
+        }
+        pageHost.transitionWith(dir > 0 ? 1 : -1, function () {
+            forecastRoot.hourEntry = entry;
+        });
     }
 
     /** Shows the hour page of another day: its first (which: 1) or last (-1) hour, once its hours are loaded */
@@ -296,8 +319,9 @@ Item {
             if (forecastRoot._pendingStep !== 0 && forecastRoot.page === "hour") {
                 var nav = forecastRoot.hourNav;
                 if (nav.length > 0) {
-                    forecastRoot.hourEntry = forecastRoot._pendingStep > 0 ? nav[0] : nav[nav.length - 1];
+                    var step = forecastRoot._pendingStep;
                     forecastRoot._pendingStep = 0;
+                    forecastRoot.showHour(step > 0 ? nav[0] : nav[nav.length - 1], step);
                     forecastRoot.scrollToTop();
                 }
                 return;
@@ -1131,6 +1155,8 @@ Item {
         visible: weatherRoot && weatherRoot.dailyData.length > 0
         targetKey: forecastRoot.page
         order: ["days", "day", "hour"]
+        // the pages are the live page (no picture of the old one): the new page slides in
+        liveKeys: ["days", "day", "hour"]
         animate: forecastRoot.animationsEnabled
         duration: forecastRoot._motionMs
         contentHeight: pageHost.shownKey === "days" ? bodyHost.height : (pageHost.shownKey === "day" ? (dayLoader.item ? dayLoader.item.implicitHeight : 0) : (hourLoader.item ? hourLoader.item.implicitHeight : 0))
@@ -1160,6 +1186,10 @@ Item {
             visible: pageHost.shownKey === "days"
             targetKey: forecastRoot.dailyLayout
             order: ["rows", "cards", "strip", "graphs"]
+            // no picture of the old layout, except for the graphs (their charts are built asynchronously:
+            // the picture keeps something on screen). The cards and the strip come in card by card.
+            liveKeys: ["rows", "cards", "strip"]
+            itemKeys: ["cards", "strip"]
             animate: forecastRoot.animationsEnabled
             duration: forecastRoot._motionMs
             contentHeight: forecastColumn.height
@@ -1200,6 +1230,20 @@ Item {
                         readonly property int dataIndex: forecastRoot.showToday ? index : index + 1
                         width: parent.width
                         spacing: 0
+                        // the rows come in one after the other (CardEntrance)
+                        opacity: dayStage.progress
+                        transform: Translate {
+                            x: dayStage.dx
+                        }
+                        CardEntrance {
+                            id: dayStage
+                            index: dayDelegate.index
+                            shift: 40
+                            shrink: 1
+                            duration: Math.round(forecastRoot._motionMs * 0.9)
+                            stagger: Math.round(forecastRoot._motionMs * 0.1)
+                        }
+                        Component.onCompleted: dayStage.start(true, forecastRoot.animationsEnabled)
 
                         ForecastDayRow {
                             fview: forecastRoot

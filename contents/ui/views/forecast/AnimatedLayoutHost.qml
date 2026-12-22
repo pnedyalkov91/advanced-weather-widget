@@ -57,6 +57,14 @@ Item {
     property real contentHeight: -1
     property bool contentReady: true
     property int maxWait: 900
+    // The pages that arrive WITHOUT a picture of the old page: the old page is gone at once and the new one
+    // is the live page, which comes in (its text is sharp all along, nothing is copied). A page that is
+    // built asynchronously (charts) needs the picture to keep something on screen while it is built: list
+    // its keys here. By default every page goes through a picture (as before).
+    property var liveKeys: []
+    // The live pages whose items come in one after the other themselves (CardEntrance): the page then only
+    // fades in a little, it does not slide
+    property var itemKeys: []
 
     readonly property string shownKey: _shown
     readonly property bool transitioning: _grabbing || _animating
@@ -69,6 +77,9 @@ Item {
     property string _shown: targetKey
     property bool _grabbing: false
     property bool _animating: false
+    // the motion that runs now has no picture of an old page
+    property bool _live: false
+    property bool _liveItems: false
     // the new page is not built yet: the motion waits for contentReady
     property bool _waiting: false
     // The size the page had when its picture was taken (the page itself is resized to the
@@ -115,6 +126,10 @@ Item {
             return;
         }
         _finishNow();
+        if (liveKeys.indexOf(targetKey) >= 0) {
+            _swap(true, _directionOf(_shown, targetKey), true);
+            return;
+        }
         _grabbing = true;
         _grabW = core.width;
         _grabH = core.height;
@@ -144,6 +159,8 @@ Item {
             return;
         }
         _grabbing = true;
+        _live = false;
+        _liveItems = false;
         _grabW = core.width;
         _grabH = core.height;
         var started = core.grabToImage(function (result) {
@@ -166,18 +183,20 @@ Item {
         }
     }
 
-    function _swap(withMotion, dir) {
+    function _swap(withMotion, dir, live) {
         var from = _shown;
         var to = targetKey;
+        _live = withMotion && live === true;
+        _liveItems = _live && itemKeys.indexOf(to) >= 0;
         if (withMotion) {
             // set the start of the motion first, so the new page never shows at rest for a frame
             _animating = true;
             snapshot.x = 0;
             snapshot.opacity = 1;
-            snapshot.visible = true;
-            page.x = dir * slideDistance;
+            snapshot.visible = !_live;
+            page.x = _liveItems ? 0 : dir * slideDistance;
             page.opacity = 0;
-            page.scale = 0.985;
+            page.scale = _liveItems ? 1 : 0.985;
             outSlide.to = -dir * slideDistance * 0.6;
         }
         _shown = to;
@@ -271,7 +290,7 @@ Item {
         // in: starts when the old page is half gone, and settles softly
         SequentialAnimation {
             PauseAnimation {
-                duration: host.duration * 0.14
+                duration: host._live ? 0 : host.duration * 0.14
             }
             ParallelAnimation {
                 NumberAnimation {
@@ -285,7 +304,7 @@ Item {
                     target: page
                     property: "opacity"
                     to: 1
-                    duration: host.duration * 0.7
+                    duration: host._liveItems ? host.duration * 0.3 : host.duration * 0.7
                     easing.type: Easing.OutQuad
                 }
                 NumberAnimation {

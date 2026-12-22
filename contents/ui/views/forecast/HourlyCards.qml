@@ -140,9 +140,9 @@ Item {
                     return;
                 }
                 scrollTimer._tries = 0;
-                scrollTimer._placed = true;
                 if (contentW > viewW)
                     hourlyScrollView.contentX = Math.min(scrollPos, contentW - viewW);
+                scrollTimer._placed = true;
             }
         }
         Connections {
@@ -275,16 +275,73 @@ Item {
                 return Math.max(fview._hourlyCardWidth, fitW);
             }
 
+            // The cards far outside the view are built later: first only the ones in view (and a screen of them
+            // on each side) are, so the layout comes up with a handful of cards instead of all of them; the rest
+            // follow, a few at a time, once the layout is up (and what has been built stays).
+            property bool warm: false
+            Timer {
+                interval: 700
+                running: true
+                onTriggered: hourlyRow.warm = true
+            }
+            // the cards come in one after the other (CardEntrance) once the row is in place; "entering" is
+            // true for the first moments of the layout only (cards built later just appear)
+            property bool entering: true
+            Timer {
+                interval: 1200
+                running: true
+                onTriggered: hourlyRow.entering = false
+            }
+            readonly property bool placed: scrollTimer._placed
+
             Repeater {
                 model: parent._hourlyWithSun
 
                 delegate: Rectangle {
+                    id: hourCard
                     required property var modelData
+                    required property int index
+                    // (about where the card is: sunrise / sunset cards are slimmer, a screen of margin covers that)
+                    readonly property real approxLeft: index * (hourlyRow._stretchedCardWidth + hourlyRow.spacing)
+                    readonly property bool near: approxLeft + width > hourlyScrollView.contentX - hourlyScrollView.width && approxLeft < hourlyScrollView.contentX + 2 * hourlyScrollView.width
+                    property bool built: false
                     // Sunrise/sunset cards are slim; hourly cards are full height
                     width: (modelData.isSunrise || modelData.isSunset) ? hourlyRow._sunCardWidth : hourlyRow._stretchedCardWidth
                     height: fview._hourlyCardHeight
                     radius: 8
-                    opacity: modelData.isPast === true ? fview._pastHourOpacity : 1.0
+                    // (a card far outside the view is not drawn: zero opacity, it keeps its place in the row)
+                    opacity: hourCard.near ? stage.progress * (modelData.isPast === true ? fview._pastHourOpacity : 1.0) : 0
+                    transform: [
+                        Translate {
+                            x: stage.dx
+                        },
+                        Scale {
+                            xScale: stage.s
+                            yScale: stage.s
+                            origin.x: hourCard.width / 2
+                            origin.y: hourCard.height / 2
+                        }
+                    ]
+                    CardEntrance {
+                        id: stage
+                        index: hourCard.index
+                        // hidden until the row is placed (today's row is scrolled to the current hour first)
+                        progress: hourlyRow.entering && fview.animationsEnabled ? 0 : 1
+                        duration: Math.round(fview._motionMs * 0.9)
+                        stagger: Math.round(fview._motionMs * 0.1)
+                    }
+                    function _enter() {
+                        stage.start(hourlyRow.entering && hourCard.near && hourCard.approxLeft < hourlyScrollView.contentX + hourlyScrollView.width, fview.animationsEnabled);
+                    }
+                    Component.onCompleted: if (hourlyRow.placed)
+                        _enter()
+                    Connections {
+                        target: hourlyRow
+                        function onPlacedChanged() {
+                            if (hourlyRow.placed)
+                                hourCard._enter();
+                        }
+                    }
                     color: (modelData.isSunrise || modelData.isSunset) ? Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.04) : Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.08)
                     border.color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.12)
                     border.width: 1
@@ -293,6 +350,9 @@ Item {
                     // twin layout used to double every card's item and icon count.
                     Loader {
                         anchors.fill: parent
+                        active: hourCard.near || hourCard.built || hourlyRow.warm
+                        asynchronous: !hourCard.near
+                        onLoaded: hourCard.built = true
                         sourceComponent: (modelData.isSunrise === true || modelData.isSunset === true) ? sunCardComp : hourCardComp
                     }
 

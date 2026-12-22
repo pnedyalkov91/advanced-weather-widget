@@ -39,6 +39,16 @@ Item {
     readonly property color _text: fview.themeTextColor
     implicitHeight: column.implicitHeight
 
+    // The alerts and the sections come in one after the other (CardEntrance) when the page is new; "entering"
+    // is true for its first moments only (sections that are built later, when more data arrives, just appear)
+    property bool entering: true
+    Timer {
+        interval: 1200
+        running: true
+        onTriggered: root.entering = false
+    }
+    readonly property int _motion: fview._motionMs
+
     function _alertColor(name) {
         switch (String(name).toLowerCase()) {
         case "red":
@@ -101,8 +111,23 @@ Item {
             delegate: Item {
                 id: alertSlot
                 required property var modelData
+                required property int index
                 width: column.width
                 height: alertCard.height + 8
+                opacity: alertStage.progress
+                transform: Translate {
+                    x: alertStage.dx
+                }
+                CardEntrance {
+                    id: alertStage
+                    index: alertSlot.index
+                    shift: 30
+                    shrink: 1
+                    progress: root.entering && root.fview.animationsEnabled ? 0 : 1
+                    duration: Math.round(root._motion * 0.9)
+                    stagger: Math.round(root._motion * 0.1)
+                }
+                Component.onCompleted: alertStage.start(root.entering, root.fview.animationsEnabled)
 
                 Rectangle {
                     id: alertCard
@@ -175,8 +200,23 @@ Item {
             delegate: Column {
                 id: section
                 required property var modelData
+                required property int index
                 width: column.width
                 spacing: 0
+                opacity: sectionStage.progress
+                transform: Translate {
+                    x: sectionStage.dx
+                }
+                CardEntrance {
+                    id: sectionStage
+                    index: section.index + root.content.alerts.length
+                    shift: 30
+                    shrink: 1
+                    progress: root.entering && root.fview.animationsEnabled ? 0 : 1
+                    duration: Math.round(root._motion * 0.9)
+                    stagger: Math.round(root._motion * 0.1)
+                }
+                Component.onCompleted: sectionStage.start(root.entering, root.fview.animationsEnabled)
 
                 Item {
                     width: 1

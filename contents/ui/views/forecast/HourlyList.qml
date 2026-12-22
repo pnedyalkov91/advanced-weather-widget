@@ -42,6 +42,15 @@ Item {
     readonly property real fullHeight: listColumn.implicitHeight + 8
     implicitHeight: fullHeight
 
+    // the rows come in one after the other (CardEntrance) while the list is new; "entering" is true for its
+    // first moments only
+    property bool entering: true
+    Timer {
+        interval: 1200
+        running: true
+        onTriggered: listRoot.entering = false
+    }
+
     // the hours (and the sunrise / sunset rows between them), as the cards list them
     readonly property var _entries: {
         var data = dayItem._dayHourlyData;
@@ -137,7 +146,20 @@ Item {
 
                 width: parent.width
                 height: Math.max(listRoot.rowH, rowLay.implicitHeight + 10)
-                opacity: modelData.isPast === true ? listRoot.fview._pastHourOpacity : 1
+                opacity: stage.progress * (modelData.isPast === true ? listRoot.fview._pastHourOpacity : 1)
+                transform: Translate {
+                    x: stage.dx
+                }
+                CardEntrance {
+                    id: stage
+                    index: row.index
+                    shift: 40
+                    shrink: 1
+                    progress: listRoot.entering && listRoot.fview.animationsEnabled ? 0 : 1
+                    duration: Math.round(listRoot.fview._motionMs * 0.9)
+                    stagger: Math.round(listRoot.fview._motionMs * 0.1)
+                }
+                Component.onCompleted: stage.start(listRoot.entering, listRoot.fview.animationsEnabled)
 
                 Rectangle {
                     anchors {

@@ -180,45 +180,30 @@ Item {
                                 }
                             }
 
-                            // ── entrance: fade in and rise, one card after the other ──
-                            opacity: 0
-                            transform: Translate {
-                                id: rise
-                                y: 14
-                            }
-                            ParallelAnimation {
-                                id: enter
-                                SequentialAnimation {
-                                    PauseAnimation {
-                                        duration: Math.min(card.index, 8) * 36
-                                    }
-                                    ParallelAnimation {
-                                        NumberAnimation {
-                                            target: card
-                                            property: "opacity"
-                                            to: 1
-                                            duration: 280
-                                            easing.type: Easing.OutCubic
-                                        }
-                                        NumberAnimation {
-                                            target: rise
-                                            property: "y"
-                                            to: 0
-                                            duration: 380
-                                            easing.type: Easing.OutBack
-                                            easing.overshoot: 0.8
-                                        }
-                                    }
+                            // ── entrance: the card slides in, grows and fades in, one after the other (CardEntrance) ──
+                            // and a card far outside the row is not drawn at all (zero opacity: the scene graph skips it,
+                            // the row still keeps its place)
+                            readonly property real slotX: 10 + index * (body.cardW + body.spacing)
+                            readonly property bool onScreen: slotX + width > scroller.flickable.contentX - width && slotX < scroller.flickable.contentX + scroller.flickable.width + width
+                            opacity: onScreen ? stage.progress : 0
+                            transform: [
+                                Translate {
+                                    x: stage.dx
+                                },
+                                Scale {
+                                    xScale: stage.s
+                                    yScale: stage.s
+                                    origin.x: card.width / 2
+                                    origin.y: card.height / 2
                                 }
+                            ]
+                            CardEntrance {
+                                id: stage
+                                index: card.index
+                                duration: Math.round(dailyCards.fview._motionMs * 0.9)
+                                stagger: Math.round(dailyCards.fview._motionMs * 0.12)
                             }
-                            Component.onCompleted: {
-                                if (body.entering && dailyCards.fview.animationsEnabled) {
-                                    enter.start();
-                                } else {
-                                    opacity = 1;
-                                    rise.y = 0;
-                                }
-                            }
+                            Component.onCompleted: stage.start(body.entering && (scroller.flickable.width <= 0 || card.slotX < scroller.flickable.width), dailyCards.fview.animationsEnabled)
 
                             ColumnLayout {
                                 anchors {

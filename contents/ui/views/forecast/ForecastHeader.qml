@@ -19,8 +19,8 @@
  * ForecastHeader.qml - the header of the Forecast tab
  *
  *   Days page        a tab bar that switches the layout of the days: List | Cards | Strip | Graphs
- *   Day / hour page  a "back" button and the title of the page (the layout of the hours has its own
- *                    tab bar on the day page); on the day page also the days, to switch day in place (DayChooser),
+ *   Day / hour page  a "back" button and the title of the page; on the day page also the layout tabs of the
+ *                    hours (List | Cards | Strip | Graphs, at the right of the title) and the days, to switch day in place (DayChooser),
  *                    on the hour page the hours of the day, to switch hour in place (HourChooser)
  *
  * A tab writes the same setting the settings page does, so the choice is kept. The header sticks to
@@ -105,6 +105,39 @@ Item {
             label: i18n("Graphs")
         }
     ]
+    // What a click does here: a hint for whoever does not know the pages (the info button of the header)
+    readonly property string hintText: {
+        if (onDays)
+            return i18n("Click a day to see its details: the weather, wind, rain and snow, sun and moon, air quality, pollen and more, and its hours.");
+        if (onDay)
+            return i18n("Click an hour to see its details. Choose another day above to see it here, and the layout of the hours with the tabs.");
+        return i18n("Use the arrows or the hours above to go from one hour to another. Click Day to go back to the day.");
+    }
+
+    // The info button: it shows the hint of the page when the pointer rests on it (or when it is clicked)
+    component InfoButton: PlasmaComponents3.ToolButton {
+        id: info
+        icon.name: "dialog-information"
+        display: PlasmaComponents3.AbstractButton.IconOnly
+        property bool pinned: false
+        Accessible.name: i18n("Hint")
+        Accessible.description: header.hintText
+        onClicked: {
+            pinned = true;
+            pinTimer.restart();
+        }
+        onHoveredChanged: if (hovered)
+            pinned = false
+        Timer {
+            id: pinTimer
+            interval: 5000
+            onTriggered: info.pinned = false
+        }
+        PlasmaComponents3.ToolTip.visible: hovered || pinned
+        PlasmaComponents3.ToolTip.delay: pinned ? 0 : 250
+        PlasmaComponents3.ToolTip.text: header.hintText
+    }
+
     // The background shows once the forecast scrolls under the header: the part of the page behind it,
     // blurred, under a light tint of the theme background - translucent, never a solid slab. (The
     // blurred copy exists only while the header is stuck.)
@@ -174,12 +207,13 @@ Item {
         x: 10
         y: 6
         width: parent.width - 20
-        height: dailyTabs.height
+        height: Math.max(dailyTabs.height, daysInfo.implicitHeight)
         visible: header.onDays
 
         LayoutTabs {
             id: dailyTabs
             anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, parent.width)
             accessibleName: i18n("Daily forecast layout")
             model: header.dailyModel
@@ -192,6 +226,13 @@ Item {
                 Cfg.of(Plasmoid.id).forecastLayout = key;
             }
         }
+    }
+
+    InfoButton {
+        id: daysInfo
+        visible: header.onDays
+        x: parent.width - width - 8
+        y: 6 + Math.round((tabsBar.height - height) / 2)
     }
 
     DayChooser {
@@ -237,6 +278,26 @@ Item {
             font: fview.weatherRoot ? fview.weatherRoot.wf(11, true) : Qt.font({
                 bold: true
             })
+        }
+        // on the day page: the layout of the hours (it writes the same setting the settings page does)
+        LayoutTabs {
+            id: hourlyTabs
+            visible: header.onDay
+            Layout.alignment: Qt.AlignVCenter
+            Layout.preferredWidth: implicitWidth
+            accessibleName: i18n("Hourly forecast layout")
+            model: fview.hourlyTabModel
+            currentKey: fview.hourlyLayout
+            textColor: header.textColor
+            labelFont: header.labelFont
+            showLabels: header.showLabels
+            animate: fview.animationsEnabled
+            onActivated: function (key) {
+                Cfg.of(Plasmoid.id).forecastHourlyLayout = key;
+            }
+        }
+        InfoButton {
+            Layout.alignment: Qt.AlignVCenter
         }
     }
 }
