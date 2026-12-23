@@ -33,6 +33,7 @@ import "../components"
 import "../js/core/debug.js" as Dbg
 import "../store"
 import "simple"
+import "forecast"
 
 Rectangle {
     id: fullView
@@ -298,6 +299,43 @@ Rectangle {
     // Reset to the configured default tab every time the popup opens
     property int activeTab: _resolvedDefaultTab()
 
+    // ── Tab transitions ───────────────────────────────────────────────────
+    // The page of the tab that is shown comes in: it slides a little from the side the tab lies on (as in the tab
+    // bar) and fades in, on the curve of KlimeWeather's cards. The Details cards deal in one after the other instead
+    // (DetailsView). The Weather Maps only slide: a map is not faded. Off with the Forecast animations switch
+    // (forecastAnimations) or when the desktop has animations off.
+    readonly property bool _tabAnimations: Cfg.of(Plasmoid.id).forecastAnimations !== false && Kirigami.Units.longDuration > 0
+    readonly property int _tabMs: Math.round(Kirigami.Units.veryLongDuration * 0.85)
+    property int _prevTab: activeTab
+
+    // place of a tab (0 = Details ...) in the tab bar
+    function _tabPos(logicalIdx) {
+        for (var i = 0; i < _tabBarModel.length; ++i)
+            if (_tabBarModel[i].logicalIdx === logicalIdx)
+                return i;
+        return logicalIdx;
+    }
+    function _playStage(stage, dir) {
+        stage.shift = dir * Kirigami.Units.gridUnit * 1.5;
+        stage.start(true, fullView._tabAnimations);
+    }
+    // dir: 1 = the tab lies to the right of the one left, -1 = to the left
+    function _playTab(logicalIdx, dir) {
+        if (logicalIdx === 0) {
+            if (detailsLoader.item && detailsLoader.item.replayEntrance)
+                detailsLoader.item.replayEntrance();
+            return;
+        }
+        _playStage(logicalIdx === 1 ? forecastStage : (logicalIdx === 2 ? radarStage : historyStage), dir);
+    }
+    onActiveTabChanged: {
+        var dir = _tabPos(activeTab) >= _tabPos(_prevTab) ? 1 : -1;
+        _prevTab = activeTab;
+        Qt.callLater(function () {
+            fullView._playTab(fullView.activeTab, dir);
+        });
+    }
+
     // Reset to default tab each time the popup is opened.
     // Plasmoid.expanded is not a signal in Plasma 6; watch it via onExpandedChanged
     // on the root PlasmoidItem (weatherRoot) which IS a PlasmoidItem property.
@@ -305,7 +343,14 @@ Rectangle {
         target: weatherRoot
         function onExpandedChanged() {
             if (weatherRoot.expanded) {
+                var _before = fullView.activeTab;
                 fullView.activeTab = fullView._resolvedDefaultTab();
+                // (a change of tab plays its own entrance; opening on the same one plays it here.
+                // The map is left alone: it keeps what it shows)
+                if (_before === fullView.activeTab && fullView.activeTab !== 2)
+                    Qt.callLater(function () {
+                        fullView._playTab(fullView.activeTab, 1);
+                    });
                 Qt.callLater(function () {
                     // Re-activate when reopening directly onto an already-built
                     // Forecast tab (ForecastView.onVisibleChanged covers the
@@ -807,7 +852,49 @@ Rectangle {
                 // #2: tab bar background adapts to theme
                 color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.07)
 
+                // One highlight that slides to the tab chosen (as KlimeWeather's selection does); the tabs
+                // only paint their hover.
+                Rectangle {
+                    id: tabHighlight
+                    readonly property int pos: fullView._tabPos(fullView.activeTab)
+                    readonly property Item sel: tabRep.count > pos && pos >= 0 ? tabRep.itemAt(pos) : null
+                    // (not slid while the bar is being resized: the tabs would be followed late)
+                    property bool settled: false
+                    visible: sel !== null
+                    x: sel ? tabRow.x + sel.x : 0
+                    y: sel ? tabRow.y + sel.y : 0
+                    width: sel ? sel.width : 0
+                    height: sel ? sel.height : 0
+                    radius: 14
+                    color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.17)
+                    Behavior on x {
+                        enabled: tabHighlight.settled && fullView._tabAnimations
+                        NumberAnimation {
+                            duration: 250
+                            easing.type: Easing.InOutQuad
+                        }
+                    }
+                    Behavior on width {
+                        enabled: tabHighlight.settled && fullView._tabAnimations
+                        NumberAnimation {
+                            duration: 250
+                            easing.type: Easing.InOutQuad
+                        }
+                    }
+                    Timer {
+                        id: settleTimer
+                        interval: 200
+                        running: true
+                        onTriggered: tabHighlight.settled = true
+                    }
+                }
+                onWidthChanged: {
+                    tabHighlight.settled = false;
+                    settleTimer.restart();
+                }
+
                 RowLayout {
+                    id: tabRow
                     anchors {
                         fill: parent
                         margins: 3
@@ -815,6 +902,7 @@ Rectangle {
                     spacing: 0
 
                     Repeater {
+                        id: tabRep
                         model: fullView._tabBarModel
                         delegate: Rectangle {
                             required property var modelData
@@ -823,11 +911,14 @@ Rectangle {
                             Layout.fillHeight: true
                             radius: 14
                             readonly property bool isActive: fullView.activeTab === modelData.logicalIdx
-                            color: isActive ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.17) : "transparent"
+                            color: !isActive && tabHover.hovered ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.07) : "transparent"
                             Behavior on color {
                                 ColorAnimation {
                                     duration: 140
                                 }
+                            }
+                            HoverHandler {
+                                id: tabHover
                             }
                             PlasmaComponents3.Label {
                                 anchors.centerIn: parent
@@ -871,6 +962,8 @@ Rectangle {
             Layout.fillWidth: true
             visible: !fullView.isSimpleMode && fullView.showAnyTab
             currentIndex: fullView.activeTab
+            // (a page that slides in does not spill over the edges)
+            clip: forecastStage.progress < 1 || radarStage.progress < 1 || historyStage.progress < 1
             // Explicitly follow the current child's implicitHeight
             implicitHeight: (children && children[currentIndex]) ? children[currentIndex].implicitHeight : 0
 
@@ -922,11 +1015,23 @@ Rectangle {
             // ── Forecast tab ──────────────────────────────────────────
             Item {
                 id: forecastTab
+                CardEntrance {
+                    id: forecastStage
+                    duration: fullView._tabMs
+                    shrink: 1
+                }
                 implicitHeight: forecastLoader.item ? forecastLoader.item.implicitHeight : 220
                 Loader {
                     id: forecastLoader
                     anchors.fill: parent
                     asynchronous: true
+                    // the page comes in when its tab is shown (fullView._playTab) and when it is built while shown
+                    opacity: forecastStage.progress
+                    transform: Translate {
+                        x: forecastStage.dx
+                    }
+                    onLoaded: if (forecastTab.StackLayout.isCurrentItem)
+                        fullView._playStage(forecastStage, 1)
                     // (`_loaded` instead of `item`: see detailsLoader)
                     property bool _loaded: false
                     onItemChanged: Qt.callLater(function () { forecastLoader._loaded = forecastLoader.item !== null; })
@@ -962,11 +1067,23 @@ Rectangle {
             // ── Radar tab ─────────────────────────────────────────────
             Item {
                 id: radarTab
+                CardEntrance {
+                    id: radarStage
+                    duration: fullView._tabMs
+                    shrink: 1
+                }
                 implicitHeight: radarLoader.item ? radarLoader.item.implicitHeight : 380
                 Loader {
                     id: radarLoader
                     anchors.fill: parent
                     asynchronous: true
+                    // the page comes in when its tab is shown (fullView._playTab) and when it is built while shown
+                    // (no fade: a map is not faded)
+                    transform: Translate {
+                        x: radarStage.dx
+                    }
+                    onLoaded: if (radarTab.StackLayout.isCurrentItem)
+                        fullView._playStage(radarStage, 1)
                     // (`_loaded` instead of `item`: see detailsLoader)
                     property bool _loaded: false
                     onItemChanged: Qt.callLater(function () { radarLoader._loaded = radarLoader.item !== null; })
@@ -988,6 +1105,11 @@ Rectangle {
             // keep this the LAST child: StackLayout index == logicalIdx.
             Item {
                 id: historyTab
+                CardEntrance {
+                    id: historyStage
+                    duration: fullView._tabMs
+                    shrink: 1
+                }
                 // The view scrolls internally, so give it the room the popup has
                 // (popup height minus the hero/tab-bar chrome above and the footer below).
                 implicitHeight: Math.max(300, fullView.height - 260)
@@ -995,6 +1117,13 @@ Rectangle {
                     id: historyLoader
                     anchors.fill: parent
                     asynchronous: true
+                    // the page comes in when its tab is shown (fullView._playTab) and when it is built while shown
+                    opacity: historyStage.progress
+                    transform: Translate {
+                        x: historyStage.dx
+                    }
+                    onLoaded: if (historyTab.StackLayout.isCurrentItem)
+                        fullView._playStage(historyStage, 1)
                     // (`_loaded` instead of `item`: see detailsLoader)
                     property bool _loaded: false
                     onItemChanged: Qt.callLater(function () { historyLoader._loaded = historyLoader.item !== null; })

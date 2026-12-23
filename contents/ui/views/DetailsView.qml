@@ -34,6 +34,7 @@ import "../js/core/configUtils.js" as ConfigUtils
 import "../js/environment/airQuality.js" as AQI
 import "../components"
 import "details"
+import "forecast"
 import "../store"
 
 Item {
@@ -52,6 +53,19 @@ Item {
 
     // Helper: true if weatherRoot exists and has a valid (non-NaN) temperature
     readonly property bool hasData: weatherRoot && !isNaN(weatherRoot.temperatureC)
+
+    // ── Entrance of the cards ("deal the cards", as in KlimeWeather) ───────────────
+    // Every card rises, grows a little and fades in, one place after the other (CardEntrance). It plays when
+    // the view is built, when the Details tab is shown again (replayEntrance) and when the first data arrives.
+    // Off with the Forecast animations switch (forecastAnimations) or when the desktop has animations off.
+    readonly property bool animationsEnabled: Cfg.of(Plasmoid.id).forecastAnimations !== false && Kirigami.Units.longDuration > 0
+    readonly property int _motionMs: Math.round(Kirigami.Units.veryLongDuration * 0.9)
+    property int dealRun: 0
+    function replayEntrance() {
+        dealRun++;
+    }
+    onHasDataChanged: if (hasData)
+        Qt.callLater(root.replayEntrance)
 
     // Implicit height based on content (ScrollView's contentHeight) or empty label
     implicitHeight: Math.max(hasData ? detailsScroll.contentHeight : (emptyLabel.implicitHeight + 40), 50)
@@ -850,6 +864,7 @@ Item {
 
                 delegate: RowLayout {
                     id: rowItem
+                    required property int index
                     required property var modelData   // array of 1 or 2 IDs
                     width: parent.width
                     spacing: root.isList ? 0 : 8
@@ -859,7 +874,49 @@ Item {
 
                         delegate: Rectangle {
                             id: card
+                            required property int index
                             required property string modelData   // the detail ID
+
+                            // ── entrance: rises from below, grows from a slight shrink, fades in ──
+                            opacity: stage.progress
+                            transform: [
+                                Translate {
+                                    y: stage.dx
+                                },
+                                Scale {
+                                    xScale: stage.s
+                                    yScale: stage.s
+                                    origin.x: card.width / 2
+                                    origin.y: card.height / 2
+                                }
+                            ]
+                            CardEntrance {
+                                id: stage
+                                // (the place of the card in the grid: two to a row, one in the list)
+                                index: rowItem.index * (root.isList ? 1 : 2) + card.index
+                                duration: root._motionMs
+                                stagger: Math.round(root._motionMs * 0.14)
+                                shift: root.isList ? 16 : 28
+                                shrink: root.isList ? 1 : 0.9
+                            }
+                            // The cards in view take part; the rest are simply at rest (they are not seen coming)
+                            function _deal() {
+                                var top = detailsScroll.contentY;
+                                var inView = rowItem.y < top + detailsScroll.height && rowItem.y + rowItem.height > top;
+                                stage.start(inView && root.hasData, root.animationsEnabled);
+                            }
+                            // (hidden at once, so the card is not seen at rest for a frame before its row has a place)
+                            Component.onCompleted: {
+                                if (root.animationsEnabled && root.hasData)
+                                    stage.progress = 0;
+                                Qt.callLater(card._deal);
+                            }
+                            Connections {
+                                target: root
+                                function onDealRunChanged() {
+                                    card._deal();
+                                }
+                            }
 
                             // Card height
                             readonly property bool isExpandedCard: card.modelData === "suntimes" || card.modelData === "moonphase" || (card.modelData === "alerts" && (!root.isList || (weatherRoot && weatherRoot.weatherAlerts && weatherRoot.weatherAlerts.length > 1))) || card.modelData === "airquality" || card.modelData === "pollen" || card.modelData === "spaceweather" || (card.modelData === "datetime" && !root.isList) || ((card.modelData === "wind" || card.modelData === "pressure") && !root.isList) || (!root.isList && root._isGaugeId(card.modelData))
