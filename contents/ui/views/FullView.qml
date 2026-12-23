@@ -32,6 +32,7 @@ import "../js/core/configUtils.js" as ConfigUtils
 import "../components"
 import "../js/core/debug.js" as Dbg
 import "../store"
+import "simple"
 
 Rectangle {
     id: fullView
@@ -273,7 +274,9 @@ Rectangle {
     readonly property var _detailsView: detailsLoader.item
     readonly property bool _hdrShowToggleAll: Cfg.of(Plasmoid.id).headerShowExpandAllButton !== false && !isSimpleMode && showDetailsTab && activeTab === 0 && !!_detailsView && _detailsView.canToggleAll === true
     readonly property bool _detailsAllExpanded: !!_detailsView && _detailsView.allExpanded === true
-    readonly property bool _headerHasContent: _hdrShowLocation || _hdrShowDateTime || _hdrShowSwitcher || _hdrShowToggleAll || _hdrShowPin || _hdrShowDetect || _hdrShowRefresh || _hdrShowLayout || _hdrShowUpdating
+    // Simple mode: the forecast layout button (a menu with List / Cards / Strip / Graphs), while the forecast is shown
+    readonly property bool _hdrShowForecastLayouts: isSimpleMode && Cfg.of(Plasmoid.id).simpleShowForecast !== false
+    readonly property bool _headerHasContent: _hdrShowForecastLayouts || _hdrShowLocation || _hdrShowDateTime || _hdrShowSwitcher || _hdrShowToggleAll || _hdrShowPin || _hdrShowDetect || _hdrShowRefresh || _hdrShowLayout || _hdrShowUpdating
 
     // Whether not-currently-shown tabs stay instantiated. True while the
     // popup is open and always on the desktop (Planar), which has no popup.
@@ -591,6 +594,12 @@ Rectangle {
                 PlasmaComponents3.ToolTip.text: i18n("Detect / change location…")
                 onClicked: if (weatherRoot)
                     weatherRoot.openLocationSettings()
+            }
+
+            // Simple mode: the layout of the forecast (daily and hourly).
+            // The choice is a setting, so it is kept after a restart.
+            SimpleLayoutMenu {
+                visible: fullView._hdrShowForecastLayouts
             }
 
             // Toggles the popup between the simple and the advanced layout

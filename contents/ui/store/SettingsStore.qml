@@ -313,7 +313,7 @@ QtObject {
     property var simpleShowSunriseSunset: true
     property var simpleShowForecastCompass: true
     property var simpleShowStatsChips: true
-    property var simpleForecastLayout: "rows"
+    property var simpleForecastLayout: "cards"
     property var simpleForecastShowWind: true
     property var simpleForecastShowPressure: true
     property var simpleForecastShowKpIndex: true

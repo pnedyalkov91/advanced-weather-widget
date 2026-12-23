@@ -17,7 +17,7 @@
 
 /**
  * CardEntrance.qml - the entrance of one card / column: it slides in from the side, grows from a slight
- * shrink and fades in, one card after the other.
+ * shrink and fades in, one card after the other (the same curve and proportions as KlimeWeather's cards).
  * It is the live card that moves (no picture of it is taken), so its text is sharp all along.
  *
  * Put one in the delegate and bind the delegate to its values:

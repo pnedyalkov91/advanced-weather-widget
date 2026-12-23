@@ -1973,8 +1973,16 @@ ColumnLayout {
                 textRole: "text"
                 readonly property var _opts: [
                     {
-                        text: i18n("Standard"),
+                        text: i18nc("@item forecast layout, one row per day", "List"),
                         value: "rows"
+                    },
+                    {
+                        text: i18n("Cards"),
+                        value: "cards"
+                    },
+                    {
+                        text: i18n("Strip"),
+                        value: "strip"
                     },
                     {
                         text: i18n("Graphs"),
@@ -1982,7 +1990,12 @@ ColumnLayout {
                     }
                 ]
                 model: _opts
-                currentIndex: widgetTab.configRoot.st_simpleForecastLayout === "graphs" ? 1 : 0
+                currentIndex: {
+                    for (var i = 0; i < _opts.length; ++i)
+                        if (_opts[i].value === widgetTab.configRoot.st_simpleForecastLayout)
+                            return i;
+                    return 1;
+                }
                 onActivated: widgetTab.configRoot.st_simpleForecastLayout = _opts[currentIndex].value
             }
             // Simple mode, "Graphs" layout: what the graph shows for the day under the pointer (the

@@ -36,6 +36,8 @@ import "../components"
 import "../js/core/debug.js" as Dbg
 import "../js/core/wheel.js" as Wheel
 import "../store"
+import "forecast"
+import "simple"
 
 ColumnLayout {
     id: simpleView
@@ -228,184 +230,54 @@ ColumnLayout {
         return html;
     }
 
-    // ── SECTION 1: Hero ───────────────────────────────────────────────────────
-    Item {
-        Layout.fillWidth: true
-        Layout.preferredHeight: 130
+    // ── Pages: the daily forecast, and the hourly forecast of one day ─────────────
+    // A click on a day opens its hours in place of the daily forecast (SimpleHourlyPage), in the same layout;
+    // the layout button in the widget's header (SimpleLayoutMenu) changes it. The layout is a setting, so it
+    // is the same after a restart.
+    property string page: "days"
+    // Index (in weatherRoot.dailyData) of the open day
+    property int dayDataIndex: -1
+    property bool _daySwitching: false
+    // true while the hours of a day are shown instead of the daily forecast
+    readonly property bool hourlyOpen: page === "day"
+    readonly property bool animationsEnabled: Cfg.of(Plasmoid.id).forecastAnimations !== false && Kirigami.Units.longDuration > 0
+    readonly property int _motionMs: Math.round(Kirigami.Units.veryLongDuration * 0.9)
+    function _layoutOf(key) {
+        var v = Cfg.of(Plasmoid.id)[key];
+        return (v === "rows" || v === "cards" || v === "strip" || v === "graphs") ? v : "cards";
+    }
+    readonly property string _dailyLayout: _layoutOf("simpleForecastLayout")
+    readonly property int _firstDay: showToday ? 0 : 1
+    readonly property int _lastDay: weatherRoot && weatherRoot.dailyData ? Math.min(forecastDays, weatherRoot.dailyData.length) - 1 : -1
 
-        // LEFT - temperature + feels like
-        ColumnLayout {
-            anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-            spacing: 2
-            width: 140
-
-            PlasmaComponents3.Label {
-                text: simpleView._svTemp
-                color: Kirigami.Theme.textColor
-                font { pixelSize: Math.round(Kirigami.Units.gridUnit * 3.8); bold: true }
-                minimumPixelSize: 26
-                fontSizeMode: Text.HorizontalFit
-                Layout.maximumWidth: 140
-            }
-            PlasmaComponents3.Label {
-                text: simpleView._svFeels
-                color: Kirigami.Theme.textColor
-                opacity: 0.65
-                font: weatherRoot ? weatherRoot.wf(10, false) : Qt.font({})
-            }
+    /** Opens the hourly page of the day at weatherRoot.dailyData[di] and loads its hours. Changing the day on
+     *  the page slides the old day out and the new one in. */
+    function openDay(di) {
+        if (!weatherRoot || di < simpleView._firstDay || di > simpleView._lastDay)
+            return;
+        if (page === "day" && dayDataIndex !== di) {
+            pageHost.transitionWith(di > dayDataIndex ? 1 : -1, function () {
+                simpleView._applyDay(di, true);
+            });
+            return;
         }
-
-        // CENTER - condition icon + condition text
-        ColumnLayout {
-            id: condColumn
-            anchors.centerIn: parent
-            spacing: 4
-
-            WeatherIcon {
-                iconInfo: simpleView._svCondIcon
-                iconSize: 96
-                Layout.alignment: Qt.AlignHCenter
-            }
-            PlasmaComponents3.Label {
-                text: simpleView._svCond
-                color: Kirigami.Theme.textColor
-                font: weatherRoot ? weatherRoot.wf(11, true) : Qt.font({})
-                wrapMode: Text.WordWrap
-                horizontalAlignment: Text.AlignHCenter
-                Layout.maximumWidth: 130
-                Layout.alignment: Qt.AlignHCenter
-            }
+        _applyDay(di, false);
+    }
+    function _applyDay(di, rebuild) {
+        // (changing day on the page builds the layout anew, so its items come in again)
+        if (rebuild) {
+            _daySwitching = true;
+            Qt.callLater(function () {
+                simpleView._daySwitching = false;
+            });
         }
-
-        // RIGHT - wind speed + compass rose + sunrise/sunset
-        ColumnLayout {
-            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-            spacing: 4
-
-            // Wind speed
-            PlasmaComponents3.Label {
-                Layout.alignment: Qt.AlignHCenter
-                text: weatherRoot ? weatherRoot.windValue(weatherRoot.windKmh) : "--"
-                color: Kirigami.Theme.textColor
-                font: weatherRoot ? weatherRoot.wf(11, true) : Qt.font({ bold: true })
-            }
-
-            // Compass rose (Canvas)
-            Item {
-                Layout.alignment: Qt.AlignHCenter
-                width: 70
-                height: 70
-
-                Canvas {
-                    id: windCompass
-                    anchors.fill: parent
-
-                    readonly property real windDeg: weatherRoot ? weatherRoot.windDirection : NaN
-                    readonly property real windKmh: weatherRoot ? weatherRoot.windKmh : NaN
-                    readonly property color textCol: Kirigami.Theme.textColor
-
-                    onWindDegChanged: requestPaint()
-                    onWindKmhChanged: requestPaint()
-                    onTextColChanged: requestPaint()
-
-                    onPaint: {
-                        var ctx = getContext("2d");
-                        WindCompass.drawWindCompass(ctx, width, height,
-                            windDeg, String(textCol), null, "",
-                            simpleView.isDark, windKmh);
-                    }
-                }
-            }
-
-            // Sunrise / Sunset with theme-aware icons
-            RowLayout {
-                Layout.alignment: Qt.AlignHCenter
-                spacing: 4
-                visible: Cfg.of(Plasmoid.id).simpleShowSunriseSunset !== false
-
-                Text {
-                    visible: simpleView._useWiFont
-                    Layout.alignment: Qt.AlignVCenter
-                    text: "\uF051"
-                    font.family: simpleView.wiFontFamily
-                    font.pixelSize: Cfg.of(Plasmoid.id).widgetIconSize || 16
-                    color: Kirigami.Theme.textColor
-                    opacity: 0.75
-                }
-                WeatherIcon {
-                    visible: !simpleView._useWiFont
-                    Layout.alignment: Qt.AlignVCenter
-                    iconInfo: IconResolver.resolve("suntimes-sunrise", Cfg.of(Plasmoid.id).widgetIconSize || 16, simpleView._iconsBase, simpleView._iconTheme)
-                    iconSize: Cfg.of(Plasmoid.id).widgetIconSize || 16
-                    opacity: 0.75
-                }
-                PlasmaComponents3.Label {
-                    text: weatherRoot ? weatherRoot.formatTimeForDisplay(weatherRoot.sunriseTimeText) : "--"
-                    color: Kirigami.Theme.textColor
-                    opacity: 0.7
-                    font: weatherRoot ? weatherRoot.wf(9, false) : Qt.font({})
-                }
-                PlasmaComponents3.Label {
-                    text: "/"
-                    color: Kirigami.Theme.textColor
-                    opacity: 0.4
-                    font: weatherRoot ? weatherRoot.wf(9, false) : Qt.font({})
-                }
-                Text {
-                    visible: simpleView._useWiFont
-                    Layout.alignment: Qt.AlignVCenter
-                    text: "\uF052"
-                    font.family: simpleView.wiFontFamily
-                    font.pixelSize: Cfg.of(Plasmoid.id).widgetIconSize || 16
-                    color: Kirigami.Theme.textColor
-                    opacity: 0.75
-                }
-                WeatherIcon {
-                    visible: !simpleView._useWiFont
-                    Layout.alignment: Qt.AlignVCenter
-                    iconInfo: IconResolver.resolve("suntimes-sunset", Cfg.of(Plasmoid.id).widgetIconSize || 16, simpleView._iconsBase, simpleView._iconTheme)
-                    iconSize: Cfg.of(Plasmoid.id).widgetIconSize || 16
-                    opacity: 0.75
-                }
-                PlasmaComponents3.Label {
-                    text: weatherRoot ? weatherRoot.formatTimeForDisplay(weatherRoot.sunsetTimeText) : "--"
-                    color: Kirigami.Theme.textColor
-                    opacity: 0.7
-                    font: weatherRoot ? weatherRoot.wf(9, false) : Qt.font({})
-                }
-            }
-        }
-
-        // ── Weather alert: a warning icon beside the condition icon ──────────────
-        // Only there while there is an alert; it does not move the condition icon. The tooltip is
-        // built like the Details tab's (a fixed-width rich text label: the heading and the fields
-        // of each alert). Declared last, a child of the hero itself: on top of the other items.
-        PlasmaCore.ToolTipArea {
-            x: condColumn.x + condColumn.width / 2 + 50
-            y: condColumn.y
-            width: 32
-            height: 32
-            visible: simpleView._alertList.length > 0
-            active: true
-            mainItem: ColumnLayout {
-                width: 380
-                spacing: 6
-                PlasmaComponents3.Label {
-                    text: simpleView._alertTooltipHtml
-                    font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
-                    textFormat: Text.RichText
-                    wrapMode: Text.Wrap
-                    width: parent.width
-                    Layout.fillWidth: true
-                }
-            }
-            Kirigami.Icon {
-                anchors.centerIn: parent
-                width: 28
-                height: 28
-                source: "dialog-warning"
-            }
-        }
+        dayDataIndex = di;
+        weatherRoot.hourlyData = [];
+        weatherRoot.fetchHourlyForDate(weatherRoot.dailyData[di].dateStr || "");
+        page = "day";
+    }
+    function goBack() {
+        page = "days";
     }
 
     // ── SECTION 2: Stats chips - driven by widgetSimpleDetailsOrder ──────────
@@ -508,145 +380,12 @@ ColumnLayout {
         }
     }
 
-    // One row of chips - each chip is <icon> Label  Value on one line. When the chips do not fit
-    // the popup width the row scrolls sideways (mouse wheel, touchpad, drag, scrollbar).
-    Item {
-        id: chipsArea
-        Layout.fillWidth: true
-        // room for the scrollbar is reserved only while the chips overflow
-        readonly property bool overflow: chipsFlick.contentWidth > chipsFlick.width + 1
-        implicitHeight: chipsRow.implicitHeight + (overflow ? chipsBar.implicitHeight + 2 : 0)
-        visible: Cfg.of(Plasmoid.id).simpleShowStatsChips !== false
-
-        Flickable {
-            id: chipsFlick
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            height: chipsRow.implicitHeight
-            contentWidth: chipsRow.width
-            contentHeight: chipsRow.implicitHeight
-            flickableDirection: Flickable.HorizontalFlick
-            boundsBehavior: Flickable.StopAtBounds
-            clip: true
-
-            PlasmaComponents3.ScrollBar.horizontal: PlasmaComponents3.ScrollBar {
-                id: chipsBar
-                parent: chipsFlick.parent
-                anchors.left: chipsFlick.left
-                anchors.right: chipsFlick.right
-                anchors.top: chipsFlick.bottom
-                policy: PlasmaComponents3.ScrollBar.AsNeeded
-            }
-
-            // A RowLayout, so that a few chips share the free width (each grows from its content
-            // width, equally) and fill the row; when they do not fit, they keep their content
-            // width (Layout.minimumWidth) and the row, as wide as they need, scrolls.
-            RowLayout {
-                id: chipsRow
-                width: Math.max(chipsFlick.width, implicitWidth)
-                spacing: 4
-
-                Repeater {
-                    model: simpleView._chipIds
-
-                delegate: Rectangle {
-                    id: chipRect
-                    required property string modelData
-                    readonly property string chipId: modelData
-                    readonly property bool showIcon: !(chipId in simpleView._chipShowIcon) || simpleView._chipShowIcon[chipId]
-                    readonly property int _iconSz: {
-                        var s = Cfg.of(Plasmoid.id).widgetIconSize || 22;
-                        if (s <= 16) return 16;
-                        if (s <= 22) return 22;
-                        if (s <= 24) return 24;
-                        return 32;
-                    }
-                    readonly property var _iconInfo: IconResolver.resolve(chipRect.chipId, chipRect._iconSz, simpleView._iconsBase, simpleView._iconTheme)
-                    // wi-font glyph of the chip; a chip without one (e.g. datetime) uses its icon instead
-                    readonly property string _glyph: simpleView._wiChars[chipId] || ""
-                    readonly property bool _glyphMode: simpleView._useWiFont && _glyph !== ""
-                    // The content width is the minimum; free width is shared by the chips
-                    Layout.minimumWidth: chipRow.implicitWidth + 20
-                    Layout.preferredWidth: chipRow.implicitWidth + 20
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: Math.max(36, chipRect._iconSz + 16)
-                    radius: 6
-                    color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.06)
-
-                    // Single line: [icon]  Label  Value
-                    RowLayout {
-                        id: chipRow
-                        // centered: stays in the middle when the chip is wider than its content
-                        anchors.centerIn: parent
-                        spacing: 5
-
-                        // Icon - wi-font glyph or WeatherIcon, directly in RowLayout like DetailsView
-                        Text {
-                            visible: chipRect.showIcon && chipRect._glyphMode
-                            Layout.alignment: Qt.AlignVCenter
-                            Layout.preferredWidth: chipRect._iconSz
-                            Layout.preferredHeight: chipRect._iconSz
-                            text: chipRect._glyph
-                            font.family: simpleView.wiFontFamily
-                            font.pixelSize: chipRect._iconSz - 2
-                            color: Kirigami.Theme.textColor
-                            opacity: 0.75
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
-                        WeatherIcon {
-                            visible: chipRect.showIcon && !chipRect._glyphMode
-                            Layout.alignment: Qt.AlignVCenter
-                            iconInfo: chipRect._iconInfo
-                            iconSize: chipRect._iconSz
-                        }
-
-                        PlasmaComponents3.Label {
-                            Layout.alignment: Qt.AlignVCenter
-                            text: simpleView._chipLabel(chipRect.chipId)
-                            color: Kirigami.Theme.textColor
-                            opacity: 0.6
-                            font: weatherRoot ? weatherRoot.wf(10, false) : Qt.font({})
-                        }
-
-                        PlasmaComponents3.Label {
-                            Layout.alignment: Qt.AlignVCenter
-                            text: simpleView._chipValue(chipRect.chipId)
-                            color: Kirigami.Theme.textColor
-                            font: weatherRoot ? weatherRoot.wf(10, true) : Qt.font({ bold: true })
-                        }
-                    }
-                }
-                }
-            }
-        }
-
-        NumberAnimation {
-            id: chipsWheelAnim
-            target: chipsFlick
-            property: "contentX"
-            duration: 160
-            easing.type: Easing.OutCubic
-        }
-
-        // Mouse wheel / touchpad over the chips. A MouseArea laid over the Flickable, taking no
-        // buttons: clicks and drags go through to the chips and the Flickable, only the wheel is used.
-        MouseArea {
-            anchors.fill: chipsFlick
-            acceptedButtons: Qt.NoButton
-            onWheel: function (wheel) {
-                simpleView._wheelScroll(chipsFlick, chipsWheelAnim, wheel, simpleView._cardWidth * 1.5);
-            }
-        }
-    }
-
     // ── SECTION 3a: Forecast as a graph (Forecast layout = Graphs) ────────────
     // The same chart the Forecast tab uses, in its "Compact" style (ForecastChartStack: the
     // temperature graph with high / low lines, a weather icon for every day and the precipitation
     // strip). Pointing at a day lists its wind, pressure, Kp, UV and visibility in a card; which
     // ones is chosen with the "Show in forecast" switches of the settings.
-    readonly property bool _graphsLayout: Cfg.of(Plasmoid.id).simpleForecastLayout === "graphs"
+    readonly property bool _graphsLayout: dailyHost.shownKey === "graphs"
 
     // Chart files, resolved from this file. Qt Graphs first; when that module is missing the
     // Loader fails and HistoryChartKQC.qml (KQuickCharts) takes over, as in the Forecast tab.
@@ -696,6 +435,7 @@ ColumnLayout {
                 }
             }
             out.push({
+                dataIndex: i,
                 dateStr: d.dateStr || "",
                 time: d.time,
                 code: d.code,
@@ -787,369 +527,525 @@ ColumnLayout {
         return out;
     }
 
-    Item {
-        id: graphForecast
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        Layout.minimumHeight: forecastGraphs.implicitHeight
-        implicitHeight: forecastGraphs.implicitHeight
-        visible: Cfg.of(Plasmoid.id).simpleShowForecast !== false && simpleView._graphsLayout && simpleView._graphDays.length > 1
 
-        // What the chart asks its "view" for: value, date and day texts
-        QtObject {
-            id: graphAdapter
-            // (the same texts as the Forecast tab's daily graph)
-            function _isNum(v) {
-                return typeof v === "number" && isFinite(v);
-            }
-            function _temp(c) {
-                return _isNum(c) && weatherRoot ? weatherRoot.tempValue(c) : "--";
-            }
-            function _precip(mm) {
-                return _isNum(mm) && weatherRoot ? weatherRoot.precipSumText(mm) : "--";
-            }
-            /** The axis labels follow Settings > Misc > Date and Time exactly as the rest of the Simple
-             *  view does (the day squares use the same call), whatever the choice is, "Region default"
-             *  included. Only when that gives nothing is the region's day and month shown. */
-            function _date(ds, entry) {
-                if (!weatherRoot || !ds)
-                    return "--";
-                var t = weatherRoot.formatIsoDate(ds, true);
-                if (t)
-                    return t;
-                var p = ds.substring(0, 10).split("-");
-                if (p.length !== 3)
-                    return "--";
-                return Qt.formatDate(new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)), W.regionDayMonthPattern(Qt.locale().dateFormat(Locale.ShortFormat)));
-            }
-            // the title shown above the pointer: "Today", else the day name and the date
-            function _day(ds, longName, entry) {
-                if (!weatherRoot || !ds)
-                    return "--";
-                var name = i18n("Today");
-                if (!entry || !entry.isToday) {
-                    var parts = ds.split("-");
-                    name = parts.length === 3 ? Qt.locale().dayName(new Date(parts[0], parts[1] - 1, parts[2]).getDay(), Locale.LongFormat) : "";
+            // ── SECTION 1: Hero ───────────────────────────────────────────────────────
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 130
+
+                // LEFT - temperature + feels like
+                ColumnLayout {
+                    anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                    spacing: 2
+                    width: 140
+
+                    PlasmaComponents3.Label {
+                        text: simpleView._svTemp
+                        color: Kirigami.Theme.textColor
+                        font { pixelSize: Math.round(Kirigami.Units.gridUnit * 3.8); bold: true }
+                        minimumPixelSize: 26
+                        fontSizeMode: Text.HorizontalFit
+                        Layout.maximumWidth: 140
+                    }
+                    PlasmaComponents3.Label {
+                        text: simpleView._svFeels
+                        color: Kirigami.Theme.textColor
+                        opacity: 0.65
+                        font: weatherRoot ? weatherRoot.wf(10, false) : Qt.font({})
+                    }
                 }
-                // the weather condition follows the date
-                var cond = entry && entry.code !== undefined && entry.code !== null ? weatherRoot.weatherCodeToText(entry.code) : "";
-                return name + ", " + weatherRoot.formatIsoDate(ds, true) + (cond ? " · " + cond : "");
-            }
-        }
 
-        ForecastChartStack {
-            id: forecastGraphs
-            anchors {
-                left: parent.left
-                right: parent.right
-                top: parent.top
-            }
-            chartSource: simpleView._chartSource
-            active: graphForecast.visible
-            view: graphAdapter
-            days: simpleView._graphDays
-            metrics: []
-            showMain: true
-            mainIndex: 0
-            outerFlickable: null
-            // ONE compact graph (the Advanced mode's "Compact" graph style): temperature, icons and
-            // the precipitation strip; the other details are listed for the day under the pointer
-            combined: true
-            detailMetrics: simpleView._detailMetrics
-            glyphFont: simpleView.wiFontFamily
+                // CENTER - condition icon + condition text
+                ColumnLayout {
+                    id: condColumn
+                    anchors.centerIn: parent
+                    spacing: 4
 
-            // The temperature graph: high and low lines (the colors of the Standard layout),
-            // a weather icon above every day, and the precipitation strip below.
-            configureMain: function (chart) {
-                chart.seriesDefs = Qt.binding(function () {
-                    return [
-                        {
-                            key: "maxC",
-                            color: "#ff6e40",
-                            label: i18nc("@label chart legend", "High")
-                        },
-                        {
-                            key: "minC",
-                            color: "#42a5f5",
-                            label: i18nc("@label chart legend", "Low")
+                    WeatherIcon {
+                        iconInfo: simpleView._svCondIcon
+                        iconSize: 96
+                        Layout.alignment: Qt.AlignHCenter
+                    }
+                    PlasmaComponents3.Label {
+                        text: simpleView._svCond
+                        color: Kirigami.Theme.textColor
+                        font: weatherRoot ? weatherRoot.wf(11, true) : Qt.font({})
+                        wrapMode: Text.WordWrap
+                        horizontalAlignment: Text.AlignHCenter
+                        Layout.maximumWidth: 130
+                        Layout.alignment: Qt.AlignHCenter
+                    }
+                }
+
+                // RIGHT - wind speed + compass rose + sunrise/sunset
+                ColumnLayout {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    spacing: 4
+
+                    // Wind speed
+                    PlasmaComponents3.Label {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: weatherRoot ? weatherRoot.windValue(weatherRoot.windKmh) : "--"
+                        color: Kirigami.Theme.textColor
+                        font: weatherRoot ? weatherRoot.wf(11, true) : Qt.font({ bold: true })
+                    }
+
+                    // Compass rose (Canvas)
+                    Item {
+                        Layout.alignment: Qt.AlignHCenter
+                        width: 70
+                        height: 70
+
+                        Canvas {
+                            id: windCompass
+                            anchors.fill: parent
+
+                            readonly property real windDeg: weatherRoot ? weatherRoot.windDirection : NaN
+                            readonly property real windKmh: weatherRoot ? weatherRoot.windKmh : NaN
+                            readonly property color textCol: Kirigami.Theme.textColor
+
+                            onWindDegChanged: requestPaint()
+                            onWindKmhChanged: requestPaint()
+                            onTextColChanged: requestPaint()
+
+                            onPaint: {
+                                var ctx = getContext("2d");
+                                WindCompass.drawWindCompass(ctx, width, height,
+                                    windDeg, String(textCol), null, "",
+                                    simpleView.isDark, windKmh);
+                            }
                         }
-                    ];
-                });
-                chart.precipLegend = i18n("Precipitation");
-                chart.showIcons = true;
-                chart.iconSize = Kirigami.Units.gridUnit * 2;
-                chart.iconAt = function (i) {
-                    // reads _graphDays, so the icons follow the data when it is refreshed
-                    var d = simpleView._graphDays[i];
-                    return d ? simpleView.resolveConditionIconFn(d.code, false, 48) : null;
-                };
+                    }
+
+                    // Sunrise / Sunset with theme-aware icons
+                    RowLayout {
+                        Layout.alignment: Qt.AlignHCenter
+                        spacing: 4
+                        visible: Cfg.of(Plasmoid.id).simpleShowSunriseSunset !== false
+
+                        Text {
+                            visible: simpleView._useWiFont
+                            Layout.alignment: Qt.AlignVCenter
+                            text: "\uF051"
+                            font.family: simpleView.wiFontFamily
+                            font.pixelSize: Cfg.of(Plasmoid.id).widgetIconSize || 16
+                            color: Kirigami.Theme.textColor
+                            opacity: 0.75
+                        }
+                        WeatherIcon {
+                            visible: !simpleView._useWiFont
+                            Layout.alignment: Qt.AlignVCenter
+                            iconInfo: IconResolver.resolve("suntimes-sunrise", Cfg.of(Plasmoid.id).widgetIconSize || 16, simpleView._iconsBase, simpleView._iconTheme)
+                            iconSize: Cfg.of(Plasmoid.id).widgetIconSize || 16
+                            opacity: 0.75
+                        }
+                        PlasmaComponents3.Label {
+                            text: weatherRoot ? weatherRoot.formatTimeForDisplay(weatherRoot.sunriseTimeText) : "--"
+                            color: Kirigami.Theme.textColor
+                            opacity: 0.7
+                            font: weatherRoot ? weatherRoot.wf(9, false) : Qt.font({})
+                        }
+                        PlasmaComponents3.Label {
+                            text: "/"
+                            color: Kirigami.Theme.textColor
+                            opacity: 0.4
+                            font: weatherRoot ? weatherRoot.wf(9, false) : Qt.font({})
+                        }
+                        Text {
+                            visible: simpleView._useWiFont
+                            Layout.alignment: Qt.AlignVCenter
+                            text: "\uF052"
+                            font.family: simpleView.wiFontFamily
+                            font.pixelSize: Cfg.of(Plasmoid.id).widgetIconSize || 16
+                            color: Kirigami.Theme.textColor
+                            opacity: 0.75
+                        }
+                        WeatherIcon {
+                            visible: !simpleView._useWiFont
+                            Layout.alignment: Qt.AlignVCenter
+                            iconInfo: IconResolver.resolve("suntimes-sunset", Cfg.of(Plasmoid.id).widgetIconSize || 16, simpleView._iconsBase, simpleView._iconTheme)
+                            iconSize: Cfg.of(Plasmoid.id).widgetIconSize || 16
+                            opacity: 0.75
+                        }
+                        PlasmaComponents3.Label {
+                            text: weatherRoot ? weatherRoot.formatTimeForDisplay(weatherRoot.sunsetTimeText) : "--"
+                            color: Kirigami.Theme.textColor
+                            opacity: 0.7
+                            font: weatherRoot ? weatherRoot.wf(9, false) : Qt.font({})
+                        }
+                    }
+                }
+
+                // ── Weather alert: a warning icon beside the condition icon ──────────────
+                // Only there while there is an alert; it does not move the condition icon. The tooltip is
+                // built like the Details tab's (a fixed-width rich text label: the heading and the fields
+                // of each alert). Declared last, a child of the hero itself: on top of the other items.
+                PlasmaCore.ToolTipArea {
+                    x: condColumn.x + condColumn.width / 2 + 50
+                    y: condColumn.y
+                    width: 32
+                    height: 32
+                    visible: simpleView._alertList.length > 0
+                    active: true
+                    mainItem: ColumnLayout {
+                        width: 380
+                        spacing: 6
+                        PlasmaComponents3.Label {
+                            text: simpleView._alertTooltipHtml
+                            font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
+                            textFormat: Text.RichText
+                            wrapMode: Text.Wrap
+                            width: parent.width
+                            Layout.fillWidth: true
+                        }
+                    }
+                    Kirigami.Icon {
+                        anchors.centerIn: parent
+                        width: 28
+                        height: 28
+                        source: "dialog-warning"
+                    }
+                }
             }
-            // Qt Graphs missing or too old: use the KQuickCharts chart instead
-            onChartStatus: function (loader) {
-                if (loader.status !== Loader.Error || simpleView._chartSource !== simpleView._chartGraphsUrl)
-                    return;
-                // Switching the source from inside its own status change would be a binding
-                // loop (as in the Forecast tab), so do it a moment later.
-                Dbg.warn("Simple view", "Qt Graphs chart unavailable, using KDE Quick Charts");
-                Qt.callLater(function () {
-                    simpleView._chartSource = simpleView._chartKqcUrl;
-                });
+
+            // One row of chips - each chip is <icon> Label  Value on one line. When the chips do not fit
+            // the popup width the row scrolls sideways (mouse wheel, touchpad, drag, scrollbar).
+            Item {
+                id: chipsArea
+                Layout.fillWidth: true
+                // room for the scrollbar is reserved only while the chips overflow
+                readonly property bool overflow: chipsFlick.contentWidth > chipsFlick.width + 1
+                implicitHeight: chipsRow.implicitHeight + (overflow ? chipsBar.implicitHeight + 2 : 0)
+                visible: Cfg.of(Plasmoid.id).simpleShowStatsChips !== false
+
+                Flickable {
+                    id: chipsFlick
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    height: chipsRow.implicitHeight
+                    contentWidth: chipsRow.width
+                    contentHeight: chipsRow.implicitHeight
+                    flickableDirection: Flickable.HorizontalFlick
+                    boundsBehavior: Flickable.StopAtBounds
+                    clip: true
+
+                    PlasmaComponents3.ScrollBar.horizontal: PlasmaComponents3.ScrollBar {
+                        id: chipsBar
+                        parent: chipsFlick.parent
+                        anchors.left: chipsFlick.left
+                        anchors.right: chipsFlick.right
+                        anchors.top: chipsFlick.bottom
+                        policy: PlasmaComponents3.ScrollBar.AsNeeded
+                    }
+
+                    // A RowLayout, so that a few chips share the free width (each grows from its content
+                    // width, equally) and fill the row; when they do not fit, they keep their content
+                    // width (Layout.minimumWidth) and the row, as wide as they need, scrolls.
+                    RowLayout {
+                        id: chipsRow
+                        width: Math.max(chipsFlick.width, implicitWidth)
+                        spacing: 4
+
+                        Repeater {
+                            model: simpleView._chipIds
+
+                        delegate: Rectangle {
+                            id: chipRect
+                            required property string modelData
+                            readonly property string chipId: modelData
+                            readonly property bool showIcon: !(chipId in simpleView._chipShowIcon) || simpleView._chipShowIcon[chipId]
+                            readonly property int _iconSz: {
+                                var s = Cfg.of(Plasmoid.id).widgetIconSize || 22;
+                                if (s <= 16) return 16;
+                                if (s <= 22) return 22;
+                                if (s <= 24) return 24;
+                                return 32;
+                            }
+                            readonly property var _iconInfo: IconResolver.resolve(chipRect.chipId, chipRect._iconSz, simpleView._iconsBase, simpleView._iconTheme)
+                            // wi-font glyph of the chip; a chip without one (e.g. datetime) uses its icon instead
+                            readonly property string _glyph: simpleView._wiChars[chipId] || ""
+                            readonly property bool _glyphMode: simpleView._useWiFont && _glyph !== ""
+                            // The content width is the minimum; free width is shared by the chips
+                            Layout.minimumWidth: chipRow.implicitWidth + 20
+                            Layout.preferredWidth: chipRow.implicitWidth + 20
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: Math.max(36, chipRect._iconSz + 16)
+                            radius: 6
+                            color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.06)
+
+                            // Single line: [icon]  Label  Value
+                            RowLayout {
+                                id: chipRow
+                                // centered: stays in the middle when the chip is wider than its content
+                                anchors.centerIn: parent
+                                spacing: 5
+
+                                // Icon - wi-font glyph or WeatherIcon, directly in RowLayout like DetailsView
+                                Text {
+                                    visible: chipRect.showIcon && chipRect._glyphMode
+                                    Layout.alignment: Qt.AlignVCenter
+                                    Layout.preferredWidth: chipRect._iconSz
+                                    Layout.preferredHeight: chipRect._iconSz
+                                    text: chipRect._glyph
+                                    font.family: simpleView.wiFontFamily
+                                    font.pixelSize: chipRect._iconSz - 2
+                                    color: Kirigami.Theme.textColor
+                                    opacity: 0.75
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                                WeatherIcon {
+                                    visible: chipRect.showIcon && !chipRect._glyphMode
+                                    Layout.alignment: Qt.AlignVCenter
+                                    iconInfo: chipRect._iconInfo
+                                    iconSize: chipRect._iconSz
+                                }
+
+                                PlasmaComponents3.Label {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    text: simpleView._chipLabel(chipRect.chipId)
+                                    color: Kirigami.Theme.textColor
+                                    opacity: 0.6
+                                    font: weatherRoot ? weatherRoot.wf(10, false) : Qt.font({})
+                                }
+
+                                PlasmaComponents3.Label {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    text: simpleView._chipValue(chipRect.chipId)
+                                    color: Kirigami.Theme.textColor
+                                    font: weatherRoot ? weatherRoot.wf(10, true) : Qt.font({ bold: true })
+                                }
+                            }
+                        }
+                        }
+                    }
+                }
+
+                NumberAnimation {
+                    id: chipsWheelAnim
+                    target: chipsFlick
+                    property: "contentX"
+                    duration: 160
+                    easing.type: Easing.OutCubic
+                }
+
+                // Mouse wheel / touchpad over the chips. A MouseArea laid over the Flickable, taking no
+                // buttons: clicks and drags go through to the chips and the Flickable, only the wheel is used.
+                MouseArea {
+                    anchors.fill: chipsFlick
+                    acceptedButtons: Qt.NoButton
+                    onWheel: function (wheel) {
+                        simpleView._wheelScroll(chipsFlick, chipsWheelAnim, wheel, simpleView._cardWidth * 1.5);
+                    }
+                }
+            }
+
+
+            // ── SECTION 3: the forecast area: the daily forecast, or the hours of a day in its place ──
+            // A click on a day swaps the daily forecast for that day's hours (SimpleHourlyPage), in the same
+            // layout; the hero and the chips stay where they are. The layout is the setting simpleForecastLayout,
+            // changed with the button in the header; changing it slides / fades the forecast like the Advanced
+            // forecast does. Graphs go through a picture of the old layout (they are built a moment later), the
+            // others come in item by item.
+            AnimatedLayoutHost {
+                id: pageHost
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.minimumHeight: pageHost.shownKey === "days" && dailyHost.shownKey === "graphs" ? forecastGraphs.implicitHeight : 0
+                visible: Cfg.of(Plasmoid.id).simpleShowForecast !== false
+                targetKey: simpleView.page
+                order: ["days", "day"]
+                animate: simpleView.animationsEnabled
+                duration: simpleView._motionMs
+
+            AnimatedLayoutHost {
+                id: dailyHost
+                anchors.fill: parent
+                visible: pageHost.shownKey === "days"
+                targetKey: simpleView._dailyLayout
+                order: ["rows", "cards", "strip", "graphs"]
+                animate: simpleView.animationsEnabled
+                duration: simpleView._motionMs
+                liveKeys: ["rows", "cards", "strip"]
+                itemKeys: ["rows", "cards", "strip"]
+                contentReady: dailyHost.shownKey !== "graphs" || forecastGraphs.ready
+
+        Item {
+            id: graphForecast
+            width: parent.width
+            height: implicitHeight
+            implicitHeight: forecastGraphs.implicitHeight
+            visible: Cfg.of(Plasmoid.id).simpleShowForecast !== false && simpleView._graphsLayout && simpleView._graphDays.length > 1
+
+            // What the chart asks its "view" for: value, date and day texts
+            QtObject {
+                id: graphAdapter
+                // (the same texts as the Forecast tab's daily graph)
+                function _isNum(v) {
+                    return typeof v === "number" && isFinite(v);
+                }
+                function _temp(c) {
+                    return _isNum(c) && weatherRoot ? weatherRoot.tempValue(c) : "--";
+                }
+                function _precip(mm) {
+                    return _isNum(mm) && weatherRoot ? weatherRoot.precipSumText(mm) : "--";
+                }
+                /** The axis labels follow Settings > Misc > Date and Time exactly as the rest of the Simple
+                 *  view does (the day squares use the same call), whatever the choice is, "Region default"
+                 *  included. Only when that gives nothing is the region's day and month shown. */
+                function _date(ds, entry) {
+                    if (!weatherRoot || !ds)
+                        return "--";
+                    var t = weatherRoot.formatIsoDate(ds, true);
+                    if (t)
+                        return t;
+                    var p = ds.substring(0, 10).split("-");
+                    if (p.length !== 3)
+                        return "--";
+                    return Qt.formatDate(new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)), W.regionDayMonthPattern(Qt.locale().dateFormat(Locale.ShortFormat)));
+                }
+                // the title shown above the pointer: "Today", else the day name and the date
+                function _day(ds, longName, entry) {
+                    if (!weatherRoot || !ds)
+                        return "--";
+                    var name = i18n("Today");
+                    if (!entry || !entry.isToday) {
+                        var parts = ds.split("-");
+                        name = parts.length === 3 ? Qt.locale().dayName(new Date(parts[0], parts[1] - 1, parts[2]).getDay(), Locale.LongFormat) : "";
+                    }
+                    // the weather condition follows the date
+                    var cond = entry && entry.code !== undefined && entry.code !== null ? weatherRoot.weatherCodeToText(entry.code) : "";
+                    return name + ", " + weatherRoot.formatIsoDate(ds, true) + (cond ? " · " + cond : "");
+                }
+            }
+
+            ForecastChartStack {
+                id: forecastGraphs
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                }
+                chartSource: simpleView._chartSource
+                active: graphForecast.visible
+                view: graphAdapter
+                days: simpleView._graphDays
+                metrics: []
+                showMain: true
+                mainIndex: 0
+                outerFlickable: null
+                // ONE compact graph (the Advanced mode's "Compact" graph style): temperature, icons and
+                // the precipitation strip; the other details are listed for the day under the pointer
+                combined: true
+                detailMetrics: simpleView._detailMetrics
+                glyphFont: simpleView.wiFontFamily
+                // a click on a day opens its hourly page
+                selectable: true
+                onDaySelected: function (i) {
+                    var d = simpleView._graphDays[i];
+                    if (d)
+                        simpleView.openDay(d.dataIndex);
+                }
+
+                // The temperature graph: high and low lines (the colors of the Standard layout),
+                // a weather icon above every day, and the precipitation strip below.
+                configureMain: function (chart) {
+                    chart.seriesDefs = Qt.binding(function () {
+                        return [
+                            {
+                                key: "maxC",
+                                color: "#ff6e40",
+                                label: i18nc("@label chart legend", "High")
+                            },
+                            {
+                                key: "minC",
+                                color: "#42a5f5",
+                                label: i18nc("@label chart legend", "Low")
+                            }
+                        ];
+                    });
+                    chart.precipLegend = i18n("Precipitation");
+                    chart.showIcons = true;
+                    chart.iconSize = Kirigami.Units.gridUnit * 2;
+                    chart.iconAt = function (i) {
+                        // reads _graphDays, so the icons follow the data when it is refreshed
+                        var d = simpleView._graphDays[i];
+                        return d ? simpleView.resolveConditionIconFn(d.code, false, 48) : null;
+                    };
+                }
+                // Qt Graphs missing or too old: use the KQuickCharts chart instead
+                onChartStatus: function (loader) {
+                    if (loader.status !== Loader.Error || simpleView._chartSource !== simpleView._chartGraphsUrl)
+                        return;
+                    // Switching the source from inside its own status change would be a binding
+                    // loop (as in the Forecast tab), so do it a moment later.
+                    Dbg.warn("Simple view", "Qt Graphs chart unavailable, using KDE Quick Charts");
+                    Qt.callLater(function () {
+                        simpleView._chartSource = simpleView._chartKqcUrl;
+                    });
+                }
+            }
+
+            // An info button in the bottom-right corner of the graph (it takes no room of its own,
+            // it sits over the corner): its tooltip says how to use the graph. Declared after the
+            // chart, so it is on top of it.
+            PlasmaCore.ToolTipArea {
+                anchors.right: forecastGraphs.right
+                anchors.bottom: forecastGraphs.bottom
+                anchors.rightMargin: Kirigami.Units.smallSpacing
+                anchors.bottomMargin: Kirigami.Units.smallSpacing
+                width: Kirigami.Units.iconSizes.small
+                height: Kirigami.Units.iconSizes.small
+                active: true
+                mainItem: PlasmaComponents3.Label {
+                    width: Kirigami.Units.gridUnit * 18
+                    wrapMode: Text.Wrap
+                    text: i18n("Point at a day to see its details, click it to see its hours. Double-click the graph, or hold Ctrl and scroll the mouse wheel, to zoom in.")
+                }
+                Kirigami.Icon {
+                    anchors.fill: parent
+                    source: "help-about"
+                    opacity: 0.6
+                }
             }
         }
 
-        // An info button in the bottom-right corner of the graph (it takes no room of its own,
-        // it sits over the corner): its tooltip says how to use the graph. Declared after the
-        // chart, so it is on top of it.
-        PlasmaCore.ToolTipArea {
-            anchors.right: forecastGraphs.right
-            anchors.bottom: forecastGraphs.bottom
-            anchors.rightMargin: Kirigami.Units.smallSpacing
-            anchors.bottomMargin: Kirigami.Units.smallSpacing
-            width: Kirigami.Units.iconSizes.small
-            height: Kirigami.Units.iconSizes.small
-            active: true
-            mainItem: PlasmaComponents3.Label {
-                width: Kirigami.Units.gridUnit * 18
-                wrapMode: Text.Wrap
-                text: i18n("Point at a day to see its details. Double-click the graph, or hold Ctrl and scroll the mouse wheel, to zoom in.")
-            }
-            Kirigami.Icon {
-                anchors.fill: parent
-                source: "help-about"
-                opacity: 0.6
+
+        SimpleDaily {
+            anchors.fill: parent
+            visible: dailyHost.shownKey !== "graphs" && !!simpleView.weatherRoot && !!simpleView.weatherRoot.dailyData && simpleView.weatherRoot.dailyData.length > 0
+            weatherRoot: simpleView.weatherRoot
+            resolveConditionIconFn: simpleView.resolveConditionIconFn
+            glyphFont: simpleView.wiFontFamily
+            layoutKey: dailyHost.shownKey
+            animate: simpleView.animationsEnabled
+            motionMs: simpleView._motionMs
+            onDayActivated: function (di) {
+                simpleView.openDay(di);
             }
         }
     }
 
-    // ── SECTION 3b: Forecast squares (Forecast layout = Standard) ─────────────
-    // The cards have a fixed width (_cardWidth) and sit in one row. When they do not fit the popup
-    // (e.g. 16 days) the row scrolls sideways: mouse wheel, touchpad, drag or the scrollbar.
-    // When they fit, the row is centered.
-    Item {
-        id: squaresArea
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        visible: Cfg.of(Plasmoid.id).simpleShowForecast !== false && !simpleView._graphsLayout && weatherRoot && weatherRoot.dailyData && weatherRoot.dailyData.length > 0
-
-        readonly property int cardSpacing: 4
-        readonly property int cardCount: {
-            if (!weatherRoot || !weatherRoot.dailyData) return 0;
-            var total = Math.min(simpleView.forecastDays, weatherRoot.dailyData.length);
-            return simpleView.showToday ? total : Math.max(0, total - 1);
-        }
-        // Width of one card: _cardWidth at the least; with only a few cards they grow to fill the row
-        readonly property real cardW: cardCount > 0
-            ? Math.max(simpleView._cardWidth, (squaresFlick.width - (cardCount - 1) * cardSpacing) / cardCount)
-            : simpleView._cardWidth
-        readonly property real rowWidth: cardCount > 0 ? cardCount * cardW + (cardCount - 1) * cardSpacing : 0
-        // room for the scrollbar is reserved only while the cards overflow
-        readonly property bool overflow: rowWidth > squaresFlick.width + 1
-
-        Flickable {
-            id: squaresFlick
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: squaresArea.overflow ? squaresBar.implicitHeight + 2 : 0
-            contentWidth: Math.max(width, squaresArea.rowWidth)
-            contentHeight: height
-            flickableDirection: Flickable.HorizontalFlick
-            boundsBehavior: Flickable.StopAtBounds
-            clip: true
-
-            PlasmaComponents3.ScrollBar.horizontal: PlasmaComponents3.ScrollBar {
-                id: squaresBar
-                parent: squaresFlick.parent
-                anchors.left: squaresFlick.left
-                anchors.right: squaresFlick.right
-                anchors.top: squaresFlick.bottom
-                policy: PlasmaComponents3.ScrollBar.AsNeeded
-            }
-
-            Row {
-                id: squaresRow
-                x: Math.max(0, (squaresFlick.width - width) / 2)
-                height: squaresFlick.height
-                spacing: squaresArea.cardSpacing
-
-                Repeater {
-                    model: squaresArea.cardCount
-
-                delegate: Rectangle {
-                    required property int index
-                    readonly property int dataIndex: simpleView.showToday ? index : index + 1
-                    width: squaresArea.cardW
-                    height: squaresRow.height
-                    radius: 8
-                    color: dataIndex === 0
-                        ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12)
-                        : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.06)
-
-                    readonly property var day: weatherRoot.dailyData[dataIndex]
-
-                    ColumnLayout {
-                        anchors {
-                            fill: parent
-                            topMargin: 8
-                            bottomMargin: 8
-                            leftMargin: 4
-                            rightMargin: 4
-                        }
-                        spacing: 1
-
-                        // Full day name
-                        PlasmaComponents3.Label {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: {
-                                if (!day) return "";
-                                if (weatherRoot && weatherRoot.isDailyRowToday(dataIndex)) return i18n("Today");
-                                var ds = day.dateStr || "";
-                                if (ds) {
-                                    var parts = ds.split("-");
-                                    if (parts.length === 3) {
-                                        var dt = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
-                                        return Qt.locale().dayName(dt.getDay(), Locale.LongFormat);
-                                    }
-                                }
-                                return new Date(day.time * 1000).toLocaleDateString(Qt.locale(), "dddd");
-                            }
-                            color: Kirigami.Theme.textColor
-                            font: weatherRoot ? weatherRoot.wf(10, true) : Qt.font({ bold: true })
-                            horizontalAlignment: Text.AlignHCenter
-                            elide: Text.ElideRight
-                            Layout.maximumWidth: parent.width - 4
-                        }
-
-                        // Short date - shown for all days including Today
-                        PlasmaComponents3.Label {
-                            Layout.alignment: Qt.AlignHCenter
-                            visible: day && (day.dateStr || day.time)
-                            text: {
-                                if (!day) return "";
-                                var ds = day.dateStr || "";
-                                if (ds)
-                                    return weatherRoot.formatIsoDate(ds, true);
-                                return weatherRoot.formatDateObj(new Date(day.time * 1000), true);
-                            }
-                            color: Kirigami.Theme.textColor
-                            opacity: 0.5
-                            font: weatherRoot ? weatherRoot.wf(8, false) : Qt.font({})
-                            horizontalAlignment: Text.AlignHCenter
-                        }
-
-                        // Condition icon + text grouped together, filling available height
-                        Item {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-
-                            Column {
-                                anchors.centerIn: parent
-                                spacing: 2
-
-                                WeatherIcon {
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    iconInfo: day ? resolveConditionIconFn(day.code, false, 48) : null
-                                    iconSize: 48
-                                }
-
-                                PlasmaComponents3.Label {
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    width: Math.min(implicitWidth, parent.parent.width - 8)
-                                    visible: day && day.code !== undefined
-                                    text: day && weatherRoot ? weatherRoot.weatherCodeToText(day.code) : ""
-                                    color: Kirigami.Theme.textColor
-                                    opacity: 0.7
-                                    font: weatherRoot ? weatherRoot.wf(8, false) : Qt.font({})
-                                    horizontalAlignment: Text.AlignHCenter
-                                    wrapMode: Text.WordWrap
-                                }
-                            }
-                        }
-
-                        // Mini wind compass (speed + compass rose)
-                        Column {
-                            Layout.alignment: Qt.AlignHCenter
-                            spacing: 1
-                            visible: Cfg.of(Plasmoid.id).simpleShowForecastCompass !== false && day && !isNaN(day.windKmh)
-
-                            PlasmaComponents3.Label {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: day ? weatherRoot.windValue(day.windKmh) : ""
-                                color: Kirigami.Theme.textColor
-                                font: weatherRoot ? weatherRoot.wf(8, true) : Qt.font({ bold: true })
-                                horizontalAlignment: Text.AlignHCenter
-                            }
-
-                            Canvas {
-                                width: 64; height: 64
-
-                                readonly property real windDeg: day ? (isNaN(day.windDir) ? NaN : day.windDir) : NaN
-                                readonly property real windKmhVal: day ? day.windKmh : NaN
-                                readonly property color textCol: Kirigami.Theme.textColor
-
-                                onWindDegChanged: requestPaint()
-                                onWindKmhValChanged: requestPaint()
-                                onTextColChanged: requestPaint()
-                                Component.onCompleted: requestPaint()
-
-                                onPaint: {
-                                    var ctx = getContext("2d");
-                                    WindCompass.drawWindCompass(ctx, width, height,
-                                        windDeg, String(textCol), null, "",
-                                        simpleView.isDark, windKmhVal, true);
-                                }
-                            }
-                        }
-
-                        // Low / High on one line:  ↓ 6°  ↑ 22°
-                        RowLayout {
-                            Layout.alignment: Qt.AlignHCenter
-                            Layout.topMargin: 6
-                            spacing: 4
-                            PlasmaComponents3.Label {
-                                text: "↓"
-                                color: "#42a5f5"
-                                font: weatherRoot ? weatherRoot.wf(10, false) : Qt.font({})
-                            }
-                            PlasmaComponents3.Label {
-                                text: day ? weatherRoot.tempValue(day.minC) : "--"
-                                color: "#42a5f5"
-                                font: weatherRoot ? weatherRoot.wf(10, false) : Qt.font({})
-                            }
-                            PlasmaComponents3.Label {
-                                text: "↑"
-                                color: "#ff6e40"
-                                font: weatherRoot ? weatherRoot.wf(10, true) : Qt.font({ bold: true })
-                            }
-                            PlasmaComponents3.Label {
-                                text: day ? weatherRoot.tempValue(day.maxC) : "--"
-                                color: "#ff6e40"
-                                font: weatherRoot ? weatherRoot.wf(10, true) : Qt.font({ bold: true })
-                            }
-                        }
-
-
-                    }
+        // the hourly page of the open day
+        Loader {
+            id: dayLoader
+            anchors.fill: parent
+            active: pageHost.shownKey === "day" && !simpleView._daySwitching
+            sourceComponent: SimpleHourlyPage {
+                weatherRoot: simpleView.weatherRoot
+                resolveConditionIconFn: simpleView.resolveConditionIconFn
+                dayDataIndex: simpleView.dayDataIndex
+                layoutKey: simpleView._dailyLayout
+                glyphFont: simpleView.wiFontFamily
+                animate: simpleView.animationsEnabled
+                motionMs: simpleView._motionMs
+                firstDay: simpleView._firstDay
+                lastDay: simpleView._lastDay
+                onBack: simpleView.goBack()
+                onStepDay: function (delta) {
+                    simpleView.openDay(simpleView.dayDataIndex + delta)
                 }
-                }
-            }
-        }
-
-        NumberAnimation {
-            id: squaresWheelAnim
-            target: squaresFlick
-            property: "contentX"
-            duration: 160
-            easing.type: Easing.OutCubic
-        }
-
-        // Mouse wheel / touchpad over the cards (see the chips row above)
-        MouseArea {
-            anchors.fill: squaresFlick
-            acceptedButtons: Qt.NoButton
-            onWheel: function (wheel) {
-                simpleView._wheelScroll(squaresFlick, squaresWheelAnim, wheel, simpleView._cardWidth + squaresArea.cardSpacing);
             }
         }
     }

@@ -1646,7 +1646,7 @@ KCM.AbstractKCM {
     property bool st_simpleShowSunriseSunset: true
     property bool st_simpleShowForecastCompass: true
     property bool st_simpleShowStatsChips: true
-    property string st_simpleForecastLayout: "rows"  // Simple mode forecast: "rows" (Standard) | "graphs"
+    property string st_simpleForecastLayout: "cards"  // Simple mode daily forecast: "rows" (List) | "cards" | "strip" | "graphs"
     // Simple mode, "Graphs" layout: the details shown under the pointer (all on by default)
     property bool st_simpleForecastShowWind: true
     property bool st_simpleForecastShowPressure: true

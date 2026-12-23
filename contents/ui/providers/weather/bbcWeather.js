@@ -66,8 +66,11 @@ function _slotTime(rep) {
  * pressure is averaged; visibility takes the day's worst (minimum) band, which
  * is the more useful figure for a daily glance.
  */
-function _dailyDerived(fcs, dateStr) {
+function _dailyDerived(fcs, dateStr, W) {
     var pSum = 0, pN = 0, visKm = NaN;
+    // the day's wind direction: the mean of its hours' (vector mean, weighted by the speed), for when
+    // the day summary has none
+    var wx = 0, wy = 0, wN = 0;
     fcs.forEach(function (fc) {
         var reps = (fc.detailed && fc.detailed.reports) ? fc.detailed.reports : [];
         reps.forEach(function (rep) {
@@ -77,11 +80,19 @@ function _dailyDerived(fcs, dateStr) {
             }
             var v = _visibilityKm(rep.visibility);
             if (!isNaN(v) && (isNaN(visKm) || v < visKm)) visKm = v;
+            var deg = W.compassToDegrees ? W.compassToDegrees(rep.windDirection) : NaN;
+            if (!isNaN(deg)) {
+                var w = (rep.windSpeedKph !== undefined && rep.windSpeedKph > 0) ? rep.windSpeedKph : 1;
+                wx += w * Math.sin(deg * Math.PI / 180);
+                wy += w * Math.cos(deg * Math.PI / 180);
+                wN++;
+            }
         });
     });
     return {
         pressureHpa: pN > 0 ? Math.round(pSum / pN) : NaN,
-        visibilityKm: visKm
+        visibilityKm: visKm,
+        windDir: wN > 0 ? (Math.atan2(wx, wy) * 180 / Math.PI + 360) % 360 : NaN
     };
 }
 
@@ -172,7 +183,7 @@ function _fetchCurrentForId(service, W, chain, idx, gen, id) {
             if (!s) continue;
             // BBC has no pressure/visibility on the day summary - derive them
             // from the day's hourly reports.
-            var der = _dailyDerived(fcs, s.localDate);
+            var der = _dailyDerived(fcs, s.localDate, W);
             nd.push({
                 day: Qt.formatDate(new Date(s.localDate), "ddd"),
                 dateStr: s.localDate,
@@ -184,7 +195,10 @@ function _fetchCurrentForId(service, W, chain, idx, gen, id) {
                 precipProb: (s.precipitationProbabilityInPercent !== undefined)
                                 ? s.precipitationProbabilityInPercent : NaN,
                 windKmh: (s.windSpeedKph !== undefined) ? s.windSpeedKph : NaN,
-                windDir: W.compassToDegrees ? W.compassToDegrees(s.windDirection) : NaN,
+                windDir: (function () {
+                    var d = W.compassToDegrees ? W.compassToDegrees(s.windDirection) : NaN;
+                    return isNaN(d) ? der.windDir : d;
+                })(),
                 uvMax: (s.uvIndex !== undefined && s.uvIndex !== null) ? s.uvIndex : NaN,
                 pressureHpa: der.pressureHpa,
                 visibilityKm: der.visibilityKm

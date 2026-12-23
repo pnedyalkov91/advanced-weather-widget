@@ -239,7 +239,7 @@ var ENTRIES = {
     simpleShowSunriseSunset: { t: "B", d: true, k: "setting" },
     simpleShowForecastCompass: { t: "B", d: true, k: "setting" },
     simpleShowStatsChips: { t: "B", d: true, k: "setting" },
-    simpleForecastLayout: { t: "S", d: "rows", k: "setting" },
+    simpleForecastLayout: { t: "S", d: "cards", k: "setting" },
     simpleForecastShowWind: { t: "B", d: true, k: "setting" },
     simpleForecastShowPressure: { t: "B", d: true, k: "setting" },
     simpleForecastShowKpIndex: { t: "B", d: true, k: "setting" },
