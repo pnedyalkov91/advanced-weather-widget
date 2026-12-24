@@ -326,7 +326,13 @@ Rectangle {
                 detailsLoader.item.replayEntrance();
             return;
         }
-        _playStage(logicalIdx === 1 ? forecastStage : (logicalIdx === 2 ? radarStage : historyStage), dir);
+        if (logicalIdx === 3) {
+            // (its tiles, graph and days come in one by one, as the Details cards do)
+            if (historyLoader.item && historyLoader.item.replayEntrance)
+                historyLoader.item.replayEntrance(0);
+            return;
+        }
+        _playStage(logicalIdx === 1 ? forecastStage : radarStage, dir);
     }
     onActiveTabChanged: {
         var dir = _tabPos(activeTab) >= _tabPos(_prevTab) ? 1 : -1;
@@ -963,7 +969,7 @@ Rectangle {
             visible: !fullView.isSimpleMode && fullView.showAnyTab
             currentIndex: fullView.activeTab
             // (a page that slides in does not spill over the edges)
-            clip: forecastStage.progress < 1 || radarStage.progress < 1 || historyStage.progress < 1
+            clip: forecastStage.progress < 1 || radarStage.progress < 1
             // Explicitly follow the current child's implicitHeight
             implicitHeight: (children && children[currentIndex]) ? children[currentIndex].implicitHeight : 0
 
@@ -1105,11 +1111,6 @@ Rectangle {
             // keep this the LAST child: StackLayout index == logicalIdx.
             Item {
                 id: historyTab
-                CardEntrance {
-                    id: historyStage
-                    duration: fullView._tabMs
-                    shrink: 1
-                }
                 // The view scrolls internally, so give it the room the popup has
                 // (popup height minus the hero/tab-bar chrome above and the footer below).
                 implicitHeight: Math.max(300, fullView.height - 260)
@@ -1117,13 +1118,6 @@ Rectangle {
                     id: historyLoader
                     anchors.fill: parent
                     asynchronous: true
-                    // the page comes in when its tab is shown (fullView._playTab) and when it is built while shown
-                    opacity: historyStage.progress
-                    transform: Translate {
-                        x: historyStage.dx
-                    }
-                    onLoaded: if (historyTab.StackLayout.isCurrentItem)
-                        fullView._playStage(historyStage, 1)
                     // (`_loaded` instead of `item`: see detailsLoader)
                     property bool _loaded: false
                     onItemChanged: Qt.callLater(function () { historyLoader._loaded = historyLoader.item !== null; })

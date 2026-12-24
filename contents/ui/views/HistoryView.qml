@@ -50,6 +50,7 @@ import "../js/core/iconResolver.js" as IconResolver
 import "../js/core/configUtils.js" as ConfigUtils
 import "../components"
 import "../components/history"
+import "forecast"
 import "../js/core/debug.js" as Dbg
 import "../store"
 
@@ -95,6 +96,30 @@ Item {
 
     readonly property var _rows: days.slice().reverse()
     readonly property var _tiles: _buildTiles(summary)
+
+    // ── Entrance of the tiles, the graph and the days (as on the Details tab) ──
+    // The tiles and the daily rows come in one after the other (CardEntrance) and the graph is drawn in from
+    // the left. It plays when the tab is shown (replayEntrance), when the first data arrives and when the period
+    // or the place changes: after < or > everything comes in from that side, else it rises from below.
+    // Off with the Forecast animations switch (forecastAnimations) or when the desktop has animations off.
+    readonly property bool animationsEnabled: Cfg.of(Plasmoid.id).forecastAnimations !== false && Kirigami.Units.longDuration > 0
+    readonly property int _motionMs: Math.round(Kirigami.Units.veryLongDuration * 0.9)
+    readonly property int _staggerMs: Math.round(_motionMs * 0.14)
+    property int dealRun: 0
+    property int _dealDir: 0          // -1 from the left, 1 from the right, 0 from below
+    property bool _dealing: false     // items built while this is true come in too
+    property int _navDir: 0
+    function replayEntrance(dir) {
+        _dealDir = dir || 0;
+        _dealing = true;
+        _dealWindow.restart();
+        dealRun++;
+    }
+    Timer {
+        id: _dealWindow
+        interval: 200
+        onTriggered: root._dealing = false
+    }
 
     // ── Helpers ───────────────────────────────────────────────────────────
     function _f(px, bold) {
@@ -454,6 +479,7 @@ Item {
     function _navigate(dir) {
         if (dir < 0 ? !_canGoOlder : !_canGoNewer)
             return;
+        _navDir = dir;     // (the side the new period comes in from)
         if (_isPicked) {
             var r = H.shiftRange(_period.start, _period.end, dir, _latest);
             customStart = r.start;
@@ -534,6 +560,11 @@ Item {
                 return;
             }
             list.rememberScroll();           // keep the page where the user left it
+            // another period or place (not a mere refresh): the new one comes in
+            if (key !== root._loadedKey) {
+                root.replayEntrance(root._navDir);
+                root._navDir = 0;
+            }
             root.days = res.days;
             root.summary = res.summary;
             root.missingDays = res.missingDays;
@@ -869,7 +900,51 @@ Item {
                                 model: root._tiles
                                 delegate: Rectangle {
                                     id: tile
+                                    required property int index
                                     required property var modelData
+
+                                    opacity: tileStage.progress
+                                    transform: [
+                                        Translate {
+                                            x: root._dealDir !== 0 ? tileStage.dx : 0
+                                            y: root._dealDir === 0 ? tileStage.dx : 0
+                                        },
+                                        Scale {
+                                            xScale: tileStage.s
+                                            yScale: tileStage.s
+                                            origin.x: tile.width / 2
+                                            origin.y: tile.height / 2
+                                        }
+                                    ]
+                                    CardEntrance {
+                                        id: tileStage
+                                        index: tile.index
+                                        duration: root._motionMs
+                                        stagger: root._staggerMs
+                                        shrink: 0.9
+                                    }
+                                    function _deal() {
+                                        if (!list)     // (the tile was replaced meanwhile)
+                                            return;
+                                        var top = tile.parent ? tile.parent.mapToItem(list, tile.x, tile.y).y : 0;
+                                        tileStage.shift = root._dealDir !== 0 ? root._dealDir * 40 : 24;
+                                        // (>= : a new tile may not have its height yet)
+                                        tileStage.start(top < list.height && top + tile.height >= 0, root.animationsEnabled);
+                                    }
+                                    function _prepare() {
+                                        if (!root.animationsEnabled)
+                                            return;
+                                        tileStage.progress = 0;     // (not seen at rest before it has a place)
+                                        Qt.callLater(tile._deal);
+                                    }
+                                    Component.onCompleted: if (root._dealing)
+                                        _prepare()
+                                    Connections {
+                                        target: root
+                                        function onDealRunChanged() {
+                                            tile._prepare();
+                                        }
+                                    }
                                     Layout.fillWidth: true
                                     Layout.preferredWidth: 100
                                     Layout.preferredHeight: tileCol.implicitHeight + 10
@@ -984,34 +1059,62 @@ Item {
 
                         // Chart: Qt Graphs (KDE weather applet style); KQuickCharts
                         // when Qt Graphs is not available.
-                        Loader {
-                            id: chartLoader
+                        // (the box shows it from the left, little by little: the graph is "drawn in")
+                        Item {
+                            id: chartBox
                             Layout.fillWidth: true
                             Layout.topMargin: 4
                             visible: root.days.length > 1 && root._chartSource !== ""
-                            source: root._chartSource
-                            onLoaded: {
-                                item.view = root;
-                                item.outerFlickable = list;
-                                item.days = Qt.binding(function () {
-                                    return root.days;
-                                });
+                            implicitHeight: chartLoader.height
+
+                            CardEntrance {
+                                id: chartStage
+                                index: 3
+                                duration: Math.round(root._motionMs * 1.6)
+                                stagger: root._staggerMs
                             }
-                            onStatusChanged: {
-                                // Switching the source from inside its own status change
-                                // would be a binding loop, so do it a moment later.
-                                if (status !== Loader.Error)
-                                    return;
-                                if (root._graphsOk) {
-                                    Dbg.warn("History", "Qt Graphs chart unavailable, using KDE Quick Charts");
-                                    Qt.callLater(function () {
-                                        root._graphsOk = false;
-                                    });
-                                } else if (root._kqcOk) {
-                                    Dbg.warn("History", "KDE Quick Charts (org.kde.quickcharts) unavailable, no chart");
-                                    Qt.callLater(function () {
-                                        root._kqcOk = false;
-                                    });
+                            Connections {
+                                target: root
+                                function onDealRunChanged() {
+                                    chartStage.start(true, root.animationsEnabled);
+                                }
+                            }
+
+                            Item {
+                                width: chartBox.width * chartStage.progress
+                                height: chartBox.height
+                                opacity: Math.min(1, chartStage.progress * 3)
+                                // (only while it is drawn in: tooltips may reach outside afterwards)
+                                clip: chartStage.progress < 1
+
+                                Loader {
+                                    id: chartLoader
+                                    width: chartBox.width
+                                    source: root._chartSource
+                                    onLoaded: {
+                                        item.view = root;
+                                        item.outerFlickable = list;
+                                        item.days = Qt.binding(function () {
+                                            return root.days;
+                                        });
+                                    }
+                                    onStatusChanged: {
+                                        // Switching the source from inside its own status change
+                                        // would be a binding loop, so do it a moment later.
+                                        if (status !== Loader.Error)
+                                            return;
+                                        if (root._graphsOk) {
+                                            Dbg.warn("History", "Qt Graphs chart unavailable, using KDE Quick Charts");
+                                            Qt.callLater(function () {
+                                                root._graphsOk = false;
+                                            });
+                                        } else if (root._kqcOk) {
+                                            Dbg.warn("History", "KDE Quick Charts (org.kde.quickcharts) unavailable, no chart");
+                                            Qt.callLater(function () {
+                                                root._kqcOk = false;
+                                            });
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -1042,16 +1145,64 @@ Item {
                 // ── Daily rows ────────────────────────────────────────
                 delegate: Rectangle {
                     id: row
+                    required property int index
                     required property var modelData
                     property bool open: false
+
+                    opacity: rowStage.progress
+                    transform: [
+                        Translate {
+                            x: root._dealDir !== 0 ? rowStage.dx : 0
+                            y: root._dealDir === 0 ? rowStage.dx : 0
+                        }
+                    ]
+                    CardEntrance {
+                        id: rowStage
+                        duration: root._motionMs
+                        stagger: root._staggerMs
+                        shrink: 1
+                    }
+                    function _deal() {
+                        if (!row || !list)     // (the row was replaced meanwhile)
+                            return;
+                        var inView = row.y < list.contentY + list.height && row.y + row.height >= list.contentY;
+                        // the delay counts from the first day in view (after the tiles, when they are in view too)
+                        var first = list.indexAt(10, list.contentY + 2);
+                        rowStage.index = first >= 0 ? Math.max(0, row.index - first) : row.index + 5;
+                        rowStage.shift = root._dealDir !== 0 ? root._dealDir * 40 : 24;
+                        rowStage.start(inView, root.animationsEnabled);
+                    }
+                    function _prepare() {
+                        if (!root.animationsEnabled)
+                            return;
+                        rowStage.progress = 0;
+                        Qt.callLater(row._deal);
+                    }
+                    Component.onCompleted: if (root._dealing)
+                        _prepare()
+                    // (a row used again for another day must not stay half way in)
+                    Connections {
+                        target: root
+                        function onDealRunChanged() {
+                            row._prepare();
+                        }
+                    }
 
                     width: list._contentW
                     height: rowColumn.implicitHeight + 12
                     radius: 8
                     color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, open ? 0.11 : 0.05)
                     Behavior on height {
+                        enabled: root.animationsEnabled
                         NumberAnimation {
-                            duration: 120
+                            duration: 200
+                            easing.type: Easing.InOutQuad
+                        }
+                    }
+                    Behavior on color {
+                        enabled: root.animationsEnabled
+                        ColorAnimation {
+                            duration: 200
                         }
                     }
                     clip: true
@@ -1122,7 +1273,15 @@ Item {
                             }
                             Kirigami.Icon {
                                 visible: row.modelData.hasData
-                                source: row.open ? "go-up" : "go-down"
+                                source: "go-down"
+                                rotation: row.open ? 180 : 0
+                                Behavior on rotation {
+                                    enabled: root.animationsEnabled
+                                    NumberAnimation {
+                                        duration: 200
+                                        easing.type: Easing.InOutQuad
+                                    }
+                                }
                                 Layout.preferredWidth: 14
                                 Layout.preferredHeight: 14
                                 opacity: 0.5
@@ -1142,7 +1301,22 @@ Item {
                                 model: row.open ? root._detailPairs(row.modelData) : []
                                 delegate: Item {
                                     id: pair
+                                    required property int index
                                     required property var modelData
+                                    // the details of an opened day come in one after the other (two to a line)
+                                    opacity: pairStage.progress
+                                    transform: Translate {
+                                        y: pairStage.dx
+                                    }
+                                    CardEntrance {
+                                        id: pairStage
+                                        index: Math.floor(pair.index / 2)
+                                        duration: root._motionMs
+                                        stagger: Math.round(root._staggerMs * 0.6)
+                                        shift: 10
+                                        shrink: 1
+                                    }
+                                    Component.onCompleted: pairStage.start(true, root.animationsEnabled)
                                     Layout.columnSpan: 2
                                     Layout.fillWidth: true
                                     Layout.preferredWidth: 100
