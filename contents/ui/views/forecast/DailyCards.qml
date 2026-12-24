@@ -204,6 +204,16 @@ Item {
                                 stagger: Math.round(dailyCards.fview._motionMs * 0.12)
                             }
                             Component.onCompleted: stage.start(body.entering && (scroller.flickable.width <= 0 || card.slotX < scroller.flickable.width), dailyCards.fview.animationsEnabled)
+                            // (the tab was switched to: ForecastView.replayEntrance)
+                            Connections {
+                                target: dailyCards.fview
+                                function onHoldRunChanged() {
+                                    stage.hold(card.onScreen, dailyCards.fview.animationsEnabled);
+                                }
+                                function onDealRunChanged() {
+                                    stage.start(card.onScreen, dailyCards.fview.animationsEnabled);
+                                }
+                            }
 
                             ColumnLayout {
                                 anchors {

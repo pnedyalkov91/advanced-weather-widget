@@ -332,7 +332,14 @@ Rectangle {
                 historyLoader.item.replayEntrance(0);
             return;
         }
-        _playStage(logicalIdx === 1 ? forecastStage : radarStage, dir);
+        if (logicalIdx === 1) {
+            // (the days come in one by one, as the Details cards do)
+            var sv = forecastLoader.item;
+            if (sv && sv.forecastViewItem)
+                sv.forecastViewItem.replayEntrance();
+            return;
+        }
+        _playStage(radarStage, dir);
     }
     onActiveTabChanged: {
         var dir = _tabPos(activeTab) >= _tabPos(_prevTab) ? 1 : -1;
@@ -969,7 +976,7 @@ Rectangle {
             visible: !fullView.isSimpleMode && fullView.showAnyTab
             currentIndex: fullView.activeTab
             // (a page that slides in does not spill over the edges)
-            clip: forecastStage.progress < 1 || radarStage.progress < 1
+            clip: radarStage.progress < 1
             // Explicitly follow the current child's implicitHeight
             implicitHeight: (children && children[currentIndex]) ? children[currentIndex].implicitHeight : 0
 
@@ -1021,23 +1028,14 @@ Rectangle {
             // ── Forecast tab ──────────────────────────────────────────
             Item {
                 id: forecastTab
-                CardEntrance {
-                    id: forecastStage
-                    duration: fullView._tabMs
-                    shrink: 1
-                }
                 implicitHeight: forecastLoader.item ? forecastLoader.item.implicitHeight : 220
                 Loader {
                     id: forecastLoader
                     anchors.fill: parent
                     asynchronous: true
-                    // the page comes in when its tab is shown (fullView._playTab) and when it is built while shown
-                    opacity: forecastStage.progress
-                    transform: Translate {
-                        x: forecastStage.dx
-                    }
+                    // the days come in when the tab is shown (fullView._playTab) and when the view is built while shown
                     onLoaded: if (forecastTab.StackLayout.isCurrentItem)
-                        fullView._playStage(forecastStage, 1)
+                        fullView._playTab(1, 1)
                     // (`_loaded` instead of `item`: see detailsLoader)
                     property bool _loaded: false
                     onItemChanged: Qt.callLater(function () { forecastLoader._loaded = forecastLoader.item !== null; })

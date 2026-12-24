@@ -58,6 +58,12 @@ Item {
         anim.restart();
     }
 
+    /** Put the card at the start of its entrance, to be started a moment later */
+    function hold(takesPart, animate) {
+        anim.stop();
+        progress = takesPart && animate && duration > 0 ? 0 : 1;
+    }
+
     SequentialAnimation {
         id: anim
         PauseAnimation {

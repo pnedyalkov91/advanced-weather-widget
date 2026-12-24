@@ -299,6 +299,24 @@ Item {
     readonly property bool showPastHoursGreyed: Cfg.of(Plasmoid.id).forecastShowPastHours === true
     readonly property real _pastHourOpacity: 0.4
 
+    // ── Entrance replay ────────────────────────────────────────────────────
+    // The tab was switched to (FullView): the days of the layout shown come in again. They are hidden at once
+    // (holdRun) and started a moment later (dealRun): the first frame of a view that has just been shown can
+    // take long enough to swallow a whole animation.
+    property int holdRun: 0
+    property int dealRun: 0
+    function replayEntrance() {
+        if (!animationsEnabled)
+            return;
+        ++holdRun;
+        replayTimer.restart();
+    }
+    Timer {
+        id: replayTimer
+        interval: 60
+        onTriggered: forecastRoot.dealRun++
+    }
+
     function activateForecast() {
         // the popup was opened (or the tab shown): start at the days
         _autoOpenDone = true;
@@ -1282,6 +1300,15 @@ Item {
                             stagger: Math.round(forecastRoot._motionMs * 0.1)
                         }
                         Component.onCompleted: dayStage.start(true, forecastRoot.animationsEnabled)
+                        Connections {
+                            target: forecastRoot
+                            function onHoldRunChanged() {
+                                dayStage.hold(true, forecastRoot.animationsEnabled);
+                            }
+                            function onDealRunChanged() {
+                                dayStage.start(true, forecastRoot.animationsEnabled);
+                            }
+                        }
 
                         ForecastDayRow {
                             fview: forecastRoot

@@ -77,127 +77,176 @@ Item {
         }
     }
 
-    ColumnLayout {
-        id: dailyGraphCol
-        x: 10
-        y: 6
-        width: parent.width - 24
-        spacing: 0
+    // (the tab was switched to: ForecastView.replayEntrance - the graphs are drawn in from the left, once
+    // they are loaded)
+    property real drawn: 1
+    property bool _drawWaiting: false
+    function _draw() {
+        _drawWaiting = false;
+        drawAnim.restart();
+    }
+    NumberAnimation {
+        id: drawAnim
+        target: dailyGraphBox
+        property: "drawn"
+        from: 0
+        to: 1
+        duration: Math.round(dailyGraphBox.fview._motionMs * 1.4)
+        easing.type: Easing.InOutCubic
+    }
+    Connections {
+        target: dailyGraphBox.fview
+        function onHoldRunChanged() {
+            if (!dailyGraphBox.visible)
+                return;
+            drawAnim.stop();
+            dailyGraphBox.drawn = 0;
+        }
+        function onDealRunChanged() {
+            if (dailyGraphBox.drawn >= 1)
+                return;
+            if (dailyGraphBox.chartReady)
+                dailyGraphBox._draw();
+            else
+                dailyGraphBox._drawWaiting = true;
+        }
+    }
+    onChartReadyChanged: if (chartReady && _drawWaiting)
+        _draw()
+    // (never left hidden, whatever happens to the chart)
+    Timer {
+        interval: 1500
+        running: dailyGraphBox._drawWaiting
+        onTriggered: dailyGraphBox._draw()
+    }
 
-        RowLayout {
-            Layout.fillWidth: true
-            visible: dailyStack._on && fview._dailyChartDays.length > 3
-            spacing: 2
+    Item {
+        width: dailyGraphBox.width * dailyGraphBox.drawn
+        height: dailyGraphBox.height
+        clip: dailyGraphBox.drawn < 1
 
+        ColumnLayout {
+            id: dailyGraphCol
+            x: 10
+            y: 6
+            width: dailyGraphBox.width - 24
+            spacing: 0
+
+            RowLayout {
+                Layout.fillWidth: true
+                visible: dailyStack._on && fview._dailyChartDays.length > 3
+                spacing: 2
+
+                PlasmaComponents3.Label {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    color: fview.themeTextColor
+                    opacity: 0.7
+                    font: fview.weatherRoot ? fview.weatherRoot.wf(9, false) : Qt.font({})
+                    text: {
+                        var c = dailyStack.mainItem;
+                        if (c && c.zoomed === true) {
+                            var a = fview._dailyChartDays[Math.min(c.visibleFirst, fview._dailyChartDays.length - 1)];
+                            var b = fview._dailyChartDays[Math.min(c.visibleLast, fview._dailyChartDays.length - 1)];
+                            return a && b ? fview.weatherRoot.formatIsoDate(a.dateStr, true) + " – " + fview.weatherRoot.formatIsoDate(b.dateStr, true) : "";
+                        }
+                        return i18n("Click a day to see it in detail. Double-click the graph to zoom in");
+                    }
+                }
+                PlasmaComponents3.ToolButton {
+                    icon.name: "zoom-out"
+                    display: PlasmaComponents3.AbstractButton.IconOnly
+                    enabled: !!dailyStack.mainItem && dailyStack.mainItem.zoomed === true
+                    onClicked: dailyStack.mainItem.zoomOut()
+                    PlasmaComponents3.ToolTip.visible: hovered
+                    PlasmaComponents3.ToolTip.text: i18n("Zoom out")
+                    Accessible.name: i18n("Zoom out")
+                }
+                PlasmaComponents3.ToolButton {
+                    icon.name: "zoom-in"
+                    display: PlasmaComponents3.AbstractButton.IconOnly
+                    enabled: !!dailyStack.mainItem && dailyStack.mainItem.canZoomIn === true
+                    onClicked: dailyStack.mainItem.zoomIn()
+                    PlasmaComponents3.ToolTip.visible: hovered
+                    PlasmaComponents3.ToolTip.text: i18n("Zoom in (or double-click the graph, or hold Ctrl and scroll the mouse wheel)")
+                    Accessible.name: i18n("Zoom in")
+                }
+                PlasmaComponents3.ToolButton {
+                    icon.name: "zoom-original"
+                    display: PlasmaComponents3.AbstractButton.IconOnly
+                    enabled: !!dailyStack.mainItem && dailyStack.mainItem.zoomed === true
+                    onClicked: dailyStack.mainItem.resetZoom()
+                    PlasmaComponents3.ToolTip.visible: hovered
+                    PlasmaComponents3.ToolTip.text: i18n("Restore")
+                    Accessible.name: i18n("Restore")
+                }
+            }
+
+            // The temperature graph and a graph of its own for each stat that is switched on
+            ForecastChartStack {
+                id: dailyStack
+                Layout.fillWidth: true
+                active: fview.dailyGraphs
+                chartSource: fview._chartSource
+                glyphFont: fview._wiFontFamily
+                dotsEnabled: Cfg.of(Plasmoid.id).forecastGraphDots
+                view: dailyAdapter
+                days: fview._dailyChartDays
+                metrics: fview._dailyMetrics
+                showMain: fview._dailyShowMain
+                combined: fview.dailyCombined
+                detailMetrics: fview._dailyDetailMetrics
+                mainIndex: fview._mainIndexFor(fview._dailyMetrics, false)
+                outerFlickable: fview._outerFlickable
+                outerScroll: fview._scrollParentVertically
+                selectable: true
+                selectedIndex: -1
+                onDaySelected: function (i) {
+                    fview._selectDay(i);
+                }
+                onChartStatus: function (loader) {
+                    fview._onChartStatus(loader);
+                }
+                configureMain: function (item) {
+                    // a binding: the colors chosen in the settings apply at once
+                    item.seriesDefs = Qt.binding(function () {
+                        return [
+                            {
+                                key: "maxC",
+                                color: fview._dailyGraphColors.temphigh || item.highColor,
+                                label: i18nc("@label chart legend", "High")
+                            },
+                            {
+                                key: "minC",
+                                color: fview._dailyGraphColors.templow || item.lowColor,
+                                label: i18nc("@label chart legend", "Low")
+                            }
+                        ];
+                    });
+                    item.showIcons = true;
+                    item.iconSize = fview._graphIconSize;
+                    item.iconAt = function (i) {
+                        var d = fview._dailyChartDays[i];
+                        return d ? fview.resolveConditionIcon(d.code, false, fview.iconSz) : null;
+                    };
+                    item.showPrecip = Qt.binding(function () {
+                        // the combined graph has no graph of its own for the amount: the strip stays
+                        return !fview._dailyOwnPrecip || fview.dailyCombined;
+                    });
+                }
+            }
+
+            // Neither chart module could be loaded
             PlasmaComponents3.Label {
                 Layout.fillWidth: true
-                elide: Text.ElideRight
+                visible: fview.dailyGraphs && fview._dailyChartDays.length > 1 && fview._chartSource === ""
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
                 color: fview.themeTextColor
                 opacity: 0.7
                 font: fview.weatherRoot ? fview.weatherRoot.wf(9, false) : Qt.font({})
-                text: {
-                    var c = dailyStack.mainItem;
-                    if (c && c.zoomed === true) {
-                        var a = fview._dailyChartDays[Math.min(c.visibleFirst, fview._dailyChartDays.length - 1)];
-                        var b = fview._dailyChartDays[Math.min(c.visibleLast, fview._dailyChartDays.length - 1)];
-                        return a && b ? fview.weatherRoot.formatIsoDate(a.dateStr, true) + " – " + fview.weatherRoot.formatIsoDate(b.dateStr, true) : "";
-                    }
-                    return i18n("Click a day to see it in detail. Double-click the graph to zoom in");
-                }
+                text: i18n("The chart needs the Qt Graphs or the KDE Quick Charts QML module.")
             }
-            PlasmaComponents3.ToolButton {
-                icon.name: "zoom-out"
-                display: PlasmaComponents3.AbstractButton.IconOnly
-                enabled: !!dailyStack.mainItem && dailyStack.mainItem.zoomed === true
-                onClicked: dailyStack.mainItem.zoomOut()
-                PlasmaComponents3.ToolTip.visible: hovered
-                PlasmaComponents3.ToolTip.text: i18n("Zoom out")
-                Accessible.name: i18n("Zoom out")
-            }
-            PlasmaComponents3.ToolButton {
-                icon.name: "zoom-in"
-                display: PlasmaComponents3.AbstractButton.IconOnly
-                enabled: !!dailyStack.mainItem && dailyStack.mainItem.canZoomIn === true
-                onClicked: dailyStack.mainItem.zoomIn()
-                PlasmaComponents3.ToolTip.visible: hovered
-                PlasmaComponents3.ToolTip.text: i18n("Zoom in (or double-click the graph, or hold Ctrl and scroll the mouse wheel)")
-                Accessible.name: i18n("Zoom in")
-            }
-            PlasmaComponents3.ToolButton {
-                icon.name: "zoom-original"
-                display: PlasmaComponents3.AbstractButton.IconOnly
-                enabled: !!dailyStack.mainItem && dailyStack.mainItem.zoomed === true
-                onClicked: dailyStack.mainItem.resetZoom()
-                PlasmaComponents3.ToolTip.visible: hovered
-                PlasmaComponents3.ToolTip.text: i18n("Restore")
-                Accessible.name: i18n("Restore")
-            }
-        }
-
-        // The temperature graph and a graph of its own for each stat that is switched on
-        ForecastChartStack {
-            id: dailyStack
-            Layout.fillWidth: true
-            active: fview.dailyGraphs
-            chartSource: fview._chartSource
-            glyphFont: fview._wiFontFamily
-            dotsEnabled: Cfg.of(Plasmoid.id).forecastGraphDots
-            view: dailyAdapter
-            days: fview._dailyChartDays
-            metrics: fview._dailyMetrics
-            showMain: fview._dailyShowMain
-            combined: fview.dailyCombined
-            detailMetrics: fview._dailyDetailMetrics
-            mainIndex: fview._mainIndexFor(fview._dailyMetrics, false)
-            outerFlickable: fview._outerFlickable
-            outerScroll: fview._scrollParentVertically
-            selectable: true
-            selectedIndex: -1
-            onDaySelected: function (i) {
-                fview._selectDay(i);
-            }
-            onChartStatus: function (loader) {
-                fview._onChartStatus(loader);
-            }
-            configureMain: function (item) {
-                // a binding: the colors chosen in the settings apply at once
-                item.seriesDefs = Qt.binding(function () {
-                    return [
-                        {
-                            key: "maxC",
-                            color: fview._dailyGraphColors.temphigh || item.highColor,
-                            label: i18nc("@label chart legend", "High")
-                        },
-                        {
-                            key: "minC",
-                            color: fview._dailyGraphColors.templow || item.lowColor,
-                            label: i18nc("@label chart legend", "Low")
-                        }
-                    ];
-                });
-                item.showIcons = true;
-                item.iconSize = fview._graphIconSize;
-                item.iconAt = function (i) {
-                    var d = fview._dailyChartDays[i];
-                    return d ? fview.resolveConditionIcon(d.code, false, fview.iconSz) : null;
-                };
-                item.showPrecip = Qt.binding(function () {
-                    // the combined graph has no graph of its own for the amount: the strip stays
-                    return !fview._dailyOwnPrecip || fview.dailyCombined;
-                });
-            }
-        }
-
-        // Neither chart module could be loaded
-        PlasmaComponents3.Label {
-            Layout.fillWidth: true
-            visible: fview.dailyGraphs && fview._dailyChartDays.length > 1 && fview._chartSource === ""
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
-            color: fview.themeTextColor
-            opacity: 0.7
-            font: fview.weatherRoot ? fview.weatherRoot.wf(9, false) : Qt.font({})
-            text: i18n("The chart needs the Qt Graphs or the KDE Quick Charts QML module.")
         }
     }
 }

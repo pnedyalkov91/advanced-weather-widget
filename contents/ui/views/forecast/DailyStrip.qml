@@ -211,6 +211,20 @@ Item {
                                 if (stage.progress >= 1)
                                     col.grown = true;
                             }
+                            // (the tab was switched to: ForecastView.replayEntrance)
+                            Connections {
+                                target: dailyStrip.fview
+                                function onHoldRunChanged() {
+                                    stage.hold(col.onScreen, dailyStrip.fview.animationsEnabled);
+                                    if (stage.progress < 1)
+                                        col.grown = false;
+                                }
+                                function onDealRunChanged() {
+                                    stage.start(col.onScreen, dailyStrip.fview.animationsEnabled);
+                                    if (stage.progress >= 1)
+                                        col.grown = true;
+                                }
+                            }
 
                             // the highlight behind the open day
                             Rectangle {

@@ -218,7 +218,8 @@ Item {
             readonly property string _layout: hourlyHost.shownKey
             readonly property real _graphPanelHeight: hourlyLoader.item && hourlyLoader.item.ready ? hourlyLoader.item.fullHeight : (hourlyLoader.item && hourlyLoader.item.expectedHeight > 0 ? hourlyLoader.item.expectedHeight : fview._hourlyGraphGuess)
             readonly property real _listHeight: hourlyLoader.item && hourlyLoader.item.fullHeight !== undefined && _layout === "rows" ? hourlyLoader.item.fullHeight : 8 * 46
-            height: !_hasHours ? 96 : (_layout === "rows" ? _listHeight : (_layout === "strip" ? fview._hourlyStripHeight : (_layout === "graphs" ? _graphPanelHeight : fview._hourlyCardHeight + 40 + fview._hourlyScrollbarSpace)))
+            readonly property real _cardsHeight: (hourlyLoader.item && hourlyLoader.item.cardHeight !== undefined ? hourlyLoader.item.cardHeight : fview._hourlyCardHeight) + 40 + fview._hourlyScrollbarSpace
+            height: !_hasHours ? 96 : (_layout === "rows" ? _listHeight : (_layout === "strip" ? fview._hourlyStripHeight : (_layout === "graphs" ? _graphPanelHeight : _cardsHeight)))
             clip: true
             color: Qt.rgba(fview.themeTextColor.r, fview.themeTextColor.g, fview.themeTextColor.b, 0.04)
             Behavior on height {

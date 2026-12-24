@@ -34,9 +34,34 @@ import "../../js/astronomy/sunpath.js" as SunPath
 
 Item {
     required property var fview
+    id: hourlyCards
     required property var dayItem
 
     anchors.fill: parent
+
+    // an hour that has a rain-rate line (see the card below); if any hour of the day has one, every card keeps
+    // the room for it, so that the lines of the cards stay level
+    function hasRate(h) {
+        return !fview._hourlyShowPrecipSum && !!h && h.precipMm !== undefined && !isNaN(h.precipMm) && h.precipMm > 0 && W.isPrecipCode(h.code);
+    }
+    readonly property bool dayHasRate: {
+        var list = hourlyRow._hourlyWithSun;
+        for (var i = 0; i < list.length; ++i)
+            if (hasRate(list[i]))
+                return true;
+        return false;
+    }
+    // the cards are as tall as their content needs (never less than the usual height): DayPage sizes the panel
+    readonly property real contentNeed: {
+        var m = 0;
+        for (var i = 0; i < cardRepeater.count; ++i) {
+            var card = cardRepeater.itemAt(i);
+            if (card && card.need > m)
+                m = card.need;
+        }
+        return m;
+    }
+    readonly property real cardHeight: Math.max(fview._hourlyCardHeight, Math.ceil(contentNeed))
 
     // ── CARDS LAYOUT ───────────────────────────────────
     // (a Flickable, like the strip: it follows a drag of the mouse and the wheel alike)
@@ -295,6 +320,7 @@ Item {
             readonly property bool placed: scrollTimer._placed
 
             Repeater {
+                id: cardRepeater
                 model: parent._hourlyWithSun
 
                 delegate: Rectangle {
@@ -305,9 +331,11 @@ Item {
                     readonly property real approxLeft: index * (hourlyRow._stretchedCardWidth + hourlyRow.spacing)
                     readonly property bool near: approxLeft + width > hourlyScrollView.contentX - hourlyScrollView.width && approxLeft < hourlyScrollView.contentX + 2 * hourlyScrollView.width
                     property bool built: false
+                    // the height the content of this card asks for (0 until it is built, and for the sun cards)
+                    readonly property real need: cardLoader.item && cardLoader.item.need !== undefined ? cardLoader.item.need : 0
                     // Sunrise/sunset cards are slim; hourly cards are full height
                     width: (modelData.isSunrise || modelData.isSunset) ? hourlyRow._sunCardWidth : hourlyRow._stretchedCardWidth
-                    height: fview._hourlyCardHeight
+                    height: hourlyCards.cardHeight
                     radius: 8
                     // (a card far outside the view is not drawn: zero opacity, it keeps its place in the row)
                     opacity: hourCard.near ? stage.progress * (modelData.isPast === true ? fview._pastHourOpacity : 1.0) : 0
@@ -349,6 +377,7 @@ Item {
                     // Only the branch this card needs is instantiated - a dormant
                     // twin layout used to double every card's item and icon count.
                     Loader {
+                        id: cardLoader
                         anchors.fill: parent
                         active: hourCard.near || hourCard.built || hourlyRow.warm
                         asynchronous: !hourCard.near
@@ -385,6 +414,7 @@ Item {
                     Component {
                         id: hourCardComp
                         Item {
+                            readonly property real need: cardColumn.implicitHeight + 12
                             // a click opens the page of the hour (handlers: a drag along the cards still scrolls them)
                             Rectangle {
                                 anchors.fill: parent
@@ -405,6 +435,7 @@ Item {
                                 onTapped: fview.openHour(modelData)
                             }
                             ColumnLayout {
+                                id: cardColumn
                                 anchors {
                                     fill: parent
                                     margins: 6
@@ -641,7 +672,8 @@ Item {
                                     // so it doesn't contradict a clear/sunny icon at 0% probability.
                                     // Skipped entirely when the explicit precip-sum stat below is
                                     // already on, since the two show the same amount.
-                                    visible: !fview._hourlyShowPrecipSum && modelData.precipMm !== undefined && !isNaN(modelData.precipMm) && modelData.precipMm > 0 && W.isPrecipCode(modelData.code)
+                                    visible: hourlyCards.dayHasRate
+                                    opacity: hourlyCards.hasRate(modelData) ? 1 : 0
                                     WeatherIcon {
                                         iconInfo: IconResolver.resolve("preciprate", 32, fview.iconsBaseDir, fview.itemsIconTheme)
                                         iconSize: 32
