@@ -102,6 +102,43 @@ Item {
     readonly property bool _side: layoutMode === "side"
     readonly property bool _paged: pageCount > 1
 
+    // ── Change of page ──────────────────────────────────────────────────────
+    // Going to another page (the arrows, the dots) the new page comes in: it slides in from the side the page lies
+    // on (to the right when going on, to the left when going back) and fades in, on the curve of KlimeWeather's
+    // cards. Off with the Forecast animations switch (forecastAnimations) or when the desktop has animations off.
+    readonly property bool _pageMotion: Cfg.of(Plasmoid.id).forecastAnimations !== false && Kirigami.Units.longDuration > 0
+    property real _pageProgress: 1
+    property int _pageDir: 1
+    property int _lastPage: pageIndex
+    property bool _pageReady: false
+    readonly property real _pageDx: (1 - _pageProgress) * _pageDir * Math.min(40, Math.round(width * 0.12))
+    // (the first value the owner gives is not a change of page)
+    Component.onCompleted: Qt.callLater(function () {
+        gauge._lastPage = gauge.pageIndex;
+        gauge._pageReady = true;
+    })
+    onPageIndexChanged: {
+        var dir = pageIndex >= _lastPage ? 1 : -1;
+        _lastPage = pageIndex;
+        if (!_pageReady || !visible || !_pageMotion) {
+            pageAnim.stop();
+            _pageProgress = 1;
+            return;
+        }
+        _pageDir = dir;
+        pageAnim.restart();
+    }
+    NumberAnimation {
+        id: pageAnim
+        target: gauge
+        property: "_pageProgress"
+        from: 0
+        to: 1
+        duration: Math.round(Kirigami.Units.veryLongDuration * 0.8)
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: [0.2, 0.7, 0.25, 1, 1, 1]
+    }
+
     /** Scene animations (Settings -> Widget -> Details -> Animations). */
     readonly property bool animated: Cfg.of(Plasmoid.id).detailsAnimations === true
 
@@ -169,11 +206,17 @@ Item {
         function onContentYChanged() { gauge._updateInView(); }
     }
 
+    // (A gauge that is not shown is not drawn: its canvases draw again, once, when it is shown - onVisibleChanged
+    // below. Before, a collapsing card drew its hidden gauge on every frame of the collapse.)
     onPaintKeyChanged: {
+        if (!visible)
+            return;
         canvas.requestPaint();
         dialCanvas.requestPaint();
     }
     onAnimatedChanged: {
+        if (!visible)
+            return;
         canvas.requestPaint();
         dialCanvas.requestPaint();
     }
@@ -190,14 +233,20 @@ Item {
     // once per change, exactly like before. With animations on it draws the scene only.
     Canvas {
         id: canvas
+        opacity: gauge._pageProgress
+        transform: Translate {
+            x: gauge._pageDx
+        }
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.topMargin: 8
         height: parent.height - 8
         antialiasing: true
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
+        onWidthChanged: if (visible)
+            requestPaint()
+        onHeightChanged: if (visible)
+            requestPaint()
         onVisibleChanged: if (visible)
             requestPaint()
         onPaint: {
@@ -213,11 +262,17 @@ Item {
     // so this canvas is painted when the data or the size changes - not every frame.
     Canvas {
         id: dialCanvas
+        opacity: gauge._pageProgress
+        transform: Translate {
+            x: gauge._pageDx
+        }
         visible: gauge.animated
         anchors.fill: canvas
         antialiasing: true
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
+        onWidthChanged: if (visible)
+            requestPaint()
+        onHeightChanged: if (visible)
+            requestPaint()
         onVisibleChanged: if (visible)
             requestPaint()
         onPaint: {
@@ -293,6 +348,10 @@ Item {
     // Overlay: icon + value + band label (+ optional sub-line)
     Column {
         id: overlay
+        opacity: gauge._pageProgress
+        transform: Translate {
+            x: gauge._pageDx
+        }
         spacing: 2
         width: gauge._side ? Math.max(40, canvas.width * 0.42 - 12) : Math.max(40, Math.min(gauge.width * 0.5, gauge.overlayMaxWidth))
         x: gauge._side ? Math.round(canvas.width * 0.58) : Math.round((canvas.width - width) / 2)
@@ -427,6 +486,17 @@ Item {
                     radius: width / 2
                     color: Kirigami.Theme.textColor
                     opacity: index === gauge.pageIndex ? 0.80 : 0.25
+                    Behavior on width {
+                        NumberAnimation {
+                            duration: 150
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 150
+                        }
+                    }
                 }
                 MouseArea {
                     anchors.fill: parent

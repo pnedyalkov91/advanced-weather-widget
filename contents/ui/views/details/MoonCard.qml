@@ -241,6 +241,10 @@ Item {
     // ── Arc canvas ────────────────────────────────────────
     Canvas {
         id: moonCanvas
+        // (drawn only while the card is open: not on every frame of its collapse; again, once, when it opens)
+        visible: cardItem._isArcExpanded
+        onVisibleChanged: if (visible)
+            requestPaint()
         anchors.top: moonHeader.bottom
         anchors.left: parent.left
         anchors.right: parent.right

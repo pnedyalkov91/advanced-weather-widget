@@ -977,7 +977,11 @@ Item {
                                     return root._gaugeExpanded[card.modelData] === true;
                                 return true;
                             }
-                            Layout.preferredHeight: root.isList ? (card.isExpandedCard ? 44 : 38) : (card.isExpandedCard ? (card._isArcExpanded ? autoHeight : root.regularCardHeight) : (Cfg.of(Plasmoid.id).widgetCardsHeightAuto ? autoHeight : Cfg.of(Plasmoid.id).widgetCardsHeight))
+                            // The height the card comes to rest at; Layout.preferredHeight follows it, animated
+                            readonly property real targetHeight: root.isList ? (card.isExpandedCard ? 44 : 38) : (card.isExpandedCard ? (card._isArcExpanded ? autoHeight : root.regularCardHeight) : (Cfg.of(Plasmoid.id).widgetCardsHeightAuto ? autoHeight : Cfg.of(Plasmoid.id).widgetCardsHeight))
+                            Layout.preferredHeight: card.targetHeight
+                            // While the card grows, what is in it is shown through its edge: it does not spill over the card below
+                            clip: card.height < card.targetHeight - 0.5
                             Behavior on Layout.preferredHeight {
                                 NumberAnimation {
                                     duration: 200
@@ -989,6 +993,16 @@ Item {
                             color: root.isList ? "transparent" : root.cardBg
                             border.color: root.isList ? "transparent" : root.cardBorder
                             border.width: root.isList ? 0 : 1
+
+                            // The content of the card. It has the height the card comes to rest at from the first
+                            // moment of an expansion (the card grows over it and shows it little by little), so the
+                            // gauges and arcs are sized, and drawn, ONCE - not on every frame of the 200 ms the card
+                            // takes to grow. (Expand / collapse all used to draw every Canvas of every card ~12 times
+                            // in a row, which was the lag.) While the card shrinks, the content follows it.
+                            Item {
+                                id: body
+                                width: parent.width
+                                height: Math.max(parent.height, card.targetHeight)
 
                             // ── Separator line shown in list mode ─────────────────
                             Rectangle {
@@ -1302,6 +1316,7 @@ Item {
                                 view: root
                                 cardItem: card
                             }
+                            } // Item (body)
                         } // Rectangle (card)
                     } // Repeater (items)
 

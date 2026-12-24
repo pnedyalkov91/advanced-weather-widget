@@ -255,6 +255,10 @@ Item {
     // ── Arc canvas ────────────────────────────────────────
     Canvas {
         id: sunCanvas
+        // (drawn only while the card is open: not on every frame of its collapse; again, once, when it opens)
+        visible: cardItem._isArcExpanded
+        onVisibleChanged: if (visible)
+            requestPaint()
         anchors.top: sunHeader.bottom
         anchors.left: parent.left
         anchors.right: parent.right
