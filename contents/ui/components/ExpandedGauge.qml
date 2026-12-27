@@ -104,10 +104,6 @@ Item {
     readonly property bool _side: layoutMode === "side"
     readonly property bool _paged: pageCount > 1
 
-    // ── Change of page ──────────────────────────────────────────────────────
-    // Going to another page (the arrows, the dots) the new page comes in: it slides in from the side the page lies
-    // on (to the right when going on, to the left when going back) and fades in, on the curve of KlimeWeather's
-    // cards. Off with the Forecast animations switch (forecastAnimations) or when the desktop has animations off.
     readonly property bool _pageMotion: Cfg.of(Plasmoid.id).forecastAnimations !== false && Kirigami.Units.longDuration > 0
     property real _pageProgress: 1
     property int _pageDir: 1
@@ -192,8 +188,7 @@ Item {
         _inView = top < _flick.height && top + gauge.height > 0;
     }
     on_AnimatingChanged: if (animDebug)
-        console.log("ExpandedGauge animating=" + _animating + " animated=" + animated + " popup=" + _popupShown
-                    + " visible=" + visible + " size=" + width + "x" + height + " inView=" + _inView)
+        console.log("ExpandedGauge animating=" + _animating + " animated=" + animated + " popup=" + _popupShown + " visible=" + visible + " size=" + width + "x" + height + " inView=" + _inView)
 
     Timer {
         running: gauge.animated && gauge._popupShown && gauge.visible
@@ -205,7 +200,9 @@ Item {
     Connections {
         target: gauge._flick
         ignoreUnknownSignals: true
-        function onContentYChanged() { gauge._updateInView(); }
+        function onContentYChanged() {
+            gauge._updateInView();
+        }
     }
 
     // (A gauge that is not shown is not drawn: its canvases draw again, once, when it is shown - onVisibleChanged

@@ -55,7 +55,6 @@ Item {
     // Helper: true if weatherRoot exists and has a valid (non-NaN) temperature
     readonly property bool hasData: weatherRoot && !isNaN(weatherRoot.temperatureC)
 
-    // ── Entrance of the cards ("deal the cards", as in KlimeWeather) ───────────────
     // Every card rises, grows a little and fades in, one place after the other (CardEntrance). It plays when
     // the view is built, when the Details tab is shown again (replayEntrance) and when the first data arrives.
     // Off with the Forecast animations switch (forecastAnimations) or when the desktop has animations off.
@@ -1014,9 +1013,8 @@ Item {
                                     return arcLikeHeight;
                                 if (root._isGaugeId(card.modelData) && !root.isList)
                                     return arcLikeHeight;
-                                // (the dial as tall as the others, plus the value tiles under it)
                                 if (root._isOutlookId(card.modelData) && !root.isList)
-                                    return Math.max(180, arcLikeHeight) + (card.modelData === "outside" ? 82 : card.modelData === "yesterday" ? 40 : 0);
+                                    return arcLikeHeight;
                                 if (isExpandedCard)
                                     return 80;
                                 return 30;  // ← adjust this value to change regular card height
@@ -1078,352 +1076,352 @@ Item {
                                 width: parent.width
                                 height: Math.max(parent.height, card.targetHeight)
 
-                            // ── Separator line shown in list mode ─────────────────
-                            Rectangle {
-                                visible: root.isList
-                                anchors.bottom: parent.bottom
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.leftMargin: 6
-                                anchors.rightMargin: 6
-                                height: 1
-                                color: Qt.rgba(root.themeTextColor.r, root.themeTextColor.g, root.themeTextColor.b, 0.10)
-                            }
+                                // ── Separator line shown in list mode ─────────────────
+                                Rectangle {
+                                    visible: root.isList
+                                    anchors.bottom: parent.bottom
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.leftMargin: 6
+                                    anchors.rightMargin: 6
+                                    height: 1
+                                    color: Qt.rgba(root.themeTextColor.r, root.themeTextColor.g, root.themeTextColor.b, 0.10)
+                                }
 
-                            // Standard item: single row
-                            RowLayout {
-                                id: standardRow
-                                readonly property var page: root.extraPage(card.modelData)
-                                anchors {
-                                    fill: parent
-                                    leftMargin: 10
-                                    rightMargin: 10
-                                }
-                                spacing: 8
-                                visible: !card.isExpandedCard && card.modelData !== "wind" && !(card.modelData === "alerts" && weatherRoot && weatherRoot.weatherAlerts && weatherRoot.weatherAlerts.length > 0) && card.modelData !== "airquality" && card.modelData !== "pollen" && card.modelData !== "spaceweather" && card.modelData !== "datetime"
-
-                                WeatherIcon {
-                                    iconInfo: root.showIconFor(card.modelData) ? root.resolveIcon(card.modelData) : null
-                                    iconSize: root.iconSize
-                                    iconColor: root.iconColorFor(root.accentFor(card.modelData))
-                                    Layout.alignment: Qt.AlignVCenter
-                                }
-                                // label (dim)
-                                PlasmaComponents3.Label {
-                                    text: (standardRow.page ? standardRow.page.label : root.labelFor(card.modelData)) + ":"
-                                    color: root.themeTextColor
-                                    opacity: 0.55
-                                    font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
-                                    elide: Text.ElideRight
-                                    // takes the free room, and gives it up first when the arrows leave too little
-                                    Layout.fillWidth: true
-                                    Layout.alignment: Qt.AlignVCenter
-                                }
-                                PageArrows {
-                                    view: root
-                                    cardId: card.modelData
-                                    step: -1
-                                }
-                                // scalar value
-                                PlasmaComponents3.Label {
-                                    visible: card.modelData !== "wind"
-                                    text: standardRow.page ? standardRow.page.value : root._detailValue(card.modelData)
-                                    color: root.valueColor
-                                    font: weatherRoot ? weatherRoot.wf(13, true) : Qt.font({
-                                        bold: true
-                                    })
-                                    Layout.alignment: Qt.AlignVCenter
-                                }
-                                PageArrows {
-                                    view: root
-                                    cardId: card.modelData
-                                    step: 1
-                                }
-                            }
-
-                            // Wind special (icon + speed + arrow) - LIST MODE only.
-                            // Cards mode uses the expandable compass card below.
-                            RowLayout {
-                                id: windRow
-                                readonly property var page: root.extraPage("wind")
-                                anchors {
-                                    fill: parent
-                                    leftMargin: 10
-                                    rightMargin: 10
-                                }
-                                spacing: 8
-                                visible: card.modelData === "wind" && root.isList
-
-                                WeatherIcon {
-                                    iconInfo: root.showIconFor("wind") ? root.resolveWindIcon() : null
-                                    iconSize: root.iconSize
-                                    iconColor: root.iconColorFor(root.accentFor("wind"))
-                                    Layout.alignment: Qt.AlignVCenter
-                                }
-                                PlasmaComponents3.Label {
-                                    text: (windRow.page ? windRow.page.label : root.labelFor("wind")) + ":"
-                                    color: root.themeTextColor
-                                    opacity: 0.55
-                                    font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
-                                    elide: Text.ElideRight
-                                    // takes the free room, and gives it up first when the arrows leave too little
-                                    Layout.fillWidth: true
-                                    Layout.alignment: Qt.AlignVCenter
-                                }
-                                PageArrows {
-                                    view: root
-                                    cardId: "wind"
-                                    step: -1
-                                }
-                                // Speed and arrow
+                                // Standard item: single row
                                 RowLayout {
-                                    visible: card.modelData === "wind"
-                                    spacing: 6
+                                    id: standardRow
+                                    readonly property var page: root.extraPage(card.modelData)
+                                    anchors {
+                                        fill: parent
+                                        leftMargin: 10
+                                        rightMargin: 10
+                                    }
+                                    spacing: 8
+                                    visible: !card.isExpandedCard && card.modelData !== "wind" && !(card.modelData === "alerts" && weatherRoot && weatherRoot.weatherAlerts && weatherRoot.weatherAlerts.length > 0) && card.modelData !== "airquality" && card.modelData !== "pollen" && card.modelData !== "spaceweather" && card.modelData !== "datetime"
+
+                                    WeatherIcon {
+                                        iconInfo: root.showIconFor(card.modelData) ? root.resolveIcon(card.modelData) : null
+                                        iconSize: root.iconSize
+                                        iconColor: root.iconColorFor(root.accentFor(card.modelData))
+                                        Layout.alignment: Qt.AlignVCenter
+                                    }
+                                    // label (dim)
                                     PlasmaComponents3.Label {
-                                        text: windRow.page ? windRow.page.value : (weatherRoot ? weatherRoot.windValue(weatherRoot.windKmh) : "--")
+                                        text: (standardRow.page ? standardRow.page.label : root.labelFor(card.modelData)) + ":"
+                                        color: root.themeTextColor
+                                        opacity: 0.55
+                                        font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
+                                        elide: Text.ElideRight
+                                        // takes the free room, and gives it up first when the arrows leave too little
+                                        Layout.fillWidth: true
+                                        Layout.alignment: Qt.AlignVCenter
+                                    }
+                                    PageArrows {
+                                        view: root
+                                        cardId: card.modelData
+                                        step: -1
+                                    }
+                                    // scalar value
+                                    PlasmaComponents3.Label {
+                                        visible: card.modelData !== "wind"
+                                        text: standardRow.page ? standardRow.page.value : root._detailValue(card.modelData)
                                         color: root.valueColor
                                         font: weatherRoot ? weatherRoot.wf(13, true) : Qt.font({
                                             bold: true
                                         })
                                         Layout.alignment: Qt.AlignVCenter
                                     }
-                                    Item {
-                                        visible: weatherRoot && !isNaN(weatherRoot.windDirection)
-                                        implicitWidth: root.iconSize
-                                        implicitHeight: root.iconSize
-                                        Layout.alignment: Qt.AlignVCenter
-                                        Text {
-                                            anchors.centerIn: parent
-                                            text: W.windDirectionGlyph(weatherRoot.windDirection)
-                                            font.family: wiFont.status === FontLoader.Ready ? wiFont.font.family : ""
-                                            font.pixelSize: root.iconSize
-                                            color: root.themeTextColor
-                                        }
+                                    PageArrows {
+                                        view: root
+                                        cardId: card.modelData
+                                        step: 1
                                     }
                                 }
-                                PageArrows {
-                                    view: root
-                                    cardId: "wind"
-                                    step: 1
-                                }
-                            } // RowLayout (standard)
 
-                            // ── Wind compass (cards mode, expandable) ─────────────
-                            // Built only for its own card type - a dormant twin of every heavy
-                            // section in every card multiplied item count ~9x and froze the details tab.
-                            Loader {
-                                anchors.fill: parent
-                                active: card.modelData === "wind" && !root.isList
-                                sourceComponent: WindCard {
+                                // Wind special (icon + speed + arrow) - LIST MODE only.
+                                // Cards mode uses the expandable compass card below.
+                                RowLayout {
+                                    id: windRow
+                                    readonly property var page: root.extraPage("wind")
+                                    anchors {
+                                        fill: parent
+                                        leftMargin: 10
+                                        rightMargin: 10
+                                    }
+                                    spacing: 8
+                                    visible: card.modelData === "wind" && root.isList
+
+                                    WeatherIcon {
+                                        iconInfo: root.showIconFor("wind") ? root.resolveWindIcon() : null
+                                        iconSize: root.iconSize
+                                        iconColor: root.iconColorFor(root.accentFor("wind"))
+                                        Layout.alignment: Qt.AlignVCenter
+                                    }
+                                    PlasmaComponents3.Label {
+                                        text: (windRow.page ? windRow.page.label : root.labelFor("wind")) + ":"
+                                        color: root.themeTextColor
+                                        opacity: 0.55
+                                        font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
+                                        elide: Text.ElideRight
+                                        // takes the free room, and gives it up first when the arrows leave too little
+                                        Layout.fillWidth: true
+                                        Layout.alignment: Qt.AlignVCenter
+                                    }
+                                    PageArrows {
+                                        view: root
+                                        cardId: "wind"
+                                        step: -1
+                                    }
+                                    // Speed and arrow
+                                    RowLayout {
+                                        visible: card.modelData === "wind"
+                                        spacing: 6
+                                        PlasmaComponents3.Label {
+                                            text: windRow.page ? windRow.page.value : (weatherRoot ? weatherRoot.windValue(weatherRoot.windKmh) : "--")
+                                            color: root.valueColor
+                                            font: weatherRoot ? weatherRoot.wf(13, true) : Qt.font({
+                                                bold: true
+                                            })
+                                            Layout.alignment: Qt.AlignVCenter
+                                        }
+                                        Item {
+                                            visible: weatherRoot && !isNaN(weatherRoot.windDirection)
+                                            implicitWidth: root.iconSize
+                                            implicitHeight: root.iconSize
+                                            Layout.alignment: Qt.AlignVCenter
+                                            Text {
+                                                anchors.centerIn: parent
+                                                text: W.windDirectionGlyph(weatherRoot.windDirection)
+                                                font.family: wiFont.status === FontLoader.Ready ? wiFont.font.family : ""
+                                                font.pixelSize: root.iconSize
+                                                color: root.themeTextColor
+                                            }
+                                        }
+                                    }
+                                    PageArrows {
+                                        view: root
+                                        cardId: "wind"
+                                        step: 1
+                                    }
+                                } // RowLayout (standard)
+
+                                // ── Wind compass (cards mode, expandable) ─────────────
+                                // Built only for its own card type - a dormant twin of every heavy
+                                // section in every card multiplied item count ~9x and froze the details tab.
+                                Loader {
+                                    anchors.fill: parent
+                                    active: card.modelData === "wind" && !root.isList
+                                    sourceComponent: WindCard {
+                                        view: root
+                                        cardItem: card
+                                    }
+                                }
+
+                                // ── Pressure gauge (cards mode, expandable) ───────────
+                                // Built only for its own card type - a dormant twin of every heavy
+                                // section in every card multiplied item count ~9x and froze the details tab.
+                                Loader {
+                                    anchors.fill: parent
+                                    active: card.modelData === "pressure" && !root.isList
+                                    sourceComponent: PressureCard {
+                                        view: root
+                                        cardItem: card
+                                    }
+                                }
+
+                                // ── Expandable gauges (cards mode) ────────────────────
+                                // Feels like / humidity / dew point / visibility / precipitation /
+                                // precipitation sum / UV index / snow cover. One Loader, built only
+                                // for these card types (see the pressure note above). Collapsed it
+                                // looks like the regular row plus a chevron; expanded it hosts the
+                                // shared ExpandedGauge, drawn by js/<name>Gauge.js.
+                                Loader {
+                                    anchors.fill: parent
+                                    active: !root.isList && root._isGaugeId(card.modelData)
+                                    sourceComponent: GaugeCard {
+                                        view: root
+                                        cardItem: card
+                                    }
+                                }
+
+                                // ── Next rain / best time outside / recent days (cards mode) ───
+                                Loader {
+                                    anchors.fill: parent
+                                    active: !root.isList && root._isOutlookId(card.modelData)
+                                    sourceComponent: OutlookCard {
+                                        view: root
+                                        cardItem: card
+                                        outlook: outlookImpl
+                                    }
+                                }
+
+                                // ── Air Quality display ──────────────────────────────────
+                                // Built only for its own card type - a dormant twin of every heavy
+                                // section in every card multiplied item count ~9x and froze the details tab.
+                                Loader {
+                                    anchors.fill: parent
+                                    active: card.modelData === "airquality"
+                                    sourceComponent: AqiCard {
+                                        view: root
+                                        cardItem: card
+                                    }
+                                }
+
+                                // ── Pollen display ──────────────────────────────────────
+                                // Built only for its own card type - a dormant twin of every heavy
+                                // section in every card multiplied item count ~9x and froze the details tab.
+                                Loader {
+                                    anchors.fill: parent
+                                    active: card.modelData === "pollen"
+                                    sourceComponent: PollenCard {
+                                        view: root
+                                        cardItem: card
+                                    }
+                                }
+
+                                // ── Space Weather display ────────────────────────────────
+                                // Built only for its own card type - a dormant twin of every heavy
+                                // section in every card multiplied item count ~9x and froze the details tab.
+                                Loader {
+                                    anchors.fill: parent
+                                    active: card.modelData === "spaceweather"
+                                    sourceComponent: SpaceWeatherCard {
+                                        view: root
+                                        cardItem: card
+                                    }
+                                }
+
+                                // ── Alerts display ──────────────────────────────────────
+                                // Built only for its own card type - a dormant twin of every heavy
+                                // section in every card multiplied item count ~9x and froze the details tab.
+                                Loader {
+                                    anchors.fill: parent
+                                    active: card.modelData === "alerts" && weatherRoot && (!root.isList || (weatherRoot.weatherAlerts && weatherRoot.weatherAlerts.length > 0))
+                                    sourceComponent: AlertsCard {
+                                        view: root
+                                        cardItem: card
+                                    }
+                                }
+
+                                // ═══════════════════════════════════════════════════════════════
+                                // Date / Time - live clock + calendar card
+                                // ═══════════════════════════════════════════════════════════════
+                                // Built only for its own card type - a dormant twin of every heavy
+                                // section in every card multiplied item count ~9x and froze the details tab.
+                                Loader {
+                                    anchors.fill: parent
+                                    active: card.modelData === "datetime" && !root.isList
+                                    sourceComponent: DateTimeCard {
+                                        view: root
+                                        cardItem: card
+                                    }
+                                }
+
+                                // ── LIST MODE: compact datetime row ──────────────────────────
+                                RowLayout {
+                                    anchors {
+                                        fill: parent
+                                        leftMargin: 10
+                                        rightMargin: 10
+                                    }
+                                    visible: card.modelData === "datetime" && root.isList
+                                    spacing: 8
+
+                                    WeatherIcon {
+                                        iconInfo: root.showIconFor("datetime") ? root.resolveIcon("datetime") : null
+                                        iconSize: root.iconSize
+                                        iconColor: root.iconColorFor(root.accentFor("datetime"))
+                                        Layout.alignment: Qt.AlignVCenter
+                                    }
+                                    PlasmaComponents3.Label {
+                                        text: root.labelFor("datetime") + ":"
+                                        color: root.themeTextColor
+                                        opacity: 0.55
+                                        font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
+                                        Layout.alignment: Qt.AlignVCenter
+                                    }
+                                    Item {
+                                        Layout.fillWidth: true
+                                    }
+                                    PlasmaComponents3.Label {
+                                        text: root._dvDatetime
+                                        color: root.valueColor
+                                        font: weatherRoot ? weatherRoot.wf(13, true) : Qt.font({
+                                            bold: true
+                                        })
+                                        elide: Text.ElideRight
+                                        Layout.alignment: Qt.AlignVCenter
+                                        Layout.fillWidth: true
+                                        horizontalAlignment: Text.AlignRight
+                                    }
+                                }
+
+                                // ═══════════════════════════════════════════════════════════════
+                                // Suntimes - animated sun/moon arc card
+                                //
+                                // DAY:   sun travels left→noon→right   (warm gold palette)
+                                // NIGHT: moon travels right→midnight→left  (cool blue palette)
+                                //        stars appear; bottom row flips: sunset left, sunrise right
+                                //
+                                // ═════════════════════════════════════════════════════════════════
+                                // Suntimes - animated sun/moon arc card
+                                //
+                                // DAY:   sun travels left→noon→right   (warm gold palette)
+                                // NIGHT: moon travels right→midnight→left (cool pink/violet palette)
+                                //        stars appear in sky; bottom row flips labels
+                                //
+                                // _isNight is driven by an explicit _updateProg() function - NOT
+                                // a QML binding - because QML bindings only re-evaluate when their
+                                // declared QML dependencies change.  new Date() inside a JS call is
+                                // NOT a QML dependency, so a binding would freeze at the value it
+                                // had when sunrise/sunset strings last changed, making night mode
+                                // never trigger after the widget first loads with daytime data.
+                                // ═════════════════════════════════════════════════════════════════
+                                // Built only for its own card type - a dormant twin of every heavy
+                                // section in every card multiplied item count ~9x and froze the details tab.
+                                Loader {
+                                    anchors.fill: parent
+                                    active: card.modelData === "suntimes" && !root.isList
+                                    sourceComponent: SunTimesCard {
+                                        view: root
+                                        cardItem: card
+                                    }
+                                }
+
+                                // ── LIST MODE: compact sunrise/sunset row ─────────────
+                                // Direct child of card Rectangle - never hidden by arc Item
+                                SunTimesListRow {
                                     view: root
                                     cardItem: card
                                 }
-                            }
 
-                            // ── Pressure gauge (cards mode, expandable) ───────────
-                            // Built only for its own card type - a dormant twin of every heavy
-                            // section in every card multiplied item count ~9x and froze the details tab.
-                            Loader {
-                                anchors.fill: parent
-                                active: card.modelData === "pressure" && !root.isList
-                                sourceComponent: PressureCard {
+                                // ═══════════════════════════════════════════════════════════════
+                                // Moon Phase - animated arc card
+                                //
+                                // The moon travels clockwise from left (moonrise) → top (transit)
+                                // → right (moonset), exactly mirroring the sun arc architecture.
+                                // The body is a phase-accurate crescent/full/new disc.
+                                // Stars are always shown in the background.
+                                // Bottom row: [↑ moonrise] [phase name · illumination%] [↓ moonset]
+                                // ═══════════════════════════════════════════════════════════════
+                                // Built only for its own card type - a dormant twin of every heavy
+                                // section in every card multiplied item count ~9x and froze the details tab.
+                                Loader {
+                                    anchors.fill: parent
+                                    active: card.modelData === "moonphase" && !root.isList
+                                    sourceComponent: MoonCard {
+                                        view: root
+                                        cardItem: card
+                                    }
+                                }
+
+                                // ── LIST MODE: compact moon phase row ─────────────────
+                                // Direct child of card Rectangle - never hidden by arc Item
+                                MoonListRow {
                                     view: root
                                     cardItem: card
                                 }
-                            }
-
-                            // ── Expandable gauges (cards mode) ────────────────────
-                            // Feels like / humidity / dew point / visibility / precipitation /
-                            // precipitation sum / UV index / snow cover. One Loader, built only
-                            // for these card types (see the pressure note above). Collapsed it
-                            // looks like the regular row plus a chevron; expanded it hosts the
-                            // shared ExpandedGauge, drawn by js/<name>Gauge.js.
-                            Loader {
-                                anchors.fill: parent
-                                active: !root.isList && root._isGaugeId(card.modelData)
-                                sourceComponent: GaugeCard {
-                                    view: root
-                                    cardItem: card
-                                }
-                            }
-
-                            // ── Next rain / best time outside / recent days (cards mode) ───
-                            Loader {
-                                anchors.fill: parent
-                                active: !root.isList && root._isOutlookId(card.modelData)
-                                sourceComponent: OutlookCard {
-                                    view: root
-                                    cardItem: card
-                                    outlook: outlookImpl
-                                }
-                            }
-
-                            // ── Air Quality display ──────────────────────────────────
-                            // Built only for its own card type - a dormant twin of every heavy
-                            // section in every card multiplied item count ~9x and froze the details tab.
-                            Loader {
-                                anchors.fill: parent
-                                active: card.modelData === "airquality"
-                                sourceComponent: AqiCard {
-                                    view: root
-                                    cardItem: card
-                                }
-                            }
-
-                            // ── Pollen display ──────────────────────────────────────
-                            // Built only for its own card type - a dormant twin of every heavy
-                            // section in every card multiplied item count ~9x and froze the details tab.
-                            Loader {
-                                anchors.fill: parent
-                                active: card.modelData === "pollen"
-                                sourceComponent: PollenCard {
-                                    view: root
-                                    cardItem: card
-                                }
-                            }
-
-                            // ── Space Weather display ────────────────────────────────
-                            // Built only for its own card type - a dormant twin of every heavy
-                            // section in every card multiplied item count ~9x and froze the details tab.
-                            Loader {
-                                anchors.fill: parent
-                                active: card.modelData === "spaceweather"
-                                sourceComponent: SpaceWeatherCard {
-                                    view: root
-                                    cardItem: card
-                                }
-                            }
-
-                            // ── Alerts display ──────────────────────────────────────
-                            // Built only for its own card type - a dormant twin of every heavy
-                            // section in every card multiplied item count ~9x and froze the details tab.
-                            Loader {
-                                anchors.fill: parent
-                                active: card.modelData === "alerts" && weatherRoot && (!root.isList || (weatherRoot.weatherAlerts && weatherRoot.weatherAlerts.length > 0))
-                                sourceComponent: AlertsCard {
-                                    view: root
-                                    cardItem: card
-                                }
-                            }
-
-                            // ═══════════════════════════════════════════════════════════════
-                            // Date / Time - live clock + calendar card
-                            // ═══════════════════════════════════════════════════════════════
-                            // Built only for its own card type - a dormant twin of every heavy
-                            // section in every card multiplied item count ~9x and froze the details tab.
-                            Loader {
-                                anchors.fill: parent
-                                active: card.modelData === "datetime" && !root.isList
-                                sourceComponent: DateTimeCard {
-                                    view: root
-                                    cardItem: card
-                                }
-                            }
-
-                            // ── LIST MODE: compact datetime row ──────────────────────────
-                            RowLayout {
-                                anchors {
-                                    fill: parent
-                                    leftMargin: 10
-                                    rightMargin: 10
-                                }
-                                visible: card.modelData === "datetime" && root.isList
-                                spacing: 8
-
-                                WeatherIcon {
-                                    iconInfo: root.showIconFor("datetime") ? root.resolveIcon("datetime") : null
-                                    iconSize: root.iconSize
-                                    iconColor: root.iconColorFor(root.accentFor("datetime"))
-                                    Layout.alignment: Qt.AlignVCenter
-                                }
-                                PlasmaComponents3.Label {
-                                    text: root.labelFor("datetime") + ":"
-                                    color: root.themeTextColor
-                                    opacity: 0.55
-                                    font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
-                                    Layout.alignment: Qt.AlignVCenter
-                                }
-                                Item {
-                                    Layout.fillWidth: true
-                                }
-                                PlasmaComponents3.Label {
-                                    text: root._dvDatetime
-                                    color: root.valueColor
-                                    font: weatherRoot ? weatherRoot.wf(13, true) : Qt.font({
-                                        bold: true
-                                    })
-                                    elide: Text.ElideRight
-                                    Layout.alignment: Qt.AlignVCenter
-                                    Layout.fillWidth: true
-                                    horizontalAlignment: Text.AlignRight
-                                }
-                            }
-
-                            // ═══════════════════════════════════════════════════════════════
-                            // Suntimes - animated sun/moon arc card
-                            //
-                            // DAY:   sun travels left→noon→right   (warm gold palette)
-                            // NIGHT: moon travels right→midnight→left  (cool blue palette)
-                            //        stars appear; bottom row flips: sunset left, sunrise right
-                            //
-                            // ═════════════════════════════════════════════════════════════════
-                            // Suntimes - animated sun/moon arc card
-                            //
-                            // DAY:   sun travels left→noon→right   (warm gold palette)
-                            // NIGHT: moon travels right→midnight→left (cool pink/violet palette)
-                            //        stars appear in sky; bottom row flips labels
-                            //
-                            // _isNight is driven by an explicit _updateProg() function - NOT
-                            // a QML binding - because QML bindings only re-evaluate when their
-                            // declared QML dependencies change.  new Date() inside a JS call is
-                            // NOT a QML dependency, so a binding would freeze at the value it
-                            // had when sunrise/sunset strings last changed, making night mode
-                            // never trigger after the widget first loads with daytime data.
-                            // ═════════════════════════════════════════════════════════════════
-                            // Built only for its own card type - a dormant twin of every heavy
-                            // section in every card multiplied item count ~9x and froze the details tab.
-                            Loader {
-                                anchors.fill: parent
-                                active: card.modelData === "suntimes" && !root.isList
-                                sourceComponent: SunTimesCard {
-                                    view: root
-                                    cardItem: card
-                                }
-                            }
-
-                            // ── LIST MODE: compact sunrise/sunset row ─────────────
-                            // Direct child of card Rectangle - never hidden by arc Item
-                            SunTimesListRow {
-                                view: root
-                                cardItem: card
-                            }
-
-                            // ═══════════════════════════════════════════════════════════════
-                            // Moon Phase - animated arc card
-                            //
-                            // The moon travels clockwise from left (moonrise) → top (transit)
-                            // → right (moonset), exactly mirroring the sun arc architecture.
-                            // The body is a phase-accurate crescent/full/new disc.
-                            // Stars are always shown in the background.
-                            // Bottom row: [↑ moonrise] [phase name · illumination%] [↓ moonset]
-                            // ═══════════════════════════════════════════════════════════════
-                            // Built only for its own card type - a dormant twin of every heavy
-                            // section in every card multiplied item count ~9x and froze the details tab.
-                            Loader {
-                                anchors.fill: parent
-                                active: card.modelData === "moonphase" && !root.isList
-                                sourceComponent: MoonCard {
-                                    view: root
-                                    cardItem: card
-                                }
-                            }
-
-                            // ── LIST MODE: compact moon phase row ─────────────────
-                            // Direct child of card Rectangle - never hidden by arc Item
-                            MoonListRow {
-                                view: root
-                                cardItem: card
-                            }
                             } // Item (body)
                         } // Rectangle (card)
                     } // Repeater (items)

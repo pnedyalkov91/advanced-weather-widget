@@ -18,12 +18,12 @@
 /**
  * OutlookCard.qml - one of the "Next Rain", "Best Time Outside" and "Recent Days" cards of the
  * Details tab. Collapsed it is a regular row with a chevron; expanded it is the same ExpandedGauge the
- * other cards use (dial, animated background, info tooltip, pages), with value tiles under the dial
- * where there are several values to show.
+ * other cards use (dial, animated background, info tooltip, pages) at the same height; where there are
+ * more values than the dial holds, they are in the tooltip.
  *
  *   Next Rain          the next 12 hours on the dial's arc
- *   Best Time Outside  a score dial and its factors; pages = walking / running / cycling
- *   Recent Days        page 1: against yesterday; page 2: chart of the past days
+ *   Best Time Outside  a score dial; factors and advice in the tooltip; pages = walking / running / cycling
+ *   Recent Days        page 1: against yesterday; page 2: table of the past days
  *
  * Data and texts: OutlookData.qml.
  *
@@ -61,6 +61,9 @@ Item {
     readonly property string cardTitle: gid === "outside" && page > 0 ? outlook.activityLabel(activity) : chart ? i18n("Past Days") : view.labelFor(gid)
     readonly property string shortText: gid === "nextrain" ? rainTexts.short : gid === "outside" ? outsideNow.short : chart ? trend.short : compareTexts.short
 
+    // a narrow card: the middle of the dial only holds the short texts
+    readonly property bool narrow: width < 360
+
     function font(size, bold) {
         return view.weatherRoot ? view.weatherRoot.wf(size, bold) : Qt.font({
             bold: bold
@@ -85,6 +88,52 @@ Item {
         };
     }
 
+    // ── The tooltips ──────────────────────────────────────────────────────
+    function _cell(text, faint, colour) {
+        var t = outlook._escape(String(text));
+        if (colour)
+            t = "<font color=\"" + colour + "\">" + t + "</font>";
+        return "<td style=\"white-space: nowrap; padding-right: " + (faint ? 6 : 14) + "px;\">" + (faint ? t : "<b>" + t + "</b>") + "</td>";
+    }
+    /** The factors of the score, two to a line. */
+    function _factorTable(a) {
+        var list = outlook.factorTiles(a);
+        var html = "";
+        for (var i = 0; i < list.length; i++) {
+            var f = list[i];
+            // (the advice below names the alert; its name would not fit here)
+            var value = f.key === "alert" && f.level > 0 ? i18n("Active") : f.value;
+            var tint = f.known && f.level > 0 ? String(levelTint(f.level)) : "";
+            html += (i % 2 === 0 ? "<tr>" : "") + _cell(f.label + ":", true, "") + _cell(value, false, tint) + (i % 2 === 1 ? "</tr>" : "");
+        }
+        return "<table style=\"margin-bottom: 8px;\">" + html + "</table>";
+    }
+    /** Yesterday and today side by side. */
+    function _compareTable(rows) {
+        if (!rows.length)
+            return "";
+        var html = "<tr>" + _cell("", true, "") + _cell(i18n("Yesterday"), true, "") + _cell(i18n("Today"), true, "") + "</tr>";
+        rows.forEach(function (r) {
+            var tint = !r.delta || !r.sign ? "" : String(self.colour(r.sign > 0 ? "orange" : "blue"));
+            html += "<tr>" + self._cell(r.label, true, "") + self._cell(r.before, false, "") + self._cell(r.now, false, tint) + "</tr>";
+        });
+        return "<table style=\"margin-bottom: 8px;\">" + html + "</table>";
+    }
+    /** "High 11 → 6 °C · Low 4 → 3 °C" under the difference. */
+    function _highLow(c) {
+        // (with "this hour" first, high and low are the next two)
+        return c.rows.slice(c.hourly ? 1 : 0, c.hourly ? 3 : 2).filter(function (r) {
+            return r.delta !== "";
+        }).map(function (r) {
+            return r.label + " " + self._bare(r.before, r.now) + " → " + r.now;
+        }).join(" · ");
+    }
+    /** "14 km/h" before "19 km/h" is just "14": the unit is said once. */
+    function _bare(before, now) {
+        var m = String(before).match(/^(-?\d+(?:[.,]\d+)?)(\D*)$/);
+        return m && m[2].length && String(now).slice(-m[2].length) === m[2] ? m[1] : before;
+    }
+
     /** { title, value, band, bandColour, sub, info, infoTitle, colour } */
     readonly property var dial: {
         if (gid === "nextrain") {
@@ -95,10 +144,11 @@ Item {
                 value: rainTexts.short,
                 band: rainTexts.band,
                 bandColour: coming ? colour("blue") : view.themeTextColor,
-                sub: rainTexts.detail,
+                // (a narrow card: the chance, last of the three, goes to the tooltip)
+                sub: narrow ? rainTexts.detail.split(" · ").slice(0, 2).join(" · ") : rainTexts.detail,
                 colour: colour("blue"),
                 infoTitle: i18n("The next 12 hours"),
-                info: i18n("Each piece of the arc is one hour, from now on the left. Blue means rain or snow; the thicker, the more falls.")
+                info: i18n("Each piece of the arc is one hour, from now on the left. Blue means rain or snow; the thicker, the more falls.") + (narrow && rainTexts.detail ? "<br><br>" + outlook._escape(rainTexts.detail) : "")
             };
         }
         if (gid === "outside") {
@@ -106,14 +156,14 @@ Item {
             var known = !isNaN(w.score);
             var tone = !known ? "grey" : ScaleGauge.zoneAt(scoreZones, w.score)[1];
             return {
-                title: i18n("%1 · best time", outlook.activityLabel(activity)),
+                title: narrow ? outlook.activityLabel(activity) : i18n("%1 · best time", outlook.activityLabel(activity)),
                 value: known ? (w.tomorrow ? i18n("Tomorrow %1", w.span) : w.span) : "--",
                 band: known ? w.verdict : w.headline,
                 bandColour: known ? colour(tone) : view.themeTextColor,
                 sub: known ? i18n("Score %1 of 100", w.score) : "",
                 colour: colour(tone),
                 infoTitle: known ? i18n("Advice: %1", outlook.activityLabel(activity)) : "",
-                info: known ? outlook.advice(activity) : ""
+                info: known ? _factorTable(activity) + outlook.advice(activity) : ""
             };
         }
         if (chart)
@@ -125,22 +175,21 @@ Item {
                 sub: "",
                 colour: colour("blue"),
                 infoTitle: i18n("Past days"),
-                info: i18n("A column per day, from its lowest to its highest temperature, with lines through the highs (orange), averages (gold) and lows (blue). Below: rain and snow of the day.") + (trend.note ? "<br><br>" + trend.note : "")
+                info: i18n("The highest, average and lowest temperature of each day, and its rain and snow.") + (trend.note ? "<br><br>" + trend.note : "")
             };
         var c = compareTexts;
         var d = c.diffC;
         var zone = isNaN(d) ? "grey" : ScaleGauge.zoneAt(diffZones, d)[1];
-        var first = c.rows.length && c.hourly ? c.rows[0] : null;
         var known = !isNaN(d);
         return {
             title: cardTitle,
             value: known ? c.short : "--",
-            band: !known ? c.headline : c.hourly ? i18n("vs. yesterday, this hour") : i18n("vs. yesterday"),
+            band: !known ? c.headline : c.hourly && !narrow ? i18n("vs. yesterday, this hour") : i18n("vs. yesterday"),
             bandColour: isNaN(d) ? view.themeTextColor : colour(zone),
-            sub: first ? first.before + " → " + first.now : "",
+            sub: known && !narrow ? _highLow(c) : "",
             colour: colour(zone),
             infoTitle: i18n("Against yesterday"),
-            info: i18n("The dial shows how much warmer (right) or colder (left) it is than at this hour yesterday. The next page shows the past days.")
+            info: _compareTable(c.rows) + i18n("The dial shows how much warmer (right) or colder (left) it is than at this hour yesterday. The next page shows the past days.")
         };
     }
 
@@ -152,7 +201,7 @@ Item {
         else if (gid === "outside")
             data = activity + "|" + outsideNow.score + "|" + outsideNow.wet + "|" + outsideNow.snow;
         else if (chart)
-            data = JSON.stringify(trend.days);
+            data = JSON.stringify(trend.days) + "|" + table.firstColumn + "|" + table.dayWidth;
         else
             data = String(compareTexts.diffC);
         return gid + "|" + page + "|" + data + "|" + view.isDark + "|" + view.themeTextColor;
@@ -189,7 +238,8 @@ Item {
             OutlookGauge.drawRain(ctx, w, h, args);
         } else if (chart) {
             args.days = trend.days;
-            args.note = trend.note !== "";
+            args.left = table.firstColumn;
+            args.col = table.dayWidth;
             OutlookGauge.drawPast(ctx, w, h, args);
         } else if (gid === "outside") {
             args.v = isNaN(outsideNow.score) ? NaN : outsideNow.score;
@@ -219,31 +269,6 @@ Item {
             args.scene = "compare";
             ScaleGauge.draw(ctx, w, h, args);
         }
-    }
-
-    // ── The tiles under the dial ──────────────────────────────────────────
-    /** "14 km/h" before "19 km/h" is just "14": the unit is said once. */
-    function _bare(before, now) {
-        var m = String(before).match(/^(-?\d+(?:[.,]\d+)?)(\D*)$/);
-        return m && m[2].length && String(now).slice(-m[2].length) === m[2] ? m[1] : before;
-    }
-    /** [{ label, value, level } | { label, value, sign }] */
-    readonly property var tiles: {
-        if (gid === "outside")
-            return outlook.factorTiles(activity);
-        if (gid === "yesterday" && !chart)
-            return compareTexts.rows.slice(compareTexts.hourly ? 1 : 0).map(function (r) {
-                // temperatures also say by how much; for the others the two numbers are enough
-                var arrow = !r.delta ? "" : r.sign > 0 ? " ▲" : r.sign < 0 ? " ▼" : "";
-                return {
-                    label: r.short,
-                    value: _bare(r.before, r.now) + " → " + r.now + (arrow ? arrow + r.delta : ""),
-                    sign: r.delta ? r.sign : 0,
-                    level: 0,
-                    known: true
-                };
-            });
-        return [];
     }
 
     // ── Collapsed: a regular row + chevron ────────────────────────────────
@@ -318,7 +343,7 @@ Item {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: tileGrid.visible ? tileGrid.top : parent.bottom
+        anchors.bottom: parent.bottom
         weatherRoot: view.weatherRoot
         title: self.dial.title
         iconInfo: view.showIconFor(self.gid) ? view.resolveIcon(self.gid) : null
@@ -333,7 +358,10 @@ Item {
         subColor: view.themeTextColor
         infoTitle: self.dial.infoTitle
         infoText: self.dial.info
-        infoWidth: 300
+        infoWidth: 340
+        // after the time / the difference, where there is one
+        infoNextToValue: self.gid === "outside" || (self.gid === "yesterday" && !self.chart)
+        overlayMaxWidth: 230
         pageCount: view.pageCountFor(self.gid)
         pageIndex: view.pageIndexFor(self.gid)
         onPreviousRequested: view.setPageIndex(self.gid, pageIndex - 1)
@@ -348,140 +376,124 @@ Item {
         onCollapseRequested: view._setGaugeExpanded(self.gid, false)
     }
 
-    GridLayout {
-        id: tileGrid
-        visible: self.expanded && self.tiles.length > 0
+    // ── The table of the past days ────────────────────────────────────────
+    Item {
+        id: table
+        visible: self.expanded && self.chart
         opacity: gauge._pageProgress
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
+        anchors.fill: parent
+        // below the corner buttons, above the page dots
+        anchors.topMargin: 30
+        anchors.bottomMargin: 20
         anchors.leftMargin: 8
         anchors.rightMargin: 8
-        anchors.bottomMargin: 7
-        columns: 2
-        columnSpacing: 4
-        rowSpacing: 3
-        uniformCellWidths: true
 
-        Repeater {
-            model: self.tiles.length
-            Rectangle {
-                id: tile
-                required property int index
-                readonly property var item: self.tiles[index] || ({})
-                Layout.fillWidth: true
-                implicitHeight: tileRow.implicitHeight + 4
-                radius: 5
-                color: Qt.rgba(view.themeTextColor.r, view.themeTextColor.g, view.themeTextColor.b, 0.06)
-                RowLayout {
-                    id: tileRow
-                    anchors.fill: parent
-                    anchors.leftMargin: 6
-                    anchors.rightMargin: 6
-                    spacing: 4
+        readonly property var days: self.chart ? self.trend.days : []
+        readonly property bool hasNote: self.chart && self.trend.note !== "" && days.length > 0
+        readonly property int rowHeight: Math.max(15, Math.min(24, Math.floor((height - (hasNote ? 14 : 0)) / 5)))
+        // few days do not spread over the whole card
+        readonly property real dayWidth: Math.min(64, (width - names.width) / Math.max(1, days.length))
+        readonly property bool narrow: dayWidth < 34
+        /** Where the first day's column starts, from the left of the card. */
+        readonly property real firstColumn: anchors.leftMargin + cells.x + names.width
+        readonly property var rows: [
+            {
+                key: "day",
+                label: "",
+                colour: ""
+            },
+            {
+                key: "hiText",
+                label: i18n("High"),
+                colour: "orange"
+            },
+            {
+                key: "avgText",
+                label: i18n("Avg"),
+                colour: "gold"
+            },
+            {
+                key: "loText",
+                label: i18n("Low"),
+                colour: "blue"
+            },
+            {
+                key: "mmText",
+                label: self.chart ? i18n("Rain, %1", self.trend.rainUnit || "") : "",
+                colour: ""
+            }
+        ]
+
+        Row {
+            id: cells
+            visible: table.days.length > 0
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: Math.max(0, Math.round((table.height - height - (table.hasNote ? 14 : 0)) / 2))
+
+            Column {
+                id: names
+                Repeater {
+                    model: table.rows
                     PlasmaComponents3.Label {
-                        id: tileLabel
-                        text: tile.item.label || ""
-                        color: view.themeTextColor
-                        opacity: 0.55
-                        font: self.font(9, false)
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
-                    }
-                    PlasmaComponents3.Label {
-                        text: tile.item.value || ""
-                        color: tile.item.sign > 0 ? self.colour("orange") : tile.item.sign < 0 ? self.colour("blue") : self.levelTint(tile.item.level)
-                        opacity: tile.item.known === false ? 0.45 : 1
-                        font: self.font(9, tile.item.known !== false)
-                        elide: Text.ElideRight
-                        // what the label leaves, and at least half
-                        Layout.maximumWidth: Math.round(Math.max(tile.width * 0.5, tile.width - tileLabel.implicitWidth - 18))
+                        required property var modelData
+                        height: table.rowHeight
+                        rightPadding: table.narrow ? 2 : 8
+                        verticalAlignment: Text.AlignVCenter
+                        text: modelData.label
+                        color: modelData.colour ? self.colour(modelData.colour) : view.themeTextColor
+                        opacity: modelData.colour ? 1 : 0.6
+                        font: self.font(table.narrow ? 8 : 10, false)
                     }
                 }
             }
-        }
-    }
-
-    // ── Title and legend over the chart ───────────────────────────────────
-    Item {
-        visible: self.expanded && self.chart
-        anchors.fill: parent
-
-        RowLayout {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.topMargin: 9
-            anchors.leftMargin: 36
-            anchors.rightMargin: 36
-            spacing: 5
-            WeatherIcon {
-                iconInfo: view.showIconFor(self.gid) ? view.resolveIcon(self.gid) : null
-                iconSize: view.iconSize
-                iconColor: view.iconColorFor(view.accentFor(self.gid))
-            }
-            PlasmaComponents3.Label {
-                text: i18n("Past Days")
-                color: view.themeTextColor
-                opacity: 0.65
-                font: self.font(11, false)
-                elide: Text.ElideRight
-                Layout.fillWidth: true
-            }
             Repeater {
-                // left out where the card is narrow: the colours are explained in the tooltip
-                model: self.width >= 330 ? [
-                    {
-                        name: i18n("High"),
-                        colour: "orange"
-                    },
-                    {
-                        name: i18n("Avg"),
-                        colour: "gold"
-                    },
-                    {
-                        name: i18n("Low"),
-                        colour: "blue"
-                    }
-                ] : []
-                Row {
-                    id: legend
-                    required property var modelData
-                    spacing: 3
-                    Rectangle {
-                        width: 7
-                        height: 7
-                        radius: 4
-                        color: self.colour(legend.modelData.colour)
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-                    PlasmaComponents3.Label {
-                        text: legend.modelData.name
-                        color: view.themeTextColor
-                        opacity: 0.55
-                        font: self.font(8, false)
+                model: table.days.length
+                Rectangle {
+                    id: column
+                    required property int index
+                    readonly property var day: table.days[index] || ({})
+                    width: table.dayWidth
+                    height: table.rowHeight * table.rows.length
+                    radius: 6
+                    color: day.today ? Qt.rgba(view.themeTextColor.r, view.themeTextColor.g, view.themeTextColor.b, 0.09) : "transparent"
+                    Column {
+                        width: parent.width
+                        Repeater {
+                            model: table.rows
+                            PlasmaComponents3.Label {
+                                required property var modelData
+                                readonly property bool heading: modelData.key === "day"
+                                width: column.width
+                                height: table.rowHeight
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                // ("Today" does not fit a narrow column: its weekday, in bold)
+                                text: heading ? (column.day.today && !table.narrow ? column.day.label : column.day.weekday || "") : column.day[modelData.key] || "–"
+                                color: modelData.key === "mmText" && column.day.mm >= 0.05 ? self.colour("blue") : view.valueColor
+                                opacity: heading && !column.day.today ? 0.6 : 1
+                                font: self.font(table.narrow ? 9 : 10, column.day.today === true)
+                            }
+                        }
                     }
                 }
             }
         }
         PlasmaComponents3.Label {
             // why there are fewer days than asked for
-            visible: self.chart && self.trend.note !== "" && self.trend.days.length > 0
-            anchors.top: parent.top
-            anchors.topMargin: 26
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: parent.width - 24
+            visible: table.hasNote
+            anchors.top: cells.bottom
+            width: parent.width
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
-            text: self.chart ? self.trend.note : ""
+            text: table.hasNote ? self.trend.note : ""
             color: view.themeTextColor
             opacity: 0.5
             font: self.font(8, false)
         }
         PlasmaComponents3.Label {
-            visible: self.chart && self.trend.days.length === 0
+            visible: self.chart && table.days.length === 0
             anchors.centerIn: parent
-            width: parent.width - 24
+            width: parent.width - 16
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             text: self.chart ? self.trend.message : ""

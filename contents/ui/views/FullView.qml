@@ -301,7 +301,7 @@ Rectangle {
 
     // ── Tab transitions ───────────────────────────────────────────────────
     // The page of the tab that is shown comes in: it slides a little from the side the tab lies on (as in the tab
-    // bar) and fades in, on the curve of KlimeWeather's cards. The Details cards deal in one after the other instead
+    // bar) and fades in, on the curve of cards. The Details cards deal in one after the other instead
     // (DetailsView). The Weather Maps only slide: a map is not faded. Off with the Forecast animations switch
     // (forecastAnimations) or when the desktop has animations off.
     readonly property bool _tabAnimations: Cfg.of(Plasmoid.id).forecastAnimations !== false && Kirigami.Units.longDuration > 0
@@ -865,7 +865,6 @@ Rectangle {
                 // #2: tab bar background adapts to theme
                 color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.07)
 
-                // One highlight that slides to the tab chosen (as KlimeWeather's selection does); the tabs
                 // only paint their hover.
                 Rectangle {
                     id: tabHighlight
@@ -1012,7 +1011,9 @@ Rectangle {
                     // binding loop (Qt warns "Binding loop detected for property active"). The loaded state is kept in
                     // `_loaded` instead, refreshed a moment later (not inside the binding's own evaluation).
                     property bool _loaded: false
-                    onItemChanged: Qt.callLater(function () { detailsLoader._loaded = detailsLoader.item !== null; })
+                    onItemChanged: Qt.callLater(function () {
+                        detailsLoader._loaded = detailsLoader.item !== null;
+                    })
                     active: detailsTab.StackLayout.isCurrentItem || fullView._preloadPopup || (_loaded && fullView._keepHiddenTabs)
                     sourceComponent: DetailsView {
                         weatherRoot: fullView.weatherRoot
@@ -1038,7 +1039,9 @@ Rectangle {
                         fullView._playTab(1, 1)
                     // (`_loaded` instead of `item`: see detailsLoader)
                     property bool _loaded: false
-                    onItemChanged: Qt.callLater(function () { forecastLoader._loaded = forecastLoader.item !== null; })
+                    onItemChanged: Qt.callLater(function () {
+                        forecastLoader._loaded = forecastLoader.item !== null;
+                    })
                     active: forecastTab.StackLayout.isCurrentItem || fullView._preloadPopup || (_loaded && fullView._keepHiddenTabs)
                     sourceComponent: PlasmaComponents3.ScrollView {
                         id: forecastScrollView
@@ -1090,7 +1093,9 @@ Rectangle {
                         fullView._playStage(radarStage, 1)
                     // (`_loaded` instead of `item`: see detailsLoader)
                     property bool _loaded: false
-                    onItemChanged: Qt.callLater(function () { radarLoader._loaded = radarLoader.item !== null; })
+                    onItemChanged: Qt.callLater(function () {
+                        radarLoader._loaded = radarLoader.item !== null;
+                    })
                     active: radarTab.StackLayout.isCurrentItem || fullView._preloadRadar || (_loaded && (fullView._keepHiddenTabsOpen || fullView._keepRadarLoaded))
                     sourceComponent: RadarView {
                         weatherRoot: fullView.weatherRoot
@@ -1118,7 +1123,9 @@ Rectangle {
                     asynchronous: true
                     // (`_loaded` instead of `item`: see detailsLoader)
                     property bool _loaded: false
-                    onItemChanged: Qt.callLater(function () { historyLoader._loaded = historyLoader.item !== null; })
+                    onItemChanged: Qt.callLater(function () {
+                        historyLoader._loaded = historyLoader.item !== null;
+                    })
                     active: historyTab.StackLayout.isCurrentItem || (fullView._preloadPopup && fullView.showHistoryTab) || (_loaded && fullView._keepHiddenTabs)
                     sourceComponent: HistoryView {
                         weatherRoot: fullView.weatherRoot
