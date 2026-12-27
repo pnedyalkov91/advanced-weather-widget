@@ -152,6 +152,19 @@ function resolve(itemId, iconSize, iconsBaseDir, svgTheme) {
 }
 
 /**
+ * Like resolve(), but the icon the user chose for the item (Appearance > Widget >
+ * Details) wins, whatever the icon theme.
+ *
+ * @param {object} customIcons - {itemId: icon name or file path}
+ */
+function resolveWithCustom(customIcons, itemId, iconSize, iconsBaseDir, svgTheme) {
+    var name = (customIcons && customIcons[itemId]) || "";
+    if (name.length > 0)
+        return { type: "kde", source: name, svgFallback: "", isMask: false };
+    return resolve(itemId, iconSize, iconsBaseDir, svgTheme);
+}
+
+/**
  * Resolves a weather condition icon.
  * Priority: KDE system icon → bundled SVG.
  *

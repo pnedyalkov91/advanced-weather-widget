@@ -51,15 +51,7 @@ RowLayout {
             if (m === "upcoming")
                 return view.resolveIcon(view.upcomingSunEvent() === "sunrise" ? "suntimes-sunrise" : "suntimes-sunset");
             // "both" - prefer custom sunrise icon if set
-            var custom = view.getDetailsCustomIcon("suntimes-sunrise");
-            if (custom.length > 0 && view.iconTheme === "kde")
-                return {
-                    type: "kde",
-                    source: custom,
-                    svgFallback: "",
-                    isMask: false
-                };
-            return view.resolveIcon("suntimes");
+            return view.resolveIcon(view.getDetailsCustomIcon("suntimes-sunrise").length > 0 ? "suntimes-sunrise" : "suntimes");
         }
         iconSize: view.iconSize
         iconColor: view.iconColorFor(view.accentFor("suntimes"))

@@ -25,6 +25,7 @@ import Qt.labs.platform as Platform
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
+import "../editors"
 import "../shared"
 import "../../store"
 
@@ -574,11 +575,6 @@ ColumnLayout {
             }
         }
     }
-
-    /** Emitted when the user clicks Configure… to push the details sub-page */
-    signal pushSubPage
-    /** Emitted when the user clicks Configure… to push the simple items sub-page */
-    signal pushSimpleSubPage
 
     /** Icon theme choices shared by all combos */
     readonly property var iconThemeModel: [
@@ -1523,36 +1519,6 @@ ColumnLayout {
 
             Item {
                 // empty label cell: keeps the control in the second column
-                visible: _form2.columns === 2
-                implicitWidth: 0
-                implicitHeight: 0
-            }
-            Item {
-                Layout.preferredHeight: Kirigami.Units.smallSpacing
-            }
-
-            // ── Warning - KDE themes lack some item icons ──
-            Kirigami.InlineMessage {
-                Layout.columnSpan: _form2.columns
-                Layout.fillWidth: true
-                visible: widgetTab.configRoot.st_widgetIconTheme === "kde"
-                type: Kirigami.MessageType.Warning
-                text: i18n("KDE icon themes don't fully support many item icons. You can set your own icons by clicking \"Set your own icons\".")
-                showCloseButton: true
-                actions: [
-                    Kirigami.Action {
-                        text: i18n("Set your own icons\u2026")
-                        icon.name: "view-visible"
-                        onTriggered: {
-                            widgetTab.configRoot.initDetailsModel();
-                            widgetTab.pushSubPage();
-                        }
-                    }
-                ]
-            }
-
-            Item {
-                // empty label cell: keeps the control in the second column
                 visible: _form2.columns === 2 && (widgetTab.configRoot.st_widgetLayoutMode !== "simple")
                 implicitWidth: 0
                 implicitHeight: 0
@@ -1763,110 +1729,6 @@ ColumnLayout {
                 Layout.preferredHeight: Kirigami.Units.smallSpacing
             }
 
-            // Advanced mode: details items preview + Configure
-            QQC2.Label {
-                text: i18n("Details items:")
-                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
-                wrapMode: Text.Wrap
-                Layout.maximumWidth: Kirigami.Units.gridUnit * 14
-                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                Layout.topMargin: _form2.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
-            }
-            Item {
-                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
-                implicitWidth: detailsPreviewRow.implicitWidth
-                implicitHeight: detailsPreviewRow.implicitHeight
-                RowLayout {
-                    id: detailsPreviewRow
-                    spacing: 10
-                    Flow {
-                        spacing: 4
-                        Layout.maximumWidth: 260
-                        Repeater {
-                            model: widgetTab.configRoot.st_widgetDetailsOrder.split(";").filter(function (t) {
-                                return t.length > 0;
-                            })
-                            delegate: Rectangle {
-                                radius: 3
-                                color: Qt.rgba(1, 1, 1, 0.10)
-                                border.color: Qt.rgba(1, 1, 1, 0.22)
-                                border.width: 1
-                                implicitWidth: detailChipLbl.implicitWidth + 10
-                                implicitHeight: detailChipLbl.implicitHeight + 6
-                                QQC2.Label {
-                                    id: detailChipLbl
-                                    anchors.centerIn: parent
-                                    text: {
-                                        var d = modelData.trim();
-                                        for (var i = 0; i < widgetTab.configRoot.allDetailsDefs.length; ++i)
-                                            if (widgetTab.configRoot.allDetailsDefs[i].itemId === d)
-                                                return widgetTab.configRoot.allDetailsDefs[i].label;
-                                        return d;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    QQC2.Button {
-                        text: i18n("Configure…")
-                        icon.name: "configure"
-                        onClicked: widgetTab.pushSubPage()
-                    }
-                }
-            }
-
-            // Simple mode: simple chips preview + Configure
-            QQC2.Label {
-                text: i18n("Simple chips:")
-                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
-                wrapMode: Text.Wrap
-                Layout.maximumWidth: Kirigami.Units.gridUnit * 14
-                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                Layout.topMargin: _form2.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
-            }
-            Item {
-                visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
-                implicitWidth: simplePreviewRow.implicitWidth
-                implicitHeight: simplePreviewRow.implicitHeight
-                RowLayout {
-                    id: simplePreviewRow
-                    spacing: 10
-                    Flow {
-                        spacing: 4
-                        Layout.maximumWidth: 260
-                        Repeater {
-                            model: widgetTab.configRoot.st_widgetSimpleDetailsOrder.split(";").filter(function (t) {
-                                return t.length > 0;
-                            })
-                            delegate: Rectangle {
-                                radius: 3
-                                color: Qt.rgba(1, 1, 1, 0.10)
-                                border.color: Qt.rgba(1, 1, 1, 0.22)
-                                border.width: 1
-                                implicitWidth: simpleChipLbl.implicitWidth + 10
-                                implicitHeight: simpleChipLbl.implicitHeight + 6
-                                QQC2.Label {
-                                    id: simpleChipLbl
-                                    anchors.centerIn: parent
-                                    text: {
-                                        var d = modelData.trim();
-                                        for (var i = 0; i < widgetTab.configRoot.allSimpleDefs.length; ++i)
-                                            if (widgetTab.configRoot.allSimpleDefs[i].itemId === d)
-                                                return widgetTab.configRoot.allSimpleDefs[i].label;
-                                        return d;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    QQC2.Button {
-                        text: i18n("Configure…")
-                        icon.name: "configure"
-                        onClicked: widgetTab.pushSimpleSubPage()
-                    }
-                }
-            }
-
             QQC2.Label {
                 text: i18n("Stats items:")
                 visible: widgetTab.configRoot.st_widgetLayoutMode === "simple"
@@ -1881,6 +1743,22 @@ ColumnLayout {
                     checked: widgetTab.configRoot.st_simpleShowStatsChips
                     onToggled: widgetTab.configRoot.st_simpleShowStatsChips = checked
                 }
+            }
+
+            QQC2.Label {
+                Layout.columnSpan: _form2.columns
+                Layout.fillWidth: true
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 20
+                wrapMode: Text.WordWrap
+                opacity: 0.75
+                text: widgetTab.configRoot.st_widgetLayoutMode === "simple" ? i18n("Choose what the widget shows and drag the items by their handle to put them in order.") : i18n("Choose what the Details tab shows and drag the items by their handle to put them in order.")
+            }
+
+            DetailsItemsEditor {
+                Layout.columnSpan: _form2.columns
+                Layout.fillWidth: true
+                configRoot: widgetTab.configRoot
+                simple: widgetTab.configRoot.st_widgetLayoutMode === "simple"
             }
 
             // Invisible filler row: it lets the second column take ALL spare width, so the

@@ -25,6 +25,8 @@ import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 import org.kde.iconthemes as KIconThemes
 import "../js/core/debug.js" as Dbg
+import "../js/core/iconResolver.js" as IconResolver
+import "../components"
 import "../store"
 
 KCM.AbstractKCM {
@@ -1113,6 +1115,18 @@ KCM.AbstractKCM {
             else
                 root.setCustomIcon(id, name);
         }
+        // What an item looks like now; `standard` is what Panel and Tooltip show without a choice
+        function previewInfo(id, standard) {
+            if (context === "details")
+                return root.resolveDetailsIcon(id);
+            var saved = getIcon(id);
+            return {
+                type: "kde",
+                source: saved.length > 0 ? saved : standard,
+                svgFallback: "",
+                isMask: false
+            };
+        }
         // Which icon strings to watch for reactive re-evaluation
         function watchRaw() {
             if (context === "tooltip")
@@ -1170,14 +1184,10 @@ KCM.AbstractKCM {
                     Layout.fillWidth: true
 
                     // Live preview
-                    Kirigami.Icon {
-                        source: {
-                            var _w = iconConfigDialog.watchRaw();
-                            var saved = iconConfigDialog.getIcon(iconConfigDialog.itemId);
-                            return saved.length > 0 ? saved : iconConfigDialog.itemFallback;
-                        }
-                        implicitWidth: Kirigami.Units.iconSizes.medium
-                        implicitHeight: Kirigami.Units.iconSizes.medium
+                    WeatherIcon {
+                        iconInfo: iconConfigDialog.previewInfo(iconConfigDialog.itemId, iconConfigDialog.itemFallback)
+                        iconSize: Kirigami.Units.iconSizes.medium
+                        glowEnabled: false
                         Layout.alignment: Qt.AlignVCenter
                     }
 
@@ -1290,14 +1300,10 @@ KCM.AbstractKCM {
                     spacing: Kirigami.Units.smallSpacing
                     Layout.fillWidth: true
 
-                    Kirigami.Icon {
-                        source: {
-                            var _w = iconConfigDialog.watchRaw();
-                            var saved = iconConfigDialog.getIcon("suntimes-sunrise");
-                            return saved.length > 0 ? saved : "weather-sunrise";
-                        }
-                        implicitWidth: Kirigami.Units.iconSizes.medium
-                        implicitHeight: Kirigami.Units.iconSizes.medium
+                    WeatherIcon {
+                        iconInfo: iconConfigDialog.previewInfo("suntimes-sunrise", "weather-sunrise")
+                        iconSize: Kirigami.Units.iconSizes.medium
+                        glowEnabled: false
                         Layout.alignment: Qt.AlignVCenter
                     }
                     QQC2.Button {
@@ -1333,14 +1339,10 @@ KCM.AbstractKCM {
                     spacing: Kirigami.Units.smallSpacing
                     Layout.fillWidth: true
 
-                    Kirigami.Icon {
-                        source: {
-                            var _w = iconConfigDialog.watchRaw();
-                            var saved = iconConfigDialog.getIcon("suntimes-sunset");
-                            return saved.length > 0 ? saved : "weather-sunset";
-                        }
-                        implicitWidth: Kirigami.Units.iconSizes.medium
-                        implicitHeight: Kirigami.Units.iconSizes.medium
+                    WeatherIcon {
+                        iconInfo: iconConfigDialog.previewInfo("suntimes-sunset", "weather-sunset")
+                        iconSize: Kirigami.Units.iconSizes.medium
+                        glowEnabled: false
                         Layout.alignment: Qt.AlignVCenter
                     }
                     QQC2.Button {
@@ -1458,14 +1460,10 @@ KCM.AbstractKCM {
                     spacing: Kirigami.Units.smallSpacing
                     Layout.fillWidth: true
 
-                    Kirigami.Icon {
-                        source: {
-                            var _w = iconConfigDialog.watchRaw();
-                            var saved = iconConfigDialog.getIcon("moonrise");
-                            return saved.length > 0 ? saved : "weather-clear-night";
-                        }
-                        implicitWidth: Kirigami.Units.iconSizes.medium
-                        implicitHeight: Kirigami.Units.iconSizes.medium
+                    WeatherIcon {
+                        iconInfo: iconConfigDialog.previewInfo("moonrise", "weather-clear-night")
+                        iconSize: Kirigami.Units.iconSizes.medium
+                        glowEnabled: false
                         Layout.alignment: Qt.AlignVCenter
                     }
                     QQC2.Button {
@@ -1501,14 +1499,10 @@ KCM.AbstractKCM {
                     spacing: Kirigami.Units.smallSpacing
                     Layout.fillWidth: true
 
-                    Kirigami.Icon {
-                        source: {
-                            var _w = iconConfigDialog.watchRaw();
-                            var saved = iconConfigDialog.getIcon("moonset");
-                            return saved.length > 0 ? saved : "weather-clear-night";
-                        }
-                        implicitWidth: Kirigami.Units.iconSizes.medium
-                        implicitHeight: Kirigami.Units.iconSizes.medium
+                    WeatherIcon {
+                        iconInfo: iconConfigDialog.previewInfo("moonset", "weather-clear-night")
+                        iconSize: Kirigami.Units.iconSizes.medium
+                        glowEnabled: false
                         Layout.alignment: Qt.AlignVCenter
                     }
                     QQC2.Button {
@@ -1845,6 +1839,21 @@ KCM.AbstractKCM {
         var m = parseCustomIcons(root.st_widgetDetailsCustomIcons);
         return (itemId in m) ? m[itemId] : "";
     }
+    // What the widget draws for a Details item: the user's icon, else the icon theme's
+    function resolveDetailsIcon(itemId) {
+        var theme = st_widgetIconTheme === "wi-font" ? "symbolic" : (st_widgetIconTheme || "symbolic");
+        return IconResolver.resolveWithCustom(parseCustomIcons(st_widgetDetailsCustomIcons), itemId, 22, iconsBase, theme);
+    }
+    // The icon dialog for a Details item (DetailsItemsEditor.qml)
+    function openDetailsIconDialog(itemId, itemLabel, itemFallback) {
+        iconConfigDialog.context = "details";
+        iconConfigDialog.itemId = itemId;
+        iconConfigDialog.itemLabel = itemLabel;
+        iconConfigDialog.itemFallback = itemFallback;
+        iconConfigDialog.isSuntimes = (itemId === "suntimes");
+        iconConfigDialog.isMoonphase = (itemId === "moonphase");
+        iconConfigDialog.open();
+    }
 
     // ─────────────────────────────────────────────────────────────────────
     // Panel item definitions (Issue #3: feelslike uses F055, not F05D)
@@ -2123,6 +2132,11 @@ KCM.AbstractKCM {
         }
     ]
 
+    // Simple mode shows a chip-only subset of the Details items (no wind, moon, sun or outlook cards)
+    readonly property var allSimpleDefs: allDetailsDefs.filter(function (d) {
+        return ["wind", "moonphase", "condition", "suntimes", "nextrain", "outside", "yesterday"].indexOf(d.itemId) < 0;
+    })
+
     // Tooltip item definitions - with wi-font icons matching Panel items
     readonly property var allTooltipDefs: [
         {
@@ -2251,12 +2265,6 @@ KCM.AbstractKCM {
         id: panelWorkingModel
     }
     ListModel {
-        id: detailsWorkingModel
-    }
-    ListModel {
-        id: simpleWorkingModel
-    }
-    ListModel {
         id: tooltipWorkingModel
     }
 
@@ -2282,7 +2290,7 @@ KCM.AbstractKCM {
     /**
      * _initItemModel - shared helper for panel / details / tooltip item lists.
      * model     : ListModel to populate
-     * defs      : allPanelItemDefs / allDetailsDefs / allTooltipDefs
+     * defs      : allPanelItemDefs / allTooltipDefs
      * orderStr  : semicolon-separated enabled order string
      * extraFn   : optional function(def, tok, iconMap) → extra fields object
      */
@@ -2352,114 +2360,6 @@ KCM.AbstractKCM {
         }
         st_panelItemOrder = ids.join(";");
         st_panelItemIcons = serializePanelItemIcons(iconMap);
-    }
-
-    // ─────────────────────────────────────────────────────────────────────
-    // Simple mode items helpers  (chip-only subset - no wind/moonphase/condition)
-    // ─────────────────────────────────────────────────────────────────────
-    readonly property var allSimpleDefs: allDetailsDefs.filter(function (d) {
-        return ["wind", "moonphase", "condition", "suntimes", "nextrain", "outside", "yesterday"].indexOf(d.itemId) < 0;
-    })
-    function parseSimpleItemIcons() {
-        var raw = st_widgetSimpleDetailsItemIcons || "";
-        var map = {};
-        raw.split(";").forEach(function (pair) {
-            var kv = pair.split("=");
-            if (kv.length === 2)
-                map[kv[0].trim()] = (kv[1].trim() === "1");
-        });
-        return map;
-    }
-    function serializeSimpleItemIcons(map) {
-        return allSimpleDefs.map(function (d) {
-            var v = (d.itemId in map) ? map[d.itemId] : true;
-            return d.itemId + "=" + (v !== false ? "1" : "0");
-        }).join(";");
-    }
-    function initSimpleModel() {
-        var raw = (st_widgetSimpleDetailsOrder || "humidity;pressure;preciprate;precipsum").split(";").map(function (t) {
-            return t.trim();
-        }).filter(function (t) {
-            return t.length > 0;
-        });
-        var iconMap = parseSimpleItemIcons();
-        _initItemModel(simpleWorkingModel, allSimpleDefs, raw.join(";"), function (def, tok) {
-            return {
-                itemShowIcon: (tok in iconMap) ? iconMap[tok] : true
-            };
-        });
-    }
-    function applySimpleItems() {
-        var ids = [], iconMap = {};
-        for (var i = 0; i < simpleWorkingModel.count; ++i) {
-            var item = simpleWorkingModel.get(i);
-            iconMap[item.itemId] = item.itemShowIcon;
-            if (item.itemEnabled)
-                ids.push(item.itemId);
-        }
-        st_widgetSimpleDetailsOrder = ids.join(";");
-        st_widgetSimpleDetailsItemIcons = serializeSimpleItemIcons(iconMap);
-    }
-    function firstSimpleDisabledIndex() {
-        for (var i = 0; i < simpleWorkingModel.count; ++i)
-            if (!simpleWorkingModel.get(i).itemEnabled)
-                return i;
-        return -1;
-    }
-
-    // ─────────────────────────────────────────────────────────────────────
-    // Details items helpers
-    // ─────────────────────────────────────────────────────────────────────
-    function parseDetailsItemIcons() {
-        var raw = st_widgetDetailsItemIcons || "";
-        var map = {};
-        raw.split(";").forEach(function (pair) {
-            var kv = pair.split("=");
-            if (kv.length === 2)
-                map[kv[0].trim()] = (kv[1].trim() === "1");
-        });
-        return map;
-    }
-    function serializeDetailsItemIcons(map) {
-        return allDetailsDefs.map(function (d) {
-            var v = (d.itemId in map) ? map[d.itemId] : true;
-            return d.itemId + "=" + (v !== false ? "1" : "0");
-        }).join(";");
-    }
-    function initDetailsModel() {
-        // Ensure arc cards always present (migrate old configs)
-        var raw = st_widgetDetailsOrder.split(";").map(function (t) {
-            return t.trim();
-        }).filter(function (t) {
-            return t.length > 0;
-        });
-        if (raw.indexOf("suntimes") < 0)
-            raw.push("suntimes");
-        if (raw.indexOf("moonphase") < 0)
-            raw.push("moonphase");
-        var iconMap = parseDetailsItemIcons();
-        _initItemModel(detailsWorkingModel, allDetailsDefs, raw.join(";"), function (def, tok) {
-            return {
-                itemShowIcon: (tok in iconMap) ? iconMap[tok] : true
-            };
-        });
-    }
-    function applyDetailsItems() {
-        var ids = [], iconMap = {};
-        for (var i = 0; i < detailsWorkingModel.count; ++i) {
-            var item = detailsWorkingModel.get(i);
-            iconMap[item.itemId] = item.itemShowIcon;
-            if (item.itemEnabled)
-                ids.push(item.itemId);
-        }
-        st_widgetDetailsOrder = ids.join(";");
-        st_widgetDetailsItemIcons = serializeDetailsItemIcons(iconMap);
-    }
-    function firstDetailsDisabledIndex() {
-        for (var i = 0; i < detailsWorkingModel.count; ++i)
-            if (!detailsWorkingModel.get(i).itemEnabled)
-                return i;
-        return -1;
     }
 
     // ─────────────────────────────────────────────────────────────────────
@@ -2596,8 +2496,6 @@ KCM.AbstractKCM {
                 ConfigWidgetTab {
                     visible: tabBar.currentIndex === 1
                     configRoot: root
-                    onPushSubPage: stack.push(detailsSubPage)
-                    onPushSimpleSubPage: stack.push(simpleSubPage)
                 }
 
                 // ════════════════════════════════════════════════════════
@@ -2644,30 +2542,6 @@ KCM.AbstractKCM {
         ConfigPanelSubPage {
             configRoot: root
             workingModel: panelWorkingModel
-        }
-    }
-
-    // ════════════════════════════════════════════════════════════════════════
-    // SUB-PAGE: Widget Details Items - full parity with Panel Items sub-page
-    // ════════════════════════════════════════════════════════════════════════
-    // Details items sub-page - extracted to ConfigDetailsSubPage.qml
-    Component {
-        id: detailsSubPage
-        ConfigDetailsSubPage {
-            configRoot: root
-            workingModel: detailsWorkingModel
-        }
-    }
-
-    // ════════════════════════════════════════════════════════════════════════
-    // SUB-PAGE: Simple Mode Chip Items
-    // ════════════════════════════════════════════════════════════════════════
-    Component {
-        id: simpleSubPage
-        ConfigDetailsSubPage {
-            configRoot: root
-            workingModel: simpleWorkingModel
-            mode: "simple"
         }
     }
 

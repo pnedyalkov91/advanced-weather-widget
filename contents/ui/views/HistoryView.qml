@@ -248,14 +248,7 @@ Item {
 
     function _icon(itemId, size) {
         var sz = size || _rowIconSz;
-        if (_iconTheme === "kde" && itemId in _customIcons && _customIcons[itemId].length > 0)
-            return {
-                type: "kde",
-                source: _customIcons[itemId],
-                svgFallback: "",
-                isMask: false
-            };
-        return IconResolver.resolve(itemId, sz, iconsBaseDir, _iconTheme);
+        return IconResolver.resolveWithCustom(_customIcons, itemId, sz, iconsBaseDir, _iconTheme);
     }
 
     function _buildTiles(s) {

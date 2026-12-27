@@ -30,6 +30,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 
 import "../js/core/weather.js" as W
+import "../js/core/configUtils.js" as ConfigUtils
 import "../js/core/iconResolver.js" as IconResolver
 import "../js/gauges/windCompass.js" as WindCompass
 import "../components"
@@ -323,6 +324,9 @@ ColumnLayout {
         });
         return map;
     }
+
+    // The icons the user chose (shared with the Details tab)
+    readonly property var _customIcons: ConfigUtils.parseConfigMap(Cfg.of(Plasmoid.id).widgetDetailsCustomIcons || "")
 
     function _chipLabel(id) {
         return ({
@@ -762,10 +766,10 @@ ColumnLayout {
                                 if (s <= 24) return 24;
                                 return 32;
                             }
-                            readonly property var _iconInfo: IconResolver.resolve(chipRect.chipId, chipRect._iconSz, simpleView._iconsBase, simpleView._iconTheme)
+                            readonly property var _iconInfo: IconResolver.resolveWithCustom(simpleView._customIcons, chipRect.chipId, chipRect._iconSz, simpleView._iconsBase, simpleView._iconTheme)
                             // wi-font glyph of the chip; a chip without one (e.g. datetime) uses its icon instead
                             readonly property string _glyph: simpleView._wiChars[chipId] || ""
-                            readonly property bool _glyphMode: simpleView._useWiFont && _glyph !== ""
+                            readonly property bool _glyphMode: simpleView._useWiFont && _glyph !== "" && !simpleView._customIcons[chipId]
                             // The content width is the minimum; free width is shared by the chips
                             Layout.minimumWidth: chipRow.implicitWidth + 20
                             Layout.preferredWidth: chipRow.implicitWidth + 20

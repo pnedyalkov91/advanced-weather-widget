@@ -17,8 +17,9 @@
 
 /**
  * ExpandedItemsOptions - the "show these entries in the expanded view" check boxes of one Details item
- * (air quality pollutants, pollen types, space weather entries). ConfigDetailsSubPage.qml has one of them per item;
- * it sets `visible`, the config key and the texts (the texts stay in that file so they are found by string extraction).
+ * (air quality pollutants, pollen types, space weather entries). DetailsItemsEditor.qml creates one for the item whose
+ * options are open and sets the config key and the texts (the texts stay in that file so they are found by string
+ * extraction).
  *
  * The setting is a comma separated list of keys. A missing value (undefined / null) means "all of them"; an empty
  * string means "none".
@@ -36,10 +37,6 @@ ColumnLayout {
     required property string headline
     required property var choices            // [{ key: "pm10", text: "PM10" }, ...] in display order
 
-    Layout.fillWidth: true
-    Layout.leftMargin: Kirigami.Units.iconSizes.smallMedium * 2 + Kirigami.Units.largeSpacing * 2
-    Layout.rightMargin: Kirigami.Units.largeSpacing
-    Layout.bottomMargin: Kirigami.Units.smallSpacing
     spacing: Kirigami.Units.smallSpacing
 
     readonly property var allKeys: choices.map(function (c) {

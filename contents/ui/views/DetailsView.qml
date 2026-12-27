@@ -538,25 +538,14 @@ Item {
     readonly property string iconsBaseDir: Qt.resolvedUrl("../../icons/")
 
     // ── Icon resolution via IconResolver ──────────────────────────────────
-    /** Returns a saved custom icon name for the given item, or "".
-     *  Delegates to ConfigUtils.parseConfigMap() - single source of truth. */
+    /** The icons the user chose, {itemId: icon name}; they win over every icon theme */
+    readonly property var customIcons: ConfigUtils.parseConfigMap(Cfg.of(Plasmoid.id).widgetDetailsCustomIcons || "")
     function getDetailsCustomIcon(itemId) {
-        var m = ConfigUtils.parseConfigMap(Cfg.of(Plasmoid.id).widgetDetailsCustomIcons || "");
-        return (itemId in m) ? m[itemId] : "";
+        return customIcons[itemId] || "";
     }
     /** Resolves an icon for the given detail card ID */
     function resolveIcon(itemId) {
-        if (root.iconTheme === "kde") {
-            var custom = getDetailsCustomIcon(itemId);
-            if (custom.length > 0)
-                return {
-                    type: "kde",
-                    source: custom,
-                    svgFallback: "",
-                    isMask: false
-                };
-        }
-        return IconResolver.resolve(itemId, root.iconSize, root.iconsBaseDir, root.iconTheme);
+        return IconResolver.resolveWithCustom(root.customIcons, itemId, root.iconSize, root.iconsBaseDir, root.iconTheme);
     }
     /** Resolves the current moon phase icon */
     function resolveMoonPhaseIcon() {
@@ -566,19 +555,11 @@ Item {
         var theme = (root.iconTheme === "kde") ? "flat-color" : root.iconTheme;
         return IconResolver.resolveMoonPhase(stem, root.iconSize, root.iconsBaseDir, theme);
     }
-    /** Resolves the wind icon - meteocons compass when dynamic, otherwise static.
-     *  Preserves the KDE-theme custom icon path from resolveIcon(). */
+    /** Resolves the wind icon: the user's own, else the meteocons compass when
+     *  dynamic, else the static one */
     function resolveWindIcon() {
-        if (root.iconTheme === "kde") {
-            var custom = getDetailsCustomIcon("wind");
-            if (custom.length > 0)
-                return {
-                    type: "kde",
-                    source: custom,
-                    svgFallback: "",
-                    isMask: false
-                };
-        }
+        if (getDetailsCustomIcon("wind").length > 0)
+            return resolveIcon("wind");
         return IconResolver.resolveWindDirection(W.windDirectionCompassStem(root.weatherRoot ? root.weatherRoot.windDirection : NaN), root.iconSize, root.iconsBaseDir, root.iconTheme);
     }
     function accentFor(id) {
