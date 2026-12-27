@@ -64,13 +64,45 @@ function _forecastUrl(service, key) {
     return "https://api.weatherapi.com/v1/forecast.json?key="
         + encodeURIComponent(key)
         + "&q=" + encodeURIComponent(service.latitude + "," + service.longitude)
-        + "&days=" + days + "&alerts=yes";
+        + "&days=" + days + "&alerts=yes"
+        + (_plain ? "" : "&aqi=yes&pollen=yes");
+}
+
+var _plain = false;   // set when WeatherAPI rejected the air-quality / pollen parameters
+
+/** Extra Details values: the current reading plus today's summary and its 24 hours. */
+function _detailExtras(d) {
+    var days = d.forecast ? d.forecast.forecastday : null;
+    var today = (days && days.length > 0) ? days[0] : {};
+    var t = today.day || {};
+    var hours = today.hour || [];
+    // location.localtime is "yyyy-MM-dd H:mm" there; the hours are "yyyy-MM-dd HH:00"
+    var lt = String((d.location && d.location.localtime) || "").split(" ");
+    var nowKey = lt.length === 2 ? lt[0] + " " + ("0" + lt[1].split(":")[0]).slice(-2) : "";
+    var nowHour = hours.filter(function (h) { return nowKey !== "" && String(h.time).indexOf(nowKey) === 0; })[0];
+    function chance(o) {
+        return o ? Common.maxOf([o.chance_of_rain, o.chance_of_snow], function (v) { return v; }) : NaN;
+    }
+    function feels(h) { return h.feelslike_c; }
+    var wet = hours.filter(function (h) { return h.precip_mm >= 0.1; }).length;
+    return Common.extras({
+        gustKmh: d.current.gust_kph,
+        cloudPct: d.current.cloud,
+        precipProbPct: chance(nowHour),
+        precipProbMaxPct: Common.maxOf([t.daily_chance_of_rain, t.daily_chance_of_snow], function (v) { return v; }),
+        gustMaxKmh: Common.maxOf(hours, function (h) { return h.gust_kph; }),
+        windMaxKmh: t.maxwind_kph,
+        apparentMaxC: Common.maxOf(hours, feels),
+        apparentMinC: Common.minOf(hours, feels),
+        precipHours: hours.length > 0 ? wet : undefined,
+        snowTodayCm: t.totalsnow_cm
+    });
 }
 
 /**
  * The place's UTC offset in minutes, worked out from the answer itself: location.localtime is the
  * wall-clock time there and location.localtime_epoch the same instant in UTC seconds. (Qt's JS
- * cannot resolve the IANA tz_id on its own, which is why the offset used to be fetched from Open-Meteo.)
+ * cannot resolve the IANA tz_id on its own.)
  * The wall time is cut to whole minutes, so the difference is rounded to a quarter hour - every
  * real UTC offset is a multiple of that. NaN when the answer lacks the two fields.
  */
@@ -83,6 +115,11 @@ function _utcOffsetMins(loc) {
     var wallMs = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
     var off = Math.round((wallMs - Number(loc.localtime_epoch) * 1000) / 60000 / 15) * 15;
     return (off >= -720 && off <= 840) ? off : NaN;
+}
+
+/** A manual refresh tries the air-quality parameters again. */
+function resetPlain() {
+    _plain = false;
 }
 
 function fetchCurrent(service, W, chain, idx) {
@@ -102,6 +139,12 @@ function fetchCurrent(service, W, chain, idx) {
         if (req.readyState !== XMLHttpRequest.DONE)
             return;
         if (service._refreshGen !== gen) return;
+        if (req.status === 400 && !_plain) {
+            // the air-quality / pollen parameters are not accepted: the weather must not fail because of them
+            _plain = true;
+            fetchCurrent(service, W, chain, idx);
+            return;
+        }
         if (req.status !== 200) {
             service._tryProvider(chain, idx + 1);
             return;
@@ -117,18 +160,7 @@ function fetchCurrent(service, W, chain, idx) {
             service._tryProvider(chain, idx + 1);
             return;
         }
-        // Air quality: WeatherAPI's current.air_quality["us-epa-index"] is a
-        // 1-6 category (Good/Moderate/.../Hazardous - see the removed
-        // _waAqiLabel() that used to map it), not the 0-500 numeric US AQI
-        // that usAqi/bandForUsAqi() expect elsewhere, so it can't be merged
-        // in directly without misreading a category number as if it were an
-        // AQI value. The &aqi=yes request param has been dropped along with
-        // it. Providers.qml has no "weatherApi" case in its
-        // fetchAirQuality() switch, so WeatherService.refreshNow() already
-        // falls through to the shared Open-Meteo air-quality fetch
-        // unconditionally for this provider - that's the sole source of
-        // pollutants and all three index values here, same as for most
-        // other providers.
+        // Air quality and pollen are read from this same answer by providers/environment.js.
         var astro = (d.forecast && d.forecast.forecastday && d.forecast.forecastday.length > 0)
             ? d.forecast.forecastday[0].astro : null;
         var nd = [];
@@ -153,7 +185,7 @@ function fetchCurrent(service, W, chain, idx) {
         var utcOffMins = _utcOffsetMins(d.location);
         var sunriseText = astro ? _apiTimeTo24h(astro.sunrise) : "--";
         var sunsetText  = astro ? _apiTimeTo24h(astro.sunset)  : "--";
-        r.weatherDataStaged = {
+        var cur = {
             temperatureC:    d.current.temp_c,
             apparentC:       d.current.feelslike_c,
             humidityPercent: d.current.humidity,
@@ -172,18 +204,15 @@ function fetchCurrent(service, W, chain, idx) {
             locationUtcOffsetMins: isNaN(utcOffMins) ? 0 : utcOffMins,
             sunriseTimeText: sunriseText,
             sunsetTimeText:  sunsetText,
-            dailyData:       nd
+            dailyData:       nd,
+            extra:           _detailExtras(d)
         };
+        // Normally the answer has everything (the offset comes from location.localtime /
+        // localtime_epoch, see _utcOffsetMins); anything missing is computed for the location.
+        service._completeSunTimes(cur);
+        r.weatherDataStaged = cur;
         r.loading = false;
         r.updateText = service._formatUpdateText("weatherApi");
-
-        // WeatherAPI's astro sunrise/sunset are location-local and the UTC offset comes from
-        // location.localtime / localtime_epoch (see _utcOffsetMins), so nothing else is needed.
-        // Only when the answer lacks one of them does the Open-Meteo backfill still fill the gap.
-        var timeRe = /^\d{1,2}:\d{2}$/;
-        if (isNaN(utcOffMins) || !timeRe.test(sunriseText) || !timeRe.test(sunsetText)) {
-            try { service._fetchSunTimesOpenMeteo(); } catch (e) {}
-        }
 
         // WeatherAPI.com's own alerts: used only when the alerts provider is
         // "Weather provider" (FOSS / LibreWXR never mix with them)
@@ -255,7 +284,10 @@ function _hourlyDay(d, W, dateStr) {
             humidity: h.humidity,
             precipProb: (h.chance_of_rain !== undefined)
                 ? h.chance_of_rain : NaN,
-            precipMm: (h.precip_mm !== undefined) ? h.precip_mm : NaN
+            precipMm: (h.precip_mm !== undefined) ? h.precip_mm : NaN,
+            apparentC: (h.feelslike_c !== undefined) ? h.feelslike_c : NaN,
+            gustKmh: (h.gust_kph !== undefined) ? h.gust_kph : NaN,
+            uvIndex: (h.uv !== undefined) ? h.uv : NaN
         };
     }
     var nextDateStr = Common.nextDateStr(dateStr);

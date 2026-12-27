@@ -32,6 +32,7 @@ import org.kde.plasma.plasmoid
 import "../../js/core/weather.js" as W
 import "../../js/astronomy/suncalc.js" as SC
 import "../../js/environment/airQuality.js" as AQI
+import "../../js/environment/pollen.js" as Pollen
 import "../../store"
 
 Item {
@@ -150,47 +151,61 @@ Item {
         }
         return out;
     }
-    function _pollenTiles(v) {
+    function _pollenTiles(v, levelOnly) {
         var out = [];
         if (!v)
             return out;
-        var types = [["alder", i18n("Alder")], ["birch", i18n("Birch")], ["grass", i18n("Grass")], ["mugwort", i18n("Mugwort")], ["olive", i18n("Olive")], ["ragweed", i18n("Ragweed")]];
-        for (var i = 0; i < types.length; ++i) {
-            var x = v[types[i][0]];
-            if (_n(x))
-                out.push(_tile("pollen", types[i][1], Math.round(x * 10) / 10 + " " + i18n("grains/m³")));
+        for (var i = 0; i < Pollen.KEYS.length; ++i) {
+            var x = v[Pollen.KEYS[i]];
+            if (!_n(x))
+                continue;
+            var name = i18n(Pollen.nameFor(Pollen.KEYS[i]));
+            if (levelOnly)
+                out.push(_tile("pollen", name, i18n(Pollen.labelForValue(x))));
+            else
+                out.push(_tile("pollen", name, Math.round(x * 10) / 10 + " " + i18n("grains/m³"), i18n(Pollen.labelForValue(Pollen.indexFor(Pollen.KEYS[i], x)))));
         }
         return out;
+    }
+    function _noteSection(title, note) {
+        return {
+            title: title,
+            tiles: [],
+            note: note
+        };
     }
     function _envSections(dateStr, v, peak) {
         var out = [];
         var e = env ? env.entry(dateStr) : null;
         var air = _airTiles(v);
+        var pollen = _pollenTiles(v, !!(e && e.levelPollen));
+        if (e && e.state === "loading") {
+            out.push(_noteSection(i18n("Air quality and pollen"), i18n("Loading air quality and pollen…")));
+            return out;
+        }
+        // why a part is missing (providers other than Open-Meteo)
+        var airNote = (e && air.length === 0) ? wr.environmentNote("air", e.air) : "";
+        var pollenNote = (e && pollen.length === 0) ? wr.environmentNote("pollen", e.pollen) : "";
+        if (e && e.state === "failed" && !airNote && air.length === 0) {
+            out.push(_noteSection(i18n("Air quality and pollen"), i18n("Air quality and pollen could not be loaded.")));
+            return out;
+        }
         if (air.length > 0)
             out.push({
                 title: peak ? i18n("Air quality (daily peak)") : i18n("Air quality"),
                 tiles: air,
                 note: ""
             });
-        else if (e && e.state === "loading")
-            out.push({
-                title: i18n("Air quality and pollen"),
-                tiles: [],
-                note: i18n("Loading air quality and pollen…")
-            });
-        else if (e && e.state === "failed")
-            out.push({
-                title: i18n("Air quality and pollen"),
-                tiles: [],
-                note: i18n("Air quality and pollen could not be loaded.")
-            });
-        var pollen = _pollenTiles(v);
+        else if (airNote)
+            out.push(_noteSection(i18n("Air quality"), airNote));
         if (pollen.length > 0)
             out.push({
                 title: peak ? i18n("Pollen (daily peak)") : i18n("Pollen"),
                 tiles: pollen,
                 note: ""
             });
+        else if (pollenNote)
+            out.push(_noteSection(i18n("Pollen"), pollenNote));
         return out;
     }
     function _spaceTile(ke) {

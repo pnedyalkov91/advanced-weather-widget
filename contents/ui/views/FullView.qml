@@ -1139,7 +1139,8 @@ Rectangle {
         }
         PlasmaComponents3.Label {
             Layout.fillWidth: true
-            visible: Cfg.of(Plasmoid.id).showUpdateText !== false && weatherRoot && !weatherRoot.loading && (weatherRoot.updateText || "").length > 0
+            // (an API key problem is shown even with the update line switched off: nothing else explains the missing data)
+            visible: weatherRoot && (Cfg.of(Plasmoid.id).showUpdateText !== false || weatherRoot.aemetKeyProblem.length > 0) && !weatherRoot.loading && (weatherRoot.updateText || "").length > 0
             text: {
                 var t = weatherRoot ? weatherRoot.updateText : "";
                 if (fullView._isRadarTab) {

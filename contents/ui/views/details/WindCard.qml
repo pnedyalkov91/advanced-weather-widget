@@ -43,6 +43,8 @@ Item {
     RowLayout {
         id: windHeader
         visible: !cardItem._isArcExpanded
+        // above the click area below, so the arrows get their own clicks
+        z: 1
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
@@ -58,18 +60,22 @@ Item {
             Layout.alignment: Qt.AlignVCenter
         }
         PlasmaComponents3.Label {
-            text: view.labelFor("wind") + ":"
+            text: windCard.cardTitle + ":"
             color: view.themeTextColor
             opacity: 0.55
             font: view.weatherRoot ? view.weatherRoot.wf(11, false) : Qt.font({})
             elide: Text.ElideRight
+            // takes the free room, and gives it up first when the arrows leave too little
+            Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
         }
-        Item {
-            Layout.fillWidth: true
+        PageArrows {
+            view: windCard.view
+            cardId: "wind"
+            step: -1
         }
         PlasmaComponents3.Label {
-            text: view.weatherRoot ? view.weatherRoot.windValue(view.weatherRoot.windKmh) : "--"
+            text: windCard.cardValue
             color: view.valueColor
             font: view.weatherRoot ? view.weatherRoot.wf(13, true) : Qt.font({
                 bold: true
@@ -88,6 +94,11 @@ Item {
                 font.pixelSize: view.iconSize
                 color: view.themeTextColor
             }
+        }
+        PageArrows {
+            view: windCard.view
+            cardId: "wind"
+            step: 1
         }
         Kirigami.Icon {
             source: "arrow-down"
@@ -109,6 +120,11 @@ Item {
     readonly property real wKmh: view.weatherRoot ? view.weatherRoot.windKmh : NaN
     readonly property real wDir: view.weatherRoot ? view.weatherRoot.windDirection : NaN
     readonly property var winfo: WindGauge.info(wKmh, view.isDark)
+    // the extra page the card is on (gusts, ...), null on the first one; all of them use the compass
+    readonly property var page: view.extraPage("wind")
+    readonly property real shownKmh: page ? page.v : wKmh
+    readonly property string cardTitle: page ? page.label : view.labelFor("wind")
+    readonly property string cardValue: page ? page.value : (view.weatherRoot ? view.weatherRoot.windValue(wKmh) : "--")
 
     // Expanded: compass on the left, speed / Beaufort band / bearing
     // on the right, collapse button top-right (shared ExpandedGauge).
@@ -116,21 +132,32 @@ Item {
         visible: cardItem._isArcExpanded
         anchors.fill: parent
         weatherRoot: view.weatherRoot
-        title: view.labelFor("wind")
+        title: windCard.cardTitle
         layoutMode: "side"
         iconInfo: view.showIconFor("wind") ? view.resolveWindIcon() : null
         iconSize: view.iconSize
-        iconColor: view.iconColorFor(windCard.winfo.color)
-        valueText: view.weatherRoot ? view.weatherRoot.windValue(windCard.wKmh) : "--"
+        iconColor: view.iconColorFor(windCard.page ? windCard.page.colour : windCard.winfo.color)
+        valueText: windCard.cardValue
         valueColor: view.valueColor
-        bandText: view.gaugeHelpers._windBandText(windCard.winfo.key)
-        bandColor: windCard.winfo.color
-        subText: isNaN(windCard.wDir) ? "" : (WindGauge.cardinal(windCard.wDir) + " " + Math.round(windCard.wDir) + "°")
+        bandText: windCard.page ? windCard.page.band : view.gaugeHelpers._windBandText(windCard.winfo.key)
+        bandColor: windCard.page ? windCard.page.colour : windCard.winfo.color
+        subText: windCard.page ? windCard.page.sub : (isNaN(windCard.wDir) ? "" : (WindGauge.cardinal(windCard.wDir) + " " + Math.round(windCard.wDir) + "°"))
         subColor: view.themeTextColor
-        paintKey: windCard.wKmh + "|" + windCard.wDir + "|" + view.isDark + "|" + view.themeTextColor
+        infoText: windCard.page ? windCard.page.info : ""
+        infoTitle: (windCard.page && windCard.page.info.length > 0) ? windCard.page.label : ""
+        infoWidth: 300
+        infoNextToValue: true
+        pageCount: view.pageCountFor("wind")
+        pageIndex: view.pageIndexFor("wind")
+        onPreviousRequested: view.setPageIndex("wind", pageIndex - 1)
+        onNextRequested: view.setPageIndex("wind", pageIndex + 1)
+        onPageSelected: function (i) {
+            view.setPageIndex("wind", i);
+        }
+        paintKey: windCard.shownKmh + "|" + windCard.wDir + "|" + view.isDark + "|" + view.themeTextColor
         onDraw: function (ctx, w, h) {
             WindGauge.draw(ctx, w, h, {
-                v: windCard.wKmh,
+                v: windCard.shownKmh,
                 dir: windCard.wDir,
                 isDark: view.isDark,
                 text: String(view.themeTextColor)

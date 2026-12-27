@@ -25,6 +25,7 @@
  * the panel and the notifications call them on the root.
  */
 import QtQuick
+import "../js/environment/pollen.js" as Pollen
 import "../js/core/weather.js" as W
 
 Item {
@@ -99,39 +100,10 @@ Item {
         }
         if (!best)
             return "--";
-        var label = "";
-        if (best.value < 2.5)
-            label = i18n("Low");
-        else if (best.value < 4.9)
-            label = i18n("Moderate");
-        else if (best.value < 7.3)
-            label = i18n("High");
-        else
-            label = i18n("Very High");
-        var name = "";
-        switch (best.key) {
-        case "alder":
-            name = i18n("Alder");
-            break;
-        case "birch":
-            name = i18n("Birch");
-            break;
-        case "grass":
-            name = i18n("Grass");
-            break;
-        case "mugwort":
-            name = i18n("Mugwort");
-            break;
-        case "olive":
-            name = i18n("Olive");
-            break;
-        case "ragweed":
-            name = i18n("Ragweed");
-            break;
-        default:
-            name = best.key;
-        }
-        return name + ": " + label + " (" + best.value.toFixed(1) + ")";
+        var label = i18n(Pollen.labelForValue(best.value));
+        var name = i18n(Pollen.nameFor(best.key));
+        // a level has no grain count to print
+        return best.grains === undefined ? name + ": " + label : name + ": " + label + " (" + Math.round(best.grains * 10) / 10 + ")";
     }
 
     /**

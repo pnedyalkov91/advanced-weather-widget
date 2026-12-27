@@ -143,6 +143,31 @@ function _forecastUrl(id) {
         + encodeURIComponent(id);
 }
 
+/**
+ * Extra Details values: the current reading, plus today's summary and hourly reports. The reports start at the
+ * current hour, so the range values describe the rest of the day (restOfDay).
+ */
+function _detailExtras(cur, today, sum0) {
+    var hours = (today.detailed && today.detailed.reports) ? today.detailed.reports : [];
+    var all = sum0 ? hours.concat([sum0]) : hours;
+    function field(name) {
+        return function (r) { return r[name]; };
+    }
+    var o = {
+        gustKmh: cur.gustSpeedKph,
+        precipProbPct: cur.precipitationProbabilityInPercent,
+        gustMaxKmh: Common.maxOf(all, field("gustSpeedKph")),
+        windMaxKmh: Common.maxOf(all, field("windSpeedKph")),
+        precipProbMaxPct: Common.maxOf(all, field("precipitationProbabilityInPercent"))
+    };
+    if (hours.length > 1) {
+        o.apparentMaxC = Common.maxOf(hours, field("feelsLikeTemperatureC"));
+        o.apparentMinC = Common.minOf(hours, field("feelsLikeTemperatureC"));
+        o.restOfDay = 1;
+    }
+    return Common.extras(o);
+}
+
 function fetchCurrent(service, W, chain, idx) {
     var gen = service._refreshGen;
     _resolveLocationId(service, gen, function (id) {
@@ -229,9 +254,12 @@ function _fetchCurrentForId(service, W, chain, idx, gen, id) {
             locationUtcOffsetMins: 0,
             sunriseTimeText: (sum0 && sum0.sunrise) ? sum0.sunrise : "--",
             sunsetTimeText:  (sum0 && sum0.sunset)  ? sum0.sunset  : "--",
-            dailyData:       nd
+            dailyData:       nd,
+            extra:           _detailExtras(cur, today, sum0)
         };
 
+        // BBC's sunrise/sunset are location-local "HH:mm" but come without a UTC offset.
+        service._completeSunTimes(_cur);
         r.weatherDataStaged = _cur;
         r.loading = false;
         r.updateText = service._formatUpdateText("bbc");
@@ -239,19 +267,6 @@ function _fetchCurrentForId(service, W, chain, idx, gen, id) {
         // BBC exposes no CAP alerts: LibreWXR / FOSS supply them when selected.
         service._fetchAlertsIfNeeded();
         // Air quality is fetched in parallel from WeatherService.refreshNow().
-
-        // BBC's own sunrise/sunset strings ARE already location-local
-        // "HH:mm", but the JSON gives us no numeric UTC-offset to pair with
-        // them (only an IANA timezone name via the locator, which Qt's V4
-        // engine can't resolve to an offset on its own - see suncalc/sunpath
-        // notes). Every "current position" calc in DetailsView.qml (sun arc
-        // progress, time-until-sunset, upcoming sunrise/sunset, moon arc)
-        // combines locationUtcOffsetMins with sunriseTimeText/sunsetTimeText,
-        // so leaving the offset at 0 silently breaks all of them for any
-        // location that isn't UTC+0. Same fallback used by met.no/tomorrow.io/
-        // stormGlass: patches locationUtcOffsetMins (and, as a side effect,
-        // sunrise/sunset) from Open-Meteo's utc_offset_seconds once it lands.
-        service._fetchSunTimesOpenMeteo();
     };
     req.send();
 }
@@ -267,6 +282,9 @@ function _bbcHourEntry(rep, W) {
         precipProb: (rep.precipitationProbabilityInPercent !== undefined)
                         ? rep.precipitationProbabilityInPercent : NaN,
         precipMm: W.NOT_SUPPORTED, // BBC exposes only precip probability, not amount
+        apparentC: (rep.feelsLikeTemperatureC !== undefined && rep.feelsLikeTemperatureC !== null)
+                        ? rep.feelsLikeTemperatureC : NaN,
+        gustKmh: (rep.gustSpeedKph !== undefined && rep.gustSpeedKph !== null) ? rep.gustSpeedKph : NaN,
         pressureHpa: (rep.pressure !== undefined && rep.pressure !== null)
                         ? rep.pressure : NaN,
         visibilityKm: _visibilityKm(rep.visibility),

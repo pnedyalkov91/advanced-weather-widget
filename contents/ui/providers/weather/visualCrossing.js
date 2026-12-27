@@ -83,6 +83,24 @@ function _iconIsDay(icon) {
     return -1;
 }
 
+var _plainCurrent = false;   // set when Visual Crossing rejected the air-quality columns
+
+/** The current / daily / alerts request; its air-quality columns are read by providers/environment.js. */
+function _currentUrl(service, key) {
+    return "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/"
+        + service.latitude + "," + service.longitude
+        + "?key=" + encodeURIComponent(key)
+        + "&unitGroup=metric"
+        + "&include=current,days,alerts"
+        + "&iconSet=icons2"
+        + (_plainCurrent ? "" : "&elements=add:pm10,add:pm2p5,add:no2,add:o3,add:so2,add:co,add:aqius");
+}
+
+/** A manual refresh tries the air-quality parameters again. */
+function resetPlain() {
+    _plainCurrent = false;
+}
+
 function fetchCurrent(service, W, chain, idx) {
     var gen = service._refreshGen;
     var r = service.weatherRoot;
@@ -99,12 +117,7 @@ function fetchCurrent(service, W, chain, idx) {
         return;
     }
 
-    var url = "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/"
-        + service.latitude + "," + service.longitude
-        + "?key=" + encodeURIComponent(key)
-        + "&unitGroup=metric"
-        + "&include=current,days,alerts"
-        + "&iconSet=icons2";
+    var url = _currentUrl(service, key);
 
     var req = Shared.xhr("Visual Crossing", "fetchCurrent");
     req.open("GET", url);
@@ -112,6 +125,12 @@ function fetchCurrent(service, W, chain, idx) {
         if (req.readyState !== XMLHttpRequest.DONE)
             return;
         if (service._refreshGen !== gen) return;
+        if (req.status === 400 && !_plainCurrent) {
+            // the air-quality columns are not accepted: the weather must not fail because of them
+            _plainCurrent = true;
+            fetchCurrent(service, W, chain, idx);
+            return;
+        }
         if (req.status !== 200) {
             if (Refusals.isRefusal(req.status))
                 Refusals.note("visualCrossing", req.status, key);
@@ -166,11 +185,29 @@ function fetchCurrent(service, W, chain, idx) {
             locationUtcOffsetMins: (d.tzoffset !== undefined) ? Math.round(d.tzoffset * 60) : 0,
             sunriseTimeText: c.sunrise ? c.sunrise.substring(0, 5) : "--",
             sunsetTimeText:  c.sunset  ? c.sunset.substring(0, 5)  : "--",
-            dailyData:       nd
+            dailyData:       nd,
+            extra:           (function () {
+                var t = (d.days && d.days.length > 0) ? d.days[0] : {};
+                return Common.extras({
+                    gustKmh: c.windgust,
+                    cloudPct: c.cloudcover,
+                    capeJkg: c.cape,
+                    cinJkg: c.cin,
+                    precipProbPct: c.precipprob,
+                    radiationWm2: c.solarradiation,
+                    gustMaxKmh: t.windgust,
+                    windMaxKmh: t.windspeed,
+                    apparentMaxC: t.feelslikemax,
+                    apparentMinC: t.feelslikemin,
+                    snowTodayCm: t.snow,
+                    precipHours: [t.precipcover, 0.24],   // share of the day's hours with precipitation
+                    precipProbMaxPct: t.precipprob,
+                    radiationMJ: t.solarenergy
+                });
+            })()
         };
-        // No native air quality or pollen - both are supplied by the shared
-        // Open-Meteo fetch started in WeatherService.refreshNow(). Clearing
-        // them here would race that fetch and discard its result.
+        // Air quality is read from this same answer by providers/environment.js
+        // (Visual Crossing has no pollen).
         r.loading = false;
         r.updateText = service._formatUpdateText("visualCrossing");
 
@@ -254,7 +291,10 @@ function _hourlyDay(d, W, dateStr) {
             windDeg: (h.winddir !== undefined) ? h.winddir : NaN,
             humidity: (h.humidity !== undefined) ? Math.round(h.humidity) : NaN,
             precipProb: (h.precipprob !== undefined) ? Math.round(h.precipprob) : NaN,
-            precipMm: (h.precip !== undefined) ? h.precip : NaN
+            precipMm: (h.precip !== undefined) ? h.precip : NaN,
+            apparentC: (h.feelslike !== undefined && h.feelslike !== null) ? h.feelslike : NaN,
+            gustKmh: (h.windgust !== undefined && h.windgust !== null) ? h.windgust : NaN,
+            uvIndex: (h.uvindex !== undefined && h.uvindex !== null) ? h.uvindex : NaN
         };
     }
     var nextDateStr = Common.nextDateStr(dateStr);

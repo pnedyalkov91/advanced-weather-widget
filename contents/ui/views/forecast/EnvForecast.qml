@@ -19,17 +19,21 @@
  * EnvForecast.qml - the hourly air quality and pollen of one day, for the day / hour pages
  *
  * The widget keeps only the CURRENT air quality and pollen. The pages of a day and of an hour show what is
- * expected for that day, so a page asks for it here (Open-Meteo's air-quality API, one small request for the
- * day, kept for the rest of the session). The answer is the same for every page of that day.
+ * expected for that day, so a page asks for it here: from the selected provider itself (Open-Meteo's
+ * air-quality API, or providers/environment.js), kept for the rest of the session. The answer is the same
+ * for every page of that day.
  *
  *   load(dateStr)            starts the request unless the day is loaded or on its way
- *   entry(dateStr)           { state: "loading" | "ok" | "failed", hours: { "HH:00": {...} } } or null
+ *   entry(dateStr)           { state: "loading" | "ok" | "failed", hours: { "HH:00": {...} } } or null; for
+ *                            providers other than Open-Meteo also air / pollen (why a part is missing) and
+ *                            levelPollen
  *   hourAt(dateStr, hhmm)    the values of the hour (hhmm: "HH:mm"), or null
  *   dayPeak(dateStr)         the highest value of the day for every field, or null
  *
  * Fields: europeanAqi, usAqi, aqhi (Canadian, worked out from the hour's PM2.5, NO2 and O3), pm10, pm2_5,
  * co (mg/m³), no2, so2, o3, and the pollen (grains/m³): alder, birch, grass,
- * mugwort, olive, ragweed. A value the model does not have (pollen is Europe-only) is NaN.
+ * mugwort, olive, ragweed (and hazel, oak, tree, weed from some providers). A value the provider does not
+ * have is NaN.
  * `version` changes with every answer: bind to it (or to a function that reads it) to refresh.
  */
 import QtQuick
@@ -42,8 +46,11 @@ Item {
     id: env
     visible: false
 
+    property var weatherRoot
     property int version: 0
     property var _cache: ({})
+    // how long a loaded day is kept (ms); 0 = for the rest of the session
+    property int okTtl: 0
 
     readonly property var _fields: [
         { api: "european_aqi", key: "europeanAqi" },
@@ -62,8 +69,12 @@ Item {
         { api: "ragweed_pollen", key: "ragweed" }
     ]
 
+    function _provider() {
+        return weatherRoot ? weatherRoot.environmentProvider() : "openMeteo";
+    }
+
     function _key(dateStr) {
-        return Cfg.of(Plasmoid.id).latitude + "," + Cfg.of(Plasmoid.id).longitude + "|" + dateStr;
+        return _provider() + "|" + Cfg.of(Plasmoid.id).latitude + "," + Cfg.of(Plasmoid.id).longitude + "|" + dateStr;
     }
 
     function entry(dateStr) {
@@ -85,7 +96,7 @@ Item {
         var peak = {};
         var keys = _fields.map(function (f) {
             return f.key;
-        }).concat(["aqhi"]);
+        }).concat(["aqhi", "hazel", "oak", "tree", "weed"]);
         keys.forEach(function (k) {
             peak[k] = NaN;
         });
@@ -93,7 +104,7 @@ Item {
         for (var h in e.hours) {
             keys.forEach(function (k) {
                 var v = e.hours[h][k];
-                if (!isNaN(v) && (isNaN(peak[k]) || v > peak[k])) {
+                if (v !== undefined && !isNaN(v) && (isNaN(peak[k]) || v > peak[k])) {
                     peak[k] = v;
                     any = true;
                 }
@@ -107,14 +118,57 @@ Item {
             return;
         var k = _key(dateStr);
         var e = _cache[k];
-        if (e && (e.state === "loading" || e.state === "ok" || (e.state === "failed" && Date.now() - e.at < 300000)))
+        if (e && (e.state === "loading" || (e.state === "ok" && (okTtl <= 0 || Date.now() - e.at < okTtl)) || (e.state === "failed" && Date.now() - e.at < 300000)))
             return;
-        _cache[k] = {
+        // (a day that is being asked again keeps its values meanwhile)
+        _cache[k] = e && e.state === "ok" ? Object.assign({}, e, {
+            at: Date.now()
+        }) : {
             state: "loading",
             at: Date.now(),
             hours: {}
         };
         version++;
+        if (_provider() !== "openMeteo")
+            _loadFromProvider(dateStr, k);
+        else
+            _loadOpenMeteo(dateStr, k);
+    }
+
+    /** Stores an answer; a failed one does not take away what a day already holds. */
+    function _keep(k, res) {
+        if (!(res.state === "failed" && _cache[k] && _cache[k].state === "ok"))
+            _cache[k] = res;
+        version++;
+    }
+
+    /** The selected provider's own air quality and pollen (one answer covers the coming days). */
+    function _loadFromProvider(dateStr, k) {
+        weatherRoot.fetchDayEnvironment(function (res) {
+            var hours = res.days[dateStr] || {};
+            var rows = Object.keys(hours).map(function (h) {
+                return hours[h];
+            });
+            function status(part, keys) {
+                var found = rows.some(function (row) {
+                    return keys.some(function (key) {
+                        return row[key] !== undefined && !isNaN(row[key]);
+                    });
+                });
+                return (res[part] === "ok" && !found) ? "noday" : res[part];
+            }
+            _keep(k, {
+                state: (res.air === "failed" && res.pollen !== "ok") ? "failed" : "ok",
+                at: Date.now(),
+                hours: hours,
+                air: status("air", ["pm10", "pm2_5", "no2", "o3", "so2", "co", "usAqi", "europeanAqi"]),
+                pollen: status("pollen", ["alder", "birch", "grass", "mugwort", "olive", "ragweed", "hazel", "oak", "tree", "weed"]),
+                levelPollen: res.levelPollen
+            });
+        });
+    }
+
+    function _loadOpenMeteo(dateStr, k) {
         var tz = (Cfg.of(Plasmoid.id).timezone || "").trim();
         var url = "https://air-quality-api.open-meteo.com/v1/air-quality"
             + "?latitude=" + Cfg.of(Plasmoid.id).latitude
@@ -150,8 +204,7 @@ Item {
                     Dbg.warn("Forecast", "air quality of " + dateStr + " could not be read: " + err);
                 }
             }
-            _cache[k] = res;
-            version++;
+            _keep(k, res);
         };
         req.send();
     }

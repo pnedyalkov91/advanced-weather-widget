@@ -251,9 +251,22 @@ function fetchCurrent(service, W, chain, idx) {
             locationUtcOffsetMins: (d.offset !== undefined) ? Math.round(d.offset * 60) : 0,
             sunriseTimeText: day0 && day0.sunriseTime ? Common.clockAtOffset(day0.sunriseTime, _placeOffsetMins) : "--",
             sunsetTimeText:  day0 && day0.sunsetTime  ? Common.clockAtOffset(day0.sunsetTime,  _placeOffsetMins) : "--",
-            dailyData:       nd
+            dailyData:       nd,
+            extra:           Common.extras({
+                gustKmh: c.windGust,
+                cloudPct: [c.cloudCover, 100],
+                capeJkg: c.cape,
+                radiationWm2: c.solar,
+                precipProbPct: [c.precipProbability, 100],
+                gustMaxKmh: day0 ? day0.windGust : undefined,
+                apparentMaxC: day0 ? day0.apparentTemperatureMax : undefined,
+                apparentMinC: day0 ? day0.apparentTemperatureMin : undefined,
+                precipProbMaxPct: [day0 ? day0.precipProbability : undefined, 100],
+                rainTodayMm: [day0 ? day0.liquidAccumulation : undefined, 10],   // cm -> mm
+                snowTodayCm: day0 ? day0.snowAccumulation : undefined
+            })
         };
-        // AQ was merged from this response above; Open-Meteo supplies pollen only.
+        // Air quality was merged from this response above (Pirate Weather has no pollen).
         r.loading = false;
         r.updateText = service._formatUpdateText("pirateWeather");
 
@@ -265,8 +278,6 @@ function fetchCurrent(service, W, chain, idx) {
         }
 
         service._fetchAlertsIfNeeded();
-
-        // Open-Meteo's pollen-only fetch runs in parallel.
     };
     req.send();
 }
@@ -341,7 +352,10 @@ function _hourlyDay(d, W, dateStr) {
                 windDeg: (h.windBearing !== undefined) ? h.windBearing : NaN,
                 humidity: (h.humidity !== undefined) ? Math.round(h.humidity * 100) : NaN,
                 precipProb: (h.precipProbability !== undefined) ? Math.round(h.precipProbability * 100) : NaN,
-                precipMm: (h.precipIntensity !== undefined) ? h.precipIntensity : NaN
+                precipMm: (h.precipIntensity !== undefined) ? h.precipIntensity : NaN,
+                apparentC: (h.apparentTemperature !== undefined) ? h.apparentTemperature : NaN,
+                gustKmh: (h.windGust !== undefined) ? h.windGust : NaN,
+                uvIndex: (h.uvIndex !== undefined) ? h.uvIndex : NaN
             };
             if (isTarget) {
                 arr.push(entry);
@@ -489,7 +503,6 @@ function _applyAirQuality(service, c, standard) {
     };
 
     service._mergeAqiData(patch);
-    service._nativeAqiSetThisGen = !isNaN(nativeIndex);
     return !isNaN(nativeIndex);
 }
 
@@ -571,12 +584,4 @@ function fetchAirQualityOnly(service, standards, aqiGen) {
     for (var i = 0; i < standards.length; i++)
         _fetchAirQualityOnlyStandard(service, key, standards[i], aqiGen);
     return true;
-}
-
-/**
- * The main forecast carries the first selected native AQI and pollutant details;
- * this starts the separate Open-Meteo pollen-only request.
- */
-function fetchAirQuality(service) {
-    service._fetchPollen();
 }

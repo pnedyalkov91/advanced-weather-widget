@@ -82,7 +82,11 @@ function fetchCurrent(service, W, chain, idx) {
             locationUtcOffsetMins: (d.timezone !== undefined) ? Math.round(d.timezone / 60) : 0,
             sunriseTimeText: (d.sys && d.sys.sunrise) ? Common.clockAtOffset(d.sys.sunrise, _placeOffsetMins) : "--",
             sunsetTimeText:  (d.sys && d.sys.sunset)  ? Common.clockAtOffset(d.sys.sunset,  _placeOffsetMins) : "--",
-            dailyData:       []
+            dailyData:       [],
+            extra:           Common.extras({
+                gustKmh: [d.wind ? d.wind.gust : undefined, 3.6],
+                cloudPct: d.clouds ? d.clouds.all : undefined
+            })
         };
 
         // Fetch forecast separately
@@ -178,6 +182,8 @@ function fetchCurrent(service, W, chain, idx) {
                     });
                 });
             }
+            if (fc)
+                Object.assign(_cur.extra, _restOfDayExtras(fc.list, d));
             _cur.dailyData = nd;
             r.weatherDataStaged = _cur;
             r.loading = false;
@@ -186,22 +192,37 @@ function fetchCurrent(service, W, chain, idx) {
             // No native alerts: LibreWXR / FOSS supply them when selected
             service._fetchAlertsIfNeeded();
 
-            // Air quality: OpenWeather's own air_pollution endpoint only
-            // exposes its proprietary 1-5 index (see the removed
-            // _owAqiLabel()/_fetchAirQuality() that used to live here) -
-            // that scale doesn't correspond to any of the three standards
-            // the widget supports (US AQI, European CAQI, Canadian AQHI),
-            // so there's nothing to natively contribute here. Providers.qml
-            // has no "openWeather" case in its fetchAirQuality() switch, so
-            // WeatherService.refreshNow() already falls through to the
-            // shared Open-Meteo air-quality fetch unconditionally for this
-            // provider - that's the sole source of pollutants and all three
-            // index values for OpenWeather users, same as for most other
-            // providers.
+            // Air quality comes from OpenWeather's air_pollution endpoint (providers/environment.js).
         };
         fcReq.send();
     };
     req.send();
+}
+
+/**
+ * Extra Details values from the forecast list. It only holds the slots still to come, so "today" means the
+ * rest of the day (restOfDay); the current reading counts too.
+ */
+function _restOfDayExtras(list, now) {
+    var todayKey = Qt.formatDate(new Date(), "yyyy-MM-dd");
+    var slots = (list || []).filter(function (e) {
+        return Qt.formatDate(new Date(e.dt * 1000), "yyyy-MM-dd") === todayKey;
+    });
+    var next = (list && list.length > 0) ? list[0] : null;
+    var o = { precipProbPct: [next ? next.pop : undefined, 100] };      // chance in the next 3 hours
+    if (slots.length > 0) {
+        var all = slots.concat([now]);
+        var gust = Common.maxOf(all, function (e) { return e.wind ? e.wind.gust : NaN; });
+        var wind = Common.maxOf(all, function (e) { return e.wind ? e.wind.speed : NaN; });
+        var feels = function (e) { return e.main ? e.main.feels_like : NaN; };
+        o.gustMaxKmh = [gust, 3.6];
+        o.windMaxKmh = [wind, 3.6];
+        o.apparentMaxC = Common.maxOf(all, feels);
+        o.apparentMinC = Common.minOf(all, feels);
+        o.precipProbMaxPct = [Common.maxOf(slots, function (e) { return e.pop; }), 100];
+        o.restOfDay = 1;
+    }
+    return Common.extras(o);
 }
 
 /** One 3-hour slot of /forecast as an hourly row (shared by the hourly view and the daily builder). */
@@ -212,6 +233,8 @@ function _hourEntry(W, e, d) {
         code: W.openWeatherCodeToWmo(e.weather[0].id),
         windKmh: e.wind ? e.wind.speed * 3.6 : NaN,
         windDeg: e.wind ? e.wind.deg : NaN,
+        gustKmh: (e.wind && e.wind.gust !== undefined) ? e.wind.gust * 3.6 : NaN,
+        apparentC: (e.main.feels_like !== undefined) ? e.main.feels_like : NaN,
         humidity: e.main.humidity,
         precipProb: (e.pop !== undefined && e.pop !== null)
             ? Math.round(e.pop * 100) : NaN,
@@ -233,6 +256,8 @@ function _hourlyDay(fc, W, dateStr) {
             code: W.openWeatherCodeToWmo(e.weather[0].id),
             windKmh: e.wind ? e.wind.speed * 3.6 : NaN,
             windDeg: e.wind ? e.wind.deg : NaN,
+            gustKmh: (e.wind && e.wind.gust !== undefined) ? e.wind.gust * 3.6 : NaN,
+            apparentC: (e.main.feels_like !== undefined) ? e.main.feels_like : NaN,
             humidity: e.main.humidity,
             precipProb: (e.pop !== undefined && e.pop !== null)
                 ? Math.round(e.pop * 100) : NaN,

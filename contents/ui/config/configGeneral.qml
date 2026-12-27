@@ -429,7 +429,7 @@ KCM.AbstractKCM {
                 apiTestMessage = i18n("Connection successful! %1 key is valid.", pLabel);
             } else if (req.status === 401 || req.status === 403) {
                 apiTestState = 3;
-                apiTestMessage = i18n("Invalid API key. Please check and try again.");
+                apiTestMessage = root.isAemet && /expirad|caducad/i.test(req.responseText) ? i18n("This AEMET API key has expired. Please generate a new one.") : i18n("Invalid API key. Please check and try again.");
             } else {
                 apiTestState = 3;
                 apiTestMessage = i18n("Connection failed (HTTP %1).", req.status);

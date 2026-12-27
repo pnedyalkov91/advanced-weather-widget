@@ -2099,6 +2099,27 @@ KCM.AbstractKCM {
             description: i18n("Current date and/or time"),
             wiChar: "\uF08C",
             iconFallback: "clock"
+        },
+        {
+            itemId: "nextrain",
+            label: i18n("Next Rain"),
+            description: i18n("When rain starts or stops (hourly forecast)"),
+            wiChar: "\uF084",
+            iconFallback: "weather-showers"
+        },
+        {
+            itemId: "outside",
+            label: i18n("Best Time Outside"),
+            description: i18n("Best hours for walking, running or cycling"),
+            wiChar: "\uF00D",
+            iconFallback: "weather-clear"
+        },
+        {
+            itemId: "yesterday",
+            label: i18n("Recent Days"),
+            description: i18n("Against yesterday, and a chart of the past days (not for every provider)"),
+            wiChar: "\uF055",
+            iconFallback: "thermometer"
         }
     ]
 
@@ -2337,7 +2358,7 @@ KCM.AbstractKCM {
     // Simple mode items helpers  (chip-only subset - no wind/moonphase/condition)
     // ─────────────────────────────────────────────────────────────────────
     readonly property var allSimpleDefs: allDetailsDefs.filter(function (d) {
-        return ["wind", "moonphase", "condition", "suntimes"].indexOf(d.itemId) < 0;
+        return ["wind", "moonphase", "condition", "suntimes", "nextrain", "outside", "yesterday"].indexOf(d.itemId) < 0;
     })
     function parseSimpleItemIcons() {
         var raw = st_widgetSimpleDetailsItemIcons || "";

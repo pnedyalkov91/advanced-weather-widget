@@ -46,6 +46,8 @@ import "../providers/weather/qWeather.js" as QWeatherJS
 import "../providers/alerts/librewxrAlerts.js" as LibreWxrAlertsJS
 import "../providers/alerts/fossAlerts.js" as FossAlertsJS
 import "../providers/spaceWeatherProvider.js" as SpaceWeatherJS
+import "../providers/environment.js" as Environment
+import "../providers/yesterday.js" as Yesterday
 
 QtObject {
     // ── The provider table ─────────────────────────────────────────────────
@@ -155,17 +157,25 @@ QtObject {
         SpaceWeatherJS.recomputeAuroraForLocation(service);
     }
 
-    /** Dispatch provider-specific air-quality handling. Returns true if the
-     *  provider handles its native data and complementary fetch, or false if
-     *  the caller should use Open-Meteo alone. */
-    function fetchAirQuality(p, service) {
-        switch (p) {
-        case "pirateWeather":
-            PirateWeatherJS.fetchAirQuality(service);
-            return true;
-        default:
-            return false;
-        }
+    /** Air quality and pollen from provider `p` itself (not Open-Meteo, which has its own code).
+     *  mode "now" | "days"; callback(result), see providers/environment.js. */
+    function fetchEnvironment(p, service, mode, callback) {
+        Environment.fetch(service, p, mode, callback);
+    }
+
+    function clearEnvironment() {
+        Environment.clear();
+        Yesterday.clear();
+    }
+
+    /** Yesterday's weather from provider `p`; callback(result), see providers/yesterday.js. */
+    function fetchYesterday(p, service, callback) {
+        Yesterday.fetch(service, p, callback);
+    }
+
+    /** The days up to yesterday from provider `p`, see providers/yesterday.js. */
+    function fetchPastDays(p, service, callback) {
+        Yesterday.fetchPast(service, p, callback);
     }
 
     function fetchPirateWeatherAirQuality(service, standards, generation) {

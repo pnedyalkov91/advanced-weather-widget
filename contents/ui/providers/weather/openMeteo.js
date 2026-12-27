@@ -59,9 +59,9 @@ function _pickField(entry, backupEntry, key, flag) {
 // supply one answers null, which becomes NaN here and simply leaves the tile out.
 var DAILY_EXTRA_PARAMS = ",apparent_temperature_max,apparent_temperature_min,rain_sum,showers_sum,"
     + "precipitation_hours,wind_gusts_10m_max,daylight_duration,sunshine_duration,"
-    + "shortwave_radiation_sum,et0_fao_evapotranspiration";
+    + "shortwave_radiation_sum,et0_fao_evapotranspiration,uv_index_clear_sky_max";
 var DAILY_EXTRA_FIELDS = ["apparentMaxC", "apparentMinC", "rainMm", "showersMm", "precipHours",
-    "gustKmh", "daylightSec", "sunshineSec", "radiationMJ", "et0Mm"];
+    "gustKmh", "daylightSec", "sunshineSec", "radiationMJ", "et0Mm", "uvClearSkyMax"];
 function _dailyExtras(d, i) {
     function g(name) {
         return (d.daily && d.daily[name]) ? _num(d.daily[name][i]) : NaN;
@@ -76,7 +76,8 @@ function _dailyExtras(d, i) {
         daylightSec: g("daylight_duration"),
         sunshineSec: g("sunshine_duration"),
         radiationMJ: g("shortwave_radiation_sum"),
-        et0Mm: g("et0_fao_evapotranspiration")
+        et0Mm: g("et0_fao_evapotranspiration"),
+        uvClearSkyMax: g("uv_index_clear_sky_max")
     };
 }
 // Hourly: the same idea
@@ -116,7 +117,69 @@ function _mergeExtras(merged, entry, backupEntry, names) {
     }
 }
 
-function fetchCurrent(service, chain, idx) {
+// ── Current conditions ────────────────────────────────────────────────────────
+var CURRENT_PARAMS = "temperature_2m,apparent_temperature,relative_humidity_2m,"
+    + "weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,surface_pressure,"
+    + "dew_point_2m,visibility,is_day,precipitation,uv_index,snow_depth";
+// Values behind the extra pages of the Details cards, part of the same request: [API name, key, factor].
+// Like the daily extras they are optional, so they never cause a second request.
+var CURRENT_EXTRAS = [
+    ["wind_gusts_10m", "gustKmh"],
+    ["wind_speed_80m", "wind80Kmh"],
+    ["wind_speed_120m", "wind120Kmh"],
+    ["wind_speed_180m", "wind180Kmh"],
+    ["cloud_cover", "cloudPct"],
+    ["cloud_cover_low", "cloudLowPct"],
+    ["cloud_cover_mid", "cloudMidPct"],
+    ["cloud_cover_high", "cloudHighPct"],
+    ["cape", "capeJkg"],
+    ["lifted_index", "liftedIndex"],
+    ["convective_inhibition", "cinJkg"],
+    ["precipitation_probability", "precipProbPct"],
+    ["vapour_pressure_deficit", "vpdKpa"],
+    ["shortwave_radiation", "radiationWm2"],
+    ["uv_index_clear_sky", "uvClearSky"],
+    ["freezing_level_height", "freezingLevelM"],
+    ["soil_temperature_0cm", "soil0C"],
+    ["soil_temperature_6cm", "soil6C"],
+    ["soil_moisture_0_to_1cm", "soilTopPct", 100],     // m³/m³ -> %
+    ["soil_moisture_3_to_9cm", "soilRootPct", 100]
+];
+var CURRENT_EXTRA_NAMES = CURRENT_EXTRAS.map(function (f) { return f[0]; });
+
+// weatherData.extra: the current values above plus today's row of the daily block
+function _detailExtras(current, today) {
+    var o = {};
+    CURRENT_EXTRAS.forEach(function (f) {
+        o[f[1]] = f[2] ? [current[f[0]], f[2]] : current[f[0]];
+    });
+    var t = today || {};
+    o.apparentMaxC = t.apparentMaxC;
+    o.apparentMinC = t.apparentMinC;
+    o.windMaxKmh = t.windKmh;
+    o.gustMaxKmh = t.gustKmh;
+    o.rainTodayMm = t.rainMm;
+    o.showersTodayMm = t.showersMm;
+    o.snowTodayCm = t.snowCm;
+    o.precipHours = t.precipHours;
+    o.precipProbMaxPct = t.precipProb;
+    o.daylightSec = t.daylightSec;
+    o.sunshineSec = t.sunshineSec;
+    o.radiationMJ = t.radiationMJ;
+    o.et0Mm = t.et0Mm;
+    o.uvClearSkyMax = t.uvClearSkyMax;
+    return Common.extras(o);
+}
+
+// "current.precipitation" is the amount that fell in the last `interval` seconds (normally 900), not a
+// rate: turn it into mm/h, which is what the widget shows. Done per answer, each has its own interval.
+function _precipToRate(current) {
+    if (current && current.interval > 0 && !isNaN(_num(current.precipitation)))
+        current.precipitation = current.precipitation * 3600 / current.interval;
+    return current;
+}
+
+function fetchCurrent(service, chain, idx, plain) {
     var gen = service._refreshGen;
     var r = service.weatherRoot;
     var tz = service.timezone;
@@ -126,9 +189,7 @@ function fetchCurrent(service, chain, idx) {
         + "&longitude=" + service.longitude
         + "&timezone=" + encodeURIComponent(tz.length > 0 ? tz : "auto")
         + "&forecast_days=" + requestedDays
-        + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,"
-        + "weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,surface_pressure,"
-        + "dew_point_2m,visibility,is_day,precipitation,uv_index,snow_depth"
+        + "&current=" + CURRENT_PARAMS + (plain ? "" : "," + CURRENT_EXTRA_NAMES.join(","))
         + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,"
         + "precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,"
         + "uv_index_max,pressure_msl_mean,visibility_mean" + DAILY_EXTRA_PARAMS
@@ -141,6 +202,12 @@ function fetchCurrent(service, chain, idx) {
             return;
         if (service._refreshGen !== gen) return;
         if (req.status !== 200) {
+            // a rejected parameter must never cost the weather itself: ask once more without the extras
+            if (req.status === 400 && !plain) {
+                Dbg.warn("Open-Meteo", "request rejected (HTTP 400) → asking again without the extra detail values");
+                fetchCurrent(service, chain, idx, true);
+                return;
+            }
             service._tryProvider(chain, idx + 1);
             return;
         }
@@ -155,7 +222,7 @@ function fetchCurrent(service, chain, idx) {
             service._tryProvider(chain, idx + 1);
             return;
         }
-        var c = d.current;
+        var c = _precipToRate(d.current);
         var nd = _parseDailyArray(d, requestedDays);
 
         // National high-res models (ICON-D2 for Germany, AROME for France,
@@ -189,7 +256,8 @@ function fetchCurrent(service, chain, idx) {
                 locationUtcOffsetMins: (d.utc_offset_seconds !== undefined) ? Math.round(d.utc_offset_seconds / 60) : 0,
                 sunriseTimeText:     (d.daily && d.daily.sunrise && d.daily.sunrise.length > 0) ? Qt.formatTime(new Date(d.daily.sunrise[0]), "HH:mm") : "--",
                 sunsetTimeText:      (d.daily && d.daily.sunset  && d.daily.sunset.length  > 0) ? Qt.formatTime(new Date(d.daily.sunset[0]),  "HH:mm") : "--",
-                dailyData:           finalDaily
+                dailyData:           finalDaily,
+                extra:               _detailExtras(finalCurrent, finalDaily[0])
             };
             r.loading = false;
             r.updateText = service._formatUpdateText("openMeteo");
@@ -242,6 +310,7 @@ function _mergeCurrent(primary, backup) {
     for (var i = 0; i < fields.length; ++i)
         merged[fields[i]] = _pickField(primary, backup, fields[i], flag);
     if (flag.used) merged.isBackupModel = true;
+    _mergeExtras(merged, primary, backup, CURRENT_EXTRA_NAMES);
     return merged;
 }
 
@@ -306,9 +375,7 @@ function _fetchBackup(service, gen, requestedDays, callback) {
         + "&longitude=" + service.longitude
         + "&timezone=" + encodeURIComponent(tz.length > 0 ? tz : "auto")
         + "&forecast_days=" + requestedDays
-        + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,"
-        + "weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,surface_pressure,"
-        + "dew_point_2m,visibility,is_day,precipitation,uv_index,snow_depth"
+        + "&current=" + CURRENT_PARAMS + "," + CURRENT_EXTRA_NAMES.join(",")
         + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,"
         + "precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,"
         + "uv_index_max,pressure_msl_mean,visibility_mean" + DAILY_EXTRA_PARAMS;
@@ -324,7 +391,7 @@ function _fetchBackup(service, gen, requestedDays, callback) {
         }
         try {
             var d = JSON.parse(req.responseText);
-            callback(d.current || null, _parseDailyArray(d, requestedDays));
+            callback(_precipToRate(d.current) || null, _parseDailyArray(d, requestedDays));
         } catch (e) {
             callback(null, []);
         }
@@ -371,16 +438,7 @@ function _mergeDailyArrays(primary, backup, requestedDays) {
     return merged;
 }
 
-// Air-quality fetching for the default (Open-Meteo) provider path lives in
-// WeatherService.qml's _fetchAirQualityOpenMeteo() - the shared fetch every
-// provider falls back to - not here. A duplicate, unused _fetchAirQuality()
-// used to live in this file (never dispatched from Providers.qml, which has
-// no "openMeteo" case in its fetchAirQuality() switch) and had gone stale:
-// its result object assigned `index`/`label` twice in the same literal, so
-// the european_aqi values it computed were always silently discarded in
-// favor of us_aqi. Removed rather than fixed, since WeatherService.qml's
-// version is the actual live path and now handles both figures (plus
-// Canadian AQHI) correctly - see airQuality.js for the current index math.
+// Open-Meteo's air quality and pollen are fetched in WeatherService.qml (_fetchAirQualityOpenMeteo).
 
 function fetchHourly(service, dateStr) {
     var r = service.weatherRoot;

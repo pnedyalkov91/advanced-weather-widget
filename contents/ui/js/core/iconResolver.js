@@ -61,7 +61,10 @@ var _kdeIcons = {
     snowcover:    "weather-snow-scattered",
     pollen:       "weather-fog",
     spaceweather: "solar-eclipse",
-    datetime:     "clock"
+    datetime:     "clock",
+    nextrain:     "weather-showers",
+    outside:      "weather-clear",
+    yesterday:    "thermometer"
 };
 
 // ── Bundled SVG filenames (without "wi-" prefix and ".svg" suffix) ───────────
@@ -93,7 +96,10 @@ var _svgStems = {
     snowcover:    "snowflake-cold",
     pollen:       "sandstorm",
     spaceweather: "solar-eclipse",
-    datetime:     "time-3"
+    datetime:     "time-3",
+    nextrain:     "umbrella",
+    outside:      "day-sunny",
+    yesterday:    "thermometer"
 };
 
 // ══════════════════════════════════════════════════════════════════════════════

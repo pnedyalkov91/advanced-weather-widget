@@ -382,6 +382,9 @@
          gauge cards). A card without an entry uses its built-in default. Written by
          DetailsView.qml when a card is expanded or collapsed; not a user setting. -->
     <entry name="detailsExpandedCards"          type="String"><default>{}</default></entry>
+    <!-- Internal: which page each Details card is on, JSON map { "cardId": "pageKey" } (for example
+         { "wind": "gusts" }). Written by DetailsView.qml when the arrows are used; not a user setting. -->
+    <entry name="detailsCardPages"              type="String"><default>{}</default></entry>
     <!-- Expanded view items visibility (comma-separated) -->
     <entry name="aqiExpandedItems"          type="String"><default>pm2_5,pm10,no2,o3,so2,co</default></entry>
     <entry name="pollenExpandedItems"       type="String"><default>alder,birch,grass,mugwort,olive,ragweed</default></entry>

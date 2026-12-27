@@ -41,16 +41,18 @@ function isRefusal(status) {
     return status === 401 || status === 402 || status === 403 || status === 429;
 }
 
-function note(provider, status, key) {
-    var ms = status === 429 ? RATE_LIMITED_MS : KEY_REFUSED_MS;
+/** `expired`: the provider said the key has run out. That cannot heal by itself, so it lasts until
+ *  clear() or another key instead of the usual window. */
+function note(provider, status, key, expired) {
+    var ms = expired ? Infinity : status === 429 ? RATE_LIMITED_MS : KEY_REFUSED_MS;
     var now = Date.now();
     // one shared request can reach several callers (current + hourly): note its answer only once
     var cur = _items[provider];
-    if (cur && cur.status === status && cur.key === key && now < cur.until && now - cur.t < 5000)
+    if (cur && cur.status === status && cur.key === key && now < cur.until && now - cur.t < 5000 && (cur.expired || !expired))
         return;
-    _items[provider] = { status: status, key: key, t: now, until: now + ms };
-    Dbg.log("Refusals", provider + " refused the request (HTTP " + status + ") → not asked again for "
-            + Math.round(ms / 60000) + " min; a manual refresh or a different API key asks at once");
+    _items[provider] = { status: status, key: key, t: now, until: now + ms, expired: expired === true };
+    Dbg.log("Refusals", provider + " refused the request (HTTP " + status + ") → not asked again "
+            + (expired ? "with this key (it has expired)" : "for " + Math.round(ms / 60000) + " min") + "; a manual refresh or a different API key asks at once");
 }
 
 /** The refusal still in force for the provider (and, when given, this API key), else null. */
@@ -68,7 +70,7 @@ function active(provider, key) {
 /** Debug line for a request that was not sent because of an active refusal. */
 function logSkip(component, what, r) {
     Dbg.log(component, what + ": not sent - HTTP " + r.status + " was the answer " + Math.round((Date.now() - r.t) / 60000)
-            + " min ago, next try in " + Math.max(1, Math.round((r.until - Date.now()) / 60000)) + " min (manual refresh: at once)");
+            + " min ago, " + (r.expired ? "the key has expired" : "next try in " + Math.max(1, Math.round((r.until - Date.now()) / 60000)) + " min") + " (manual refresh: at once)");
 }
 
 /** The first refusal when EVERY provider of the chain is under one, else null (a single network

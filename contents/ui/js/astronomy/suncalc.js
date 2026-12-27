@@ -29,9 +29,13 @@
  *     → { rise: "HH:mm", set: "HH:mm", alwaysUp: bool, alwaysDown: bool }
  *       Times are in location-local time (uses utcOffsetMins, not machine TZ).
  *
- *   getTimes(date, lat, lng)
- *     → { sunrise: Date, sunset: Date, solarNoon: Date, ... }
- *       (Date objects in UTC - format with Qt.formatTime as needed)
+ *   getSunTimes(date, lat, lng, utcOffsetMins)
+ *     → { rise: "HH:mm", set: "HH:mm" }
+ *       Sunrise and sunset of the location's day, on the location's clock.
+ *
+ *   completeSunTimes(cur, lat, lng, utcOffsetMins, date)
+ *     Fills in what a provider did not send: locationUtcOffsetMins,
+ *     sunriseTimeText, sunsetTimeText.
  */
 .pragma library
 
@@ -244,3 +248,78 @@ function getMoonTimes(date, lat, lng, utcOffsetMins) {
     };
 }
 
+// ── Public: getSunTimes ────────────────────────────────────────────────────
+/**
+ * Sunrise and sunset (the upper edge of the sun on the horizon, with
+ * refraction) of the location's calendar day that contains `date`, as
+ * location-local "HH:mm". "--" for both when the sun does not rise or set
+ * that day (polar summer / winter). Accurate to a minute or two.
+ */
+function getSunTimes(date, lat, lng, utcOffsetMins) {
+    var offset = (utcOffsetMins !== undefined && !isNaN(utcOffsetMins))
+                 ? utcOffsetMins : 0;
+    var moment = (date instanceof Date && !isNaN(date.getTime())) ? date : new Date();
+    var local  = new Date(moment.getTime() + offset * 60000);
+    // Local noon of that day: the solar transit nearest to it is this day's
+    var noon = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(),
+                                 local.getUTCDate(), 12) - offset * 60000);
+
+    var lw  = -rad * lng;
+    var phi = rad * lat;
+    var n   = Math.round(_toDays(noon) - 0.0009 - lw / (2 * PI));
+    var ds  = 0.0009 + lw / (2 * PI) + n;
+
+    // Rise (side -1) or set (side +1) as a Julian date, with the sun's position taken at `at`
+    function event(side, at) {
+        var M   = _solarMeanAnomaly(at);
+        var L   = _eclipticLongitude(M);
+        var dec = _declination(L, 0);
+        var cosW = (sin(-0.833 * rad) - sin(phi) * sin(dec)) / (cos(phi) * cos(dec));
+        if (!(cosW >= -1 && cosW <= 1))
+            return NaN;
+        return J2000 + ds + side * acos(cosW) / (2 * PI) + 0.0053 * sin(M) - 0.0069 * sin(2 * L);
+    }
+
+    // First with the sun at solar noon, then again with it where it is at that first time
+    var riseJ = event(-1, ds), setJ = event(1, ds);
+    if (!isNaN(riseJ) && !isNaN(setJ)) {
+        var rise2 = event(-1, riseJ - J2000), set2 = event(1, setJ - J2000);
+        if (!isNaN(rise2)) riseJ = rise2;
+        if (!isNaN(set2))  setJ  = set2;
+    }
+    if (isNaN(riseJ) || isNaN(setJ))
+        return { rise: "--", set: "--" };
+
+    function toLocalHHMM(j) {
+        var ms = (j + 0.5 - J1970) * dayMs + offset * 60000;
+        var t  = new Date(Math.round(ms / 60000) * 60000);
+        var hh = t.getUTCHours(), mm = t.getUTCMinutes();
+        return (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm;
+    }
+    return { rise: toLocalHHMM(riseJ), set: toLocalHHMM(setJ) };
+}
+
+// ── Public: completeSunTimes ───────────────────────────────────────────────
+/**
+ * Fills in, in place, what a provider's answer lacks:
+ *   locationUtcOffsetMins   - when 0 (not sent), set to utcOffsetMins
+ *   sunriseTimeText / sunsetTimeText - computed when not "H:mm" / "HH:mm"
+ * Times the provider did send are never changed.
+ */
+function completeSunTimes(cur, lat, lng, utcOffsetMins, date) {
+    if (!cur)
+        return cur;
+    if (!cur.locationUtcOffsetMins)
+        cur.locationUtcOffsetMins = utcOffsetMins;
+    var clock = /^\d{1,2}:\d{2}/;
+    var haveRise = clock.test(cur.sunriseTimeText || "");
+    var haveSet  = clock.test(cur.sunsetTimeText || "");
+    if (!haveRise || !haveSet) {
+        var t = getSunTimes(date, lat, lng, cur.locationUtcOffsetMins);
+        if (!haveRise)
+            cur.sunriseTimeText = t.rise;
+        if (!haveSet)
+            cur.sunsetTimeText = t.set;
+    }
+    return cur;
+}

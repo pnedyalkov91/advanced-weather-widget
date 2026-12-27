@@ -277,6 +277,7 @@ QtObject {
     property var widgetExpandedCardsHeight: 200
     property var detailsAnimations: false
     property var detailsExpandedCards: "{}"
+    property var detailsCardPages: "{}"
     property var aqiExpandedItems: "pm2_5,pm10,no2,o3,so2,co"
     property var pollenExpandedItems: "alder,birch,grass,mugwort,olive,ragweed"
     property var spaceWeatherExpandedItems: "gscale,kp,solarwind,aurora,bz,xray"
@@ -609,6 +610,7 @@ QtObject {
     onWidgetExpandedCardsHeightChanged: _changed("widgetExpandedCardsHeight")
     onDetailsAnimationsChanged: _changed("detailsAnimations")
     onDetailsExpandedCardsChanged: _changed("detailsExpandedCards")
+    onDetailsCardPagesChanged: _changed("detailsCardPages")
     onAqiExpandedItemsChanged: _changed("aqiExpandedItems")
     onPollenExpandedItemsChanged: _changed("pollenExpandedItems")
     onSpaceWeatherExpandedItemsChanged: _changed("spaceWeatherExpandedItems")

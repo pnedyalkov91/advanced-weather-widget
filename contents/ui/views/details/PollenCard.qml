@@ -43,23 +43,16 @@ Item {
     readonly property var dominant: view.pollenDominant
 
     function pollenName(key) {
-        switch (key) {
-        case "alder":
-            return i18n("Alder");
-        case "birch":
-            return i18n("Birch");
-        case "grass":
-            return i18n("Grass");
-        case "mugwort":
-            return i18n("Mugwort");
-        case "olive":
-            return i18n("Olive");
-        case "ragweed":
-            return i18n("Ragweed");
-        default:
-            return key;
-        }
+        return i18n(Pollen.nameFor(key));
     }
+    function grainsText(grains) {
+        return Math.round(grains * 10) / 10 + " " + i18n("grains/m³");
+    }
+
+    // Why there is no reading, when the selected provider has none ("" otherwise)
+    readonly property string _status: view.weatherRoot ? view.weatherRoot.pollenStatus : ""
+    readonly property string shortNote: (entries.length === 0 && view.weatherRoot) ? view.weatherRoot.environmentShortNote(_status) : ""
+    readonly property string note: (entries.length === 0 && view.weatherRoot) ? view.weatherRoot.environmentNote("pollen", _status) : ""
 
     // ── Collapsed header row ──────────────────────────────
     RowLayout {
@@ -79,6 +72,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
         }
         PlasmaComponents3.Label {
+            id: titleLabel
             text: view.labelFor("pollen") + ":"
             color: view.themeTextColor
             opacity: 0.55
@@ -101,15 +95,18 @@ Item {
         PlasmaComponents3.Label {
             text: {
                 if (!pollenCard.dominant)
-                    return "--";
+                    return pollenCard.shortNote || "--";
                 var d = pollenCard.dominant;
-                return pollenCard.pollenName(d.key) + ": " + i18n(Pollen.labelForValue(d.value)) + " (" + d.value.toFixed(1) + " " + i18n("grains/m³") + ")";
+                var text = pollenCard.pollenName(d.key) + ": " + i18n(Pollen.labelForValue(d.value));
+                return d.grains === undefined ? text : text + " (" + pollenCard.grainsText(d.grains) + ")";
             }
             color: pollenCard.dominant ? view.bandTextColor(Pollen.bandForValue(pollenCard.dominant.value)) : view.valueColor
             font: view.weatherRoot ? view.weatherRoot.wf(11, true) : Qt.font({
                 bold: true
             })
             elide: Text.ElideRight
+            // elides on a narrow card: what the margins, icon, title, square, chevron and spacing leave
+            Layout.maximumWidth: Math.max(0, pollenCard.width - titleLabel.implicitWidth - view.iconSize - 92)
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -170,16 +167,14 @@ Item {
             }
         ];
     }
-    readonly property var scaleTicks: {
-        var vals = [0, 2.5, 4.9, 7.3, 12];
-        var out = [];
-        for (var i = 0; i < vals.length; i++)
-            out.push({
-                t: Pollen.scalePercent(vals[i]) / 100,
-                label: String(vals[i])
-            });
-        return out;
-    }
+    readonly property bool curLevelOnly: cur !== null && cur.grains === undefined
+    // the grain counts where this type turns Moderate / High / Very High (none for a level)
+    readonly property var scaleTicks: (cur && !curLevelOnly ? Pollen.ticksFor(cur.key) : []).map(function (tick) {
+        return {
+            t: Pollen.scalePercent(tick.at) / 100,
+            label: tick.label
+        };
+    })
 
     ExpandedGauge {
         visible: cardItem._isArcExpanded
@@ -189,9 +184,9 @@ Item {
         iconInfo: view.showIconFor("pollen") ? view.resolveIcon("pollen") : null
         iconSize: view.iconSize
         iconColor: view.iconColorFor(pollenCard.curBand ? view.bandTextColor(pollenCard.curBand) : view.accentFor("pollen"))
-        valueText: pollenCard.cur ? (pollenCard.cur.value.toFixed(1) + " " + i18n("grains/m³")) : "--"
+        valueText: !pollenCard.cur ? "--" : (pollenCard.curLevelOnly ? i18n(pollenCard.curBand.label) : pollenCard.grainsText(pollenCard.cur.grains))
         valueColor: view.valueColor
-        bandText: pollenCard.curBand ? i18n(pollenCard.curBand.label) : ""
+        bandText: (pollenCard.curBand && !pollenCard.curLevelOnly) ? i18n(pollenCard.curBand.label) : ""
         bandColor: view.bandTextColor(pollenCard.curBand)
         subText: pollenCard.cur ? pollenCard.pollenName(pollenCard.cur.key) : ""
         subColor: view.themeTextColor
@@ -228,7 +223,7 @@ Item {
         width: parent.width - 90
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
-        text: i18n("Pollen data not available for this location.")
+        text: pollenCard.note || i18n("Pollen data not available for this location.")
         color: view.themeDisabledTextColor
         font: view.weatherRoot ? view.weatherRoot.wf(10, false) : Qt.font({})
     }

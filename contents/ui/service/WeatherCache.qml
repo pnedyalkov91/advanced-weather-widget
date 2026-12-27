@@ -218,7 +218,6 @@ Item {
             _cacheRestoredObj = c.data;
             service._updateTimestampMs = c.ts;
             service._updateProvider = c.prov || "";
-            service._seedSunTimes(c.data, c.ts);
             weatherRoot.weatherDataStaged = c.data;
             var t = service._buildRelativeUpdateText(c.prov || "");
             if (t.length > 0)

@@ -92,10 +92,19 @@ function fetchCurrent(service, W, chain, idx) {
             locationUtcOffsetMins: 0,
             sunriseTimeText: "--",
             sunsetTimeText:  "--",
-            dailyData:       []   // filled below
+            dailyData:       [],   // filled below
+            extra:           Common.extras({
+                gustKmh: [det.wind_speed_of_gust, 3.6],
+                cloudPct: det.cloud_area_fraction,
+                cloudLowPct: det.cloud_area_fraction_low,
+                cloudMidPct: det.cloud_area_fraction_medium,
+                cloudHighPct: det.cloud_area_fraction_high,
+                uvClearSky: det.ultraviolet_index_clear_sky,
+                precipProbPct: precipDet ? precipDet.probability_of_precipitation : undefined
+            })
         };
-        // met.no does not provide sunrise/sunset - fetch from Open-Meteo as fallback.
-        service._fetchSunTimesOpenMeteo();
+        // met.no sends no sunrise/sunset: they are computed for the location.
+        service._completeSunTimes(_cur);
 
         // Build daily forecast from timeseries
         var days = {};
@@ -146,6 +155,7 @@ function fetchCurrent(service, W, chain, idx) {
             });
         });
         _cur.dailyData = nd;
+        Object.assign(_cur.extra, _restOfDayExtras(d.properties.timeseries));
         r.weatherDataStaged = _cur;
         r.loading = false;
         r.updateText = service._formatUpdateText("metno");
@@ -154,6 +164,32 @@ function fetchCurrent(service, W, chain, idx) {
         service._fetchAlertsIfNeeded();
     };
     req.send();
+}
+
+/** Extra Details values for the rest of today: the timeseries starts at the current hour. */
+function _restOfDayExtras(timeseries) {
+    var todayKey = Qt.formatDate(new Date(), "yyyy-MM-dd");
+    var slots = timeseries.filter(function (t) {
+        return Qt.formatDate(new Date(t.time), "yyyy-MM-dd") === todayKey;
+    });
+    if (slots.length === 0)
+        return {};
+    function instant(name) {
+        return function (t) {
+            var det = (t.data && t.data.instant) ? t.data.instant.details : null;
+            return det ? det[name] : NaN;
+        };
+    }
+    var prob = Common.maxOf(slots, function (t) {
+        var block = t.data ? (t.data.next_1_hours || t.data.next_6_hours) : null;
+        return (block && block.details) ? block.details.probability_of_precipitation : NaN;
+    });
+    return Common.extras({
+        gustMaxKmh: [Common.maxOf(slots, instant("wind_speed_of_gust")), 3.6],
+        windMaxKmh: [Common.maxOf(slots, instant("wind_speed")), 3.6],
+        precipProbMaxPct: prob,
+        restOfDay: 1
+    });
 }
 
 /** The hours of dateStr (plus the closing 00:00 of the next day) out of one parsed answer. */
@@ -197,7 +233,8 @@ function _hourlyDay(d, W, dateStr) {
                 pressureHpa: det.air_pressure_at_sea_level !== undefined ? det.air_pressure_at_sea_level : NaN,
                 dewPointC: det.dew_point_temperature !== undefined ? det.dew_point_temperature : NaN,
                 cloudPct: det.cloud_area_fraction !== undefined ? det.cloud_area_fraction : NaN,
-                gustKmh: det.wind_speed_of_gust !== undefined ? det.wind_speed_of_gust * 3.6 : NaN
+                gustKmh: det.wind_speed_of_gust !== undefined ? det.wind_speed_of_gust * 3.6 : NaN,
+                uvIndex: det.ultraviolet_index_clear_sky !== undefined ? det.ultraviolet_index_clear_sky : NaN
             };
             if (isTarget) {
                 arr.push(entry);

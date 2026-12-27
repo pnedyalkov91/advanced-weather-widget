@@ -35,7 +35,7 @@
  * StormGlass does not provide a native weather condition code.
  */
 var _PARAMS = "airTemperature,humidity,pressure,windSpeed,windDirection,"
-    + "visibility,precipitation,snowDepth,cloudCover,dewPointTemperature";
+    + "visibility,precipitation,snowDepth,cloudCover,dewPointTemperature,gust,windSpeed80m,windSpeed100m,rain";
 
 // The free plan allows 10 requests a day (about one per 2.4 h), yet the widget refreshes every few
 // minutes. The answer is a 10-day hourly forecast and the current hour is picked out of it each
@@ -88,6 +88,28 @@ function _val(obj) {
     var keys = Object.keys(obj);
     if (keys.length > 0) return obj[keys[0]];
     return NaN;
+}
+
+/** Extra Details values: the current hour, plus today's (local date) hours of the same answer. */
+function _detailExtras(hours, c) {
+    var todayKey = Qt.formatDate(new Date(), "yyyy-MM-dd");
+    var today = hours.filter(function (h) {
+        return Qt.formatDate(new Date(h.time), "yyyy-MM-dd") === todayKey;
+    });
+    function field(name) {
+        return function (h) { return _val(h[name]); };
+    }
+    var wet = today.filter(function (h) { return _val(h.precipitation) >= 0.1; }).length;
+    return Common.extras({
+        gustKmh: [_val(c.gust), 3.6],
+        cloudPct: _val(c.cloudCover),
+        wind80Kmh: [_val(c.windSpeed80m), 3.6],
+        wind100Kmh: [_val(c.windSpeed100m), 3.6],
+        gustMaxKmh: [Common.maxOf(today, field("gust")), 3.6],
+        windMaxKmh: [Common.maxOf(today, field("windSpeed")), 3.6],
+        rainTodayMm: Common.sumOf(today, field("rain")),      // mm/h over hours = mm
+        precipHours: today.length > 0 ? wet : undefined
+    });
 }
 
 function fetchCurrent(service, W, chain, idx) {
@@ -180,7 +202,8 @@ function fetchCurrent(service, W, chain, idx) {
             locationUtcOffsetMins: 0,
             sunriseTimeText: "--",
             sunsetTimeText:  "--",
-            dailyData:       []
+            dailyData:       [],
+            extra:           _detailExtras(d.hours, c)
         };
 
         // Build daily forecast by aggregating hourly data
@@ -242,18 +265,15 @@ function fetchCurrent(service, W, chain, idx) {
             });
         }
         _cur.dailyData = nd;
+        // This answer has no sunrise/sunset: they are computed for the location.
+        service._completeSunTimes(_cur);
         r.weatherDataStaged = _cur;
-        // No native air quality or pollen - both are supplied by the shared
-        // Open-Meteo fetch started in WeatherService.refreshNow(). Clearing
-        // them here would race that fetch and discard its result.
+        // StormGlass has no air quality or pollen.
         r.loading = false;
         r.updateText = service._formatUpdateText("stormGlass");
 
         // No native alerts: LibreWXR / FOSS supply them when selected
         service._fetchAlertsIfNeeded();
-
-        // Fetch sun times from Open-Meteo
-        service._fetchSunTimesOpenMeteo();
 
         // Air quality fetched in parallel from WeatherService.refreshNow()
     };
@@ -286,7 +306,8 @@ function _hourlyDay(d, W, dateStr) {
                 windDeg: _val(h.windDirection),
                 humidity: (function() { var v = _val(h.humidity); return !isNaN(v) ? Math.round(v) : NaN; })(),
                 precipProb: NaN, // not available from StormGlass
-                precipMm: pr
+                precipMm: pr,
+                gustKmh: _val(h.gust) * 3.6
             };
             if (isTarget) {
                 arr.push(entry);

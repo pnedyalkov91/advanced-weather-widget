@@ -27,6 +27,7 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../../components"
+import "../../js/gauges/scaleGauge.js" as ScaleGauge
 
 Item {
     id: gaugeCard
@@ -42,11 +43,17 @@ Item {
     readonly property var ginfo: view.gaugeHelpers._gaugeInfo(gid, gv)
     readonly property bool gImperial: view.weatherRoot ? view.weatherRoot._isImperial() : false
     readonly property string gTempUnit: view.weatherRoot ? view.weatherRoot._tempUnit() : "C"
+    // the extra page the card is on (details/DetailPages.qml), null on the first one
+    readonly property var page: view.extraPage(gid)
+    readonly property string cardTitle: page ? page.label : view.labelFor(gid)
+    readonly property string cardValue: page ? page.value : view._detailValue(gid)
 
     // Collapsed header: same as a regular row + chevron
     RowLayout {
         id: gaugeHeader
         visible: !cardItem._isArcExpanded
+        // above the click area below, so the arrows get their own clicks
+        z: 1
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
@@ -62,23 +69,32 @@ Item {
             Layout.alignment: Qt.AlignVCenter
         }
         PlasmaComponents3.Label {
-            text: view.labelFor(gaugeCard.gid) + ":"
+            text: gaugeCard.cardTitle + ":"
             color: view.themeTextColor
             opacity: 0.55
             font: view.weatherRoot ? view.weatherRoot.wf(11, false) : Qt.font({})
             elide: Text.ElideRight
+            // takes the free room, and gives it up first when the arrows leave too little
+            Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
         }
-        Item {
-            Layout.fillWidth: true
+        PageArrows {
+            view: gaugeCard.view
+            cardId: gaugeCard.gid
+            step: -1
         }
         PlasmaComponents3.Label {
-            text: view._detailValue(gaugeCard.gid)
+            text: gaugeCard.cardValue
             color: view.valueColor
             font: view.weatherRoot ? view.weatherRoot.wf(13, true) : Qt.font({
                 bold: true
             })
             Layout.alignment: Qt.AlignVCenter
+        }
+        PageArrows {
+            view: gaugeCard.view
+            cardId: gaugeCard.gid
+            step: 1
         }
         Kirigami.Icon {
             source: "arrow-down"
@@ -103,26 +119,48 @@ Item {
         visible: cardItem._isArcExpanded
         anchors.fill: parent
         weatherRoot: view.weatherRoot
-        title: view.labelFor(gaugeCard.gid)
+        title: gaugeCard.cardTitle
         iconInfo: view.showIconFor(gaugeCard.gid) ? view.resolveIcon(gaugeCard.gid) : null
         iconSize: view.iconSize
-        iconColor: view.iconColorFor(gaugeCard.ginfo.color)
-        valueText: view._detailValue(gaugeCard.gid)
+        iconColor: view.iconColorFor(gaugeCard.page ? gaugeCard.page.colour : gaugeCard.ginfo.color)
+        valueText: gaugeCard.cardValue
         valueColor: view.valueColor
-        bandText: view.gaugeHelpers._gaugeBandText(gaugeCard.gid, gaugeCard.ginfo.key)
-        bandColor: gaugeCard.ginfo.color
-        subText: view.gaugeHelpers._gaugeSubText(gaugeCard.gid)
+        bandText: gaugeCard.page ? gaugeCard.page.band : view.gaugeHelpers._gaugeBandText(gaugeCard.gid, gaugeCard.ginfo.key)
+        bandColor: gaugeCard.page ? gaugeCard.page.colour : gaugeCard.ginfo.color
+        subText: gaugeCard.page ? gaugeCard.page.sub : view.gaugeHelpers._gaugeSubText(gaugeCard.gid)
         subColor: view.themeTextColor
-        paintKey: gaugeCard.gid + "|" + gaugeCard.gv + "|" + gaugeCard.gv2 + "|" + view.isDark + "|" + gaugeCard.gImperial + "|" + gaugeCard.gTempUnit + "|" + view.themeTextColor
+        infoText: gaugeCard.page ? gaugeCard.page.info : ""
+        infoTitle: (gaugeCard.page && gaugeCard.page.info.length > 0) ? gaugeCard.page.label : ""
+        infoWidth: 300
+        infoNextToValue: true
+        pageCount: view.pageCountFor(gaugeCard.gid)
+        pageIndex: view.pageIndexFor(gaugeCard.gid)
+        onPreviousRequested: view.setPageIndex(gaugeCard.gid, pageIndex - 1)
+        onNextRequested: view.setPageIndex(gaugeCard.gid, pageIndex + 1)
+        onPageSelected: function (i) {
+            view.setPageIndex(gaugeCard.gid, i);
+        }
+        paintKey: gaugeCard.gid + "|" + (gaugeCard.page ? gaugeCard.page.key + "|" + gaugeCard.page.v + "|" + gaugeCard.page.v2 + "|" + view.weatherRoot.windDirection : gaugeCard.gv + "|" + gaugeCard.gv2) + "|" + view.isDark + "|" + gaugeCard.gImperial + "|" + gaugeCard.gTempUnit + "|" + view.themeTextColor
         onDraw: function (ctx, w, h) {
-            view.gaugeHelpers._gaugeDraw(gaugeCard.gid, ctx, w, h, {
-                v: gaugeCard.gv,
-                v2: gaugeCard.gv2,
+            var p = gaugeCard.page;
+            var args = {
+                v: p ? p.v : gaugeCard.gv,
+                v2: p ? p.v2 : gaugeCard.gv2,
                 isDark: view.isDark,
                 text: String(view.themeTextColor),
                 imperial: gaugeCard.gImperial,
                 tempUnit: gaugeCard.gTempUnit
-            });
+            };
+            if (p && p.gauge === "scale") {
+                args.min = p.min;
+                args.max = p.max;
+                args.zones = p.zones;
+                args.ticks = p.ticks;
+                args.scene = p.key;
+                ScaleGauge.draw(ctx, w, h, args);
+            } else {
+                view.gaugeHelpers._gaugeDraw(p ? p.gauge : gaugeCard.gid, ctx, w, h, args);
+            }
         }
         onCollapseRequested: view._setGaugeExpanded(gaugeCard.gid, false)
     }

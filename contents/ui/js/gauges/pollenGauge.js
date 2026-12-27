@@ -29,7 +29,7 @@
 .import "gaugeCommon.js" as GC
 .import "gaugeAnim.js" as GA
 
-var TREES = ["alder", "birch", "olive", "hazel", "oak", "cypress", "plane", "pine", "poplar", "elm"];
+var TREES = ["tree", "alder", "birch", "olive", "hazel", "oak", "cypress", "plane", "pine", "poplar", "elm"];
 
 /** "grass" | "tree" | "weed" */
 function kindOf(key) {

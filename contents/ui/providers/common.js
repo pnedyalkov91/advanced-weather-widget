@@ -47,7 +47,6 @@ function hourlyDays(hourlyDay, d, W, firstDate, lastDate) {
     return map;
 }
 
-/** Dew point in °C from air temperature (°C) and relative humidity (%). */
 /**
  * "HH:mm" of a moment (epoch seconds) on the clock of a place whose UTC offset is `offsetMins`.
  * Qt.formatTime would use the clock of the computer, which is wrong whenever the place is in another time zone.
@@ -61,6 +60,17 @@ function clockAtOffset(epochSec, offsetMins) {
     return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
 }
 
+/** A UTC "HH:mm" string on the clock of a place whose UTC offset is `offsetMins`; "--" when there is none. */
+function utcClockAtOffset(hhmm, offsetMins) {
+    var m = /^(\d{1,2}):(\d{2})/.exec(hhmm || "");
+    if (!m)
+        return "--";
+    var t = (((+m[1]) * 60 + (+m[2]) + offsetMins) % 1440 + 1440) % 1440;
+    var h = Math.floor(t / 60), mm = t % 60;
+    return (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm;
+}
+
+/** Dew point in °C from air temperature (°C) and relative humidity (%). */
 function dewPoint(T, rh) {
     return Weather.dewPoint(T, rh);
 }
@@ -116,4 +126,52 @@ function parseCapPolygon(polyStr) {
         }
     }
     return points;
+}
+
+/**
+ * The values behind the extra pages of the Details cards (weatherData.extra), always out of the selected
+ * provider's own answers:
+ * { key: value } or { key: [value, factor] }. Whatever is missing or not a number is left out.
+ */
+function extras(o) {
+    var out = {};
+    for (var k in o) {
+        var v = o[k], f = 1;
+        if (Array.isArray(v)) {
+            f = v[1];
+            v = v[0];
+        }
+        if (typeof v === "string" && v !== "")
+            v = Number(v);
+        if (typeof v === "number" && isFinite(v))
+            out[k] = v * f;
+    }
+    return out;
+}
+
+// The finite numbers fn(item) gives over a list (strings holding a number count too).
+function _values(list, fn) {
+    var out = [];
+    (list || []).forEach(function (item) {
+        var v = fn(item);
+        if (typeof v === "string" && v !== "")
+            v = Number(v);
+        if (typeof v === "number" && isFinite(v))
+            out.push(v);
+    });
+    return out;
+}
+
+/** Largest, smallest and total of fn(item) over a list; NaN when no item has a number. */
+function maxOf(list, fn) {
+    var v = _values(list, fn);
+    return v.length ? Math.max.apply(null, v) : NaN;
+}
+function minOf(list, fn) {
+    var v = _values(list, fn);
+    return v.length ? Math.min.apply(null, v) : NaN;
+}
+function sumOf(list, fn) {
+    var v = _values(list, fn);
+    return v.length ? v.reduce(function (a, b) { return a + b; }, 0) : NaN;
 }

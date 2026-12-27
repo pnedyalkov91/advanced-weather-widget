@@ -248,7 +248,7 @@ Item {
                     anchors.centerIn: parent
                     width: parent.width - 24
                     visible: !hourlyPanel._hasHours
-                    text: page._outsideQWeatherRange ? i18n("QWeather provides hourly forecasts for up to 168 hours (7 days). Daily forecast is still available for this date.") : page._outsideAemetRange ? i18n("AEMET provides hourly forecasts for up to 48 hours. Daily forecast is still available for this date.") : (((Cfg.of(Plasmoid.id).weatherProvider || "adaptive") === "aemet") && weatherRoot && weatherRoot.aemetRateLimited) ? i18n("AEMET: request limit reached for the moment. This will retry automatically - please wait a minute.") : i18n("Loading hourly data…")
+                    text: page._outsideQWeatherRange ? i18n("QWeather provides hourly forecasts for up to 168 hours (7 days). Daily forecast is still available for this date.") : page._outsideAemetRange ? i18n("AEMET provides hourly forecasts for up to 48 hours. Daily forecast is still available for this date.") : (((Cfg.of(Plasmoid.id).weatherProvider || "adaptive") === "aemet") && weatherRoot && weatherRoot.aemetKeyProblem.length > 0) ? i18n("No hourly data: check your AEMET API key.") : (((Cfg.of(Plasmoid.id).weatherProvider || "adaptive") === "aemet") && weatherRoot && weatherRoot.aemetRateLimited) ? i18n("AEMET: request limit reached for the moment. This will retry automatically - please wait a minute.") : i18n("Loading hourly data…")
                     color: fview.themeTextColor
                     font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
                     wrapMode: Text.Wrap

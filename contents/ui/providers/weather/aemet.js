@@ -133,6 +133,7 @@
  */
 
 .import "../../js/core/debug.js" as Dbg
+.import "../../js/network/refusals.js" as Refusals
 .import "../common.js" as Common
 
 // ── Geometry helpers ─────────────────────────────────────────────────────
@@ -507,7 +508,28 @@ function _retryAfterSeconds(xhr) {
     } catch (e) { return null; }
 }
 
+function _urlKey(url) {
+    var m = String(url).match(/[?&]api_key=([^&]+)/);
+    return m ? decodeURIComponent(m[1]) : "";
+}
+
+// AEMET answers 401 for a key it will not take, with the reason in the body:
+// {"descripcion": "La API Key ha expirado. Genere una nueva API Key", "estado": 401}.
+// Keys expire 3 months after creation, and no retry can bring one back.
+function _keyRefused(service, url, status, body) {
+    var expired = /expirad|caducad/i.test(body || "");
+    Refusals.note("aemet", status, _urlKey(url), expired);
+    service.weatherRoot.aemetKeyProblem = expired ? "expired" : "rejected";
+}
+
 function _fetchAemetJson(url, service, cb) {
+    var refusal = Refusals.active("aemet", _urlKey(url));
+    if (refusal) {
+        Refusals.logSkip("AEMET", _redactKey(url), refusal);
+        service.weatherRoot.aemetKeyProblem = refusal.expired ? "expired" : "rejected";
+        cb(null);
+        return;
+    }
     if (!_aemetBudgetOk(service)) {
         // Treat exactly like a real 429: AEMET would very likely reject this
         // anyway (we're already at this widget's own self-imposed ceiling
@@ -531,6 +553,8 @@ function _fetchAemetJson(url, service, cb) {
         }
         if (meta.status !== 200) {
             Dbg.warn("AEMET", "first hop failed, HTTP " + meta.status + ":", _redactKey(url), "- body:", (meta.responseText || "").substring(0, 300));
+            if (meta.status === 401 || meta.status === 403)
+                _keyRefused(service, url, meta.status, meta.responseText);
             cb(null); return;
         }
         var ptr;
@@ -552,6 +576,8 @@ function _fetchAemetJson(url, service, cb) {
             // payload - only a missing/200 estado means "this is the data".
             if (ptr && ptr.estado !== undefined && ptr.estado !== 200) {
                 Dbg.warn("AEMET", "first hop returned an AEMET error body:", _redactKey(url), "- estado:", ptr.estado, ptr.descripcion || "");
+                if (ptr.estado === 401 || ptr.estado === 403)
+                    _keyRefused(service, url, ptr.estado, ptr.descripcion);
                 cb(null); return;
             }
             cb(ptr);
@@ -607,7 +633,7 @@ function _fetchAemetJson(url, service, cb) {
 function _fetchAemetJsonR(url, service, cb) {
     _fetchAemetJson(url, service, function (result) {
         if (result !== null) { cb(result); return; }
-        if (service._aemetRateLimited) { cb(null); return; }
+        if (service._aemetRateLimited || Refusals.active("aemet", _urlKey(url))) { cb(null); return; }
         _fetchAemetJson(url, service, cb);
     });
 }
@@ -870,6 +896,33 @@ function _uvMaxValue(day) {
 
 // ── Daily ("diaria", 7-day) parsing ──────────────────────────────────────
 
+/** The strongest gust of a vientoAndRachaMax / rachaMax list (entries with a `value`), km/h. */
+function _gustNow(arr, hourStr) {
+    var e = _nearestHourEntry((arr || []).filter(function (x) { return x.value !== undefined; }), hourStr);
+    return e ? _num(e.value) : NaN;
+}
+
+/** The current hour's extra Details values out of the hourly product. */
+function _hourExtras(today, hourStr, service) {
+    var chance = _precipProbForHour(today.probPrecipitacion, hourStr, _locationUtcOffsetHours(service));
+    return Common.extras({
+        gustKmh: _gustNow(today.vientoAndRachaMax, hourStr),
+        precipProbPct: chance ? _num(chance.value) : undefined
+    });
+}
+
+/** Today's extra Details values out of the daily product. */
+function _dayExtras(day) {
+    var sens = day.sensTermica || {};
+    return Common.extras({
+        gustMaxKmh: _maxValue(day.rachaMax),
+        windMaxKmh: Common.maxOf(day.viento, function (e) { return _num(e.velocidad); }),
+        apparentMaxC: _num(sens.maxima),
+        apparentMinC: _num(sens.minima),
+        precipProbMaxPct: _maxValue(day.probPrecipitacion)
+    });
+}
+
 function _buildDailyArray(dias, forecastDays, W) {
     var nd = [];
     var maxD = Math.min(forecastDays, dias.length);
@@ -971,6 +1024,7 @@ function _currentFromHourlyDay(today, W, service) {
                        // combine() step backfills it from today's daily uvMax; NOT_SUPPORTED
                        // would defeat that isNaN() check, since -9999 isn't NaN
         snowDepthCm: W.NOT_SUPPORTED, // AEMET's only snow-related field is snow-line elevation, not accumulation/cover
+        extra: _hourExtras(today, hourStr, service),
         weatherCode: W.aemetSkyToWmo(_skyValue(sky)),
         isDay: W.aemetSkyIsDay(_skyValue(sky)),
         locationUtcOffsetMins: 0,
@@ -1005,6 +1059,9 @@ function _buildHourlyArray(day, W, service) {
         var hum   = _findByPeriod(day.humedadRelativa, h);
         var pMm   = _findByPeriod(day.precipitacion, h);
         var pProb = _precipProbForHour(day.probPrecipitacion, h, utcOffsetHours);
+        var sens  = _findByPeriod(day.sensTermica, h);
+        // the gust entry of the hour sits next to its direction / speed entry
+        var gust  = _findByPeriod((day.vientoAndRachaMax || []).filter(function (e) { return e.value !== undefined; }), h);
         arr.push({
             hour: (h.length === 2) ? (h + ":00") : h,
             tempC: temp ? _num(temp.value) : NaN,
@@ -1013,7 +1070,9 @@ function _buildHourlyArray(day, W, service) {
             windDeg: wind ? _aemetDirToDegrees(wind.direccion, W) : NaN,
             humidity: hum ? _num(hum.value) : NaN,
             precipProb: pProb ? _num(pProb.value) : NaN,
-            precipMm: _precipMmValue(pMm)
+            precipMm: _precipMmValue(pMm),
+            apparentC: sens ? _num(sens.value) : NaN,
+            gustKmh: gust ? _num(gust.value) : NaN
         });
     });
     return arr;
@@ -1108,16 +1167,20 @@ function fetchCurrent(service, W, chain, idx, muniData) {
                 // whenever the hourly-refined reading is what's showing (the
                 // normal/successful case), backfill it from today's daily
                 // figure instead of leaving it blank for no real reason.
-                // _fetchWindUvOpenMeteo() below covers the daily-missing case.
                 if (isNaN(finalCur.uvIndex) && dias.length > 0)
                     finalCur.uvIndex = _uvMaxValue(dias[0]);
 
                 finalCur.dailyData = nd;
+                if (dias.length > 0)
+                    finalCur.extra = Object.assign(_dayExtras(dias[0]), finalCur.extra);
                 if (sun) {
                     if (sun.orto)  finalCur.sunriseTimeText = sun.orto;
                     if (sun.ocaso) finalCur.sunsetTimeText  = sun.ocaso;
                 }
 
+                // AEMET's orto/ocaso come without a UTC offset, and the daily-only fallback
+                // has neither: what is missing is computed for the location.
+                service._completeSunTimes(finalCur);
                 service.weatherRoot.weatherDataStaged = finalCur;
                 service.weatherRoot.loading = false;
                 service.weatherRoot.updateText = service._formatUpdateText("aemet");
@@ -1126,18 +1189,6 @@ function fetchCurrent(service, W, chain, idx, muniData) {
                 // next time, rather than staying escalated from an old,
                 // now-resolved run of failures.
                 service._aemetRetryAttempt = 0;
-
-                // AEMET's orto/ocaso (and the daily-fallback "--") are local
-                // wall-clock strings with no numeric UTC offset attached -
-                // same limitation as met.no/BBC/Tomorrow.io/StormGlass - so
-                // patch locationUtcOffsetMins (and sunrise/sunset if still
-                // "--") from Open-Meteo the same way those providers do.
-                service._fetchSunTimesOpenMeteo();
-
-                // Backfill wind/UV gaps (fetch failures, hours/days AEMET's own
-                // response didn't have data for) from Open-Meteo - fills in,
-                // never overrides a genuine AEMET value.
-                service._fetchWindUvOpenMeteo();
 
                 // No native CAP alerts in this product: LibreWXR / FOSS supply
                 // them when selected.

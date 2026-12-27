@@ -198,6 +198,7 @@ function fetchCurrent(service, W, chain, idx) {
                                 ? parseFloat(n.dew)
                                 : Common.dewPoint(parseFloat(n.temp), parseFloat(n.humidity)),
             visibilityKm:    parseFloat(n.vis),
+            extra:           Common.extras({ cloudPct: n.cloud }),
             precipMmh:       parseFloat(n.precip) || 0,
             uvIndex:         NaN,
             snowDepthCm:     NaN,
@@ -276,38 +277,18 @@ function _fetchDailyAttempt(service, W, key, loc, gen, base, spans, spanIdx) {
             var _off2 = _qwOffsetMinsFromIso(d.updateTime);
             if (!isNaN(_off2)) service._qw_cur.locationUtcOffsetMins = _off2;
         }
-        var _needSunPatch = !service._qw_cur.locationUtcOffsetMins;
         service._qw_cur.dailyData = nd;
         var r = service.weatherRoot;
+        // The offset normally comes from the answer's own timestamps (above); anything still
+        // missing (offset, sunrise, sunset) is computed for the location.
+        service._completeSunTimes(service._qw_cur);
         r.weatherDataStaged = service._qw_cur;
         service._qw_cur = null;
         r.loading = false;
         r.updateText = service._formatUpdateText("qWeather");
 
         service._fetchAlertsIfNeeded();
-        // QWeather's own sunrise/sunset strings ARE already location-local
-        // "HH:mm", but without a numeric UTC offset every DetailsView calc
-        // combining them with locationUtcOffsetMins (sun-arc progress,
-        // time-until-sunset, moon arc, upcoming events) silently uses UTC.
-        // The ISO parse above fixes the common case with no extra request;
-        // fall back to Open-Meteo (same as BBC/met.no/stormGlass) when the
-        // timestamps carried no zone info.
-        if (_needSunPatch) {
-            try { service._fetchSunTimesOpenMeteo(); } catch (e) {}
-        }
-        // Air quality: QWeather's /airquality/v1/current returns whichever
-        // of its 70+ supported index standards it defaults to when no
-        // `type=` filter is requested (its own proprietary QAQI most
-        // likely, not necessarily US EPA/CAQI/AQHI) - see the removed
-        // _qwAqiLabel()/_fetchAirQuality() that used to read indexes[0]
-        // without pinning that down. Rather than risk mislabeling an
-        // unidentified scale as one of the three standards this widget
-        // supports, this is left to the shared Open-Meteo air-quality
-        // fetch, which WeatherService.refreshNow() already runs
-        // unconditionally for this provider (Providers.qml has no
-        // "qWeather" case in its fetchAirQuality() switch) - that's the
-        // sole source of pollutants and all three index values here, same
-        // as for most other providers.
+        // Air quality comes from QWeather's airquality API (providers/environment.js).
     };
     req.send();
 }

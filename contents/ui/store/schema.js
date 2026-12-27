@@ -203,6 +203,7 @@ var ENTRIES = {
     widgetExpandedCardsHeight: { t: "I", d: 200, min: 120, max: 500, k: "setting" },
     detailsAnimations: { t: "B", d: false, k: "setting" },
     detailsExpandedCards: { t: "S", d: "{}", k: "state" },
+    detailsCardPages: { t: "S", d: "{}", k: "state" },
     aqiExpandedItems: { t: "S", d: "pm2_5,pm10,no2,o3,so2,co", k: "setting" },
     pollenExpandedItems: { t: "S", d: "alder,birch,grass,mugwort,olive,ragweed", k: "setting" },
     spaceWeatherExpandedItems: { t: "S", d: "gscale,kp,solarwind,aurora,bz,xray", k: "setting" },

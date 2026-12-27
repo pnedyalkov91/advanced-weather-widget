@@ -243,11 +243,14 @@ function fetchCurrent(service, W, chain, idx) {
             locationUtcOffsetMins: 0,
             sunriseTimeText: "--",
             sunsetTimeText:  "--",
-            dailyData:       []
+            dailyData:       [],
+            extra:           Common.extras({
+                gustKmh: [c.windGust, 3.6],
+                cloudPct: c.cloudCover,
+                precipProbPct: c.precipitationProbability
+            })
         };
-        // No native air quality or pollen - both are supplied by the shared
-        // Open-Meteo fetch started in WeatherService.refreshNow(). Clearing
-        // them here would race that fetch and discard its result.
+        // Air quality and pollen are read by providers/environment.js.
         // Step 2: Fetch daily forecast for dailyData + sun times, then write r.weatherData
         _fetchForecast(service, W, gen, key);
     };
@@ -271,12 +274,22 @@ function _fetchForecast(service, W, gen, key) {
                 var dailyTimeline = d.timelines && d.timelines.daily;
                 if (dailyTimeline && dailyTimeline.length > 0) {
                     var day0v = dailyTimeline[0].values;
+                    Object.assign(service._tio_cur.extra, Common.extras({
+                        gustMaxKmh: [day0v.windGustMax, 3.6],
+                        windMaxKmh: [day0v.windSpeedMax, 3.6],
+                        apparentMaxC: day0v.temperatureApparentMax,
+                        apparentMinC: day0v.temperatureApparentMin,
+                        precipProbMaxPct: day0v.precipitationProbabilityMax,
+                        rainTodayMm: day0v.rainAccumulationSum,
+                        snowTodayCm: [day0v.snowAccumulationSum, 0.1],   // as in the daily forecast
+                        et0Mm: day0v.evapotranspirationSum
+                    }));
                     if (day0v.sunriseTime) {
-                        service._tio_cur.sunriseTimeText = Qt.formatTime(new Date(day0v.sunriseTime), "HH:mm");
+                        service._tio_cur.sunriseTimeText = Common.clockAtOffset(Date.parse(day0v.sunriseTime) / 1000, service._placeOffsetMins());
                         haveSunTimes = true;
                     }
                     if (day0v.sunsetTime) {
-                        service._tio_cur.sunsetTimeText = Qt.formatTime(new Date(day0v.sunsetTime), "HH:mm");
+                        service._tio_cur.sunsetTimeText = Common.clockAtOffset(Date.parse(day0v.sunsetTime) / 1000, service._placeOffsetMins());
                     }
                     if (day0v.sunriseTime && day0v.sunsetTime) {
                         var now = new Date();
@@ -312,12 +325,7 @@ function _fetchForecast(service, W, gen, key) {
             } catch (e) { /* ignore parse errors */ }
         }
 
-        // Always backfill the UTC offset from Open-Meteo: Tomorrow.io's own
-        // sunrise/sunset ARE location-local, but with locationUtcOffsetMins
-        // left at 0 every sun/moon progress calc silently uses UTC. The patch
-        // also refreshes sunrise/sunset (within minutes) as a side effect.
-        try { service._fetchSunTimesOpenMeteo(); } catch (e) {}
-
+        service._completeSunTimes(service._tio_cur);
         r.weatherDataStaged = service._tio_cur;
         service._tio_cur = null;
         r.loading = false;
@@ -353,7 +361,10 @@ function _hourlyDay(d, W, dateStr) {
                 windDeg: (v.windDirection !== undefined) ? v.windDirection : NaN,
                 humidity: (v.humidity !== undefined) ? Math.round(v.humidity) : NaN,
                 precipProb: (v.precipitationProbability !== undefined) ? Math.round(v.precipitationProbability) : NaN,
-                precipMm: _precipRate(v)
+                precipMm: _precipRate(v),
+                apparentC: (v.temperatureApparent !== undefined) ? v.temperatureApparent : NaN,
+                gustKmh: (v.windGust !== undefined) ? v.windGust * 3.6 : NaN,
+                uvIndex: (v.uvIndex !== undefined) ? v.uvIndex : NaN
             };
             if (isTarget) {
                 arr.push(entry);

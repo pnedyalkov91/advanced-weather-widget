@@ -62,15 +62,15 @@ Item {
             Layout.alignment: Qt.AlignVCenter
         }
         PlasmaComponents3.Label {
+            id: pressureTitle
             text: view.labelFor("pressure") + ":"
             color: view.themeTextColor
             opacity: 0.55
             font: view.weatherRoot ? view.weatherRoot.wf(11, false) : Qt.font({})
             elide: Text.ElideRight
-            Layout.alignment: Qt.AlignVCenter
-        }
-        Item {
+            // takes the free room, and gives it up first when the row is narrow
             Layout.fillWidth: true
+            Layout.alignment: Qt.AlignVCenter
         }
 
         // Left arrow: back to sea level (dimmed on the first page)
@@ -79,6 +79,7 @@ Item {
             implicitHeight: 16
             Layout.alignment: Qt.AlignVCenter
             opacity: pressureCard.stationMode ? 0.75 : 0.20
+            Layout.rightMargin: -4
             Kirigami.Icon {
                 anchors.fill: parent
                 source: "arrow-left"
@@ -86,13 +87,16 @@ Item {
             MouseArea {
                 anchors.fill: parent
                 anchors.margins: -3
-                cursorShape: Qt.PointingHandCursor
-                enabled: pressureCard.stationMode
-                onClicked: view._setPressureStationMode(false)
+                cursorShape: pressureCard.stationMode ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: if (pressureCard.stationMode)
+                    view._setPressureStationMode(false)
             }
         }
-        // which level the value is for
+        // which level the value is for ("sea level", the usual one, is left out when the row is too narrow)
         PlasmaComponents3.Label {
+            id: pressureModeLabel
+            // icon, arrows, chevron and spacing take about iconSize + 86
+            visible: pressureCard.stationMode || pressureHeader.width >= pressureTitle.implicitWidth + implicitWidth + pressureValueLabel.implicitWidth + view.iconSize + 86
             text: pressureCard.modeName
             color: view.themeTextColor
             opacity: 0.55
@@ -100,6 +104,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
         }
         PlasmaComponents3.Label {
+            id: pressureValueLabel
             text: view.weatherRoot ? view.weatherRoot.pressureValue(view.weatherRoot.pressureHpa) : "--"
             color: view.valueColor
             font: view.weatherRoot ? view.weatherRoot.wf(13, true) : Qt.font({
@@ -113,6 +118,7 @@ Item {
             implicitHeight: 16
             Layout.alignment: Qt.AlignVCenter
             opacity: pressureCard.stationMode ? 0.20 : 0.75
+            Layout.leftMargin: -4
             Kirigami.Icon {
                 anchors.fill: parent
                 source: "arrow-right"
@@ -120,9 +126,9 @@ Item {
             MouseArea {
                 anchors.fill: parent
                 anchors.margins: -3
-                cursorShape: Qt.PointingHandCursor
-                enabled: !pressureCard.stationMode
-                onClicked: view._setPressureStationMode(true)
+                cursorShape: !pressureCard.stationMode ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: if (!pressureCard.stationMode)
+                    view._setPressureStationMode(true)
             }
         }
 

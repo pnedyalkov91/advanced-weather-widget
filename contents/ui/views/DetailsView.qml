@@ -32,6 +32,7 @@ import "../js/astronomy/suncalc.js" as SC
 import "../js/core/iconResolver.js" as IconResolver
 import "../js/core/configUtils.js" as ConfigUtils
 import "../js/environment/airQuality.js" as AQI
+import "../js/environment/pollen.js" as Pollen
 import "../components"
 import "details"
 import "forecast"
@@ -230,8 +231,11 @@ Item {
     function _pollenItemVisible(key) {
         var itemsStr = Cfg.of(Plasmoid.id).pollenExpandedItems;
         if (itemsStr === undefined || itemsStr === null)
-            return ["alder", "birch", "grass", "mugwort", "olive", "ragweed"].indexOf(key) >= 0;
-        return itemsStr.split(",").indexOf(key) >= 0;
+            return Pollen.isKey(key);
+        var on = itemsStr.split(",");
+        return Pollen.switchesFor(key).some(function (k) {
+            return on.indexOf(k) >= 0;
+        });
     }
     function _swItemVisible(key) {
         var itemsStr = Cfg.of(Plasmoid.id).spaceWeatherExpandedItems;
@@ -330,6 +334,12 @@ Item {
             return {};
         }
     }
+    // Next Rain / Best Time Outside / Recent Days: expandable cards with their own content
+    // (details/OutlookCard.qml); which are open is kept like for the gauge cards.
+    readonly property var _outlookIds: ["nextrain", "outside", "yesterday"]
+    function _isOutlookId(id) {
+        return _outlookIds.indexOf(id) >= 0;
+    }
     function _isGaugeId(id) {
         return _gaugeIds.indexOf(id) >= 0;
     }
@@ -360,7 +370,7 @@ Item {
         case "spaceweather":
             return _anySwVisible();
         }
-        return _isGaugeId(id);
+        return _isGaugeId(id) || _isOutlookId(id);
     }
     function _cardExpanded(id) {
         switch (id) {
@@ -459,6 +469,54 @@ Item {
         setAllExpanded(!allExpanded);
     }
 
+    // ── Pages of a card (wind: gusts, ...) ───────────────────────────────
+    // The pages are built in details/DetailPages.qml. Which one a card is on is kept by key (not by
+    // number, a page may be missing for a while) in Cfg.of(Plasmoid.id).detailsCardPages.
+    OutlookData {
+        id: outlookImpl
+        view: root
+    }
+    readonly property alias outlook: outlookImpl
+    DetailPages {
+        id: detailPagesImpl
+        view: root
+    }
+    readonly property var pageMap: detailPagesImpl.pages
+    readonly property var _savedPages: {
+        try {
+            var m = JSON.parse(Cfg.of(Plasmoid.id).detailsCardPages || "{}");
+            return (m && typeof m === "object") ? m : {};
+        } catch (e) {
+            return {};
+        }
+    }
+    function pageCountFor(id) {
+        var p = pageMap[id];
+        return p ? p.length : 1;
+    }
+    function pageIndexFor(id) {
+        var p = pageMap[id];
+        if (p) {
+            for (var i = 1; i < p.length; i++)
+                if (p[i].key === _savedPages[id])
+                    return i;
+        }
+        return 0;
+    }
+    /** The extra page a card is on, or null while it shows its own value. */
+    function extraPage(id) {
+        var i = pageIndexFor(id);
+        return i > 0 ? pageMap[id][i] : null;
+    }
+    function setPageIndex(id, index) {
+        var p = pageMap[id];
+        if (!p || index < 0 || index >= p.length)
+            return;
+        var m = Object.assign({}, _savedPages);
+        m[id] = p[index].key;
+        Cfg.of(Plasmoid.id).detailsCardPages = JSON.stringify(m);
+    }
+
     // Values, bands and texts of the gauge, wind and pressure cards (views/details/GaugeHelpers.qml).
     GaugeHelpers {
         id: gaugeHelpersImpl
@@ -543,7 +601,10 @@ Item {
                 spaceweather: root.accentViolet,
                 alerts: root.accentOrange,
                 snowcover: root.accentBlue,
-                datetime: root.accentGold
+                datetime: root.accentGold,
+                nextrain: root.accentBlue,
+                outside: root.accentGold,
+                yesterday: root.accentTeal
             })[id] || root.accentBlue;
     }
 
@@ -571,7 +632,10 @@ Item {
                 spaceweather: i18n("Space Weather"),
                 alerts: i18n("Alerts"),
                 snowcover: i18n("Snow Cover"),
-                datetime: i18n("Date / Time")
+                datetime: i18n("Date / Time"),
+                nextrain: i18n("Next Rain"),
+                outside: i18n("Best Time Outside"),
+                yesterday: i18n("Recent Days")
             })[id] || id;
     }
 
@@ -645,6 +709,13 @@ Item {
 
     function _detailValue(id) {
         switch (id) {
+        case "nextrain":
+            return outlookImpl.rainTexts.short;
+        case "outside":
+            // the first page; the other activities are pages of the card
+            return outlookImpl.outsideTexts("walk").short;
+        case "yesterday":
+            return outlookImpl.compareTexts.short;
         case "feelslike":
             return _dvFeelslike;
         case "humidity":
@@ -919,7 +990,7 @@ Item {
                             }
 
                             // Card height
-                            readonly property bool isExpandedCard: card.modelData === "suntimes" || card.modelData === "moonphase" || (card.modelData === "alerts" && (!root.isList || (weatherRoot && weatherRoot.weatherAlerts && weatherRoot.weatherAlerts.length > 1))) || card.modelData === "airquality" || card.modelData === "pollen" || card.modelData === "spaceweather" || (card.modelData === "datetime" && !root.isList) || ((card.modelData === "wind" || card.modelData === "pressure") && !root.isList) || (!root.isList && root._isGaugeId(card.modelData))
+                            readonly property bool isExpandedCard: card.modelData === "suntimes" || card.modelData === "moonphase" || (card.modelData === "alerts" && (!root.isList || (weatherRoot && weatherRoot.weatherAlerts && weatherRoot.weatherAlerts.length > 1))) || card.modelData === "airquality" || card.modelData === "pollen" || card.modelData === "spaceweather" || (card.modelData === "datetime" && !root.isList) || ((card.modelData === "wind" || card.modelData === "pressure") && !root.isList) || (!root.isList && (root._isGaugeId(card.modelData) || root._isOutlookId(card.modelData)))
                             // suntimes and moonphase: height scales with card width
                             // so the arc grows when the widget is stretched.
                             readonly property int autoHeight: {
@@ -943,6 +1014,9 @@ Item {
                                     return arcLikeHeight;
                                 if (root._isGaugeId(card.modelData) && !root.isList)
                                     return arcLikeHeight;
+                                // (the dial as tall as the others, plus the value tiles under it)
+                                if (root._isOutlookId(card.modelData) && !root.isList)
+                                    return Math.max(180, arcLikeHeight) + (card.modelData === "outside" ? 82 : card.modelData === "yesterday" ? 40 : 0);
                                 if (isExpandedCard)
                                     return 80;
                                 return 30;  // ← adjust this value to change regular card height
@@ -973,7 +1047,7 @@ Item {
                                     return root._swExpanded;
                                 if (card.modelData === "datetime")
                                     return root._dtExpanded;
-                                if (root._isGaugeId(card.modelData))
+                                if (root._isGaugeId(card.modelData) || root._isOutlookId(card.modelData))
                                     return root._gaugeExpanded[card.modelData] === true;
                                 return true;
                             }
@@ -1018,6 +1092,8 @@ Item {
 
                             // Standard item: single row
                             RowLayout {
+                                id: standardRow
+                                readonly property var page: root.extraPage(card.modelData)
                                 anchors {
                                     fill: parent
                                     leftMargin: 10
@@ -1034,31 +1110,42 @@ Item {
                                 }
                                 // label (dim)
                                 PlasmaComponents3.Label {
-                                    text: root.labelFor(card.modelData) + ":"
+                                    text: (standardRow.page ? standardRow.page.label : root.labelFor(card.modelData)) + ":"
                                     color: root.themeTextColor
                                     opacity: 0.55
                                     font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
                                     elide: Text.ElideRight
+                                    // takes the free room, and gives it up first when the arrows leave too little
+                                    Layout.fillWidth: true
                                     Layout.alignment: Qt.AlignVCenter
                                 }
-                                Item {
-                                    Layout.fillWidth: true
+                                PageArrows {
+                                    view: root
+                                    cardId: card.modelData
+                                    step: -1
                                 }
                                 // scalar value
                                 PlasmaComponents3.Label {
                                     visible: card.modelData !== "wind"
-                                    text: root._detailValue(card.modelData)
+                                    text: standardRow.page ? standardRow.page.value : root._detailValue(card.modelData)
                                     color: root.valueColor
                                     font: weatherRoot ? weatherRoot.wf(13, true) : Qt.font({
                                         bold: true
                                     })
                                     Layout.alignment: Qt.AlignVCenter
                                 }
+                                PageArrows {
+                                    view: root
+                                    cardId: card.modelData
+                                    step: 1
+                                }
                             }
 
                             // Wind special (icon + speed + arrow) - LIST MODE only.
                             // Cards mode uses the expandable compass card below.
                             RowLayout {
+                                id: windRow
+                                readonly property var page: root.extraPage("wind")
                                 anchors {
                                     fill: parent
                                     leftMargin: 10
@@ -1074,21 +1161,26 @@ Item {
                                     Layout.alignment: Qt.AlignVCenter
                                 }
                                 PlasmaComponents3.Label {
-                                    text: root.labelFor("wind") + ":"
+                                    text: (windRow.page ? windRow.page.label : root.labelFor("wind")) + ":"
                                     color: root.themeTextColor
                                     opacity: 0.55
                                     font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
+                                    elide: Text.ElideRight
+                                    // takes the free room, and gives it up first when the arrows leave too little
+                                    Layout.fillWidth: true
                                     Layout.alignment: Qt.AlignVCenter
                                 }
-                                Item {
-                                    Layout.fillWidth: true
+                                PageArrows {
+                                    view: root
+                                    cardId: "wind"
+                                    step: -1
                                 }
                                 // Speed and arrow
                                 RowLayout {
                                     visible: card.modelData === "wind"
                                     spacing: 6
                                     PlasmaComponents3.Label {
-                                        text: weatherRoot ? weatherRoot.windValue(weatherRoot.windKmh) : "--"
+                                        text: windRow.page ? windRow.page.value : (weatherRoot ? weatherRoot.windValue(weatherRoot.windKmh) : "--")
                                         color: root.valueColor
                                         font: weatherRoot ? weatherRoot.wf(13, true) : Qt.font({
                                             bold: true
@@ -1108,6 +1200,11 @@ Item {
                                             color: root.themeTextColor
                                         }
                                     }
+                                }
+                                PageArrows {
+                                    view: root
+                                    cardId: "wind"
+                                    step: 1
                                 }
                             } // RowLayout (standard)
 
@@ -1147,6 +1244,17 @@ Item {
                                 sourceComponent: GaugeCard {
                                     view: root
                                     cardItem: card
+                                }
+                            }
+
+                            // ── Next rain / best time outside / recent days (cards mode) ───
+                            Loader {
+                                anchors.fill: parent
+                                active: !root.isList && root._isOutlookId(card.modelData)
+                                sourceComponent: OutlookCard {
+                                    view: root
+                                    cardItem: card
+                                    outlook: outlookImpl
                                 }
                             }
 

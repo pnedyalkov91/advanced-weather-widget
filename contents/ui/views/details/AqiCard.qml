@@ -45,6 +45,14 @@ Item {
     })
     readonly property var pollutants: view.aqiRootPollutants
 
+    // Why there is no reading, when the selected provider has none ("" otherwise)
+    readonly property bool _hasData: _visibleDisplays.length > 0 || pollutants.some(function (p) {
+        return !isNaN(p.value);
+    })
+    readonly property string _status: view.weatherRoot ? view.weatherRoot.airQualityStatus : ""
+    readonly property string shortNote: (!_hasData && view.weatherRoot) ? view.weatherRoot.environmentShortNote(_status) : ""
+    readonly property string note: (!_hasData && view.weatherRoot) ? view.weatherRoot.environmentNote("air", _status) : ""
+
     // ── Collapsed header row ──────────────────────────────
     RowLayout {
         anchors {
@@ -82,7 +90,7 @@ Item {
 
             PlasmaComponents3.Label {
                 visible: aqiCard._visibleDisplays.length === 0
-                text: "--"
+                text: aqiCard.shortNote || "--"
                 color: view.valueColor
                 font: view.weatherRoot ? view.weatherRoot.wf(11, true) : Qt.font({
                     bold: true
@@ -209,5 +217,19 @@ Item {
             });
         }
         onCollapseRequested: view._aqiExpanded = false
+    }
+
+    // The selected provider has no air quality to show
+    PlasmaComponents3.Label {
+        visible: cardItem._isArcExpanded && aqiCard.note !== ""
+        anchors.top: parent.top
+        anchors.topMargin: 12
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: parent.width - 90
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.Wrap
+        text: aqiCard.note
+        color: view.themeDisabledTextColor
+        font: view.weatherRoot ? view.weatherRoot.wf(10, false) : Qt.font({})
     }
 }

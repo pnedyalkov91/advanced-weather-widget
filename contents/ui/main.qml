@@ -296,6 +296,9 @@ PlasmoidItem {
     readonly property var dailyData: weatherData ? weatherData.dailyData : []
     readonly property real precipSumMm: dailyData.length > 0 && !isNaN(dailyData[0].precipMm) ? dailyData[0].precipMm : NaN
 
+    // The extra pages of the Details cards: what the selected provider sent beyond the basics, { key: number }
+    readonly property var detailExtras: (weatherData && weatherData.extra) ? weatherData.extra : ({})
+
     property var aqiDataStaged: null
     property var aqiData: null
     function _applyAqiData() {
@@ -409,8 +412,62 @@ PlasmoidItem {
         var p = Cfg.of(Plasmoid.id).weatherProvider || "adaptive";
         return p === "adaptive" ? (weatherService._updateProvider || "openMeteo") : p;
     }
+    // ── Air quality / pollen of the selected provider ───────────────────
+    // "" (loading, or Open-Meteo) | "ok" | "none" | "plan" | "unsupported" | "failed" - providers/environment.js
+    property string airQualityStatus: ""
+    property string pollenStatus: ""
+    /** Whose air quality and pollen are shown: the selected provider (adaptive = Open-Meteo). */
+    function environmentProvider() {
+        var p = Cfg.of(Plasmoid.id).weatherProvider || "adaptive";
+        return p === "adaptive" ? "openMeteo" : p;
+    }
+    /** The message for a missing "air" / "pollen" reading, "" when there is nothing to say. */
+    function environmentNote(part, status) {
+        if (!status || status === "ok")
+            return "";
+        var name = weatherService._providerLabel(environmentProvider());
+        var air = part === "air";
+        if (status === "unsupported")
+            return air ? i18n("%1 doesn't provide air quality.", name) : i18n("%1 doesn't provide pollen data.", name);
+        if (status === "plan")
+            return air ? i18n("Air quality is not included in your %1 plan.", name) : i18n("Pollen data is not included in your %1 plan.", name);
+        if (status === "none")
+            return air ? i18n("%1 sent no air quality: not in your plan, or not covered here.", name) : i18n("%1 sent no pollen data: not in your plan, or not covered here.", name);
+        if (status === "noday")
+            return air ? i18n("%1 has no air quality for this day.", name) : i18n("%1 has no pollen data for this day.", name);
+        return air ? i18n("Air quality could not be loaded from %1.", name) : i18n("Pollen data could not be loaded from %1.", name);
+    }
+    /** The same in a few words, for a collapsed card. */
+    function environmentShortNote(status) {
+        if (status === "unsupported")
+            return i18n("Not supported");
+        if (status === "plan")
+            return i18n("Not in your plan");
+        if (status === "none")
+            return i18n("No data");
+        return "";
+    }
+    /** Yesterday's weather from the selected provider only (adaptive = Open-Meteo). */
+    function fetchYesterday(callback) {
+        weatherService.fetchYesterday(environmentProvider(), callback);
+    }
+    /** Whose weather is loaded now: it can lag behind the setting until the new provider answers. */
+    function fetchPastDays(callback) {
+        weatherService.fetchPastDays(environmentProvider(), callback);
+    }
+    function loadedProvider() {
+        return weatherService._updateProvider || "";
+    }
+    function providerLabel(p) {
+        return weatherService._providerLabel(p);
+    }
+    /** The hourly air quality and pollen of the coming days (Forecast tab; not used for Open-Meteo). */
+    function fetchDayEnvironment(callback) {
+        weatherService.fetchDayEnvironment(callback);
+    }
+
     property var pollenDataStaged: []
-    property var pollenData: []             // [{key, value}] UPI 0-12 per pollen type - set via _applyPollenData
+    property var pollenData: []             // [{key, value: 0-12 rating, grains?}] per pollen type - set via _applyPollenData
     function _applyPollenData() {
         pollenData = pollenDataStaged;
         Dbg.mark("Air quality", "pollen data applied", (pollenDataStaged ? pollenDataStaged.length : 0) + " pollen type(s)");
@@ -433,6 +490,8 @@ PlasmoidItem {
     // execution) - the indicator just never lit up. Harmless to the actual
     // data fetch itself, but the indicator was dead code until this line.
     property bool aemetRateLimited: false
+    // "", "expired", "rejected" or "missing": set while AEMET cannot be asked because of its API key
+    property string aemetKeyProblem: ""
 
     // Parsed activeLocation - staged so the _locName/_locLat/_locLon/hasSelectedTown
     // cascade fires in the next event loop tick (Qt.callLater) rather than synchronously
@@ -1395,6 +1454,15 @@ PlasmoidItem {
             root._pendingRainWindowRefresh = true;
             root._pendingFullRefresh = true;
             weatherService.invalidateAqiRequests();
+            refreshDebounce.restart();
+        }
+        function onAemetApiKeyChanged() {
+            if (Cfg.of(Plasmoid.id).weatherProvider !== "aemet")
+                return;
+            // (without this a replaced key is only used at the next scheduled refresh)
+            Dbg.log("Refresh", "setting changed: AEMET API key → refresh scheduled");
+            root._pendingRainWindowRefresh = true;
+            root._pendingFullRefresh = true;
             refreshDebounce.restart();
         }
         function onForecastDaysChanged() {

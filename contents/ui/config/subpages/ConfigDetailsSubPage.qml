@@ -252,6 +252,12 @@ ColumnLayout {
                                             return b + "stars.svg";
                                         if (id === "datetime")
                                             return b + "time-3.svg";
+                                        if (id === "nextrain")
+                                            return b + "umbrella.svg";
+                                        if (id === "outside")
+                                            return b + "day-sunny.svg";
+                                        if (id === "yesterday")
+                                            return b + "thermometer.svg";
                                         return "";
                                     }
                                     isMask: configRoot.st_widgetIconTheme === "symbolic"

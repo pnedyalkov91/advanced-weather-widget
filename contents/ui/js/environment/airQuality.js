@@ -195,6 +195,61 @@ function pirateWeatherDisplay(units, value) {
     };
 }
 
+// ─── Indexes worked out from concentrations ──────────────────────────────
+// For providers that send pollutant concentrations but not this index.
+
+/** European AQI = the highest of the pollutant sub-indexes. values: µg/m³. */
+function europeanAqiFromPollutants(values) {
+    var worst = NaN;
+    ["pm2_5", "pm10", "no2", "o3", "so2"].forEach(function (p) {
+        var si = subIndex(p, values[p]);
+        if (!isNaN(si) && (isNaN(worst) || si > worst))
+            worst = si;
+    });
+    return worst;
+}
+
+// US EPA breakpoints: the upper concentration of each index step (PM in µg/m³, O3 / NO2 / SO2 in
+// ppb, CO in ppm). The EPA defines them over averaging periods; applying them to the current values
+// gives an estimate.
+var _US_STEPS = [50, 100, 150, 200, 300, 500];
+var _US_BREAKS = {
+    pm2_5: [9.0, 35.4, 55.4, 125.4, 225.4, 325.4],
+    pm10: [54, 154, 254, 354, 424, 604],
+    o3: [54, 70, 85, 105, 200, 604],
+    no2: [53, 100, 360, 649, 1249, 2049],
+    so2: [35, 75, 185, 304, 604, 1004],
+    co: [4.4, 9.4, 12.4, 15.4, 30.4, 50.4]
+};
+var _US_MOLAR = { o3: 48.00, no2: 46.01, so2: 64.07, co: 28.01 };
+
+/** US AQI = the highest of the pollutant indexes. values: µg/m³, CO in mg/m³. */
+function usAqiFromPollutants(values) {
+    var worst = NaN;
+    ["pm2_5", "pm10", "no2", "o3", "so2", "co"].forEach(function (p) {
+        var v = values[p];
+        if (v === undefined || v === null || isNaN(v))
+            return;
+        if (p === "co")
+            v = v * 24.45 / _US_MOLAR.co;          // mg/m³ → ppm
+        else if (_US_MOLAR[p])
+            v = v * 24.45 / _US_MOLAR[p];          // µg/m³ → ppb
+        var breaks = _US_BREAKS[p];
+        var lowC = 0, lowI = 0, index = 500;
+        for (var i = 0; i < breaks.length; i++) {
+            if (v <= breaks[i]) {
+                index = lowI + (v - lowC) / (breaks[i] - lowC) * (_US_STEPS[i] - lowI);
+                break;
+            }
+            lowC = breaks[i];
+            lowI = _US_STEPS[i];
+        }
+        if (isNaN(worst) || index > worst)
+            worst = index;
+    });
+    return worst;
+}
+
 // Molar masses (g/mol) for the two AQHI gases that need µg/m³ → ppb conversion.
 var _AQHI_MOLAR_MASS = { no2: 46.01, o3: 48.00 };
 

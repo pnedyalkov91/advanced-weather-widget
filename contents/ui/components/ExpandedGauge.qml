@@ -74,6 +74,8 @@ Item {
 
     /** "dial": overlay centred inside a semicircle dial. "side": overlay on the right half. */
     property string layoutMode: "dial"
+    /** false: no icon / value / band over the drawing (a chart that fills the card). */
+    property bool overlayVisible: true
 
     /** Pager (only shown when pageCount > 1). */
     property int pageCount: 1
@@ -348,6 +350,7 @@ Item {
     // Overlay: icon + value + band label (+ optional sub-line)
     Column {
         id: overlay
+        visible: gauge.overlayVisible
         opacity: gauge._pageProgress
         transform: Translate {
             x: gauge._pageDx

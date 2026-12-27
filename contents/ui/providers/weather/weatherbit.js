@@ -184,6 +184,7 @@ function fetchCurrent(service, W, chain, idx) {
         var c = d.data[0];
 
         var wCode = (c.weather && c.weather.code !== undefined) ? c.weather.code : undefined;
+        var offsetMins = service._placeOffsetMins();
         service._wb_cur = {
             temperatureC:    c.temp,
             apparentC:       c.app_temp,
@@ -201,14 +202,17 @@ function fetchCurrent(service, W, chain, idx) {
             snowDepthCm:     NaN,
             weatherCode:     _codeToWmo(wCode),
             isDay:           (c.pod === "d") ? 1 : (c.pod === "n") ? 0 : -1,
-            locationUtcOffsetMins: 0,
-            sunriseTimeText: c.sunrise || "--",
-            sunsetTimeText:  c.sunset  || "--",
-            dailyData:       []
+            locationUtcOffsetMins: offsetMins,
+            sunriseTimeText: Common.utcClockAtOffset(c.sunrise, offsetMins),   // sent in UTC
+            sunsetTimeText:  Common.utcClockAtOffset(c.sunset, offsetMins),
+            dailyData:       [],
+            extra:           Common.extras({
+                gustKmh: [c.gust, 3.6],
+                cloudPct: c.clouds,
+                radiationWm2: c.solar_rad
+            })
         };
-        // No native air quality or pollen - both are supplied by the shared
-        // Open-Meteo fetch started in WeatherService.refreshNow(). Clearing
-        // them here would race that fetch and discard its result.
+        // Air quality and pollen are read by providers/environment.js.
         _fetchDailyForecast(service, W, gen, key);
     };
     req.send();
@@ -260,10 +264,19 @@ function _fetchDailyForecast(service, W, gen, key) {
                         });
                     }
                     service._wb_cur.dailyData = nd;
+                    var today = d.data[0];
+                    Object.assign(service._wb_cur.extra, Common.extras({
+                        gustMaxKmh: [today.wind_gust_spd, 3.6],
+                        apparentMaxC: today.app_max_temp,
+                        apparentMinC: today.app_min_temp,
+                        precipProbMaxPct: today.pop,
+                        snowTodayCm: [today.snow, 0.1]   // mm -> cm
+                    }));
                 }
             } catch (e) { /* ignore parse errors */ }
         }
 
+        service._completeSunTimes(service._wb_cur);
         r.weatherDataStaged = service._wb_cur;
         service._wb_cur = null;
         r.loading = false;
@@ -271,11 +284,6 @@ function _fetchDailyForecast(service, W, gen, key) {
 
         // No native alerts: LibreWXR / FOSS supply them when selected
         service._fetchAlertsIfNeeded();
-
-        // Weatherbit sunrise/sunset ARE location-local, but the payload gives
-        // no numeric UTC offset, so sun/moon progress would silently use UTC
-        // for any non-UTC location. Same Open-Meteo backfill as BBC/met.no.
-        try { service._fetchSunTimesOpenMeteo(); } catch (e) {}
 
         // Air quality fetched in parallel from WeatherService.refreshNow()
     };
@@ -307,7 +315,10 @@ function _hourlyDay(d, W, dateStr) {
                 windDeg: (h.wind_dir !== undefined) ? h.wind_dir : NaN,
                 humidity: (h.rh !== undefined) ? Math.round(h.rh) : NaN,
                 precipProb: (h.pop !== undefined) ? Math.round(h.pop) : NaN,
-                precipMm: (h.precip !== undefined) ? h.precip : NaN
+                precipMm: (h.precip !== undefined) ? h.precip : NaN,
+                apparentC: (h.app_temp !== undefined) ? h.app_temp : NaN,
+                gustKmh: (h.wind_gust_spd !== undefined) ? h.wind_gust_spd * 3.6 : NaN,
+                uvIndex: (h.uv !== undefined) ? h.uv : NaN
             };
             if (isTarget) {
                 arr.push(entry);

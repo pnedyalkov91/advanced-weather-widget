@@ -242,7 +242,7 @@ function recomputeAuroraForLocation(service) {
 
     // QML's `property var` only notifies on a new object reference, so
     // patch a copy rather than mutating r.spaceWeather in place (same
-    // pattern used by _mergeAqiData / _fetchSunTimesOpenMeteo above).
+    // pattern used by _mergeAqiData).
     var patched = {};
     for (var k in r.spaceWeather) patched[k] = r.spaceWeather[k];
     patched.auroraPercent = auroraProb;

@@ -269,6 +269,7 @@ Item {
     readonly property alias envForecast: envForecastImpl
     EnvForecast {
         id: envForecastImpl
+        weatherRoot: forecastRoot.weatherRoot
     }
 
     /** Sunrise / sunset ("HH:mm" or "--") of the daily entry `d` (the current ones when it has none) */
