@@ -31,6 +31,7 @@ import "../../js/outlook/outlook.js" as O
 import "../../js/astronomy/suncalc.js" as SunCalc
 import "../../js/environment/airQuality.js" as AQI
 import "../../js/environment/pollen.js" as Pollen
+import "../../js/core/weather.js" as W
 import "../../store"
 import "../forecast"
 
@@ -730,14 +731,20 @@ Item {
             }, 0) / values.length;
         return (day.maxC + day.minC) / 2;
     }
-    function _trendDay(day, label, today, weekday) {
+    /** "2026-12-20" as the system's locale writes day and month. */
+    function _shortDate(dateStr) {
+        var p = dateStr.split("-");
+        var pattern = W.regionDayMonthPattern(Qt.locale().dateFormat(Locale.ShortFormat));
+        return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(Qt.locale(), pattern);
+    }
+    function _trendDay(day, label, today, date) {
         var hi = _toUnit(day.maxC), lo = _toUnit(day.minC);
         var mm = day.precipMm;
         var imperial = weatherRoot._isImperial();
         return {
             label: label,
             today: today,
-            weekday: weekday,
+            date: date,
             hi: hi,
             lo: lo,
             avg: _toUnit(_average(day)),
@@ -783,12 +790,11 @@ Item {
         var days = result.days.filter(function (d) {
             return d.date < todayStr;
         }).map(function (d) {
-            var p = d.date.split("-");
-            var name = Qt.locale().dayName(new Date(+p[0], +p[1] - 1, +p[2]).getDay(), Locale.ShortFormat);
-            return _trendDay(d, name, false, name);
+            var date = _shortDate(d.date);
+            return _trendDay(d, date, false, date);
         });
         if (today && !(isNaN(today.maxC) && isNaN(today.minC)))
-            days.push(_trendDay(today, i18n("Today"), true, Qt.locale().dayName(new Date(+todayStr.slice(0, 4), +todayStr.slice(5, 7) - 1, +todayStr.slice(8, 10)).getDay(), Locale.ShortFormat)));
+            days.push(_trendDay(today, i18n("Today"), true, _shortDate(today.date || todayStr)));
         var note = result.stopped === "plan" ? i18n("Your plan goes back no further") : result.stopped === "limit" ? i18n("Request limit reached: older days later") : result.stopped === "failed" ? i18n("Older days could not be loaded") : result.stopped === "short" ? i18n("The provider only keeps yesterday") : "";
         var highs = [], lows = [], rain = 0, rains = 0;
         result.days.forEach(function (d) {

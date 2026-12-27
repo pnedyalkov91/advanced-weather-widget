@@ -385,8 +385,8 @@ Item {
         // below the corner buttons, above the page dots
         anchors.topMargin: 30
         anchors.bottomMargin: 20
-        anchors.leftMargin: 8
-        anchors.rightMargin: 8
+        anchors.leftMargin: self.narrow ? 4 : 8
+        anchors.rightMargin: self.narrow ? 4 : 8
 
         readonly property var days: self.chart ? self.trend.days : []
         readonly property bool hasNote: self.chart && self.trend.note !== "" && days.length > 0
@@ -419,7 +419,8 @@ Item {
             },
             {
                 key: "mmText",
-                label: self.chart ? i18n("Rain, %1", self.trend.rainUnit || "") : "",
+                // (a narrow card needs the room for the dates: the unit alone)
+                label: !self.chart ? "" : self.narrow ? self.trend.rainUnit || "" : i18n("Rain, %1", self.trend.rainUnit || ""),
                 colour: ""
             }
         ]
@@ -467,11 +468,11 @@ Item {
                                 height: table.rowHeight
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
-                                // ("Today" does not fit a narrow column: its weekday, in bold)
-                                text: heading ? (column.day.today && !table.narrow ? column.day.label : column.day.weekday || "") : column.day[modelData.key] || "–"
+                                // ("Today" does not fit a narrow column: its date, in bold)
+                                text: heading ? (column.day.today && !table.narrow ? column.day.label : column.day.date || "") : column.day[modelData.key] || "–"
                                 color: modelData.key === "mmText" && column.day.mm >= 0.05 ? self.colour("blue") : view.valueColor
                                 opacity: heading && !column.day.today ? 0.6 : 1
-                                font: self.font(table.narrow ? 9 : 10, column.day.today === true)
+                                font: self.font(table.narrow ? (heading ? 8 : 9) : 10, column.day.today === true)
                             }
                         }
                     }

@@ -300,8 +300,6 @@ Rectangle {
     property int activeTab: _resolvedDefaultTab()
 
     // ── Tab transitions ───────────────────────────────────────────────────
-    // The page of the tab that is shown comes in: it slides a little from the side the tab lies on (as in the tab
-    // bar) and fades in, on the curve of cards. The Details cards deal in one after the other instead
     // (DetailsView). The Weather Maps only slide: a map is not faded. Off with the Forecast animations switch
     // (forecastAnimations) or when the desktop has animations off.
     readonly property bool _tabAnimations: Cfg.of(Plasmoid.id).forecastAnimations !== false && Kirigami.Units.longDuration > 0
@@ -865,6 +863,7 @@ Rectangle {
                 // #2: tab bar background adapts to theme
                 color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.07)
 
+                // One highlight that slides to the tab chosen the tabs
                 // only paint their hover.
                 Rectangle {
                     id: tabHighlight
