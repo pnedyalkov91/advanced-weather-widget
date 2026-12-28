@@ -288,6 +288,7 @@ var TREE = [
                             "pollenExpandedItems",
                             "spaceWeatherExpandedItems",
                             "detailsHiddenParts",
+                            "detailsPastDays",
                         ],
                     },
                     {

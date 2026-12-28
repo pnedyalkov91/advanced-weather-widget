@@ -452,8 +452,8 @@ PlasmoidItem {
         weatherService.fetchYesterday(environmentProvider(), callback);
     }
     /** Whose weather is loaded now: it can lag behind the setting until the new provider answers. */
-    function fetchPastDays(callback) {
-        weatherService.fetchPastDays(environmentProvider(), callback);
+    function fetchPastDays(callback, count) {
+        weatherService.fetchPastDays(environmentProvider(), callback, count);
     }
     function loadedProvider() {
         return weatherService._updateProvider || "";

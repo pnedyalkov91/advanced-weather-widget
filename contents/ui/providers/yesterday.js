@@ -35,11 +35,12 @@
  *
  *   "plan" = refused for this key (HTTP 401 / 402 / 403), "limit" = request limit used up
  *
- *   fetchPast(service, provider, callback)      asked only when the chart of past days is looked at
+ *   fetchPast(service, provider, callback, count)  asked only when the chart of past days is looked at;
+ *       count = how many days (2 to PAST_DAYS, default all of them)
  *   callback({
  *       provider: id,
  *       status: as above (of yesterday),
- *       days:   up to PAST_DAYS days, oldest first, the last one yesterday,
+ *       days:   up to `count` days, oldest first, the last one yesterday,
  *       stopped: "" or why there are fewer: "plan" | "limit" | "failed" | "none" | "short" (the provider
  *               does not go further back)
  *   })
@@ -54,7 +55,7 @@
 var _HOUR = 3600000;
 var _DAY = 24 * _HOUR;
 
-var PAST_DAYS = 7;
+var PAST_DAYS = 7;       // the most the chart can show
 
 var _cache = {};      // key -> { until, result }
 var _pastCache = {};  // key -> { until, result }
@@ -202,7 +203,7 @@ _SOURCES.visualCrossing = {
     // daily values only: they cost 1 record a day, hours would cost 24
     past: function (ctx, done) {
         var url = "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/"
-            + ctx.lat + "," + ctx.lon + "/" + _before(ctx.today, PAST_DAYS) + "/" + _before(ctx.today, 2)
+            + ctx.lat + "," + ctx.lon + "/" + _before(ctx.today, ctx.days) + "/" + _before(ctx.today, 2)
             + "?key=" + encodeURIComponent(ctx.key)
             + "&unitGroup=metric&include=days&elements=datetime,temp,tempmax,tempmin,windspeed,precip";
         _get(ctx, url, null, done, function (d) {
@@ -245,7 +246,7 @@ _SOURCES.stormGlass = {
     past: function (ctx, done) {
         var url = "https://api.stormglass.io/v2/weather/point?lat=" + ctx.lat + "&lng=" + ctx.lon
             + "&params=airTemperature,precipitation"
-            + "&start=" + Math.floor(_instant(_before(ctx.today, PAST_DAYS), 0, ctx.offset) / 1000)
+            + "&start=" + Math.floor(_instant(_before(ctx.today, ctx.days), 0, ctx.offset) / 1000)
             + "&end=" + Math.floor(_instant(_before(ctx.today, 2), 23, ctx.offset) / 1000);
         _get(ctx, url, [["Authorization", ctx.key]], done, function (d) {
             var rows = {};
@@ -377,7 +378,7 @@ _SOURCES.weatherbit = {
     },
     past: function (ctx, done) {
         var url = "https://api.weatherbit.io/v2.0/history/hourly?lat=" + ctx.lat + "&lon=" + ctx.lon
-            + "&start_date=" + _before(ctx.today, PAST_DAYS) + "&end_date=" + ctx.yesterday
+            + "&start_date=" + _before(ctx.today, ctx.days) + "&end_date=" + ctx.yesterday
             + "&tz=local&units=M&key=" + encodeURIComponent(ctx.key);
         _get(ctx, url, null, done, function (d) {
             var rows = {};
@@ -629,7 +630,8 @@ function fetch(service, provider, callback) {
 }
 
 /** The days up to yesterday, for the chart (see the top of the file). */
-function fetchPast(service, provider, callback) {
+function fetchPast(service, provider, callback, count) {
+    var wanted = Math.max(2, Math.min(PAST_DAYS, Number(count) || PAST_DAYS));
     fetch(service, provider, function (last) {
         if (last.status !== "ok") {
             callback({ provider: provider, status: last.status, days: [], stopped: "" });
@@ -637,7 +639,7 @@ function fetchPast(service, provider, callback) {
         }
         // Open-Meteo sends all of them along with yesterday
         if (provider === "openMeteo") {
-            callback({ provider: provider, status: "ok", days: last.data.past, stopped: "" });
+            callback({ provider: provider, status: "ok", days: last.data.past.slice(-wanted), stopped: "" });
             return;
         }
         var src = _SOURCES[provider];
@@ -648,7 +650,8 @@ function fetchPast(service, provider, callback) {
         }
         var nowMs = Date.now();
         var ctx = _context(service, provider, src, src.key(service), nowMs);
-        var id = [provider, ctx.lat, ctx.lon, ctx.today, ctx.key].join("|");
+        ctx.days = wanted;
+        var id = [provider, ctx.lat, ctx.lon, ctx.today, ctx.key, wanted].join("|");
         var hit = _pastCache[id];
         if (hit && nowMs < hit.until) {
             callback(hit.result);
@@ -663,7 +666,7 @@ function fetchPast(service, provider, callback) {
             var days = older.filter(function (d) {
                 return d.date < yesterday.date && _hasData(d);
             }).concat([yesterday]);
-            var result = { provider: provider, status: "ok", days: days.slice(-PAST_DAYS), stopped: stopped };
+            var result = { provider: provider, status: "ok", days: days.slice(-wanted), stopped: stopped };
             for (var k in _pastCache)
                 if (_pastCache[k].until <= Date.now())
                     delete _pastCache[k];
@@ -682,7 +685,7 @@ function fetchPast(service, provider, callback) {
         // day by day, newest first: the first refusal ends it
         var older = [];
         function next(n) {
-            if (n > PAST_DAYS)
+            if (n > wanted)
                 return finish(older, "");
             var date = _before(ctx.today, n);
             var dayId = [provider, ctx.lat, ctx.lon, date, ctx.key].join("|");

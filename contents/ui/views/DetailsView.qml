@@ -265,6 +265,8 @@ Item {
     function partShown(id, part) {
         return hiddenParts[id + "." + part] !== true;
     }
+    // how many past days the table of "Recent Days" shows (today comes on top)
+    readonly property int pastDays: Math.max(2, Math.min(7, Cfg.of(Plasmoid.id).detailsPastDays || 5))
     /** The Date / Time value: date, time or both. */
     function dateTimeText() {
         if (!weatherRoot)

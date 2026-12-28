@@ -686,10 +686,10 @@ QtObject {
     }
 
     /** The days up to yesterday from provider `ap`, for the chart of the "Recent Days" card. */
-    function fetchPastDays(ap, callback) {
+    function fetchPastDays(ap, callback, count) {
         var p = _providers();
         if (p)
-            p.fetchPastDays(ap, service, callback);
+            p.fetchPastDays(ap, service, callback, count);
     }
 
     /** Yesterday's weather from provider `ap`, for the "Recent Days" card. */

@@ -29,21 +29,25 @@ ColumnLayout {
     id: guide
     spacing: Kirigami.Units.smallSpacing
 
-    component Entry: RowLayout {
+    // the pictures are the controls of a line, drawn small
+    readonly property int pictureSize: Kirigami.Units.iconSizes.small
+
+    component Entry: Row {
         id: entry
         required property string text
         default property alias picture: holder.data
-        spacing: Kirigami.Units.largeSpacing
+        property alias pictureWidth: holder.width
+        spacing: Kirigami.Units.smallSpacing
 
         Item {
             id: holder
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 2.5
-            Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+            width: guide.pictureSize
+            height: guide.pictureSize
+            anchors.verticalCenter: parent.verticalCenter
         }
         QQC2.Label {
-            Layout.fillWidth: true
+            anchors.verticalCenter: parent.verticalCenter
             text: entry.text
-            wrapMode: Text.WordWrap
             font: Kirigami.Theme.smallFont
             opacity: 0.8
         }
@@ -53,57 +57,63 @@ ColumnLayout {
         text: i18n("Button guide")
         font.bold: true
     }
-    Entry {
-        text: i18n("Drag to reorder the items")
-        Kirigami.Icon {
-            anchors.centerIn: parent
-            width: Kirigami.Units.iconSizes.smallMedium
-            height: width
-            source: "handle-sort"
-        }
-    }
-    Entry {
-        text: i18n("Show or hide the item")
-        PlasmaComponents3.Switch {
-            anchors.centerIn: parent
-            scale: 0.8
-            checked: true
-            focusPolicy: Qt.NoFocus
-            Accessible.ignored: true
-            // a picture: it takes no clicks
-            MouseArea {
+    // one line; a narrow window wraps it
+    Flow {
+        Layout.fillWidth: true
+        // (its own width must not widen the page)
+        Layout.preferredWidth: 1
+        spacing: Kirigami.Units.largeSpacing
+
+        Entry {
+            text: i18n("Reorder")
+            Kirigami.Icon {
                 anchors.fill: parent
+                source: "handle-sort"
             }
         }
-    }
-    Entry {
-        text: i18n("Show or hide the icon of the item")
-        QQC2.CheckBox {
-            anchors.centerIn: parent
-            checked: true
-            focusPolicy: Qt.NoFocus
-            Accessible.ignored: true
-            MouseArea {
-                anchors.fill: parent
+        Entry {
+            text: i18n("Show / hide item")
+            pictureWidth: toggle.width * toggle.scale
+            PlasmaComponents3.Switch {
+                id: toggle
+                anchors.centerIn: parent
+                scale: implicitHeight > 0 ? Math.min(1, guide.pictureSize / implicitHeight) : 1
+                checked: true
+                focusPolicy: Qt.NoFocus
+                Accessible.ignored: true
+                // a picture: it takes no clicks
+                MouseArea {
+                    anchors.fill: parent
+                }
             }
         }
-    }
-    Entry {
-        text: i18n("Choose your own icon")
-        Kirigami.Icon {
-            anchors.centerIn: parent
-            width: Kirigami.Units.iconSizes.smallMedium
-            height: width
-            source: "color-picker"
+        Entry {
+            text: i18n("Show / hide icon")
+            QQC2.CheckBox {
+                anchors.centerIn: parent
+                padding: 0
+                scale: implicitHeight > 0 ? Math.min(1, guide.pictureSize / implicitHeight) : 1
+                checked: true
+                focusPolicy: Qt.NoFocus
+                Accessible.ignored: true
+                MouseArea {
+                    anchors.fill: parent
+                }
+            }
         }
-    }
-    Entry {
-        text: i18n("Choose what the item shows")
-        Kirigami.Icon {
-            anchors.centerIn: parent
-            width: Kirigami.Units.iconSizes.smallMedium
-            height: width
-            source: "configure"
+        Entry {
+            text: i18n("Own icon")
+            Kirigami.Icon {
+                anchors.fill: parent
+                source: "color-picker"
+            }
+        }
+        Entry {
+            text: i18n("What it shows")
+            Kirigami.Icon {
+                anchors.fill: parent
+                source: "configure"
+            }
         }
     }
     Kirigami.Separator {

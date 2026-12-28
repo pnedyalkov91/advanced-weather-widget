@@ -389,6 +389,8 @@
     <entry name="aqiExpandedItems"          type="String"><default>pm2_5,pm10,no2,o3,so2,co</default></entry>
     <entry name="pollenExpandedItems"       type="String"><default>alder,birch,grass,mugwort,olive,ragweed</default></entry>
     <entry name="spaceWeatherExpandedItems" type="String"><default>gscale,kp,solarwind,aurora,bz,xray</default></entry>
+    <!-- "Recent Days" card: how many past days its table shows (today comes on top) -->
+    <entry name="detailsPastDays"           type="Int"><default>5</default><min>2</min><max>7</max></entry>
     <!-- Parts of the Details cards the user switched off, "item.part" separated by commas -->
     <entry name="detailsHiddenParts"        type="String"><default></default></entry>
 

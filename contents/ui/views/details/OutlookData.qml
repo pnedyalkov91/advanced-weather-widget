@@ -74,6 +74,11 @@ Item {
     readonly property bool pastPage: needYesterday && view.pageIndexFor("yesterday") === 1
     onPastPageChanged: if (pastPage)
         Qt.callLater(wantPast)
+    // another number of days in the settings: ask again (only the missing days are new requests
+    // for the providers that are asked day by day)
+    readonly property int pastCount: view.pastDays
+    onPastCountChanged: if (_pastWanted)
+        Qt.callLater(_loadPast)
     /** The chart of the past days is being looked at. */
     function wantPast() {
         if (_pastWanted && past !== null)
@@ -91,7 +96,7 @@ Item {
         r.fetchPastDays(function (result) {
             if (gen === _pastGen)
                 past = result;
-        });
+        }, pastCount);
     }
     // hourly air quality and pollen of the two days, from the selected provider
     EnvForecast {
@@ -794,9 +799,10 @@ Item {
             };
         var todayStr = O.dateStrOf(nowMs());
         var today = compare && compare.data && compare.data.today ? compare.data.today : _loadedToday(result.provider, todayStr, compare && compare.data ? compare.data.windKind : "");
-        var days = result.days.filter(function (d) {
+        var older = result.days.filter(function (d) {
             return d.date < todayStr;
-        }).map(function (d) {
+        }).slice(-pastCount);
+        var days = older.map(function (d) {
             var date = _shortDate(d.date);
             return _trendDay(d, date, false, date);
         });
@@ -804,7 +810,7 @@ Item {
             days.push(_trendDay(today, i18n("Today"), true, _shortDate(today.date || todayStr)));
         var note = result.stopped === "plan" ? i18n("Your plan goes back no further") : result.stopped === "limit" ? i18n("Request limit reached: older days later") : result.stopped === "failed" ? i18n("Older days could not be loaded") : result.stopped === "short" ? i18n("The provider only keeps yesterday") : "";
         var highs = [], lows = [], rain = 0, rains = 0;
-        result.days.forEach(function (d) {
+        older.forEach(function (d) {
             if (!isNaN(d.maxC))
                 highs.push(d.maxC);
             if (!isNaN(d.minC))
@@ -821,7 +827,7 @@ Item {
             short: brief,
             note: note,
             rainUnit: weatherRoot._isImperial() ? i18n("in") : i18n("mm"),
-            count: result.days.length,
+            count: older.length,
             rainMm: rains ? rain : NaN
         };
     }

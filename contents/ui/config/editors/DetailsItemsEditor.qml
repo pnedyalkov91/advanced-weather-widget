@@ -533,6 +533,36 @@ Item {
         }
     }
 
+    // Recent Days: its parts, and how many past days its table shows
+    Component {
+        id: yesterdayOptions
+        ColumnLayout {
+            spacing: Kirigami.Units.smallSpacing
+            ExpandedItemsOptions {
+                Layout.fillWidth: true
+                configRoot: editor.configRoot
+                cfgKey: "st_detailsHiddenParts"
+                hiddenPrefix: "yesterday"
+                headline: editor._partsHeadline("yesterday")
+                choices: editor._parts("yesterday")
+            }
+            RowLayout {
+                spacing: Kirigami.Units.smallSpacing
+                enabled: pastPage.indexOf("yesterday.past") < 0
+                readonly property var pastPage: String(editor.configRoot.st_detailsHiddenParts).split(",")
+                QQC2.Label {
+                    text: i18n("Past days to show:")
+                }
+                PlasmaComponents3.SpinBox {
+                    from: 2
+                    to: 7
+                    value: editor.configRoot.st_detailsPastDays
+                    onValueModified: editor.configRoot.st_detailsPastDays = value
+                }
+            }
+        }
+    }
+
     function _optionsFor(key) {
         switch (key) {
         case "suntimes":
@@ -549,6 +579,8 @@ Item {
             return datetimeOptions;
         }
         // the parts of a card: Details mode only ("condition" is just its value)
+        if (key === "yesterday" && !simple)
+            return yesterdayOptions;
         return !simple && _parts(key).length > 0 ? partsOptions : null;
     }
 

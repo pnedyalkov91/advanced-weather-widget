@@ -174,8 +174,8 @@ QtObject {
     }
 
     /** The days up to yesterday from provider `p`, see providers/yesterday.js. */
-    function fetchPastDays(p, service, callback) {
-        Yesterday.fetchPast(service, p, callback);
+    function fetchPastDays(p, service, callback, count) {
+        Yesterday.fetchPast(service, p, callback, count);
     }
 
     function fetchPirateWeatherAirQuality(service, standards, generation) {

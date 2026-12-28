@@ -282,6 +282,7 @@ QtObject {
     property var pollenExpandedItems: "alder,birch,grass,mugwort,olive,ragweed"
     property var spaceWeatherExpandedItems: "gscale,kp,solarwind,aurora,bz,xray"
     property var detailsHiddenParts: ""
+    property var detailsPastDays: 5
     property var widgetIconTheme: "symbolic"
     property var conditionIconTheme: "kde"
     property var widgetConditionCustomIcons: ""
@@ -616,6 +617,7 @@ QtObject {
     onPollenExpandedItemsChanged: _changed("pollenExpandedItems")
     onSpaceWeatherExpandedItemsChanged: _changed("spaceWeatherExpandedItems")
     onDetailsHiddenPartsChanged: _changed("detailsHiddenParts")
+    onDetailsPastDaysChanged: _changed("detailsPastDays")
     onWidgetIconThemeChanged: _changed("widgetIconTheme")
     onConditionIconThemeChanged: _changed("conditionIconTheme")
     onWidgetConditionCustomIconsChanged: _changed("widgetConditionCustomIcons")

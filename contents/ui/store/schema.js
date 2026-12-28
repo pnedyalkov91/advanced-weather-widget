@@ -208,6 +208,7 @@ var ENTRIES = {
     pollenExpandedItems: { t: "S", d: "alder,birch,grass,mugwort,olive,ragweed", k: "setting" },
     spaceWeatherExpandedItems: { t: "S", d: "gscale,kp,solarwind,aurora,bz,xray", k: "setting" },
     detailsHiddenParts: { t: "S", d: "", k: "setting" },
+    detailsPastDays: { t: "I", d: 5, min: 2, max: 7, k: "setting" },
     widgetIconTheme: { t: "S", d: "symbolic", k: "setting" },
     conditionIconTheme: { t: "S", d: "kde", k: "setting" },
     widgetConditionCustomIcons: { t: "S", d: "", k: "setting" },
