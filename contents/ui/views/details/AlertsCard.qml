@@ -215,17 +215,19 @@ Item {
         var lines = [];
         if (a.headline)
             lines.push("<b>" + i18n("Headline") + ":</b> " + a.headline);
-        if (a.description)
+        if (a.description && view.partShown("alerts", "description"))
             lines.push("<b>" + i18n("Description") + ":</b><br>" + a.description);
-        if (a.effective)
+        var times = view.partShown("alerts", "time");
+        if (a.effective && times)
             lines.push("<b>" + i18n("Effective") + ":</b> " + formatAlertDateTime(a.effective));
-        if (a.expires)
+        if (a.expires && times)
             lines.push("<b>" + i18n("Expires") + ":</b> " + formatAlertDateTime(a.expires));
-        if (a.instruction)
+        if (a.instruction && view.partShown("alerts", "instruction"))
             lines.push("<b>" + i18n("Instruction") + ":</b><br>" + a.instruction);
-        if (a.source || a.senderName)
+        var source = view.partShown("alerts", "source");
+        if ((a.source || a.senderName) && source)
             lines.push("<b>" + i18n("Provider") + ":</b> " + alertProviderLink(a.source || a.senderName));
-        if (a.web)
+        if (a.web && source)
             lines.push("<b>" + i18n("Website") + ":</b> <a href='" + a.web + "'>" + a.web + "</a>");
         return lines.join("<br>");
     }
@@ -561,7 +563,7 @@ Item {
         valueColor: alertsCard.clear ? view.valueColor : alertsCard.alertColorText(alertsCard.curColor)
         bandText: alertsCard.clear ? i18n("All clear") : ""
         bandColor: alertsCard.clear ? alertsCard.clearColor : alertsCard.alertColorText(alertsCard.curColor)
-        subText: alertsCard.clear ? i18n("No warnings in effect") : (alertsCard.cur ? alertsCard.alertTimeRange(alertsCard.cur) : "")
+        subText: alertsCard.clear ? i18n("No warnings in effect") : (alertsCard.cur && view.partShown("alerts", "time") ? alertsCard.alertTimeRange(alertsCard.cur) : "")
         subColor: view.themeTextColor
         infoNextToValue: true
         overlayMaxWidth: 240

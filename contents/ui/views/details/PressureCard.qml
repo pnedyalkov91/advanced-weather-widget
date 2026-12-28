@@ -75,6 +75,7 @@ Item {
 
         // Left arrow: back to sea level (dimmed on the first page)
         Item {
+            visible: pressureCard.showSwitch
             implicitWidth: 16
             implicitHeight: 16
             Layout.alignment: Qt.AlignVCenter
@@ -114,6 +115,7 @@ Item {
         }
         // Right arrow: on to station pressure (dimmed on the last page)
         Item {
+            visible: pressureCard.showSwitch
             implicitWidth: 16
             implicitHeight: 16
             Layout.alignment: Qt.AlignVCenter
@@ -154,11 +156,14 @@ Item {
     readonly property var pinfo: BarometerGauge.info(hpa, view.isDark)
     // Tendency: change over the last 3 h and where the pressure was then
     readonly property var tend: view.gaugeHelpers._pressureTendency()
-    readonly property var tendInfo: tend.ok ? BarometerGauge.tendency(tend.d3) : ({
+    // switched off in the options: the trend line / the sea level <-> station switch
+    readonly property bool showTendency: view.partShown("pressure", "tendency")
+    readonly property bool showSwitch: view.partShown("pressure", "switch")
+    readonly property var tendInfo: tend.ok && showTendency ? BarometerGauge.tendency(tend.d3) : ({
             key: "",
             dir: 0
         })
-    readonly property real prevHpa: (tend.ok && !isNaN(hpa)) ? hpa - tend.d3 : NaN
+    readonly property real prevHpa: (showTendency && tend.ok && !isNaN(hpa)) ? hpa - tend.d3 : NaN
     // Two pages: sea level or station / ground level. The page is the persisted setting
     // Cfg.of(Plasmoid.id).pressureMode (see root._setPressureStationMode), so it is
     // kept across restarts. The dial itself (position, colours, Low / Normal / High)
@@ -204,15 +209,24 @@ Item {
         valueColor: view.valueColor
         bandText: view.gaugeHelpers._pressureBandText(pressureCard.pinfo.key)
         bandColor: pressureCard.pinfo.color
-        subText: pressureCard.tend.ok ? (view.gaugeHelpers._tendencyText(pressureCard.tendInfo.key) + " \u00B7 " + view.gaugeHelpers._pressureDeltaText(pressureCard.tend.d3 * pressureCard.pScale, pressureCard.pUnit)) : i18n("Tendency: collecting data")
-        subColor: pressureCard.tend.ok ? BarometerGauge.tendencyColor(pressureCard.tendInfo.dir, view.isDark) : view.themeTextColor
-        infoTitle: i18n("Pressure tendency")
-        infoText: (pressureCard.tend.ok ? i18n("Change over the last 3 hours, worked out from the readings the widget has collected. The open ring on the dial marks the pressure 3 hours ago.") : i18n("The widget collects pressure readings as it updates; about an hour of readings is needed to work out the trend.")) + (pressureCard.modeInfo.length > 0 ? "<br><br>" + pressureCard.modeInfo + "<br><br>" + i18n("Use the arrows or the dots below to switch between sea-level and station pressure.") : "")
+        subText: !pressureCard.showTendency ? "" : pressureCard.tend.ok ? (view.gaugeHelpers._tendencyText(pressureCard.tendInfo.key) + " \u00B7 " + view.gaugeHelpers._pressureDeltaText(pressureCard.tend.d3 * pressureCard.pScale, pressureCard.pUnit)) : i18n("Tendency: collecting data")
+        subColor: pressureCard.showTendency && pressureCard.tend.ok ? BarometerGauge.tendencyColor(pressureCard.tendInfo.dir, view.isDark) : view.themeTextColor
+        infoTitle: pressureCard.showTendency ? i18n("Pressure tendency") : view.labelFor("pressure")
+        infoText: {
+            var parts = [];
+            if (pressureCard.showTendency)
+                parts.push(pressureCard.tend.ok ? i18n("Change over the last 3 hours, worked out from the readings the widget has collected. The open ring on the dial marks the pressure 3 hours ago.") : i18n("The widget collects pressure readings as it updates; about an hour of readings is needed to work out the trend."));
+            if (pressureCard.modeInfo.length > 0)
+                parts.push(pressureCard.modeInfo);
+            if (pressureCard.showSwitch && pressureCard.modeInfo.length > 0)
+                parts.push(i18n("Use the arrows or the dots below to switch between sea-level and station pressure."));
+            return parts.join("<br><br>");
+        }
         infoWidth: 300
         // the info icon sits right after the value
         infoNextToValue: true
         // two pages (sea level / station), switched with < > or the dots
-        pageCount: 2
+        pageCount: pressureCard.showSwitch ? 2 : 1
         pageIndex: pressureCard.stationMode ? 1 : 0
         onPreviousRequested: view._setPressureStationMode(false)
         onNextRequested: view._setPressureStationMode(true)

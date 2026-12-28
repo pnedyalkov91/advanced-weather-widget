@@ -252,6 +252,30 @@ Item {
         return ["gscale", "kp", "solarwind", "aurora", "bz", "xray"].some(_swItemVisible);
     }
 
+    // ── Parts of a card the user switched off (the options of an item in Settings) ──
+    // "item.part" separated by commas; a part that is not listed is shown.
+    readonly property var hiddenParts: {
+        var out = {};
+        String(Cfg.of(Plasmoid.id).detailsHiddenParts || "").split(",").forEach(function (token) {
+            if (token)
+                out[token] = true;
+        });
+        return out;
+    }
+    function partShown(id, part) {
+        return hiddenParts[id + "." + part] !== true;
+    }
+    /** The Date / Time value: date, time or both. */
+    function dateTimeText() {
+        if (!weatherRoot)
+            return "--";
+        var date = partShown("datetime", "date");
+        var time = partShown("datetime", "time");
+        if (date === time)
+            return weatherRoot.formatDateTimeNow(false);
+        return date ? weatherRoot.formatDateObj(new Date(), false) : weatherRoot.formatTimeObj(new Date());
+    }
+
     // Auto-collapse expanded cards when their sub-items are all disabled
     Connections {
         target: Cfg.of(Plasmoid.id)
@@ -682,9 +706,7 @@ Item {
     }
     readonly property string _dvDatetime: {
         var _ = root._dateTimeTick;
-        if (!weatherRoot)
-            return "--";
-        return weatherRoot.formatDateTimeNow(false);
+        return root.dateTimeText();
     }
 
     function _detailValue(id) {
@@ -693,7 +715,7 @@ Item {
             return outlookImpl.rainTexts.short;
         case "outside":
             // the first page; the other activities are pages of the card
-            return outlookImpl.outsideTexts("walk").short;
+            return outlookImpl.outsideTexts(outlookImpl.shownActivities[0]).short;
         case "yesterday":
             return outlookImpl.compareTexts.short;
         case "feelslike":
@@ -1167,7 +1189,7 @@ Item {
                                             Layout.alignment: Qt.AlignVCenter
                                         }
                                         Item {
-                                            visible: weatherRoot && !isNaN(weatherRoot.windDirection)
+                                            visible: weatherRoot && !isNaN(weatherRoot.windDirection) && root.partShown("wind", "direction")
                                             implicitWidth: root.iconSize
                                             implicitHeight: root.iconSize
                                             Layout.alignment: Qt.AlignVCenter

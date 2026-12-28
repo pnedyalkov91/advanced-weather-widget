@@ -197,6 +197,13 @@ Item {
         };
     }
     readonly property var activities: ["walk", "run", "cycle"]
+    // the ones the card pages through (walking when the user left none on)
+    readonly property var shownActivities: {
+        var on = activities.filter(function (a) {
+            return view.partShown("outside", a);
+        });
+        return on.length ? on : ["walk"];
+    }
 
     /** The most severe pollen among the types switched on in the settings: { pollen: 0 - 12, key } */
     function _worstPollen(row, levels) {
@@ -304,7 +311,7 @@ Item {
         if (x.state === "dry") {
             var hours = Math.round((x.coverEnd - nowMs()) / O.HOUR);
             var headline = hours >= 23 ? i18n("No rain in the next 24 h") : i18n("No rain until %1", when(x.coverEnd));
-            if (x.probMax >= 20)
+            if (x.probMax >= 20 && view.partShown("nextrain", "chance"))
                 sub.push(i18n("Chance up to %1", Math.round(x.probMax) + "%"));
             return {
                 headline: headline,
@@ -331,16 +338,16 @@ Item {
             var soon = mins < 60 ? i18n("Within the hour") : i18n("In about %1 h", Math.round(mins / 60));
             sub.push(soon);
             band = (x.snow ? i18n("Snow") : i18n("Rain")) + " · " + soon;
-            if (x.end !== null) {
+            if (x.end !== null && view.partShown("nextrain", "until")) {
                 sub.push(i18n("until %1", when(x.end)));
                 detail.push(i18n("until %1", clock(x.end)));
             }
         }
-        if (x.amountMm >= 0.1) {
+        if (x.amountMm >= 0.1 && view.partShown("nextrain", "amount")) {
             sub.push(weatherRoot.precipSumText(x.amountMm));
             detail.push(weatherRoot.precipSumText(x.amountMm));
         }
-        if (x.probMax >= 1) {
+        if (x.probMax >= 1 && view.partShown("nextrain", "chance")) {
             sub.push(Math.round(x.probMax) + "%");
             detail.push(Math.round(x.probMax) + "%");
         }
@@ -664,7 +671,7 @@ Item {
         temp(i18n("This hour"), tBefore, tNow);
         temp(i18n("High"), c.yesterday.maxC, today.maxC);
         temp(i18n("Low"), c.yesterday.minC, today.minC);
-        if (c.windKind !== "" && !isNaN(c.yesterday.windKmh) && !isNaN(today.windKmh)) {
+        if (view.partShown("yesterday", "wind") && c.windKind !== "" && !isNaN(c.yesterday.windKmh) && !isNaN(today.windKmh)) {
             var w = today.windKmh - c.yesterday.windKmh;
             rows.push({
                 label: c.windKind === "mean" ? i18n("Wind") : i18n("Max wind"),
@@ -675,7 +682,7 @@ Item {
                 delta: ""
             });
         }
-        if (!isNaN(c.yesterday.precipMm) && !isNaN(today.precipMm)) {
+        if (view.partShown("yesterday", "rain") && !isNaN(c.yesterday.precipMm) && !isNaN(today.precipMm)) {
             var p = today.precipMm - c.yesterday.precipMm;
             rows.push({
                 label: i18n("Precipitation"),

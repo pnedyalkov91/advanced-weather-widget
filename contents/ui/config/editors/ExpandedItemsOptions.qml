@@ -23,6 +23,10 @@
  *
  * The setting is a comma separated list of keys. A missing value (undefined / null) means "all of them"; an empty
  * string means "none".
+ *
+ * With `hiddenPrefix` set (the parts of a card: pages, second lines) the setting is instead the list of the entries
+ * that are OFF, as "prefix.key", shared by all items: a part added later is then on without touching the setting.
+ * Entries in `keepOne` cannot all be switched off.
  * Requires: configRoot (the settings page, holds the st_ key), cfgKey, headline, choices
  */
 import QtQuick
@@ -36,6 +40,9 @@ ColumnLayout {
     required property string cfgKey          // e.g. "st_aqiExpandedItems"
     required property string headline
     required property var choices            // [{ key: "pm10", text: "PM10" }, ...] in display order
+    property string hiddenPrefix: ""
+    property var keepOne: []
+    property string hint: ""
 
     spacing: Kirigami.Units.smallSpacing
 
@@ -43,7 +50,18 @@ ColumnLayout {
         return c.key;
     })
 
+    function tokens() {
+        return String(configRoot[cfgKey] || "").split(",").filter(function (t) {
+            return t.length > 0;
+        });
+    }
     function items() {
+        if (hiddenPrefix !== "") {
+            var off = tokens();
+            return allKeys.filter(function (k) {
+                return off.indexOf(hiddenPrefix + "." + k) < 0;
+            });
+        }
         var s = configRoot[cfgKey];
         if (s === undefined || s === null)
             return allKeys.slice();
@@ -52,7 +70,24 @@ ColumnLayout {
     function has(k) {
         return items().indexOf(k) >= 0;
     }
+    /** Keep these entries on (comma separated), the rest off. */
     function store(newVal) {
+        if (hiddenPrefix !== "") {
+            var on = newVal.split(",");
+            // at least one of `keepOne` stays on
+            if (keepOne.length && !keepOne.some(function (k) {
+                return on.indexOf(k) >= 0;
+            }))
+                on.push(keepOne[0]);
+            var other = tokens().filter(function (t) {
+                return t.indexOf(hiddenPrefix + ".") !== 0;
+            });
+            newVal = other.concat(allKeys.filter(function (k) {
+                return on.indexOf(k) < 0;
+            }).map(function (k) {
+                return hiddenPrefix + "." + k;
+            })).join(",");
+        }
         if (newVal !== configRoot[cfgKey])
             configRoot[cfgKey] = newVal;
     }
@@ -75,6 +110,7 @@ ColumnLayout {
             Layout.fillWidth: true
         }
         QQC2.CheckBox {
+            visible: opts.choices.length > 1
             text: i18n("Enable all")
             tristate: true
             checkState: {
@@ -102,8 +138,20 @@ ColumnLayout {
                 required property var modelData
                 text: modelData.text
                 checked: opts.has(modelData.key)
+                // the last one of `keepOne` that is still on stays on
+                enabled: !(opts.keepOne.indexOf(modelData.key) >= 0 && checked && opts.keepOne.filter(function (k) {
+                    return opts.has(k);
+                }).length === 1)
                 onToggled: opts.toggle(modelData.key, checked)
             }
         }
+    }
+    QQC2.Label {
+        visible: opts.hint !== ""
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        text: opts.hint
+        font: Kirigami.Theme.smallFont
+        opacity: 0.6
     }
 }

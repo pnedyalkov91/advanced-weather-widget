@@ -83,7 +83,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
         }
         Item {
-            visible: view.weatherRoot && !isNaN(view.weatherRoot.windDirection)
+            visible: view.weatherRoot && !isNaN(view.weatherRoot.windDirection) && view.partShown("wind", "direction")
             implicitWidth: view.iconSize
             implicitHeight: view.iconSize
             Layout.alignment: Qt.AlignVCenter
@@ -141,7 +141,7 @@ Item {
         valueColor: view.valueColor
         bandText: windCard.page ? windCard.page.band : view.gaugeHelpers._windBandText(windCard.winfo.key)
         bandColor: windCard.page ? windCard.page.colour : windCard.winfo.color
-        subText: windCard.page ? windCard.page.sub : (isNaN(windCard.wDir) ? "" : (WindGauge.cardinal(windCard.wDir) + " " + Math.round(windCard.wDir) + "°"))
+        subText: windCard.page ? windCard.page.sub : (isNaN(windCard.wDir) || !view.partShown("wind", "direction") ? "" : (WindGauge.cardinal(windCard.wDir) + " " + Math.round(windCard.wDir) + "°"))
         subColor: view.themeTextColor
         infoText: windCard.page ? windCard.page.info : ""
         infoTitle: (windCard.page && windCard.page.info.length > 0) ? windCard.page.label : ""

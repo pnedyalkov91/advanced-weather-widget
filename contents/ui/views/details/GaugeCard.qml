@@ -39,7 +39,9 @@ Item {
 
     readonly property string gid: cardItem.modelData
     readonly property real gv: view.gaugeHelpers._gaugeValue(gid)
-    readonly property real gv2: view.gaugeHelpers._gaugeValue2(gid)
+    // the second value of the dial (air temperature, UV peak): off together with its line
+    readonly property string gv2Part: gid === "uvindex" ? "peak" : "air"
+    readonly property real gv2: view.partShown(gid, gv2Part) ? view.gaugeHelpers._gaugeValue2(gid) : NaN
     readonly property var ginfo: view.gaugeHelpers._gaugeInfo(gid, gv)
     readonly property bool gImperial: view.weatherRoot ? view.weatherRoot._isImperial() : false
     readonly property string gTempUnit: view.weatherRoot ? view.weatherRoot._tempUnit() : "C"

@@ -45,8 +45,6 @@ Item {
     readonly property real lineGap: Kirigami.Units.smallSpacing
     readonly property real step: lineHeight + lineGap
 
-    readonly property var optionKeys: ["suntimes", "moonphase", "airquality", "pollen", "spaceweather", "datetime"]
-
     // The item whose options are open ("" = none). One at a time.
     property string openKey: ""
     readonly property Item openCard: {
@@ -403,6 +401,16 @@ Item {
         id: datetimeOptions
         ColumnLayout {
             spacing: Kirigami.Units.smallSpacing
+            ExpandedItemsOptions {
+                visible: !editor.simple
+                Layout.fillWidth: true
+                configRoot: editor.configRoot
+                cfgKey: "st_detailsHiddenParts"
+                hiddenPrefix: "datetime"
+                headline: editor._partsHeadline("datetime")
+                choices: editor._parts("datetime")
+                keepOne: editor._keepOne("datetime")
+            }
             QQC2.Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
@@ -441,6 +449,90 @@ Item {
         }
     }
 
+    // ── What a card shows besides its value: pages and second lines ──────
+    // The keys are the part names of DetailsView.partShown(); for a page it is the page's key
+    // (views/details/DetailPages.qml). The widget's Simple mode chips show none of these.
+    function _parts(key) {
+        function p(k, text) {
+            return {
+                key: k,
+                text: text
+            };
+        }
+        switch (key) {
+        case "feelslike":
+            return [p("air", i18n("Air temperature line")), p("today", i18n("Feels like today")), p("ground", i18n("Ground temperature"))];
+        case "humidity":
+            return [p("vpd", i18n("Vapour deficit")), p("soil", i18n("Soil moisture"))];
+        case "pressure":
+            return [p("tendency", i18n("3-hour tendency")), p("switch", i18n("Sea level / station switch"))];
+        case "wind":
+            return [p("direction", i18n("Direction")), p("gusts", i18n("Wind gusts")), p("max", i18n("Peak gust today")), p("aloft", i18n("Wind at 80 m"))];
+        case "dewpoint":
+            return [p("air", i18n("Air temperature line")), p("wetbulb", i18n("Wet bulb"))];
+        case "visibility":
+            return [p("cloud", i18n("Cloud cover"))];
+        case "preciprate":
+            return [p("chance", i18n("Chance of precipitation")), p("cape", i18n("CAPE (storm energy)"))];
+        case "precipsum":
+            return [p("rain", i18n("Rain today")), p("hours", i18n("Wet hours")), p("et0", i18n("Evapotranspiration"))];
+        case "uvindex":
+            return [p("peak", i18n("Today's peak line")), p("clear", i18n("UV without clouds")), p("solar", i18n("Solar radiation")), p("sunshine", i18n("Sunshine today"))];
+        case "snowcover":
+            return [p("snowfall", i18n("New snow today")), p("freezing", i18n("Freezing level"))];
+        case "alerts":
+            return [p("time", i18n("Start and end time")), p("description", i18n("Description")), p("instruction", i18n("Instructions")), p("source", i18n("Provider and website"))];
+        case "datetime":
+            return [p("date", i18n("Date")), p("time", i18n("Time"))];
+        case "nextrain":
+            return [p("until", i18n("When it stops")), p("amount", i18n("Amount")), p("chance", i18n("Chance"))];
+        case "outside":
+            return [p("walk", i18n("Walking")), p("run", i18n("Running")), p("cycle", i18n("Cycling")), p("score", i18n("Score")), p("factors", i18n("Factors")), p("advice", i18n("Advice"))];
+        case "yesterday":
+            return [p("highlow", i18n("High and low line")), p("wind", i18n("Wind")), p("rain", i18n("Precipitation")), p("past", i18n("Past days page")), p("avg", i18n("Past days average"))];
+        }
+        return [];
+    }
+    // At least one of these stays on
+    function _keepOne(key) {
+        return key === "outside" ? ["walk", "run", "cycle"] : key === "datetime" ? ["date", "time"] : [];
+    }
+    // The line above the switches, and the note below them
+    function _partsHeadline(key) {
+        return key === "alerts" ? i18n("Show in the alert details:") : key === "datetime" ? i18n("Show in the value:") : i18n("Show on the card:");
+    }
+    function _partsHint(key) {
+        switch (key) {
+        case "feelslike":
+        case "humidity":
+        case "wind":
+        case "dewpoint":
+        case "visibility":
+        case "preciprate":
+        case "precipsum":
+        case "uvindex":
+        case "snowcover":
+            return i18n("Extra pages appear only when your weather provider sends the data.");
+        case "outside":
+            return i18n("Factors and advice are in the card's info tooltip.");
+        }
+        return "";
+    }
+    Component {
+        id: partsOptions
+        ExpandedItemsOptions {
+            // (set by the Loader that makes this)
+            readonly property string itemKey: parent ? parent.itemKey : ""
+            configRoot: editor.configRoot
+            cfgKey: "st_detailsHiddenParts"
+            hiddenPrefix: itemKey
+            headline: editor._partsHeadline(itemKey)
+            choices: editor._parts(itemKey)
+            keepOne: editor._keepOne(itemKey)
+            hint: editor._partsHint(itemKey)
+        }
+    }
+
     function _optionsFor(key) {
         switch (key) {
         case "suntimes":
@@ -456,7 +548,8 @@ Item {
         case "datetime":
             return datetimeOptions;
         }
-        return null;
+        // the parts of a card: Details mode only ("condition" is just its value)
+        return !simple && _parts(key).length > 0 ? partsOptions : null;
     }
 
     // ── The lines ─────────────────────────────────────────────────────────
@@ -478,7 +571,7 @@ Item {
             required property string about
             required property string fallback
 
-            readonly property bool hasOptions: editor.optionKeys.indexOf(key) >= 0
+            readonly property bool hasOptions: editor._optionsFor(key) !== null
             readonly property bool open: editor.openKey === key && shown && hasOptions
             readonly property real extraHeight: open ? optionsLoader.implicitHeight + Kirigami.Units.largeSpacing : 0
 
@@ -661,6 +754,7 @@ Item {
 
                 Loader {
                     id: optionsLoader
+                    readonly property string itemKey: card.key
                     anchors.top: line.bottom
                     x: Kirigami.Units.iconSizes.medium + Kirigami.Units.largeSpacing
                     width: parent.width - x

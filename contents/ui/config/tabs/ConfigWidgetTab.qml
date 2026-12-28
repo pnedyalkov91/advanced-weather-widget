@@ -1754,6 +1754,11 @@ ColumnLayout {
                 text: widgetTab.configRoot.st_widgetLayoutMode === "simple" ? i18n("Choose what the widget shows and drag the items by their handle to put them in order.") : i18n("Choose what the Details tab shows and drag the items by their handle to put them in order.")
             }
 
+DetailsItemsGuide {
+    Layout.columnSpan: _form2.columns
+    Layout.fillWidth: true
+}
+
             DetailsItemsEditor {
                 Layout.columnSpan: _form2.columns
                 Layout.fillWidth: true

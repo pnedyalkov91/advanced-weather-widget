@@ -79,7 +79,7 @@ Item {
         PlasmaComponents3.Label {
             text: {
                 var _ = datetimeCard._tick;
-                return view.weatherRoot ? view.weatherRoot.formatDateTimeNow(false) : "--";
+                return view.dateTimeText();
             }
             color: view.valueColor
             font: view.weatherRoot ? view.weatherRoot.wf(12, true) : Qt.font({

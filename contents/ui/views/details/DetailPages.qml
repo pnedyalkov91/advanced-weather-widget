@@ -20,8 +20,9 @@
  *
  * `pages` = { cardId: [page, ...] }. The first page of every card is { key: "base" }: the card as it
  * always was. The values are the selected provider's own (weatherData.extra); a page it has no value for is
- * left out, so a card with nothing extra has no arrows. Only vapour deficit and wet bulb can be worked out
- * here, from temperature and humidity.
+ * left out, so a card with nothing extra has no arrows. So is a page the user switched off (its key is the
+ * part name, see view.partShown). Only vapour deficit and wet bulb can be worked out here, from temperature
+ * and humidity.
  *
  * A page: { key, label, value, gauge, v, v2, zones, min, max, ticks, band, colour, sub, info }
  *   gauge  "scale" (js/gauges/scaleGauge.js, needs min/max/zones/ticks), "wind" (compass), or the id of
@@ -151,7 +152,7 @@ QtObject {
         // ── Best time outside: one page per activity ─────────────────────
         // (the first page, walking, is the card itself)
         if (view.detailIds.indexOf("outside") >= 0) {
-            ["run", "cycle"].forEach(function (a) {
+            view.outlook.shownActivities.slice(1).forEach(function (a) {
                 card("outside").push({
                     key: a,
                     label: view.outlook.activityLabel(a),
@@ -274,6 +275,14 @@ QtObject {
                 return _height(v);
             }), x.freezingLevelM < 500 ? i18n("Very low") : (x.freezingLevelM < 1500 ? i18n("Low") : (x.freezingLevelM < 3000 ? i18n("Moderate") : i18n("High"))), "", i18n("Height above sea level where the air is 0 °C.")));
 
+        // the pages the user switched off (the activities are filtered above)
+        Object.keys(out).forEach(function (id) {
+            out[id] = out[id].filter(function (p, i) {
+                return i === 0 || id === "outside" || view.partShown(id, p.key);
+            });
+            if (out[id].length < 2)
+                delete out[id];
+        });
         return out;
     }
 }

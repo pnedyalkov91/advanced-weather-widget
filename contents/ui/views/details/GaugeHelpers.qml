@@ -308,6 +308,8 @@ Item {
         var w = view.weatherRoot;
         if (!w)
             return "";
+        if (!view.partShown(id, id === "uvindex" ? "peak" : "air"))
+            return "";
         if (id === "feelslike" || id === "dewpoint")
             return isNaN(w.temperatureC) ? "" : i18n("Air %1", w.tempValue(w.temperatureC));
         if (id === "uvindex") {

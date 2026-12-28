@@ -51,14 +51,14 @@ Item {
     readonly property string gid: cardItem.modelData
     readonly property bool expanded: cardItem._isArcExpanded
     readonly property int page: view.pageIndexFor(gid)
-    readonly property string activity: outlook.activities[view.pageIndexFor("outside")] || "walk"
+    readonly property string activity: outlook.shownActivities[view.pageIndexFor("outside")] || outlook.shownActivities[0]
     readonly property var outsideNow: gid === "outside" ? outlook.outsideTexts(activity) : null
     readonly property var rainTexts: gid === "nextrain" ? outlook.rainTexts : null
     readonly property var compareTexts: gid === "yesterday" ? outlook.compareTexts : null
     readonly property bool chart: gid === "yesterday" && page === 1
     readonly property var trend: chart ? outlook.trend : null
 
-    readonly property string cardTitle: gid === "outside" && page > 0 ? outlook.activityLabel(activity) : chart ? i18n("Past Days") : view.labelFor(gid)
+    readonly property string cardTitle: gid === "outside" && (page > 0 || activity !== "walk") ? outlook.activityLabel(activity) : chart ? i18n("Past Days") : view.labelFor(gid)
     readonly property string shortText: gid === "nextrain" ? rainTexts.short : gid === "outside" ? outsideNow.short : chart ? trend.short : compareTexts.short
 
     // a narrow card: the middle of the dial only holds the short texts
@@ -160,10 +160,10 @@ Item {
                 value: known ? (w.tomorrow ? i18n("Tomorrow %1", w.span) : w.span) : "--",
                 band: known ? w.verdict : w.headline,
                 bandColour: known ? colour(tone) : view.themeTextColor,
-                sub: known ? i18n("Score %1 of 100", w.score) : "",
+                sub: known && view.partShown("outside", "score") ? i18n("Score %1 of 100", w.score) : "",
                 colour: colour(tone),
-                infoTitle: known ? i18n("Advice: %1", outlook.activityLabel(activity)) : "",
-                info: known ? _factorTable(activity) + outlook.advice(activity) : ""
+                infoTitle: !known ? "" : view.partShown("outside", "advice") ? i18n("Advice: %1", outlook.activityLabel(activity)) : view.partShown("outside", "factors") ? outlook.activityLabel(activity) : "",
+                info: !known ? "" : (view.partShown("outside", "factors") ? _factorTable(activity) : "") + (view.partShown("outside", "advice") ? outlook.advice(activity) : "")
             };
         }
         if (chart)
@@ -186,7 +186,7 @@ Item {
             value: known ? c.short : "--",
             band: !known ? c.headline : c.hourly && !narrow ? i18n("vs. yesterday, this hour") : i18n("vs. yesterday"),
             bandColour: isNaN(d) ? view.themeTextColor : colour(zone),
-            sub: known && !narrow ? _highLow(c) : "",
+            sub: known && !narrow && view.partShown("yesterday", "highlow") ? _highLow(c) : "",
             colour: colour(zone),
             infoTitle: i18n("Against yesterday"),
             info: _compareTable(c.rows) + i18n("The dial shows how much warmer (right) or colder (left) it is than at this hour yesterday. The next page shows the past days.")
@@ -201,7 +201,7 @@ Item {
         else if (gid === "outside")
             data = activity + "|" + outsideNow.score + "|" + outsideNow.wet + "|" + outsideNow.snow;
         else if (chart)
-            data = JSON.stringify(trend.days) + "|" + table.firstColumn + "|" + table.dayWidth;
+            data = JSON.stringify(trend.days) + "|" + table.firstColumn + "|" + table.dayWidth + "|" + view.partShown("yesterday", "rain");
         else
             data = String(compareTexts.diffC);
         return gid + "|" + page + "|" + data + "|" + view.isDark + "|" + view.themeTextColor;
@@ -237,7 +237,8 @@ Item {
                 });
             OutlookGauge.drawRain(ctx, w, h, args);
         } else if (chart) {
-            args.days = trend.days;
+            // (rain switched off: no drops behind the table either)
+            args.days = view.partShown("yesterday", "rain") ? trend.days : [];
             args.left = table.firstColumn;
             args.col = table.dayWidth;
             OutlookGauge.drawPast(ctx, w, h, args);
@@ -390,13 +391,13 @@ Item {
 
         readonly property var days: self.chart ? self.trend.days : []
         readonly property bool hasNote: self.chart && self.trend.note !== "" && days.length > 0
-        readonly property int rowHeight: Math.max(15, Math.min(24, Math.floor((height - (hasNote ? 14 : 0)) / 5)))
+        readonly property int rowHeight: Math.max(15, Math.min(24, Math.floor((height - (hasNote ? 14 : 0)) / rows.length)))
         // few days do not spread over the whole card
         readonly property real dayWidth: Math.min(64, (width - names.width) / Math.max(1, days.length))
         readonly property bool narrow: dayWidth < 34
         /** Where the first day's column starts, from the left of the card. */
         readonly property real firstColumn: anchors.leftMargin + cells.x + names.width
-        readonly property var rows: [
+        readonly property var allRows: [
             {
                 key: "day",
                 label: "",
@@ -424,6 +425,10 @@ Item {
                 colour: ""
             }
         ]
+        // the rows the user left on
+        readonly property var rows: allRows.filter(function (r) {
+            return r.key === "avgText" ? view.partShown("yesterday", "avg") : r.key === "mmText" ? view.partShown("yesterday", "rain") : true;
+        })
 
         Row {
             id: cells

@@ -207,6 +207,7 @@ var ENTRIES = {
     aqiExpandedItems: { t: "S", d: "pm2_5,pm10,no2,o3,so2,co", k: "setting" },
     pollenExpandedItems: { t: "S", d: "alder,birch,grass,mugwort,olive,ragweed", k: "setting" },
     spaceWeatherExpandedItems: { t: "S", d: "gscale,kp,solarwind,aurora,bz,xray", k: "setting" },
+    detailsHiddenParts: { t: "S", d: "", k: "setting" },
     widgetIconTheme: { t: "S", d: "symbolic", k: "setting" },
     conditionIconTheme: { t: "S", d: "kde", k: "setting" },
     widgetConditionCustomIcons: { t: "S", d: "", k: "setting" },

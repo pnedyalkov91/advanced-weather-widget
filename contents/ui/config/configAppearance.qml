@@ -1674,6 +1674,7 @@ KCM.AbstractKCM {
     property string st_aqiExpandedItems: "pm2_5,pm10,no2,o3,so2,co"
     property string st_pollenExpandedItems: "alder,birch,grass,mugwort,olive,ragweed"
     property string st_spaceWeatherExpandedItems: "gscale,kp,solarwind,aurora,bz,xray"
+    property string st_detailsHiddenParts: ""
 
     // ── Tooltip config aliases ────────────────────────────────────────────
     property string st_tooltipItemOrder: "temperature;wind;humidity;pressure;suntimes"
