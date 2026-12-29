@@ -1,5 +1,4 @@
 module config
-ConfigPanelSubPage 1.0 subpages/ConfigPanelSubPage.qml
 ConfigLocationSubPage 1.0 subpages/ConfigLocationSubPage.qml
 ConfigLocationManualSubPage 1.0 subpages/ConfigLocationManualSubPage.qml
 ConfigMapSubPage 1.0 subpages/ConfigMapSubPage.qml

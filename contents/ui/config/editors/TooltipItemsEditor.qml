@@ -37,7 +37,7 @@ ItemListEditor {
         configRoot.st_tooltipItemOrder = order;
         configRoot.st_tooltipItemIcons = itemIcons;
     }
-    onIconRequested: (key, name, fallback) => configRoot.openTooltipIconDialog(key, name, fallback)
+    onIconRequested: (key, name) => configRoot.openItemIconDialog("tooltip", key, name)
     optionsFor: function (key) {
         return key === "suntimes" ? suntimesOptions : key === "moonphase" ? moonphaseOptions : null;
     }

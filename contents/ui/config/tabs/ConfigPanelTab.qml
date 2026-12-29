@@ -20,7 +20,7 @@
  *
  * Extracted from configAppearance.qml for readability.
  * Contains display mode, simple mode options, multiline options,
- * separator, font, icon theme, and panel items preview.
+ * separator, font, icon theme, and the panel items list.
  */
 import QtQuick
 import QtQuick.Controls as QQC2
@@ -29,6 +29,7 @@ import QtQuick.Layouts
 import Qt.labs.platform as Platform
 import org.kde.kirigami as Kirigami
 import "../shared"
+import "../editors"
 
 GridLayout {
     id: panelTab
@@ -46,9 +47,6 @@ GridLayout {
 
     /** Reference to the root KCM (configAppearance) for st_* properties */
     required property var configRoot
-
-    /** Emitted when the user clicks Configure… to push the panel sub-page */
-    signal pushSubPage
 
     // Refresh the icon theme combo after the icon theme scope dialog
     // (configAppearance.qml) applied a theme from another tab or was cancelled.
@@ -433,14 +431,7 @@ GridLayout {
             visible: !panelTab.isSystemTrayConfig && panelTab._simpleIconStyle === "custom"
             text: i18n("Configure weather icons…")
             icon.name: "color-picker"
-            // Routed through Panel Items (same destination as the Single-line/
-            // Multi-line "Set your own icons…" flow) instead of jumping straight
-            // to the Condition Icons dialog - the Condition row's pencil there
-            // opens the identical dialog, sharing the same st_panelCustomIcons.
-            onClicked: {
-                panelTab.configRoot.initPanelModel();
-                panelTab.pushSubPage();
-            }
+            onClicked: panelTab.configRoot.conditionIconDialog.openWithContext("panelMain")
         }
     }
 
@@ -1039,15 +1030,9 @@ GridLayout {
         }
         QQC2.Button {
             visible: panelTab.configRoot.st_panelMultilineIconStyle === "custom"
-            text: i18n("Configure…")
+            text: i18n("Configure weather icons…")
             icon.name: "color-picker"
-            // Routed through Panel Items, matching every other panel-mode entry
-            // point - the Condition row's pencil there opens the identical
-            // dialog, sharing the same st_panelCustomIcons.
-            onClicked: {
-                panelTab.configRoot.initPanelModel();
-                panelTab.pushSubPage();
-            }
+            onClicked: panelTab.configRoot.conditionIconDialog.openWithContext("panelMain")
         }
         QQC2.ComboBox {
             id: mlIconSizeCombo
@@ -1464,93 +1449,32 @@ GridLayout {
             onActivated: panelTab.configRoot.st_panelIconSize = model[currentIndex].value
         }
     }
-    // Custom theme: description + button to open Panel Items with icon pickers
-    Item {
-        // empty label cell: keeps the control in the second column
-        visible: panelTab.columns === 2 && (iconThemeCombo.model[iconThemeCombo.currentIndex].value === "custom" && panelTab._panelInfoMode !== "simple")
-        implicitWidth: 0
-        implicitHeight: 0
+    SectionHeader {
+        title: i18n("Panel items")
+        Layout.columnSpan: panelTab.columns
+        Layout.topMargin: Kirigami.Units.largeSpacing
+        visible: panelTab._panelInfoMode !== "simple"
     }
-    RowLayout {
-        Layout.fillWidth: true
-        visible: iconThemeCombo.model[iconThemeCombo.currentIndex].value === "custom" && panelTab._panelInfoMode !== "simple"
-        spacing: Kirigami.Units.largeSpacing
-        ColumnLayout {
-            Layout.fillWidth: true
-            Layout.minimumWidth: 0
-            spacing: Kirigami.Units.smallSpacing
-            QQC2.Label {
-                text: i18n("Uses KDE system icons by default. Click the button to customise each item's icon.")
-                opacity: 0.65
-                font: Kirigami.Theme.smallFont
-                wrapMode: Text.WordWrap
-                Layout.fillWidth: true
-                Layout.minimumWidth: 0
-                Layout.maximumWidth: 220
-            }
-        }
-        QQC2.Button {
-            text: i18n("Set your own icons\u2026")
-            icon.name: "color-picker"
-            onClicked: {
-                panelTab.configRoot.initPanelModel();
-                panelTab.pushSubPage();
-            }
-        }
-    }
-    // Panel items configure button + preview chips
     QQC2.Label {
-        text: i18n("Panel items:")
+        Layout.columnSpan: panelTab.columns
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1
         visible: panelTab._panelInfoMode !== "simple"
-        wrapMode: Text.Wrap
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
-        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-        Layout.topMargin: panelTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
+        wrapMode: Text.WordWrap
+        font: Kirigami.Theme.smallFont
+        opacity: 0.75
+        text: i18n("Choose what the panel shows and drag the items by their handle to put them in order.")
     }
-    Item {
+    ItemListGuide {
+        Layout.columnSpan: panelTab.columns
+        Layout.fillWidth: true
         visible: panelTab._panelInfoMode !== "simple"
-        implicitWidth: panelPreviewRow.implicitWidth
-        implicitHeight: panelPreviewRow.implicitHeight
-        RowLayout {
-            id: panelPreviewRow
-            spacing: 10
-            Flow {
-                spacing: 4
-                Layout.maximumWidth: 260
-                Repeater {
-                    model: panelTab.configRoot.st_panelItemOrder.split(";").filter(function (t) {
-                        return t.length > 0;
-                    })
-                    delegate: Rectangle {
-                        radius: 3
-                        color: Qt.rgba(1, 1, 1, 0.10)
-                        border.color: Qt.rgba(1, 1, 1, 0.22)
-                        border.width: 1
-                        implicitWidth: chipLbl.implicitWidth + 10
-                        implicitHeight: chipLbl.implicitHeight + 6
-                        QQC2.Label {
-                            id: chipLbl
-                            anchors.centerIn: parent
-                            text: {
-                                var d = modelData.trim();
-                                for (var i = 0; i < panelTab.configRoot.allPanelItemDefs.length; ++i)
-                                    if (panelTab.configRoot.allPanelItemDefs[i].itemId === d)
-                                        return panelTab.configRoot.allPanelItemDefs[i].label;
-                                return d;
-                            }
-                        }
-                    }
-                }
-            }
-            QQC2.Button {
-                text: i18n("Configure\u2026")
-                icon.name: "configure"
-                onClicked: {
-                    panelTab.configRoot.initPanelModel();
-                    panelTab.pushSubPage();
-                }
-            }
-        }
+    }
+    PanelItemsEditor {
+        Layout.columnSpan: panelTab.columns
+        Layout.fillWidth: true
+        visible: panelTab._panelInfoMode !== "simple"
+        configRoot: panelTab.configRoot
     }
 
     // Invisible filler row: it lets the second column take ALL spare width, so the

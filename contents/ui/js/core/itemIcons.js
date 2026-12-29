@@ -16,8 +16,8 @@
  */
 
 /**
- * tooltipIcons.js - the icon of a tooltip item. TooltipContent.qml draws with it and the settings
- * (Appearance > Tooltip) preview with it, so the two cannot differ.
+ * itemIcons.js - the icon of a panel or tooltip item. PanelItems.qml and TooltipContent.qml draw
+ * with it and the settings (Appearance > Panel / Tooltip) preview with it, so they cannot differ.
  *
  * An icon the user chose for an item wins over every icon theme.
  *
@@ -49,7 +49,8 @@ var _glyphs = {
     spaceweather: "\uF06E",
     alerts: "\uF0CE",
     snowcover: "\uF076",
-    datetime: "\uF08C"
+    datetime: "\uF08C",
+    location: "\uF0B1"
 };
 
 // "KDE Icon Theme" (stored as "custom")
@@ -73,10 +74,19 @@ var _kdeNames = {
     spaceweather: "solar-eclipse",
     alerts: "weather-storm",
     snowcover: "weather-snow-scattered",
-    datetime: "clock"
+    datetime: "clock",
+    location: "mark-location"
 };
 
-/** The name the user's own icon of `tok` is saved under (tooltipCustomIcons) */
+// Where the panel has always drawn something else than the tooltip
+var _panelGlyphs = {
+    feelslike: "\uF055"
+};
+var _panelKdeNames = {
+    spaceweather: "stars"
+};
+
+/** The name the user's own icon of `tok` is saved under (panelCustomIcons / tooltipCustomIcons) */
 function customKey(tok) {
     if (tok === "moonphase-moonrise")
         return "moonrise";
@@ -107,7 +117,8 @@ function _icon(type, source) {
 /**
  * @param {string} tok - item id; "suntimes-sunrise" / "-sunset", "moonphase-moonrise" / "-moonset"
  * @param {object} ctx - { theme, size, iconsBase, custom: {name: icon}, code, night,
- *                         windDirection, conditionGlyph, moonStem, moonGlyph }
+ *                         windDirection, conditionGlyph, moonStem, moonGlyph,
+ *                         panel: true for the panel, alertGlyph: the glyph of the active alert }
  * @returns {object} - { type, source, svgFallback, isMask } for WeatherIcon
  */
 function resolve(tok, ctx) {
@@ -123,7 +134,9 @@ function resolve(tok, ctx) {
             return _icon("wi", ctx.moonGlyph || "");
         if (tok === "wind" && !isNaN(ctx.windDirection))
             return _icon("wi", W.windDirectionGlyph(ctx.windDirection));
-        return _icon("wi", _glyphs[tok] || "");
+        if (tok === "alerts" && ctx.alertGlyph)
+            return _icon("wi", ctx.alertGlyph);
+        return _icon("wi", (ctx.panel && _panelGlyphs[tok]) || _glyphs[tok] || "");
     }
 
     if (theme === "custom") {
@@ -131,7 +144,7 @@ function resolve(tok, ctx) {
             return _icon("kde", W.weatherCodeToIcon(ctx.code, ctx.night));
         if (tok === "moonphase")
             return IconResolver.resolveMoonPhase(ctx.moonStem, ctx.size, ctx.iconsBase, "flat-color");
-        return _icon("kde", _kdeNames[tok] || "");
+        return _icon("kde", (ctx.panel && _panelKdeNames[tok]) || _kdeNames[tok] || "");
     }
 
     if (tok === "condition")

@@ -27,7 +27,7 @@ import org.kde.iconthemes as KIconThemes
 import "../js/core/debug.js" as Dbg
 import "../js/core/iconResolver.js" as IconResolver
 import "../js/core/configUtils.js" as ConfigUtils
-import "../js/core/tooltipIcons.js" as TooltipIcons
+import "../js/core/itemIcons.js" as ItemIcons
 import "../components"
 import "../store"
 
@@ -538,11 +538,10 @@ KCM.AbstractKCM {
         }
     }
 
-    // ── Shared icon-config dialog for the Custom icon theme ─────────────────
-    // Opens when the user clicks the configure button on a panel item.
-    // For suntimes: shows separate sunrise + sunset icon pickers plus mode combo.
-    // For other items: shows a single icon picker.
-    // KIconThemes.IconDialog is still used to browse; changes apply immediately.
+    // ── Own icons of the panel, tooltip and details items ───────────────────
+    // openItemIconDialog() opens the dialog for one item: sunrise / sunset and the moon
+    // have two pickers, every other item one. KIconThemes.IconDialog is used to browse;
+    // changes apply immediately.
 
     property string _editingIconKey: ""   // key passed to setCustomIcon/getCustomIcon
 
@@ -673,7 +672,10 @@ KCM.AbstractKCM {
     // KDE vs Custom switch + per-condition rows + OK / Cancel (temp-state pattern).
     QQC2.Dialog {
         id: conditionIconDialog
-        property string context: "panel"   // "panel" | "tooltip"
+        property string context: "panel"   // "panel" | "panelMain" | "tooltip" | "widget"
+        // Panel items and tooltip: without an own icon the condition follows their icon theme
+        readonly property bool themed: context === "panel" || context === "tooltip"
+        readonly property string themeName: context === "tooltip" ? root.st_tooltipIconTheme : root.st_panelIconTheme
         property bool useCustom: false
         property var _tempMap: ({})
         property string _tempMapStr: ""    // reactive trigger - updated alongside _tempMap
@@ -859,12 +861,12 @@ KCM.AbstractKCM {
             }
         ]
 
-        // What a row shows: the chosen icon, else what is drawn without one. The tooltip
-        // then draws its icon theme's icon; "Font icons" is previewed with the KDE one.
+        // What a row shows: the chosen icon, else what is drawn without one. The panel and
+        // tooltip then draw their icon theme's icon; "Font icons" is previewed with the KDE one.
         function slotPreview(slot) {
             var saved = _getTempIcon(slot.key);
-            if (saved.length === 0 && context === "tooltip" && root.st_tooltipIconTheme !== "wi-font")
-                return root.tooltipConditionThemeIcon(slot.key, slot.defaultIcon);
+            if (saved.length === 0 && themed && themeName !== "wi-font")
+                return root.conditionThemeIcon(themeName, slot.key, slot.defaultIcon);
             return {
                 type: "kde",
                 source: saved.length > 0 ? saved : slot.defaultIcon,
@@ -967,7 +969,7 @@ KCM.AbstractKCM {
                 }
 
                 QQC2.RadioButton {
-                    text: conditionIconDialog.context === "tooltip" ? i18n("Icons of the chosen theme (follow the weather)") : i18n("KDE System Icons (automatic, follows weather code)")
+                    text: conditionIconDialog.themed ? i18n("Icons of the chosen theme (follow the weather)") : i18n("KDE System Icons (automatic, follows weather code)")
                     checked: !conditionIconDialog.useCustom
                     onClicked: conditionIconDialog.useCustom = false
                 }
@@ -986,7 +988,7 @@ KCM.AbstractKCM {
             QQC2.Label {
                 visible: !conditionIconDialog.useCustom
                 Layout.fillWidth: true
-                text: conditionIconDialog.context === "tooltip" ? i18n("The condition icon follows the current weather, drawn with the tooltip's icon theme.") : i18n("The condition icon will automatically reflect the current weather using your KDE system icon theme. No customisation is needed.")
+                text: !conditionIconDialog.themed ? i18n("The condition icon will automatically reflect the current weather using your KDE system icon theme. No customisation is needed.") : conditionIconDialog.context === "tooltip" ? i18n("The condition icon follows the current weather, drawn with the tooltip's icon theme.") : i18n("The condition icon follows the current weather, drawn with the panel's icon theme.")
                 opacity: 0.65
                 font: Kirigami.Theme.smallFont
                 wrapMode: Text.WordWrap
@@ -1036,7 +1038,7 @@ KCM.AbstractKCM {
                                         var saved = conditionIconDialog._getTempIcon(modelData.key);
                                         if (saved.length > 0)
                                             return saved;
-                                        return conditionIconDialog.context === "tooltip" && root.st_tooltipIconTheme !== "custom" ? i18n("Theme icon") : modelData.defaultIcon;
+                                        return conditionIconDialog.themed && conditionIconDialog.themeName !== "custom" ? i18n("Theme icon") : modelData.defaultIcon;
                                     }
                                     font: Kirigami.Theme.smallFont
                                     opacity: 0.55
@@ -1109,7 +1111,6 @@ KCM.AbstractKCM {
         id: iconConfigDialog
         property string itemId: ""
         property string itemLabel: ""
-        property string itemFallback: ""
         property bool isSuntimes: false
         property bool isMoonphase: false
         property string context: "panel"   // "panel" | "tooltip" | "details"
@@ -1129,19 +1130,13 @@ KCM.AbstractKCM {
             else
                 root.setCustomIcon(id, name);
         }
-        // What an item looks like now; `standard` is what the Panel shows without a choice
-        function previewInfo(id, standard) {
+        // What an item looks like now
+        function previewInfo(id) {
             if (context === "details")
                 return root.resolveDetailsIcon(id);
             if (context === "tooltip")
                 return root.resolveTooltipIcon(id);
-            var saved = getIcon(id);
-            return {
-                type: "kde",
-                source: saved.length > 0 ? saved : standard,
-                svgFallback: "",
-                isMask: false
-            };
+            return root.resolvePanelIcon(id);
         }
         // Which icon strings to watch for reactive re-evaluation
         function watchRaw() {
@@ -1158,28 +1153,6 @@ KCM.AbstractKCM {
         anchors.centerIn: parent
         standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Close
         width: Math.min(implicitWidth + 40, 480)
-
-        onOpened: {
-            // Re-sync mode combos when dialog opens (may have different context)
-            if (isSuntimes) {
-                var sunCur = sunModeDialogCombo._currentMode();
-                for (var i = 0; i < sunModeDialogCombo.model.length; ++i) {
-                    if (sunModeDialogCombo.model[i].value === sunCur) {
-                        sunModeDialogCombo.currentIndex = i;
-                        break;
-                    }
-                }
-            }
-            if (isMoonphase) {
-                var moonCur = moonModeDialogCombo._currentMode();
-                for (var j = 0; j < moonModeDialogCombo.model.length; ++j) {
-                    if (moonModeDialogCombo.model[j].value === moonCur) {
-                        moonModeDialogCombo.currentIndex = j;
-                        break;
-                    }
-                }
-            }
-        }
 
         contentItem: ColumnLayout {
             spacing: Kirigami.Units.largeSpacing
@@ -1201,7 +1174,7 @@ KCM.AbstractKCM {
 
                     // Live preview
                     WeatherIcon {
-                        iconInfo: iconConfigDialog.previewInfo(iconConfigDialog.itemId, iconConfigDialog.itemFallback)
+                        iconInfo: iconConfigDialog.previewInfo(iconConfigDialog.itemId)
                         iconSize: Kirigami.Units.iconSizes.medium
                         glowEnabled: false
                         Layout.alignment: Qt.AlignVCenter
@@ -1237,74 +1210,11 @@ KCM.AbstractKCM {
                 }
             }
 
-            // ── Suntimes picker (sunrise + sunset + mode) ─────────────────
+            // ── Suntimes picker (sunrise + sunset) ─────────────────
             ColumnLayout {
                 visible: iconConfigDialog.isSuntimes
                 spacing: Kirigami.Units.smallSpacing
                 Layout.fillWidth: true
-
-                // Mode selector
-                QQC2.Label {
-                    visible: false
-                    text: i18n("Display mode:")
-                    font.bold: true
-                    opacity: 0.85
-                }
-                QQC2.ComboBox {
-                    id: sunModeDialogCombo
-                    visible: false
-                    Layout.fillWidth: true
-                    textRole: "text"
-                    model: [
-                        {
-                            text: i18n("Upcoming (next sunrise or sunset)"),
-                            value: "upcoming"
-                        },
-                        {
-                            text: i18n("Both  07:17 / 18:03"),
-                            value: "both"
-                        },
-                        {
-                            text: i18n("Sunrise only  07:17"),
-                            value: "sunrise"
-                        },
-                        {
-                            text: i18n("Sunset only   18:03"),
-                            value: "sunset"
-                        }
-                    ]
-                    function _currentMode() {
-                        if (iconConfigDialog.context === "details")
-                            return root.st_widgetSunTimesMode;
-                        if (iconConfigDialog.context === "tooltip")
-                            return root.st_tooltipSunTimesMode;
-                        return root.st_panelSunTimesMode;
-                    }
-                    Component.onCompleted: {
-                        var cur = _currentMode();
-                        for (var i = 0; i < model.length; ++i)
-                            if (model[i].value === cur) {
-                                currentIndex = i;
-                                break;
-                            }
-                    }
-                    onActivated: {
-                        var v = model[currentIndex].value;
-                        if (iconConfigDialog.context === "details")
-                            root.st_widgetSunTimesMode = v;
-                        else if (iconConfigDialog.context === "tooltip")
-                            root.st_tooltipSunTimesMode = v;
-                        else
-                            root.st_panelSunTimesMode = v;
-                    }
-                }
-
-                Kirigami.Separator {
-                    visible: false
-                    Layout.fillWidth: true
-                    Layout.topMargin: 4
-                    Layout.bottomMargin: 4
-                }
 
                 // Sunrise icon
                 QQC2.Label {
@@ -1317,7 +1227,7 @@ KCM.AbstractKCM {
                     Layout.fillWidth: true
 
                     WeatherIcon {
-                        iconInfo: iconConfigDialog.previewInfo("suntimes-sunrise", "weather-sunrise")
+                        iconInfo: iconConfigDialog.previewInfo("suntimes-sunrise")
                         iconSize: Kirigami.Units.iconSizes.medium
                         glowEnabled: false
                         Layout.alignment: Qt.AlignVCenter
@@ -1356,7 +1266,7 @@ KCM.AbstractKCM {
                     Layout.fillWidth: true
 
                     WeatherIcon {
-                        iconInfo: iconConfigDialog.previewInfo("suntimes-sunset", "weather-sunset")
+                        iconInfo: iconConfigDialog.previewInfo("suntimes-sunset")
                         iconSize: Kirigami.Units.iconSizes.medium
                         glowEnabled: false
                         Layout.alignment: Qt.AlignVCenter
@@ -1385,86 +1295,11 @@ KCM.AbstractKCM {
                 }
             }
 
-            // ── Moonphase picker (moonrise + moonset + mode) ────────────────
+            // ── Moonphase picker (moonrise + moonset) ────────────────
             ColumnLayout {
                 visible: iconConfigDialog.isMoonphase
                 spacing: Kirigami.Units.smallSpacing
                 Layout.fillWidth: true
-
-                // Mode selector
-                QQC2.Label {
-                    visible: false
-                    text: i18n("Display mode:")
-                    font.bold: true
-                    opacity: 0.85
-                }
-                QQC2.ComboBox {
-                    id: moonModeDialogCombo
-                    visible: false
-                    Layout.fillWidth: true
-                    textRole: "text"
-                    model: [
-                        {
-                            text: i18n("Phase + moonrise & moonset"),
-                            value: "full"
-                        },
-                        {
-                            text: i18n("Phase + upcoming rise/set"),
-                            value: "upcoming"
-                        },
-                        {
-                            text: i18n("Upcoming rise/set only"),
-                            value: "upcoming-times"
-                        },
-                        {
-                            text: i18n("Moon phase only"),
-                            value: "phase"
-                        },
-                        {
-                            text: i18n("Moonrise & moonset only"),
-                            value: "times"
-                        },
-                        {
-                            text: i18n("Moonrise only"),
-                            value: "moonrise"
-                        },
-                        {
-                            text: i18n("Moonset only"),
-                            value: "moonset"
-                        }
-                    ]
-                    function _currentMode() {
-                        if (iconConfigDialog.context === "panel")
-                            return root.st_panelMoonPhaseMode;
-                        if (iconConfigDialog.context === "tooltip")
-                            return root.st_tooltipMoonPhaseMode;
-                        return root.st_widgetMoonMode;
-                    }
-                    Component.onCompleted: {
-                        var cur = _currentMode();
-                        for (var i = 0; i < model.length; ++i)
-                            if (model[i].value === cur) {
-                                currentIndex = i;
-                                break;
-                            }
-                    }
-                    onActivated: {
-                        var v = model[currentIndex].value;
-                        if (iconConfigDialog.context === "panel")
-                            root.st_panelMoonPhaseMode = v;
-                        else if (iconConfigDialog.context === "tooltip")
-                            root.st_tooltipMoonPhaseMode = v;
-                        else
-                            root.st_widgetMoonMode = v;
-                    }
-                }
-
-                Kirigami.Separator {
-                    visible: false
-                    Layout.fillWidth: true
-                    Layout.topMargin: 4
-                    Layout.bottomMargin: 4
-                }
 
                 // Moonrise icon
                 QQC2.Label {
@@ -1477,7 +1312,7 @@ KCM.AbstractKCM {
                     Layout.fillWidth: true
 
                     WeatherIcon {
-                        iconInfo: iconConfigDialog.previewInfo("moonrise", "weather-clear-night")
+                        iconInfo: iconConfigDialog.previewInfo("moonrise")
                         iconSize: Kirigami.Units.iconSizes.medium
                         glowEnabled: false
                         Layout.alignment: Qt.AlignVCenter
@@ -1516,7 +1351,7 @@ KCM.AbstractKCM {
                     Layout.fillWidth: true
 
                     WeatherIcon {
-                        iconInfo: iconConfigDialog.previewInfo("moonset", "weather-clear-night")
+                        iconInfo: iconConfigDialog.previewInfo("moonset")
                         iconSize: Kirigami.Units.iconSizes.medium
                         glowEnabled: false
                         Layout.alignment: Qt.AlignVCenter
@@ -1712,7 +1547,6 @@ KCM.AbstractKCM {
     // ── Calendar first day of week (-1 = region default) ─────────────────
     property int st_calendarFirstDayOfWeek: -1
 
-
     // ── Dual temperature display ──────────────────────────────────────────
     property bool st_dualTempEnabled: false
     property string st_dualTempSeparator: " / "
@@ -1862,16 +1696,17 @@ KCM.AbstractKCM {
         var theme = st_widgetIconTheme === "wi-font" ? "symbolic" : (st_widgetIconTheme || "symbolic");
         return IconResolver.resolveWithCustom(parseCustomIcons(st_widgetDetailsCustomIcons), itemId, 22, iconsBase, theme);
     }
-    // ── Tooltip items (TooltipItemsEditor.qml) ───────────────────────────
-    // What the tooltip draws for an item (js/core/tooltipIcons.js). The settings have no
+    // ── Panel and tooltip items ──────────────────────────────────────────
+    // What the panel or tooltip draws for an item (js/core/itemIcons.js). The settings have no
     // weather, so the condition is previewed as a clear day.
-    function resolveTooltipIcon(itemId) {
+    function _previewItemIcon(itemId, theme, customIcons, panel) {
         var tok = itemId === "moonrise" || itemId === "moonset" ? "moonphase-" + itemId : itemId;
-        return TooltipIcons.resolve(tok, {
-            theme: st_tooltipIconTheme,
+        return ItemIcons.resolve(tok, {
+            panel: panel,
+            theme: theme,
             size: 22,
             iconsBase: iconsBase,
-            custom: parseCustomIcons(st_tooltipCustomIcons),
+            custom: parseCustomIcons(customIcons),
             code: 0,
             night: false,
             windDirection: NaN,
@@ -1879,14 +1714,20 @@ KCM.AbstractKCM {
             moonStem: "moon-alt-full"
         });
     }
+    function resolvePanelIcon(itemId) {
+        return _previewItemIcon(itemId, st_panelIconTheme, st_panelCustomIcons, true);
+    }
+    function resolveTooltipIcon(itemId) {
+        return _previewItemIcon(itemId, st_tooltipIconTheme, st_tooltipCustomIcons, false);
+    }
     // The theme's icon for one row of the condition icons dialog: that of the first
     // weather code the row stands for
-    function tooltipConditionThemeIcon(slotKey, fallback) {
+    function conditionThemeIcon(theme, slotKey, fallback) {
         for (var code = 0; code < 100; code++) {
             for (var n = 0; n < 2; n++) {
                 if (ConfigUtils.resolveConditionKey(code, n === 1) === slotKey)
-                    return TooltipIcons.resolve("condition", {
-                        theme: st_tooltipIconTheme,
+                    return ItemIcons.resolve("condition", {
+                        theme: theme,
                         size: 22,
                         iconsBase: iconsBase,
                         custom: {},
@@ -1902,27 +1743,16 @@ KCM.AbstractKCM {
             isMask: false
         };
     }
-    // The condition has one icon per kind of weather, so it has a dialog of its own
-    function openTooltipIconDialog(itemId, itemLabel, itemFallback) {
+    // The icon dialog for an item of the panel, tooltip or details list. On the panel and
+    // the tooltip the condition has one icon per kind of weather, so it has a dialog of its own.
+    function openItemIconDialog(context, itemId, itemLabel) {
         if (itemId === "condition") {
-            conditionIconDialog.openWithContext("tooltip");
+            conditionIconDialog.openWithContext(context);
             return;
         }
-        iconConfigDialog.context = "tooltip";
+        iconConfigDialog.context = context;
         iconConfigDialog.itemId = itemId;
         iconConfigDialog.itemLabel = itemLabel;
-        iconConfigDialog.itemFallback = itemFallback;
-        iconConfigDialog.isSuntimes = (itemId === "suntimes");
-        iconConfigDialog.isMoonphase = (itemId === "moonphase");
-        iconConfigDialog.open();
-    }
-
-    // The icon dialog for a Details item (DetailsItemsEditor.qml)
-    function openDetailsIconDialog(itemId, itemLabel, itemFallback) {
-        iconConfigDialog.context = "details";
-        iconConfigDialog.itemId = itemId;
-        iconConfigDialog.itemLabel = itemLabel;
-        iconConfigDialog.itemFallback = itemFallback;
         iconConfigDialog.isSuntimes = (itemId === "suntimes");
         iconConfigDialog.isMoonphase = (itemId === "moonphase");
         iconConfigDialog.open();
@@ -1935,129 +1765,93 @@ KCM.AbstractKCM {
         {
             itemId: "condition",
             label: i18n("Condition"),
-            description: i18n("Weather icon + condition text"),
-            wiChar: "\uF00D",
-            iconFallback: "weather-clear"
+            description: i18n("Weather icon + condition text")
         },
         {
             itemId: "temperature",
             label: i18n("Temperature"),
-            description: i18n("Current temperature"),
-            wiChar: "\uF055",
-            iconFallback: "thermometer"
+            description: i18n("Current temperature")
         },
         {
             itemId: "suntimes",
             label: i18n("Sunrise/Sunset"),
-            description: i18n("Sunrise and sunset times"),
-            wiChar: "\uF051",
-            iconFallback: "weather-clear-night"
+            description: i18n("Sunrise and sunset times")
         },
         {
             itemId: "wind",
             label: i18n("Wind"),
-            description: i18n("Wind speed and direction"),
-            wiChar: "\uF059",
-            iconFallback: "weather-windy"
+            description: i18n("Wind speed and direction")
         },
         // Issue #3: feelslike now uses F055 (thermometer), not F05D
         {
             itemId: "feelslike",
             label: i18n("Feels Like"),
-            description: i18n("Apparent (feels-like) temperature"),
-            wiChar: "\uF055",
-            iconFallback: "thermometer"
+            description: i18n("Apparent (feels-like) temperature")
         },
         {
             itemId: "humidity",
             label: i18n("Humidity"),
-            description: i18n("Relative humidity percentage"),
-            wiChar: "\uF07A",
-            iconFallback: "weather-showers"
+            description: i18n("Relative humidity percentage")
         },
         {
             itemId: "pressure",
             label: i18n("Pressure"),
-            description: i18n("Atmospheric pressure"),
-            wiChar: "\uF079",
-            iconFallback: "weather-overcast"
+            description: i18n("Atmospheric pressure")
         },
         {
             itemId: "location",
             label: i18n("Location Name"),
-            description: i18n("City / location name"),
-            wiChar: "\uF0B1",
-            iconFallback: "mark-location"
+            description: i18n("City / location name")
         },
         {
             itemId: "moonphase",
             label: i18n("Moon Phase"),
-            description: i18n("Current moon phase"),
-            wiChar: "\uF0D0",
-            iconFallback: "weather-clear-night"
+            description: i18n("Current moon phase")
         },
         {
             itemId: "preciprate",
             label: i18n("Precipitation"),
-            description: i18n("Precipitation rate (mm/h)"),
-            wiChar: "\uF04E",
-            iconFallback: "weather-showers"
+            description: i18n("Precipitation rate (mm/h)")
         },
         {
             itemId: "precipsum",
             label: i18n("Precipitation Sum"),
-            description: i18n("Today's total precipitation (mm/in)"),
-            wiChar: "\uF07C",
-            iconFallback: "flood"
+            description: i18n("Today's total precipitation (mm/in)")
         },
         {
             itemId: "uvindex",
             label: i18n("UV Index"),
-            description: i18n("Ultraviolet index"),
-            wiChar: "\uF072",
-            iconFallback: "weather-clear"
+            description: i18n("Ultraviolet index")
         },
         {
             itemId: "airquality",
             label: i18n("Air Quality"),
-            description: i18n("Air quality index"),
-            wiChar: "\uF074",
-            iconFallback: "weather-many-clouds"
+            description: i18n("Air quality index")
         },
         {
             itemId: "pollen",
             label: i18n("Pollen"),
-            description: i18n("Dominant pollen type and index"),
-            wiChar: "\uF082",
-            iconFallback: "sandstorm"
+            description: i18n("Dominant pollen type and index")
         },
         {
             itemId: "spaceweather",
             label: i18n("Space Weather"),
-            description: i18n("NOAA Kp index and geomagnetic activity"),
-            wiChar: "\uF06E",
-            iconFallback: "weather-clear-night"
+            description: i18n("NOAA Kp index and geomagnetic activity")
         },
         {
             itemId: "alerts",
             label: i18n("Alerts"),
-            description: i18n("Weather alerts"),
-            wiChar: "\uF0CE",
-            iconFallback: "weather-storm"
+            description: i18n("Weather alerts")
         },
         {
             itemId: "snowcover",
             label: i18n("Snow Cover"),
-            description: i18n("Snow depth (cm/in)"),
-            wiChar: "\uF076",
-            iconFallback: "weather-snow-scattered"
+            description: i18n("Snow depth (cm/in)")
         },
         {
             itemId: "datetime",
             label: i18n("Date / Time"),
-            description: i18n("Current date and/or time"),
-            wiChar: "\uF08C",
-            iconFallback: "clock"
+            description: i18n("Current date and/or time")
         }
     ]
 
@@ -2066,142 +1860,102 @@ KCM.AbstractKCM {
         {
             itemId: "feelslike",
             label: i18n("Feels Like"),
-            description: i18n("Apparent temperature"),
-            wiChar: "\uF055",
-            iconFallback: "thermometer"
+            description: i18n("Apparent temperature")
         },
         {
             itemId: "humidity",
             label: i18n("Humidity"),
-            description: i18n("Relative humidity %"),
-            wiChar: "\uF07A",
-            iconFallback: "weather-showers"
+            description: i18n("Relative humidity %")
         },
         {
             itemId: "pressure",
             label: i18n("Pressure"),
-            description: i18n("Atmospheric pressure"),
-            wiChar: "\uF079",
-            iconFallback: "weather-overcast"
+            description: i18n("Atmospheric pressure")
         },
         {
             itemId: "wind",
             label: i18n("Wind"),
-            description: i18n("Wind speed + direction"),
-            wiChar: "\uF050",
-            iconFallback: "weather-windy"
+            description: i18n("Wind speed + direction")
         },
         {
             itemId: "suntimes",
             label: i18n("Sunrise/Sunset"),
-            description: i18n("Sun rise & set times"),
-            wiChar: "\uF051",
-            iconFallback: "weather-clear"
+            description: i18n("Sun rise & set times")
         },
         {
             itemId: "dewpoint",
             label: i18n("Dew Point"),
-            description: i18n("Dew point temperature"),
-            wiChar: "\uF078",
-            iconFallback: "raindrop"
+            description: i18n("Dew point temperature")
         },
         {
             itemId: "visibility",
             label: i18n("Visibility"),
-            description: i18n("Visibility distance"),
-            wiChar: "\uF0B6",
-            iconFallback: "weather-fog"
+            description: i18n("Visibility distance")
         },
         {
             itemId: "moonphase",
             label: i18n("Moon phase and moonrise/moonset"),
-            description: i18n("Moon phase, moonrise & moonset"),
-            wiChar: "\uF0D0",
-            iconFallback: "weather-clear-night"
+            description: i18n("Moon phase, moonrise & moonset")
         },
         {
             itemId: "preciprate",
             label: i18n("Precipitation"),
-            description: i18n("Precipitation rate (mm/h)"),
-            wiChar: "\uF04E",
-            iconFallback: "weather-showers"
+            description: i18n("Precipitation rate (mm/h)")
         },
         {
             itemId: "precipsum",
             label: i18n("Precipitation Sum"),
-            description: i18n("Today's total precipitation (mm/in)"),
-            wiChar: "\uF07C",
-            iconFallback: "flood"
+            description: i18n("Today's total precipitation (mm/in)")
         },
         {
             itemId: "uvindex",
             label: i18n("UV Index"),
-            description: i18n("Ultraviolet index"),
-            wiChar: "\uF072",
-            iconFallback: "weather-clear"
+            description: i18n("Ultraviolet index")
         },
         {
             itemId: "airquality",
             label: i18n("Air Quality"),
-            description: i18n("Air quality index"),
-            wiChar: "\uF074",
-            iconFallback: "weather-many-clouds"
+            description: i18n("Air quality index")
         },
         {
             itemId: "pollen",
             label: i18n("Pollen"),
-            description: i18n("Dominant pollen type and index"),
-            wiChar: "\uF082",
-            iconFallback: "sandstorm"
+            description: i18n("Dominant pollen type and index")
         },
         {
             itemId: "spaceweather",
             label: i18n("Space Weather"),
-            description: i18n("NOAA Kp index and geomagnetic activity"),
-            wiChar: "\uF06E",
-            iconFallback: "weather-clear-night"
+            description: i18n("NOAA Kp index and geomagnetic activity")
         },
         {
             itemId: "alerts",
             label: i18n("Alerts"),
-            description: i18n("Weather alerts"),
-            wiChar: "\uF0CE",
-            iconFallback: "weather-storm"
+            description: i18n("Weather alerts")
         },
         {
             itemId: "snowcover",
             label: i18n("Snow Cover"),
-            description: i18n("Snow depth (cm/in)"),
-            wiChar: "\uF076",
-            iconFallback: "weather-snow-scattered"
+            description: i18n("Snow depth (cm/in)")
         },
         {
             itemId: "datetime",
             label: i18n("Date / Time"),
-            description: i18n("Current date and/or time"),
-            wiChar: "\uF08C",
-            iconFallback: "clock"
+            description: i18n("Current date and/or time")
         },
         {
             itemId: "nextrain",
             label: i18n("Next Rain"),
-            description: i18n("When rain starts or stops (hourly forecast)"),
-            wiChar: "\uF084",
-            iconFallback: "weather-showers"
+            description: i18n("When rain starts or stops (hourly forecast)")
         },
         {
             itemId: "outside",
             label: i18n("Best Time Outside"),
-            description: i18n("Best hours for walking, running or cycling"),
-            wiChar: "\uF00D",
-            iconFallback: "weather-clear"
+            description: i18n("Best hours for walking, running or cycling")
         },
         {
             itemId: "yesterday",
             label: i18n("Recent Days"),
-            description: i18n("Against yesterday, and a chart of the past days (not for every provider)"),
-            wiChar: "\uF055",
-            iconFallback: "thermometer"
+            description: i18n("Against yesterday, and a chart of the past days (not for every provider)")
         }
     ]
 
@@ -2215,222 +1969,89 @@ KCM.AbstractKCM {
         {
             itemId: "temperature",
             label: i18n("Temperature"),
-            description: i18n("Current temperature"),
-            wiChar: "\uF055",
-            iconFallback: "thermometer"
+            description: i18n("Current temperature")
         },
         {
             itemId: "condition",
             label: i18n("Condition"),
-            description: i18n("Weather condition text"),
-            wiChar: "\uF013",
-            iconFallback: "weather-few-clouds"
+            description: i18n("Weather condition text")
         },
         {
             itemId: "feelslike",
             label: i18n("Feels Like"),
-            description: i18n("Apparent temperature"),
-            wiChar: "\uF055",
-            iconFallback: "thermometer"
+            description: i18n("Apparent temperature")
         },
         {
             itemId: "wind",
             label: i18n("Wind"),
-            description: i18n("Wind speed + direction"),
-            wiChar: "\uF050",
-            iconFallback: "weather-windy"
+            description: i18n("Wind speed + direction")
         },
         {
             itemId: "humidity",
             label: i18n("Humidity"),
-            description: i18n("Relative humidity %"),
-            wiChar: "\uF07A",
-            iconFallback: "weather-showers"
+            description: i18n("Relative humidity %")
         },
         {
             itemId: "pressure",
             label: i18n("Pressure"),
-            description: i18n("Atmospheric pressure"),
-            wiChar: "\uF079",
-            iconFallback: "weather-overcast"
+            description: i18n("Atmospheric pressure")
         },
         {
             itemId: "suntimes",
             label: i18n("Sunrise/Sunset"),
-            description: i18n("Sun rise & set times"),
-            wiChar: "\uF051",
-            iconFallback: "weather-clear"
+            description: i18n("Sun rise & set times")
         },
         {
             itemId: "moonphase",
             label: i18n("Moon phase and moonrise/moonset"),
-            description: i18n("Moon phase, moonrise & moonset"),
-            wiChar: "\uF0D0",
-            iconFallback: "weather-clear-night"
+            description: i18n("Moon phase, moonrise & moonset")
         },
         {
             itemId: "preciprate",
             label: i18n("Precipitation"),
-            description: i18n("Precipitation rate (mm/h)"),
-            wiChar: "\uF04E",
-            iconFallback: "weather-showers"
+            description: i18n("Precipitation rate (mm/h)")
         },
         {
             itemId: "precipsum",
             label: i18n("Precipitation Sum"),
-            description: i18n("Today's total precipitation (mm/in)"),
-            wiChar: "\uF07C",
-            iconFallback: "flood"
+            description: i18n("Today's total precipitation (mm/in)")
         },
         {
             itemId: "uvindex",
             label: i18n("UV Index"),
-            description: i18n("Ultraviolet index"),
-            wiChar: "\uF072",
-            iconFallback: "weather-clear"
+            description: i18n("Ultraviolet index")
         },
         {
             itemId: "airquality",
             label: i18n("Air Quality"),
-            description: i18n("Air quality index"),
-            wiChar: "\uF074",
-            iconFallback: "weather-many-clouds"
+            description: i18n("Air quality index")
         },
         {
             itemId: "pollen",
             label: i18n("Pollen"),
-            description: i18n("Dominant pollen type and index"),
-            wiChar: "\uF082",
-            iconFallback: "sandstorm"
+            description: i18n("Dominant pollen type and index")
         },
         {
             itemId: "spaceweather",
             label: i18n("Space Weather"),
-            description: i18n("NOAA Kp index and geomagnetic activity"),
-            wiChar: "\uF06E",
-            iconFallback: "solar-eclipse"
+            description: i18n("NOAA Kp index and geomagnetic activity")
         },
         {
             itemId: "alerts",
             label: i18n("Alerts"),
-            description: i18n("Weather alerts"),
-            wiChar: "\uF0CE",
-            iconFallback: "weather-storm"
+            description: i18n("Weather alerts")
         },
         {
             itemId: "snowcover",
             label: i18n("Snow Cover"),
-            description: i18n("Snow depth (cm/in)"),
-            wiChar: "\uF076",
-            iconFallback: "weather-snow-scattered"
+            description: i18n("Snow depth (cm/in)")
         },
         {
             itemId: "datetime",
             label: i18n("Date / Time"),
-            description: i18n("Current date and/or time"),
-            wiChar: "\uF08C",
-            iconFallback: "clock"
+            description: i18n("Current date and/or time")
         }
     ]
-
-    // ── Working models ────────────────────────────────────────────────────
-    ListModel {
-        id: panelWorkingModel
-    }
-
-    // ─────────────────────────────────────────────────────────────────────
-    // Panel items helpers
-    // ─────────────────────────────────────────────────────────────────────
-    function parsePanelItemIcons() {
-        var raw = st_panelItemIcons || "";
-        var map = {};
-        raw.split(";").forEach(function (pair) {
-            var kv = pair.split("=");
-            if (kv.length === 2)
-                map[kv[0].trim()] = (kv[1].trim() === "1");
-        });
-        return map;
-    }
-    function serializePanelItemIcons(map) {
-        return allPanelItemDefs.map(function (d) {
-            var v = (d.itemId in map) ? map[d.itemId] : true;
-            return d.itemId + "=" + (v !== false ? "1" : "0");
-        }).join(";");
-    }
-    /**
-     * _initItemModel - fills the working list of the Panel items sub-page.
-     * model     : ListModel to populate
-     * defs      : allPanelItemDefs
-     * orderStr  : semicolon-separated enabled order string
-     * extraFn   : optional function(def, tok, iconMap) → extra fields object
-     */
-    function _initItemModel(model, defs, orderStr, extraFn) {
-        model.clear();
-        var enabled = orderStr.split(";").map(function (t) {
-            return t.trim();
-        }).filter(function (t) {
-            return t.length > 0;
-        });
-        enabled.forEach(function (tok) {
-            for (var j = 0; j < defs.length; ++j) {
-                if (defs[j].itemId === tok) {
-                    var entry = {
-                        itemId: defs[j].itemId,
-                        itemLabel: defs[j].label,
-                        itemDesc: defs[j].description,
-                        itemEnabled: true,
-                        itemWiChar: defs[j].wiChar,
-                        itemFallback: defs[j].iconFallback
-                    };
-                    if (extraFn)
-                        Object.assign(entry, extraFn(defs[j], tok));
-                    model.append(entry);
-                    break;
-                }
-            }
-        });
-        defs.forEach(function (def) {
-            if (enabled.indexOf(def.itemId) < 0) {
-                var entry = {
-                    itemId: def.itemId,
-                    itemLabel: def.label,
-                    itemDesc: def.description,
-                    itemEnabled: false,
-                    itemWiChar: def.wiChar,
-                    itemFallback: def.iconFallback
-                };
-                if (extraFn)
-                    Object.assign(entry, extraFn(def, def.itemId));
-                model.append(entry);
-            }
-        });
-    }
-
-    function initPanelModel() {
-        var iconMap = parsePanelItemIcons();
-        _initItemModel(panelWorkingModel, allPanelItemDefs, st_panelItemOrder, function (def, tok) {
-            return {
-                itemShowIcon: (tok in iconMap) ? iconMap[tok] : true
-            };
-        });
-    }
-    function firstPanelDisabledIndex() {
-        for (var i = 0; i < panelWorkingModel.count; ++i)
-            if (!panelWorkingModel.get(i).itemEnabled)
-                return i;
-        return -1;
-    }
-    function applyPanelItems() {
-        var ids = [], iconMap = {};
-        for (var i = 0; i < panelWorkingModel.count; ++i) {
-            var item = panelWorkingModel.get(i);
-            iconMap[item.itemId] = item.itemShowIcon;
-            if (item.itemEnabled)
-                ids.push(item.itemId);
-        }
-        st_panelItemOrder = ids.join(";");
-        st_panelItemIcons = serializePanelItemIcons(iconMap);
-    }
 
     // ─────────────────────────────────────────────────────────────────────
     // Combo init helper
@@ -2446,7 +2067,6 @@ KCM.AbstractKCM {
     // ══════════════════════════════════════════════════════════════════════
     header: PlasmaComponents3.TabBar {
         id: tabBar
-        visible: stack.depth <= 1
 
         PlasmaComponents3.TabButton {
             icon.name: "view-list-details"
@@ -2504,7 +2124,6 @@ KCM.AbstractKCM {
                     ConfigPanelTab {
                         Layout.fillWidth: true
                         configRoot: root
-                        onPushSubPage: stack.push(panelSubPage)
                         // Read-only on desktop placement: everything here is
                         // compact-representation display config, which the
                         // desktop never uses (main.qml's preferredRepresentation
@@ -2557,15 +2176,4 @@ KCM.AbstractKCM {
         }
     }
 
-    // ════════════════════════════════════════════════════════════════════════
-    // SUB-PAGE: Panel Items
-    // ════════════════════════════════════════════════════════════════════════
-    // Panel items sub-page - extracted to ConfigPanelSubPage.qml
-    Component {
-        id: panelSubPage
-        ConfigPanelSubPage {
-            configRoot: root
-            workingModel: panelWorkingModel
-        }
-    }
 }

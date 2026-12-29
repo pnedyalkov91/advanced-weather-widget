@@ -32,7 +32,7 @@ import org.kde.plasma.plasmoid
 
 import "../js/astronomy/moonphase.js" as Moon
 import "../js/astronomy/suncalc.js" as SC
-import "../js/core/tooltipIcons.js" as TooltipIcons
+import "../js/core/itemIcons.js" as ItemIcons
 import "../js/core/configUtils.js" as ConfigUtils
 import "../components"
 import "../js/astronomy/sunpath.js" as SunPath
@@ -100,7 +100,7 @@ Item {
     // Font used for tooltip rows
     readonly property font ttFont: Kirigami.Theme.defaultFont
 
-    // Returns { type, source, svgFallback, isMask } for a given token (js/core/tooltipIcons.js)
+    // Returns { type, source, svgFallback, isMask } for a given token (js/core/itemIcons.js)
     function ttItemIconInfo(tok) {
         var ctx = {
             theme: ttIconTheme,
@@ -112,13 +112,13 @@ Item {
             windDirection: weatherRoot ? weatherRoot.windDirection : NaN
         };
         if (tok === "condition" && ttIconTheme === "wi-font")
-            ctx.conditionGlyph = weatherRoot ? weatherRoot.panelItems.panelItemGlyph("condition") : "";
+            ctx.conditionGlyph = weatherRoot ? weatherRoot._conditionGlyph(weatherRoot.weatherCode, weatherRoot.isNightTime()) : "";
         if (tok === "moonphase") {
             var age = Moon.moonAgeFromPhase(SC.getMoonIllumination(new Date()).phase);
             ctx.moonStem = Moon.moonPhaseSvgStem(age);
             ctx.moonGlyph = Moon.moonPhaseFontIcon(age);
         }
-        return TooltipIcons.resolve(tok, ctx);
+        return ItemIcons.resolve(tok, ctx);
     }
 
     // ── Inner layout - anchored to root Item for proper sizing ───────────

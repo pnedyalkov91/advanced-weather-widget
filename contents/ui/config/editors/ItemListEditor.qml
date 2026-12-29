@@ -18,8 +18,9 @@
 /**
  * ItemListEditor - a list of items the user turns on or off and puts in order. Each item is one card
  * that is dragged by its handle, with its own options (prefix icon, custom icon, and for some items
- * a panel that opens under the line). Used by DetailsItemsEditor.qml (Appearance > Widget) and
- * TooltipItemsEditor.qml (Appearance > Tooltip), which say what is listed and where it is saved.
+ * a panel that opens under the line). Used by PanelItemsEditor.qml, TooltipItemsEditor.qml and
+ * DetailsItemsEditor.qml (the Panel, Tooltip and Widget tabs), which say what is listed and where
+ * it is saved.
  *
  * Every change is reported at once with `edited`; Apply / Cancel of the settings window keeps or
  * drops it. Only the order of the items that are on is saved, so the next time the settings are
@@ -38,7 +39,7 @@ Item {
 
     /** The settings page (configAppearance) */
     required property var configRoot
-    /** [{ itemId, label, description, iconFallback }] */
+    /** [{ itemId, label, description }] */
     property var defs: []
     /** The saved order of the items that are on, ";" separated */
     property string order: ""
@@ -58,7 +59,7 @@ Item {
     /** The user changed the list; the new values of `order` and `itemIcons` */
     signal edited(string order, string itemIcons)
     /** The user asked for another icon for an item */
-    signal iconRequested(string key, string name, string fallback)
+    signal iconRequested(string key, string name)
 
     // One line of the list and the room between two lines
     readonly property real lineHeight: Kirigami.Units.gridUnit * 2.6
@@ -113,8 +114,7 @@ Item {
                 shown: shown,
                 withIcon: icons[def.itemId] !== false,
                 name: def.label,
-                about: def.description,
-                fallback: def.iconFallback
+                about: def.description
             });
         }
         order.split(";").forEach(function (token) {
@@ -236,7 +236,6 @@ Item {
             required property bool withIcon
             required property string name
             required property string about
-            required property string fallback
 
             readonly property bool hasOptions: editor.optionsFor(key) !== null
             readonly property bool open: editor.openKey === key && shown && hasOptions
@@ -394,7 +393,7 @@ Item {
                         enabled: card.shown
                         icon.name: "color-picker"
                         Accessible.name: i18n("Configure icon\u2026")
-                        onClicked: editor.iconRequested(card.key, card.name, card.fallback)
+                        onClicked: editor.iconRequested(card.key, card.name)
                         QQC2.ToolTip.text: i18n("Configure icon\u2026")
                         QQC2.ToolTip.visible: hovered
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay

@@ -47,7 +47,7 @@ ItemListEditor {
             configRoot.st_widgetDetailsItemIcons = itemIcons;
         }
     }
-    onIconRequested: (key, name, fallback) => configRoot.openDetailsIconDialog(key, name, fallback)
+    onIconRequested: (key, name) => configRoot.openItemIconDialog("details", key, name)
 
     // ── Options of the items that have them ──────────────────────────────
     Component {

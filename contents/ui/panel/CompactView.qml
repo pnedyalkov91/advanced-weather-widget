@@ -58,7 +58,6 @@ import org.kde.plasma.plasmoid
 import org.kde.kirigami as Kirigami
 
 import "../js/core/weather.js" as W
-import "../js/core/iconResolver.js" as IconResolver
 import "../js/core/tempColors.js" as TempColorsJS
 import "../components"
 import "../store"
@@ -1186,9 +1185,6 @@ PlasmaCore.ToolTipArea {
     }
 
     // ── Private helpers ───────────────────────────────────────────────────
-    // Icons base directory - resolved once for IconResolver calls
-    readonly property string _iconsBaseDir: Qt.resolvedUrl("../../icons/") + ""
-
     function _buildItems() {
         var r = weatherRoot;
         if (!r)
@@ -1215,7 +1211,6 @@ PlasmaCore.ToolTipArea {
         var tokens = (Cfg.of(Plasmoid.id).panelItemOrder || "condition;temperature").split(";").filter(function (t) {
             return t.trim().length > 0;
         });
-        var theme = Cfg.of(Plasmoid.id).panelIconTheme || "wi-font";
         var result = [];
         var lost = r.syncLost === true;
         var lostTokens = ["condition", "temperature", "feelslike", "humidity", "pressure", "wind", "dewpoint", "visibility", "preciprate", "precipsum", "uvindex", "airquality", "pollen", "snowcover"];
@@ -1265,46 +1260,8 @@ PlasmaCore.ToolTipArea {
 
                 if (sunMode === "both") {
                     // Both sunrise and sunset on the same line
-                    var iconSz = Cfg.of(Plasmoid.id).panelIconSize || 22;
-                    var svgTheme = (theme === "symbolic" && Cfg.of(Plasmoid.id).panelSymbolicVariant === "light") ? "symbolic-light" : theme;
-
-                    var rInfo, sInfo;
-                    if (theme === "wi-font") {
-                        rInfo = {
-                            type: "wi",
-                            source: "\uF051",
-                            svgFallback: "",
-                            isMask: false
-                        };
-                        sInfo = {
-                            type: "wi",
-                            source: "\uF052",
-                            svgFallback: "",
-                            isMask: false
-                        };
-                    } else if (theme === "custom") {
-                        var cmap = {};
-                        (Cfg.of(Plasmoid.id).panelCustomIcons || "").split(";").forEach(function (p) {
-                            var kv = p.split("=");
-                            if (kv.length === 2)
-                                cmap[kv[0].trim()] = kv[1].trim();
-                        });
-                        rInfo = {
-                            type: "kde",
-                            source: cmap["suntimes-sunrise"] || "weather-sunrise",
-                            svgFallback: "",
-                            isMask: false
-                        };
-                        sInfo = {
-                            type: "kde",
-                            source: cmap["suntimes-sunset"] || "weather-sunset",
-                            svgFallback: "",
-                            isMask: false
-                        };
-                    } else {
-                        rInfo = IconResolver.resolve("suntimes-sunrise", iconSz, compactRoot._iconsBaseDir, svgTheme);
-                        sInfo = IconResolver.resolve("suntimes-sunset", iconSz, compactRoot._iconsBaseDir, svgTheme);
-                    }
+                    var rInfo = r.panelItems.panelItemIconInfo("suntimes-sunrise");
+                    var sInfo = r.panelItems.panelItemIconInfo("suntimes-sunset");
 
                     if (result.length > 0)
                         pushSep();
@@ -1329,9 +1286,6 @@ PlasmaCore.ToolTipArea {
 
                 // Multi-chip modes: "full" = phase + rise + set, "times" = rise + set, "upcoming" = phase + upcoming
                 if (moonMode === "full" || moonMode === "times" || moonMode === "upcoming") {
-                    var iconSzM = Cfg.of(Plasmoid.id).panelIconSize || 22;
-                    var svgThemeM = (theme === "symbolic" && Cfg.of(Plasmoid.id).panelSymbolicVariant === "light") ? "symbolic-light" : theme;
-
                     if (result.length > 0)
                         pushSep();
 
@@ -1348,43 +1302,8 @@ PlasmaCore.ToolTipArea {
                         pushInfoItem(r.panelItems.panelItemIconInfo(upTok), show, upTime);
                     } else {
                         // full / times: show both rise and set
-                        var mrInfo, msInfo;
-                        if (theme === "wi-font") {
-                            mrInfo = {
-                                type: "wi",
-                                source: "\uF0C9",
-                                svgFallback: "",
-                                isMask: false
-                            };
-                            msInfo = {
-                                type: "wi",
-                                source: "\uF0CA",
-                                svgFallback: "",
-                                isMask: false
-                            };
-                        } else if (theme === "custom") {
-                            var cmapM = {};
-                            (Cfg.of(Plasmoid.id).panelCustomIcons || "").split(";").forEach(function (p) {
-                                var kv = p.split("=");
-                                if (kv.length === 2)
-                                    cmapM[kv[0].trim()] = kv[1].trim();
-                            });
-                            mrInfo = {
-                                type: "kde",
-                                source: cmapM["moonrise"] || "weather-clear-night",
-                                svgFallback: "",
-                                isMask: false
-                            };
-                            msInfo = {
-                                type: "kde",
-                                source: cmapM["moonset"] || "weather-clear-night",
-                                svgFallback: "",
-                                isMask: false
-                            };
-                        } else {
-                            mrInfo = IconResolver.resolve("moonrise", iconSzM, compactRoot._iconsBaseDir, svgThemeM);
-                            msInfo = IconResolver.resolve("moonset", iconSzM, compactRoot._iconsBaseDir, svgThemeM);
-                        }
+                        var mrInfo = r.panelItems.panelItemIconInfo("moonphase-moonrise");
+                        var msInfo = r.panelItems.panelItemIconInfo("moonphase-moonset");
 
                         pushInfoItem(mrInfo, show, r.formatTimeForDisplay(r.moonriseTimeText));
                         pushSpaceSep();

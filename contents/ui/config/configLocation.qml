@@ -1517,9 +1517,8 @@ KCM.SimpleKCM {
                         text: i18n("No saved locations. Save the current location to quickly switch between places.")
                     }
 
-                    // Drag-and-drop list of saved locations - matches the reorder
-                    // pattern used in ConfigPanelSubPage /
-                    // ConfigPanelSubPage via Kirigami.ListItemDragHandle.
+                    // Drag-and-drop list of saved locations, reordered
+                    // via Kirigami.ListItemDragHandle.
                     ListView {
                         id: savedLocList
                         Layout.fillWidth: true
