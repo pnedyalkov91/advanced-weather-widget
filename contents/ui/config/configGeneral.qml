@@ -24,6 +24,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.components as PlasmaComponents3
 import "tabs"
+import "shared"
 import "../js/core/debug.js" as Dbg
 import "../store"
 
@@ -36,6 +37,10 @@ KCM.AbstractKCM {
     // there is something to Apply, and save them. See store/SettingsBridge.qml.
     signal configurationChanged()
     SettingsBridge { id: bridge; page: root }
+    SettingsJump {
+        page: root
+        settings: bridge
+    }
     function saveConfig() { bridge.save() }
     Kirigami.ColumnView.fillWidth: true
 

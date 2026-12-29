@@ -1463,6 +1463,12 @@ Item {
         sourceComponent: DetailsLayoutEditor {
             view: root
             onDone: root.editMode = false
+            onMoreOptions: {
+                // (the editor goes with editMode: take what is needed first)
+                var widget = root.weatherRoot;
+                root.editMode = false;
+                widget.openDetailsSettings();
+            }
         }
     }
 

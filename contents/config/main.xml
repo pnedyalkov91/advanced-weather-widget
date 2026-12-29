@@ -653,5 +653,9 @@
          QML engine; changing this tells the widget to read the database again. -->
     <entry name="settingsRevision" type="Int"><default>0</default></entry>
 
+    <!-- A short-lived note from the widget to the settings dialog: which page to
+         show ("details:<time>"), see ui/config/shared/SettingsJump.qml. -->
+    <entry name="settingsPageRequest" type="String"><default></default></entry>
+
   </group>
 </kcfg>

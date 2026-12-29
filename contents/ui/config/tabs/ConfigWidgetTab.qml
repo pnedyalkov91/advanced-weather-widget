@@ -729,6 +729,30 @@ ColumnLayout {
         }
     }
 
+    // "More item options" in the Details edit mode: show Details > Details Items
+    SettingsJump {
+        target: true
+        onArrived: {
+            widgetTab.configRoot.showWidgetTab();
+            subTabBar.currentIndex = 1;
+            scrollToItems.restart();
+        }
+    }
+    Timer {
+        id: scrollToItems
+        // (once the tab has its height)
+        interval: 200
+        onTriggered: {
+            var page = detailsItemsHeader.parent;
+            while (page && !(page.contentY !== undefined && page.contentItem))
+                page = page.parent;
+            if (!page)
+                return;
+            var y = detailsItemsHeader.mapToItem(page.contentItem, 0, 0).y - Kirigami.Units.largeSpacing;
+            page.contentY = Math.max(0, Math.min(y, page.contentHeight - page.height));
+        }
+    }
+
     PlasmaComponents3.TabBar {
         id: subTabBar
         Layout.fillWidth: true
@@ -1721,6 +1745,7 @@ ColumnLayout {
             // SECTION: Items - switches between advanced and simple mode
             // ═══════════════════════════════════════════════════════════════
             SectionHeader {
+                id: detailsItemsHeader
                 title: widgetTab.configRoot.st_widgetLayoutMode === "simple" ? i18n("Simple Mode Items") : i18n("Details Items")
                 Layout.columnSpan: _form2.columns
                 Layout.topMargin: Kirigami.Units.largeSpacing

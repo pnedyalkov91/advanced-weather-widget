@@ -35,6 +35,10 @@ KCM.SimpleKCM {
     // there is something to Apply, and save them. See store/SettingsBridge.qml.
     signal configurationChanged()
     SettingsBridge { id: bridge; page: root }
+    SettingsJump {
+        page: root
+        settings: bridge
+    }
     function saveConfig() { bridge.save() }
 
     property bool st_alertNotificationsEnabled: false

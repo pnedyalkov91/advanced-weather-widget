@@ -510,6 +510,8 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             visible: fullView._headerHasContent
+            // while the Details cards are edited: Done or Cancel first
+            enabled: !fullView._detailsEditing
             spacing: 4
 
             Kirigami.Icon {
@@ -590,9 +592,9 @@ Rectangle {
                 checked: fullView._detailsEditing
                 visible: fullView._hdrShowEditDetails
                 PlasmaComponents3.ToolTip.visible: hovered
-                PlasmaComponents3.ToolTip.text: fullView._detailsEditing ? i18n("Finish editing") : i18n("Edit the Details cards")
+                PlasmaComponents3.ToolTip.text: i18n("Edit the Details cards")
                 onClicked: if (fullView._detailsView)
-                    fullView._detailsView.editMode = !fullView._detailsView.editMode
+                    fullView._detailsView.editMode = true
             }
 
             // ── Location switcher dropdown ────────────────────────────────
@@ -881,6 +883,8 @@ Rectangle {
             Rectangle {
                 anchors.fill: parent
                 radius: 17
+                enabled: !fullView._detailsEditing
+                opacity: enabled ? 1 : 0.45
                 // #2: tab bar background adapts to theme
                 color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.07)
 

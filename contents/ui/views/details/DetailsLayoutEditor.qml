@@ -21,7 +21,8 @@
  * The cards are shown as small tiles in the same places as the cards themselves (two to a row,
  * one in the list layout). A tile is dragged to another place, or moved a step with its arrows,
  * removed from the tab, and added again from the list below. Every finished change is saved at
- * once to widgetDetailsOrder, the setting the Details Items list in Settings uses.
+ * once to widgetDetailsOrder, the setting the Details Items list in Settings uses; Cancel puts
+ * back the order editing began with.
  */
 import QtQuick
 import QtQuick.Layouts
@@ -40,6 +41,11 @@ Item {
     required property var view
 
     signal done
+    /** Done, and on to the settings of the items */
+    signal moreOptions
+
+    // the setting as it was when editing began, for Cancel
+    property string _before: ""
 
     // every item the tab can show, in the order of the Details Items list in Settings
     readonly property var allIds: ["feelslike", "humidity", "pressure", "wind", "suntimes", "dewpoint", "visibility", "moonphase", "preciprate", "precipsum", "uvindex", "airquality", "pollen", "spaceweather", "alerts", "snowcover", "datetime", "nextrain", "outside", "yesterday", "condition"]
@@ -77,7 +83,10 @@ Item {
 
     onSavedOrderChanged: if (savedOrder !== _written)
         load()
-    Component.onCompleted: load()
+    Component.onCompleted: {
+        _before = String(Cfg.of(Plasmoid.id).widgetDetailsOrder);
+        load();
+    }
 
     // The rows of the model never move (the tiles would be made again, in the middle of a
     // drag): each has a place.
@@ -96,8 +105,10 @@ Item {
                 key: on[i],
                 place: i
             });
+        // "condition" is not one of the Details Items in Settings, so it is not offered; an
+        // old setting that still has it keeps its tile
         removed = allIds.filter(function (id) {
-            return on.indexOf(id) < 0;
+            return id !== "condition" && on.indexOf(id) < 0;
         });
         _written = savedOrder;
         Qt.callLater(function () {
@@ -164,6 +175,12 @@ Item {
         reveal.restart();
     }
 
+    function cancel() {
+        if (String(Cfg.of(Plasmoid.id).widgetDetailsOrder) !== _before)
+            write(_before);
+        done();
+    }
+
     function reset() {
         write(String(Schema.defaultOf("widgetDetailsOrder")));
         load();
@@ -211,30 +228,65 @@ Item {
             width: page.width - 16
             spacing: editor.gap
 
-            RowLayout {
+            // The hint and the buttons on one line; the hint goes above them only in a popup
+            // too narrow for both (the system tray, or a small minimum width)
+            GridLayout {
+                id: topRow
                 Layout.fillWidth: true
-                spacing: Kirigami.Units.smallSpacing
+                columns: width - actions.fullWidth - columnSpacing >= Kirigami.Units.gridUnit * 8 ? 2 : 1
+                columnSpacing: Kirigami.Units.largeSpacing
+                rowSpacing: editor.gap
 
                 PlasmaComponents3.Label {
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 0
                     text: i18n("Drag a card to move it, or use its arrows.")
                     wrapMode: Text.WordWrap
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
                     opacity: 0.8
                 }
-                PlasmaComponents3.Button {
-                    text: i18n("Reset")
-                    icon.name: "edit-undo"
-                    enabled: !editor.isDefault
-                    onClicked: editor.reset()
-                    PlasmaComponents3.ToolTip.text: i18n("Back to the default cards and order")
-                    PlasmaComponents3.ToolTip.visible: hovered
-                    PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
-                }
-                PlasmaComponents3.Button {
-                    text: i18n("Done")
-                    icon.name: "dialog-ok-apply"
-                    onClicked: editor.done()
+                // (the buttons wrap when even a line of their own is too short)
+                Flow {
+                    id: actions
+                    readonly property real fullWidth: Math.ceil(moreButton.implicitWidth + resetButton.implicitWidth + cancelButton.implicitWidth + doneButton.implicitWidth + 3 * spacing) + 1
+                    Layout.fillWidth: topRow.columns === 1
+                    Layout.preferredWidth: fullWidth
+                    spacing: Kirigami.Units.smallSpacing
+
+                    PlasmaComponents3.Button {
+                        id: moreButton
+                        text: i18n("More item options")
+                        icon.name: "configure"
+                        onClicked: editor.moreOptions()
+                        PlasmaComponents3.ToolTip.text: i18n("Open the Details Items settings")
+                        PlasmaComponents3.ToolTip.visible: hovered
+                        PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    }
+                    PlasmaComponents3.Button {
+                        id: resetButton
+                        text: i18n("Reset")
+                        icon.name: "edit-undo"
+                        enabled: !editor.isDefault
+                        onClicked: editor.reset()
+                        PlasmaComponents3.ToolTip.text: i18n("Back to the default cards and order")
+                        PlasmaComponents3.ToolTip.visible: hovered
+                        PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    }
+                    PlasmaComponents3.Button {
+                        id: cancelButton
+                        text: i18n("Cancel")
+                        icon.name: "dialog-cancel"
+                        onClicked: editor.cancel()
+                        PlasmaComponents3.ToolTip.text: i18n("Undo the changes and finish")
+                        PlasmaComponents3.ToolTip.visible: hovered
+                        PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    }
+                    PlasmaComponents3.Button {
+                        id: doneButton
+                        text: i18n("Done")
+                        icon.name: "dialog-ok-apply"
+                        onClicked: editor.done()
+                    }
                 }
             }
 

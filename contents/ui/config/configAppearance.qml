@@ -2066,6 +2066,11 @@ KCM.AbstractKCM {
     // ══════════════════════════════════════════════════════════════════════
     // TAB BAR - 4 tabs: Panel, Widget, Tooltip, Units
     // ══════════════════════════════════════════════════════════════════════
+    // (asked for by the Widget tab, see shared/SettingsJump.qml)
+    function showWidgetTab() {
+        tabBar.currentIndex = 1;
+    }
+
     header: PlasmaComponents3.TabBar {
         id: tabBar
 

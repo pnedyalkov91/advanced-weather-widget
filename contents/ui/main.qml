@@ -1137,6 +1137,13 @@ PlasmoidItem {
     // Navigation helpers
     // ══════════════════════════════════════════════════════════════════════
 
+    // The settings, at Appearance > Widget > Details (the dialog opens on its first
+    // page; ui/config/shared/SettingsJump.qml takes it on from there)
+    function openDetailsSettings() {
+        Plasmoid.configuration.settingsPageRequest = "details:" + Date.now();
+        openLocationSettings();
+    }
+
     function openLocationSettings() {
         var action = Plasmoid.internalAction("configure");
         if (action)

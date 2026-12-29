@@ -24,6 +24,7 @@ import org.kde.plasma.plasmoid
 import "../js/core/debug.js" as Dbg
 import "../js/core/configUtils.js" as ConfigUtils
 import "../store"
+import "shared"
 
 KCM.SimpleKCM {
     id: root
@@ -34,6 +35,10 @@ KCM.SimpleKCM {
     // there is something to Apply, and save them. See store/SettingsBridge.qml.
     signal configurationChanged()
     SettingsBridge { id: bridge; page: root }
+    SettingsJump {
+        page: root
+        settings: bridge
+    }
     function saveConfig() { bridge.save() }
 
     // Debug mode (Settings -> Misc -> Debug). This dialog runs in its own QML
