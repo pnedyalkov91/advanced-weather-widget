@@ -89,6 +89,7 @@ KCM.AbstractKCM {
     property bool st_radarKeepLoaded: false
     property bool st_weatherMapPrepareLayers: false
     property int st_weatherMapCacheMB: 1024
+    property int st_weatherMapCacheAutoClearDays: 0
     property string st_alertsProvider: "foss"
     property string st_fossAlertUrl: "https://alerts.kde.org"
     property bool st_alertsLanguageNative: true

@@ -6464,7 +6464,9 @@ var WidgetOpenData = (function () {
 
   TailBackend.prototype.fetchRange = function (offset, size) {
     var self = this;
-    return this.fetch(this.url, { headers: { Range: 'bytes=' + offset + '-' + (offset + size - 1) } }).then(function (r) {
+    // no-store: what is read here is kept unpacked in IndexedDB, a copy in
+    // the HTTP cache would be the same data twice.
+    return this.fetch(this.url, { cache: 'no-store', headers: { Range: 'bytes=' + offset + '-' + (offset + size - 1) } }).then(function (r) {
       if (r.status !== 206 && !(r.status === 200 && offset === 0)) throw new Error('range ' + r.status + ' ' + self.url);
       return r.arrayBuffer();
     }).then(function (buf) {
@@ -6569,42 +6571,225 @@ var WidgetOpenData = (function () {
     return Math.abs(nowMs - entry.validMs) <= (maxHours || KEEP_HOURS) * 3600e3;
   }
 
+  // ── What the page keeps on disk ─────────────────────────────────────
+  // The QtWebEngine cache size setting limits the HTTP cache alone, and
+  // clearHttpCache() empties that alone: IndexedDB is limited and emptied
+  // here. Beside each object store, an index holds each entry's size and the
+  // last time it was used, so the oldest go first without reading the data.
+  var STORE_VERSION = 2;         // 1: no index, nothing compressed
+  var PACK_FROM = 65536;         // typed arrays from this size are compressed
+  var TOUCH_MS = 3600e3;         // an entry's last use is written this often
+  var TRIM_DELAY_MS = 5000;
+  var CLEARED_KEY = 'awwCacheCleared';
+  /** Every store of the page: [database, object store]. */
+  var STORES = [['awwOpenData', 'wind'], ['awwAnim', 'frames'], ['awwNativeGrid', 'tables']];
+  var made = {}, gate = Promise.resolve(), budget = 0, trimTimer = null;
+
+  var ARRAYS = typeof Uint8Array === 'undefined' ? {} : {
+    Int8Array: Int8Array, Uint8Array: Uint8Array, Uint8ClampedArray: Uint8ClampedArray,
+    Int16Array: Int16Array, Uint16Array: Uint16Array, Int32Array: Int32Array,
+    Uint32Array: Uint32Array, Float32Array: Float32Array, Float64Array: Float64Array
+  };
+
+  function through(bytes, stream) {
+    return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer();
+  }
+
+  /** { value, bytes }: value as it is stored (its large typed arrays
+      gzipped) and about the room it takes. */
+  function pack(v) {
+    if (v && ARRAYS[v.constructor && v.constructor.name] && ArrayBuffer.isView(v)) {
+      // A copy of the view alone: a subarray would store its whole buffer.
+      var own = v.slice(), type = v.constructor.name;
+      var raw = { value: own, bytes: own.byteLength };
+      if (own.byteLength < PACK_FROM || typeof CompressionStream === 'undefined') return Promise.resolve(raw);
+      return through(new Uint8Array(own.buffer), new CompressionStream('gzip')).then(function (z) {
+        return z.byteLength < own.byteLength ? { value: { awwGzip: new Uint8Array(z), type: type }, bytes: z.byteLength } : raw;
+      });
+    }
+    if (Array.isArray(v)) {
+      if (!v.length || typeof v[0] !== 'object') return Promise.resolve({ value: v, bytes: 8 * v.length });
+      return Promise.all(v.map(pack)).then(function (all) {
+        return { value: all.map(function (p) { return p.value; }), bytes: all.reduce(function (n, p) { return n + p.bytes; }, 0) };
+      });
+    }
+    if (v && Object.getPrototypeOf(v) && Object.getPrototypeOf(Object.getPrototypeOf(v)) === null) {
+      var names = Object.keys(v);
+      return Promise.all(names.map(function (n) { return pack(v[n]); })).then(function (all) {
+        var out = {}, bytes = 0;
+        all.forEach(function (p, i) { out[names[i]] = p.value; bytes += p.bytes; });
+        return { value: out, bytes: bytes };
+      });
+    }
+    return Promise.resolve({ value: v, bytes: typeof v === 'string' ? 2 * v.length : 8 });
+  }
+
+  /** What pack() stored, as it was. */
+  function unpack(v) {
+    if (!v || typeof v !== 'object' || ArrayBuffer.isView(v)) return Promise.resolve(v);
+    if (v.awwGzip) {
+      return through(v.awwGzip, new DecompressionStream('gzip')).then(function (b) { return new ARRAYS[v.type](b); });
+    }
+    if (Array.isArray(v)) {
+      return v.length && typeof v[0] === 'object' ? Promise.all(v.map(unpack)) : Promise.resolve(v);
+    }
+    var names = Object.keys(v);
+    return Promise.all(names.map(function (n) { return unpack(v[n]); })).then(function (all) {
+      var out = {};
+      all.forEach(function (x, i) { out[names[i]] = x; });
+      return out;
+    });
+  }
+
   /** The browser's IndexedDB as a small key/value store (object store
-      storeName of database dbName): get, put, keys, del. Storage can be
-      missing or refused (a private profile): every call then gives null
-      and the data are read from the files each time. The kept wind uses
-      it, and the animation's pictures (WidgetAnim.frameStore). */
+      storeName of database dbName): get, put, keys, del, and entries
+      ([{ key, bytes, used }]) for trimming. Storage can be missing or
+      refused (a private profile): every call then gives null and the data
+      are read from the files each time. The kept wind uses it, and the
+      animation's pictures (WidgetAnim.frameStore). */
   function idbStore(dbName, storeName) {
-    var opening = null, name = storeName || 'wind';
+    var database = dbName || 'awwOpenData', name = storeName || 'wind', index = name + '-index';
+    var id = database + '/' + name;
+    if (made[id]) return made[id];
+    var opening = null;
     function open() {
       if (!opening) {
         opening = new Promise(function (resolve, reject) {
-          var r = indexedDB.open(dbName || 'awwOpenData', 1);
-          r.onupgradeneeded = function () { r.result.createObjectStore(name); };
-          r.onsuccess = function () { resolve(r.result); };
+          var r = indexedDB.open(database, STORE_VERSION);
+          r.onupgradeneeded = function () {
+            // What an older version stored is dropped: large and unindexed.
+            [name, index].forEach(function (n) {
+              if (r.result.objectStoreNames.contains(n)) r.result.deleteObjectStore(n);
+              r.result.createObjectStore(n);
+            });
+          };
+          r.onsuccess = function () {
+            var db = r.result;
+            // Another page is emptying the storage: let it.
+            db.onversionchange = function () { db.close(); opening = null; };
+            resolve(db);
+          };
           r.onerror = function () { reject(r.error); };
         });
       }
       return opening;
     }
     function run(mode, op) {
-      return Promise.resolve().then(open).then(function (db) {
+      return gate.then(open).then(function (db) {
         return new Promise(function (resolve, reject) {
-          var tx = db.transaction(name, mode), req = op(tx.objectStore(name));
+          var tx = db.transaction([name, index], mode), req = op(tx.objectStore(name), tx.objectStore(index));
           tx.oncomplete = function () { resolve(req && req.result !== undefined ? req.result : null); };
           tx.onerror = function () { reject(tx.error); };
           tx.onabort = function () { reject(tx.error); };
         });
       }).catch(function () { return null; });
     }
-    return {
-      get: function (key) { return run('readonly', function (s) { return s.get(key); }); },
-      put: function (key, value) { return run('readwrite', function (s) { return s.put(value, key); }); },
+    function touch(key) {
+      run('readwrite', function (s, i) {
+        var r = i.get(key);
+        r.onsuccess = function () {
+          var e = r.result, now = Date.now();
+          if (e && now - e.used > TOUCH_MS) i.put({ bytes: e.bytes, used: now }, key);
+        };
+        return null;
+      });
+    }
+    var store = made[id] = {
+      get: function (key) {
+        return run('readonly', function (s) { return s.get(key); }).then(function (v) {
+          if (v === null) return null;
+          touch(key);
+          return unpack(v).catch(function () { return null; });
+        });
+      },
+      put: function (key, value) {
+        return pack(value).then(function (p) {
+          return run('readwrite', function (s, i) {
+            i.put({ bytes: p.bytes, used: Date.now() }, key);
+            s.put(p.value, key);
+            return null;
+          });
+        }).then(function () { trimSoon(); return null; }, function () { return null; });
+      },
       keys: function () { return run('readonly', function (s) { return s.getAllKeys(); }).then(function (k) { return k || []; }); },
       del: function (keys) {
-        return run('readwrite', function (s) { keys.forEach(function (k) { s.delete(k); }); return null; });
+        return run('readwrite', function (s, i) {
+          keys.forEach(function (k) { s.delete(k); i.delete(k); });
+          return null;
+        });
+      },
+      entries: function () {
+        return run('readonly', function (s, i) {
+          var k = i.getAllKeys(), v = i.getAll();
+          return {
+            get result() {
+              return k.result.map(function (key, n) { return { key: key, bytes: v.result[n].bytes, used: v.result[n].used }; });
+            }
+          };
+        }).then(function (list) { return list || []; });
       }
     };
+    return store;
+  }
+
+  /** Past maxBytes in all the stores together, drop the entries used the
+      longest ago, down to nine tenths of it. Resolves to how many went. */
+  function trimStores(stores, maxBytes) {
+    return Promise.all(stores.map(function (s) { return s.entries(); })).then(function (lists) {
+      var all = [], total = 0;
+      lists.forEach(function (list, n) {
+        list.forEach(function (e) { total += e.bytes; all.push({ store: n, key: e.key, bytes: e.bytes, used: e.used }); });
+      });
+      if (!(maxBytes > 0) || total <= maxBytes) return 0;
+      all.sort(function (a, b) { return a.used - b.used; });
+      var drop = stores.map(function () { return []; }), count = 0;
+      while (count < all.length && total > 0.9 * maxBytes) {
+        drop[all[count].store].push(all[count].key);
+        total -= all[count].bytes;
+        count++;
+      }
+      return Promise.all(drop.map(function (keys, n) { return keys.length ? stores[n].del(keys) : null; })).then(function () {
+        console.log('[cache] ' + count + ' stored entries dropped, the oldest');
+        return count;
+      });
+    });
+  }
+
+  function allStores() { return STORES.map(function (s) { return idbStore(s[0], s[1]); }); }
+
+  /** One trim a moment after the last writes. */
+  function trimSoon() {
+    if (!(budget > 0) || trimTimer) return;
+    trimTimer = setTimeout(function () {
+      trimTimer = null;
+      trimStores(allStores(), budget).catch(function () {});
+    }, TRIM_DELAY_MS);
+  }
+
+  function dropDatabase(name) {
+    return new Promise(function (resolve) {
+      var r = indexedDB.deleteDatabase(name);
+      r.onsuccess = r.onerror = r.onblocked = function () { resolve(); };
+    });
+  }
+
+  /** Called once as the page loads, before any store is used. clearToken:
+      the time "Clear Cache" was last asked (ISO text); newer than the one
+      handled here, every database is deleted first. maxBytes: the room for
+      all the stores (0: no limit). */
+  function initStorage(opts) {
+    budget = opts.maxBytes > 0 ? opts.maxBytes : 0;
+    var token = opts.clearToken || '', local = opts.local;
+    var done = '';
+    try { done = local.getItem(CLEARED_KEY) || ''; } catch (e) {}
+    if (token > done) {
+      gate = Promise.all(STORES.map(function (s) { return dropDatabase(s[0]); })).then(function () {
+        try { local.setItem(CLEARED_KEY, token); } catch (e) {}
+        console.log('[cache] stored map data deleted');
+      });
+    }
+    trimSoon();
+    return gate;
   }
 
   /* The open-data wind of one model, per level: the kept wind straight away
@@ -6789,9 +6974,16 @@ var WidgetOpenData = (function () {
 
   return {
     BASE: BASE, fileUrl: fileUrl, varNames: varNames, mergeRanges: mergeRanges, TailBackend: TailBackend,
-    toGrid: toGrid, toScalarGrid: toScalarGrid, toModelGrid: toModelGrid, gridOf: function (model, step) { return Grids.thin(Grids.of(model), step || 1); }, traffic: traffic, SURFACE_URL: SURFACE_URL, cacheKey: cacheKey, usableKept: usableKept, idbStore: idbStore, Loader: Loader
+    toGrid: toGrid, toScalarGrid: toScalarGrid, toModelGrid: toModelGrid, gridOf: function (model, step) { return Grids.thin(Grids.of(model), step || 1); }, traffic: traffic, SURFACE_URL: SURFACE_URL, cacheKey: cacheKey, usableKept: usableKept, idbStore: idbStore, trimStores: trimStores, initStorage: initStorage, Loader: Loader
   };
 })();
+
+if (typeof PARAMS !== 'undefined' && typeof indexedDB !== 'undefined') {
+  WidgetOpenData.initStorage({
+    clearToken: PARAMS.get('cacheclear'), maxBytes: (+PARAMS.get('storemax') || 0) * 1048576,
+    local: window.localStorage
+  });
+}
 
 if (typeof module !== 'undefined' && module.exports) { module.exports = WidgetOpenData; }
 

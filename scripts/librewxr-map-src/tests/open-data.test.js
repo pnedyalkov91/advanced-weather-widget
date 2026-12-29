@@ -202,3 +202,26 @@ test('toModelGrid: a regional field kept as the file holds it, on its model grid
   assert.deepEqual(g.times, [3600]);
   assert.throws(() => WidgetOpenData.toModelGrid(d, 700, 1121, 0, 'meteofrance_arome_france0025'), /717 x 1121/);
 });
+
+/** A store as trimStores sees it: entries() and del(). */
+function sizedStore(list) {
+  return {
+    entries: async () => list.slice(),
+    del: async (keys) => { list = list.filter((e) => keys.indexOf(e.key) < 0); },
+    keys: () => list.map((e) => e.key)
+  };
+}
+
+test('trimStores: the oldest go first, across stores, down to nine tenths', async () => {
+  const a = sizedStore([{ key: 'old', bytes: 40, used: 1 }, { key: 'new', bytes: 40, used: 4 }]);
+  const b = sizedStore([{ key: 'older', bytes: 40, used: 0 }, { key: 'mid', bytes: 40, used: 2 }]);
+  assert.equal(await WidgetOpenData.trimStores([a, b], 100), 2);
+  assert.deepEqual(a.keys(), ['new']);
+  assert.deepEqual(b.keys(), ['mid']);
+});
+
+test('trimStores: nothing goes within the limit, or without one', async () => {
+  const a = sizedStore([{ key: 'x', bytes: 40, used: 1 }]);
+  assert.equal(await WidgetOpenData.trimStores([a], 100), 0);
+  assert.equal(await WidgetOpenData.trimStores([a], 0), 0);
+});

@@ -106,6 +106,7 @@ var TREE = [
                             "radarKeepLoaded",
                             "weatherMapPrepareLayers",
                             "weatherMapCacheMB",
+                            "weatherMapCacheAutoClearDays",
                         ],
                     },
                     {

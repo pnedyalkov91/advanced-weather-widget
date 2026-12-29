@@ -1568,7 +1568,14 @@ GridLayout {
         if (radarTab._cacheClearSent !== "" && radarTab._cacheClearDone === radarTab._cacheClearSent) {
             radarTab.cacheClearState = "done";
             radarTab.configRoot.readMapCacheUsed();
+            cacheSettled.restart();
         }
+    }
+    // The stored pictures go a moment later, as the map loads again.
+    Timer {
+        id: cacheSettled
+        interval: 5000
+        onTriggered: radarTab.configRoot.readMapCacheUsed()
     }
     // Read once the page is built: a command sent while the settings are
     // still being created is lost by the data source.
@@ -1638,7 +1645,7 @@ GridLayout {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             opacity: 0.7
-            text: i18n("Map tiles already seen stay on disk, so they are not downloaded a second time. A new size applies the next time Plasma starts.")
+            text: i18n("Map tiles and forecast pictures already seen stay on disk, so they are not downloaded a second time. A new size applies the next time Plasma starts.")
         }
         QQC2.Label {
             Layout.fillWidth: true
@@ -1646,6 +1653,22 @@ GridLayout {
             wrapMode: Text.WordWrap
             text: i18nc("the cache size in force until Plasma restarts", "In force until then: %1.", radarTab.sizeText(radarTab.cacheMaxBytes))
         }
+    }
+
+    QQC2.Label {
+        text: i18n("Clear automatically:")
+        visible: radarTab.cacheShown
+        wrapMode: Text.Wrap
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+        Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+    }
+    QQC2.ComboBox {
+        readonly property var days: [0, 1, 7, 30]
+        visible: radarTab.cacheShown
+        Layout.preferredWidth: 200
+        model: [i18n("Never"), i18n("Every day"), i18n("Every week"), i18n("Every month")]
+        currentIndex: Math.max(0, days.indexOf(radarTab.configRoot.st_weatherMapCacheAutoClearDays))
+        onActivated: radarTab.configRoot.st_weatherMapCacheAutoClearDays = days[currentIndex]
     }
 
     QQC2.Label {
@@ -1680,7 +1703,7 @@ GridLayout {
     Kirigami.InlineMessage {
         Layout.columnSpan: radarTab.columns
         Layout.fillWidth: true
-        visible: radarTab.cacheShown && radarTab.configRoot.mapCacheUsedBytes >= 0.95 * radarTab.cacheMaxBytes
+        visible: radarTab.cacheShown && radarTab.configRoot.mapCacheUsedBytes >= 0.85 * radarTab.cacheMaxBytes
         type: Kirigami.MessageType.Information
         text: i18n("The cache is full: the oldest images make room for the new ones. If the map downloads areas it has already shown again, choose a larger size.")
     }

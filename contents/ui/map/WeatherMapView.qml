@@ -122,7 +122,9 @@ Item {
     onPrepareLayersChanged: call("animSetPrepare", prepareLayers)
     // With it, the layers switched off are read ahead too, as soon as the
     // map starts, so switching one on shows it at once (window.animSetPreload).
-    readonly property var preloadIds: Cfg.of(Plasmoid.id).weatherMapPrepareLayers === true
+    // Its switch is greyed out, still ticked, without "Prepare the radar in
+    // advance": it counts only with it.
+    readonly property var preloadIds: Cfg.of(Plasmoid.id).radarKeepLoaded === true && Cfg.of(Plasmoid.id).weatherMapPrepareLayers === true
         ? animLayerIds.filter(function (id) { return layerEnabled(id); }) : []
     onPreloadIdsChanged: if (started) call("animSetPreload", preloadIds)
     // The wind palette in use, in the page's form: 8 "max:rrggbb" (max in
@@ -358,8 +360,10 @@ Item {
         id: mapProfileLoader
         Component.onCompleted: {
             var mb = [250, 500, 1024, 2048].indexOf(Cfg.of(Plasmoid.id).weatherMapCacheMB) >= 0 ? Cfg.of(Plasmoid.id).weatherMapCacheMB : 1024;
+            // The setting is for the whole folder: half goes to the HTTP
+            // cache here, the rest to the page's stored pictures (storemax).
             setSource("MapWebProfile.qml", {
-                httpCacheMaximumSize: mb * 1024 * 1024
+                httpCacheMaximumSize: mb * 1024 * 1024 / 2
             });
         }
         onLoaded: radarRoot._applyMapProfile()
@@ -380,7 +384,8 @@ Item {
         _mapProfileSet = true;
         Dbg.log("Weather Map", "map profile:", p.storageName, "cache max MB:", p.httpCacheMaximumSize / 1048576);
         // The size in force until Plasma restarts, for the settings.
-        Cfg.of(Plasmoid.id).weatherMapCacheActiveMB = Math.round(p.httpCacheMaximumSize / 1048576);
+        Cfg.of(Plasmoid.id).weatherMapCacheActiveMB = Math.round(2 * p.httpCacheMaximumSize / 1048576);
+        _autoClearIfDue();
         // A request left from the settings is handled before the first page.
         _clearCacheIfAsked();
     }
@@ -403,6 +408,23 @@ Item {
         Dbg.log("Weather Map", "emptying the map cache, asked at", asked, "; page loaded:", radarRoot._lastPageUrl !== "");
         cacheClearGuard.restart();
         webView.profile.clearHttpCache();
+    }
+    // "Clear automatically" (Radar settings): a request like the button's,
+    // once the last clearing is that many days old. Never under an open map.
+    readonly property int _autoClearDays: Cfg.of(Plasmoid.id).weatherMapCacheAutoClearDays || 0
+    on_AutoClearDaysChanged: _autoClearIfDue()
+    function _autoClearIfDue() {
+        if (radarRoot._autoClearDays <= 0 || !radarRoot._mapProfileSet || radarRoot._cacheClearing || (radarRoot.shown && radarRoot._lastPageUrl !== ""))
+            return;
+        var last = Date.parse(Cfg.of(Plasmoid.id).weatherMapCacheClearDone || "");
+        if (isNaN(last) || Date.now() - last >= radarRoot._autoClearDays * 86400000)
+            Cfg.of(Plasmoid.id).weatherMapCacheClearAt = new Date().toISOString();
+    }
+    Timer {
+        interval: 3600000
+        repeat: true
+        running: radarRoot._autoClearDays > 0
+        onTriggered: radarRoot._autoClearIfDue()
     }
     // Should the end never be signalled, the map must not wait for it.
     Timer {
@@ -1429,7 +1451,10 @@ Item {
             ["snow", snowOn ? 1 : 0], ["format", tileFormat], ["tilesize", tileSizeChoice], ["theme", mapTheme], ["server", serverUrl],
             ["hour12", is24h ? 0 : 1], ["dtfmt", weatherRoot ? weatherRoot.dateTimeSpec : ""], ["locale", Qt.locale().name.replace("_", "-")],
             ["strings", JSON.stringify(strings)], ["bg", radarRoot._bgOverride !== "" ? radarRoot._bgOverride : mapBackground], ["bglist", backgroundChoices.toJson()],
-            ["font", Kirigami.Theme.defaultFont.family || ""]
+            ["font", Kirigami.Theme.defaultFont.family || ""],
+            // IndexedDB: emptied when this time is new to it, and its room in MB.
+            ["cacheclear", Cfg.of(Plasmoid.id).weatherMapCacheClearDone || ""],
+            ["storemax", Math.floor((Cfg.of(Plasmoid.id).weatherMapCacheActiveMB || 0) * 0.45)]
         ];
         return Qt.resolvedUrl("web/librewxr-map.html") + "?" + params.map(function (kv) { return kv[0] + "=" + encodeURIComponent(kv[1]); }).join("&");
     }

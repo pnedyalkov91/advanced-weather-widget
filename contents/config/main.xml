@@ -343,6 +343,8 @@
          (250 | 500 | 1024 | 2048). Read when the profile is made: a new size
          applies at the next Plasma start. -->
     <entry name="weatherMapCacheMB"     type="Int"><default>1024</default></entry>
+    <!-- Weather Map: empty the cache every this many days; 0: never -->
+    <entry name="weatherMapCacheAutoClearDays" type="Int"><default>0</default></entry>
     <!-- The size the map's profile was made with in this Plasma session, in
          MB; 0 until the map is made (main.qml sets it back at start) -->
     <entry name="weatherMapCacheActiveMB" type="Int"><default>0</default></entry>
