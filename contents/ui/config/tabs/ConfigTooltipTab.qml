@@ -25,6 +25,7 @@ import QtQuick.Controls as QQC2
 import org.kde.plasma.components as PlasmaComponents3
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "../editors"
 import "../shared"
 
 GridLayout {
@@ -43,9 +44,6 @@ GridLayout {
 
     /** Reference to the root KCM (configAppearance) for st_* properties */
     required property var configRoot
-
-    /** Emitted when the user clicks Configure… to push the tooltip sub-page */
-    signal pushSubPage
 
     // Refresh the icon theme combo after the icon theme scope dialog
     // (configAppearance.qml) applied a theme from another tab or was cancelled.
@@ -280,7 +278,7 @@ GridLayout {
                     value: "meteocons"
                 },
                 {
-                    text: i18n("Custom"),
+                    text: i18n("KDE Icon Theme"),
                     value: "custom"
                 }
             ]
@@ -340,41 +338,6 @@ GridLayout {
             onActivated: tooltipTab.configRoot.st_tooltipIconSize = model[currentIndex].value
         }
     }
-    // Custom theme hint (hidden in Text mode or disabled tooltip)
-    Item {
-        // empty label cell: keeps the control in the second column
-        visible: tooltipTab.columns === 2 && (tooltipTab.configRoot.st_tooltipEnabled && tooltipTab.configRoot.st_tooltipUseIcons && ttIconThemeCombo.model[ttIconThemeCombo.currentIndex].value === "custom")
-        implicitWidth: 0
-        implicitHeight: 0
-    }
-    RowLayout {
-        Layout.fillWidth: true
-        visible: tooltipTab.configRoot.st_tooltipEnabled && tooltipTab.configRoot.st_tooltipUseIcons && ttIconThemeCombo.model[ttIconThemeCombo.currentIndex].value === "custom"
-        spacing: Kirigami.Units.largeSpacing
-        ColumnLayout {
-            Layout.fillWidth: true
-            Layout.minimumWidth: 0
-            spacing: Kirigami.Units.smallSpacing
-            QQC2.Label {
-                text: i18n("Uses KDE system icons by default. Click the button to customise each item's icon.")
-                opacity: 0.65
-                font: Kirigami.Theme.smallFont
-                wrapMode: Text.WordWrap
-                Layout.fillWidth: true
-                Layout.minimumWidth: 0
-                Layout.maximumWidth: 220
-            }
-        }
-        QQC2.Button {
-            text: i18n("Set your own icons\u2026")
-            icon.name: "color-picker"
-            onClicked: {
-                tooltipTab.configRoot.initTooltipModel();
-                tooltipTab.pushSubPage();
-            }
-        }
-    }
-
     SectionHeader {
         title: i18n("Tooltip items")
         Layout.columnSpan: tooltipTab.columns
@@ -382,57 +345,26 @@ GridLayout {
         visible: tooltipTab.configRoot.st_tooltipEnabled
     }
     QQC2.Label {
-        text: i18n("Tooltip items:")
+        Layout.columnSpan: tooltipTab.columns
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1
         visible: tooltipTab.configRoot.st_tooltipEnabled
-        wrapMode: Text.Wrap
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
-        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-        Layout.topMargin: tooltipTab.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
+        wrapMode: Text.WordWrap
+        font: Kirigami.Theme.smallFont
+        opacity: 0.75
+        text: i18n("Choose what the tooltip shows and drag the items by their handle to put them in order.")
     }
-    Item {
+    ItemListGuide {
+        Layout.columnSpan: tooltipTab.columns
+        Layout.fillWidth: true
         visible: tooltipTab.configRoot.st_tooltipEnabled
-        implicitWidth: ttPreviewRow.implicitWidth
-        implicitHeight: ttPreviewRow.implicitHeight
-        RowLayout {
-            id: ttPreviewRow
-            spacing: 10
-            Flow {
-                spacing: 4
-                Layout.maximumWidth: 260
-                Repeater {
-                    model: tooltipTab.configRoot.st_tooltipItemOrder.split(";").filter(function (t) {
-                        return t.length > 0;
-                    })
-                    delegate: Rectangle {
-                        radius: 3
-                        color: Qt.rgba(1, 1, 1, 0.10)
-                        border.color: Qt.rgba(1, 1, 1, 0.22)
-                        border.width: 1
-                        implicitWidth: ttChipLbl.implicitWidth + 10
-                        implicitHeight: ttChipLbl.implicitHeight + 6
-                        QQC2.Label {
-                            id: ttChipLbl
-                            anchors.centerIn: parent
-                            text: {
-                                var d = modelData.trim();
-                                for (var i = 0; i < tooltipTab.configRoot.allTooltipDefs.length; ++i)
-                                    if (tooltipTab.configRoot.allTooltipDefs[i].itemId === d)
-                                        return tooltipTab.configRoot.allTooltipDefs[i].label;
-                                return d;
-                            }
-                        }
-                    }
-                }
-            }
-            QQC2.Button {
-                text: i18n("Configure\u2026")
-                icon.name: "configure"
-                onClicked: {
-                    tooltipTab.configRoot.initTooltipModel();
-                    tooltipTab.pushSubPage();
-                }
-            }
-        }
+        iconControls: tooltipTab.configRoot.st_tooltipUseIcons
+    }
+    TooltipItemsEditor {
+        Layout.columnSpan: tooltipTab.columns
+        Layout.fillWidth: true
+        visible: tooltipTab.configRoot.st_tooltipEnabled
+        configRoot: tooltipTab.configRoot
     }
 
     // Invisible filler row: it lets the second column take ALL spare width, so the

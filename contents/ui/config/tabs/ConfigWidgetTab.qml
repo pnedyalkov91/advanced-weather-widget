@@ -226,7 +226,7 @@ ColumnLayout {
     }
 
     // Drag-and-drop list of the graphs of a StatSwitches: the order they are stacked in, and
-    // (edit button) the colors of each graph. Same approach as ConfigTooltipSubPage.qml: a working
+    // (edit button) the colors of each graph. Same approach as ConfigPanelSubPage.qml: a working
     // ListModel is moved live while dragging, and the order is written back to st_ once the
     // item is dropped. A graph with more than one line (the temperature graph) is ONE row with a
     // swatch per color; its edit button opens a small dialog where each color is chosen on its own.
@@ -1754,7 +1754,7 @@ ColumnLayout {
                 text: widgetTab.configRoot.st_widgetLayoutMode === "simple" ? i18n("Choose what the widget shows and drag the items by their handle to put them in order.") : i18n("Choose what the Details tab shows and drag the items by their handle to put them in order.")
             }
 
-DetailsItemsGuide {
+ItemListGuide {
     Layout.columnSpan: _form2.columns
     Layout.fillWidth: true
 }

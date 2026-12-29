@@ -1519,7 +1519,7 @@ KCM.SimpleKCM {
 
                     // Drag-and-drop list of saved locations - matches the reorder
                     // pattern used in ConfigPanelSubPage /
-                    // ConfigTooltipSubPage via Kirigami.ListItemDragHandle.
+                    // ConfigPanelSubPage via Kirigami.ListItemDragHandle.
                     ListView {
                         id: savedLocList
                         Layout.fillWidth: true

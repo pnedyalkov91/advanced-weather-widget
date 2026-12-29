@@ -16,7 +16,7 @@
  */
 
 /**
- * DetailsItemsGuide - the legend of the buttons on each line of DetailsItemsEditor.qml.
+ * ItemListGuide - the legend of the buttons on each line of ItemListEditor.qml.
  * The controls drawn here are pictures of those: they do nothing.
  */
 import QtQuick
@@ -28,6 +28,9 @@ import org.kde.plasma.components as PlasmaComponents3
 ColumnLayout {
     id: guide
     spacing: Kirigami.Units.smallSpacing
+
+    /** false: the lines have no icon controls (ItemListEditor.iconControls) */
+    property bool iconControls: true
 
     // the pictures are the controls of a line, drawn small
     readonly property int pictureSize: Kirigami.Units.iconSizes.small
@@ -88,6 +91,7 @@ ColumnLayout {
             }
         }
         Entry {
+            visible: guide.iconControls
             text: i18n("Show / hide icon")
             QQC2.CheckBox {
                 anchors.centerIn: parent
@@ -102,6 +106,7 @@ ColumnLayout {
             }
         }
         Entry {
+            visible: guide.iconControls
             text: i18n("Own icon")
             Kirigami.Icon {
                 anchors.fill: parent

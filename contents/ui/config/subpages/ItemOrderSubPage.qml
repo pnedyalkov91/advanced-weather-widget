@@ -16,8 +16,8 @@
  */
 
 /**
- * ItemOrderSubPage - the "choose and order the items" page that Panel Items and Tooltip Items share.
- * ConfigPanelSubPage.qml and ConfigTooltipSubPage.qml are thin wrappers that set `kind` and the texts.
+ * ItemOrderSubPage - the "choose and order the items" page of Panel Items.
+ * ConfigPanelSubPage.qml is a thin wrapper that sets `kind` and the texts.
  * Requires: configRoot (the settings page), workingModel (its ListModel for this list)
  * Reaches by name (declared in configAppearance.qml, found through the enclosing scope): stack, iconConfigDialog, conditionIconDialog
  */
@@ -29,8 +29,8 @@ import org.kde.kirigami as Kirigami
 ColumnLayout {
     id: pageRoot
     required property var configRoot
-    required property var workingModel          // panelWorkingModel / tooltipWorkingModel of configAppearance.qml
-    required property string kind              // "panel" | "tooltip": picks the st_<kind>... keys and the apply / first-disabled helpers
+    required property var workingModel          // panelWorkingModel of configAppearance.qml
+    required property string kind              // "panel": picks the st_<kind>... keys and the apply / first-disabled helpers
     property string customIconFn: "getCustomIcon"   // name of the configRoot function that returns an item's custom icon
     required property string pageTitle          // texts and option lists come from the wrapper so they stay visible to string extraction
     required property string keepChangesText

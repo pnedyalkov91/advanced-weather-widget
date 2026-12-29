@@ -26,6 +26,8 @@ import org.kde.kirigami as Kirigami
 import org.kde.iconthemes as KIconThemes
 import "../js/core/debug.js" as Dbg
 import "../js/core/iconResolver.js" as IconResolver
+import "../js/core/configUtils.js" as ConfigUtils
+import "../js/core/tooltipIcons.js" as TooltipIcons
 import "../components"
 import "../store"
 
@@ -857,6 +859,20 @@ KCM.AbstractKCM {
             }
         ]
 
+        // What a row shows: the chosen icon, else what is drawn without one. The tooltip
+        // then draws its icon theme's icon; "Font icons" is previewed with the KDE one.
+        function slotPreview(slot) {
+            var saved = _getTempIcon(slot.key);
+            if (saved.length === 0 && context === "tooltip" && root.st_tooltipIconTheme !== "wi-font")
+                return root.tooltipConditionThemeIcon(slot.key, slot.defaultIcon);
+            return {
+                type: "kde",
+                source: saved.length > 0 ? saved : slot.defaultIcon,
+                svgFallback: "",
+                isMask: false
+            };
+        }
+
         // Raw config string for the active context
         function _rawConfig() {
             if (context === "tooltip")
@@ -951,7 +967,7 @@ KCM.AbstractKCM {
                 }
 
                 QQC2.RadioButton {
-                    text: i18n("KDE System Icons (automatic, follows weather code)")
+                    text: conditionIconDialog.context === "tooltip" ? i18n("Icons of the chosen theme (follow the weather)") : i18n("KDE System Icons (automatic, follows weather code)")
                     checked: !conditionIconDialog.useCustom
                     onClicked: conditionIconDialog.useCustom = false
                 }
@@ -970,7 +986,7 @@ KCM.AbstractKCM {
             QQC2.Label {
                 visible: !conditionIconDialog.useCustom
                 Layout.fillWidth: true
-                text: i18n("The condition icon will automatically reflect the current weather using your KDE system icon theme. No customisation is needed.")
+                text: conditionIconDialog.context === "tooltip" ? i18n("The condition icon follows the current weather, drawn with the tooltip's icon theme.") : i18n("The condition icon will automatically reflect the current weather using your KDE system icon theme. No customisation is needed.")
                 opacity: 0.65
                 font: Kirigami.Theme.smallFont
                 wrapMode: Text.WordWrap
@@ -998,14 +1014,10 @@ KCM.AbstractKCM {
                             spacing: Kirigami.Units.smallSpacing
 
                             // Icon preview (custom if set, else KDE default for slot)
-                            Kirigami.Icon {
-                                source: {
-                                    var _t = conditionIconDialog._tempMapStr;
-                                    var saved = conditionIconDialog._getTempIcon(modelData.key);
-                                    return saved.length > 0 ? saved : modelData.defaultIcon;
-                                }
-                                implicitWidth: Kirigami.Units.iconSizes.medium
-                                implicitHeight: Kirigami.Units.iconSizes.medium
+                            WeatherIcon {
+                                iconInfo: conditionIconDialog.slotPreview(modelData)
+                                iconSize: Kirigami.Units.iconSizes.medium
+                                glowEnabled: false
                                 Layout.alignment: Qt.AlignVCenter
                             }
 
@@ -1022,7 +1034,9 @@ KCM.AbstractKCM {
                                     text: {
                                         var _t = conditionIconDialog._tempMapStr;
                                         var saved = conditionIconDialog._getTempIcon(modelData.key);
-                                        return saved.length > 0 ? saved : modelData.defaultIcon;
+                                        if (saved.length > 0)
+                                            return saved;
+                                        return conditionIconDialog.context === "tooltip" && root.st_tooltipIconTheme !== "custom" ? i18n("Theme icon") : modelData.defaultIcon;
                                     }
                                     font: Kirigami.Theme.smallFont
                                     opacity: 0.55
@@ -1115,10 +1129,12 @@ KCM.AbstractKCM {
             else
                 root.setCustomIcon(id, name);
         }
-        // What an item looks like now; `standard` is what Panel and Tooltip show without a choice
+        // What an item looks like now; `standard` is what the Panel shows without a choice
         function previewInfo(id, standard) {
             if (context === "details")
                 return root.resolveDetailsIcon(id);
+            if (context === "tooltip")
+                return root.resolveTooltipIcon(id);
             var saved = getIcon(id);
             return {
                 type: "kde",
@@ -1846,6 +1862,61 @@ KCM.AbstractKCM {
         var theme = st_widgetIconTheme === "wi-font" ? "symbolic" : (st_widgetIconTheme || "symbolic");
         return IconResolver.resolveWithCustom(parseCustomIcons(st_widgetDetailsCustomIcons), itemId, 22, iconsBase, theme);
     }
+    // ── Tooltip items (TooltipItemsEditor.qml) ───────────────────────────
+    // What the tooltip draws for an item (js/core/tooltipIcons.js). The settings have no
+    // weather, so the condition is previewed as a clear day.
+    function resolveTooltipIcon(itemId) {
+        var tok = itemId === "moonrise" || itemId === "moonset" ? "moonphase-" + itemId : itemId;
+        return TooltipIcons.resolve(tok, {
+            theme: st_tooltipIconTheme,
+            size: 22,
+            iconsBase: iconsBase,
+            custom: parseCustomIcons(st_tooltipCustomIcons),
+            code: 0,
+            night: false,
+            windDirection: NaN,
+            conditionGlyph: "\uF00D",
+            moonStem: "moon-alt-full"
+        });
+    }
+    // The theme's icon for one row of the condition icons dialog: that of the first
+    // weather code the row stands for
+    function tooltipConditionThemeIcon(slotKey, fallback) {
+        for (var code = 0; code < 100; code++) {
+            for (var n = 0; n < 2; n++) {
+                if (ConfigUtils.resolveConditionKey(code, n === 1) === slotKey)
+                    return TooltipIcons.resolve("condition", {
+                        theme: st_tooltipIconTheme,
+                        size: 22,
+                        iconsBase: iconsBase,
+                        custom: {},
+                        code: code,
+                        night: n === 1
+                    });
+            }
+        }
+        return {
+            type: "kde",
+            source: fallback,
+            svgFallback: "",
+            isMask: false
+        };
+    }
+    // The condition has one icon per kind of weather, so it has a dialog of its own
+    function openTooltipIconDialog(itemId, itemLabel, itemFallback) {
+        if (itemId === "condition") {
+            conditionIconDialog.openWithContext("tooltip");
+            return;
+        }
+        iconConfigDialog.context = "tooltip";
+        iconConfigDialog.itemId = itemId;
+        iconConfigDialog.itemLabel = itemLabel;
+        iconConfigDialog.itemFallback = itemFallback;
+        iconConfigDialog.isSuntimes = (itemId === "suntimes");
+        iconConfigDialog.isMoonphase = (itemId === "moonphase");
+        iconConfigDialog.open();
+    }
+
     // The icon dialog for a Details item (DetailsItemsEditor.qml)
     function openDetailsIconDialog(itemId, itemLabel, itemFallback) {
         iconConfigDialog.context = "details";
@@ -2266,9 +2337,6 @@ KCM.AbstractKCM {
     ListModel {
         id: panelWorkingModel
     }
-    ListModel {
-        id: tooltipWorkingModel
-    }
 
     // ─────────────────────────────────────────────────────────────────────
     // Panel items helpers
@@ -2290,9 +2358,9 @@ KCM.AbstractKCM {
         }).join(";");
     }
     /**
-     * _initItemModel - shared helper for panel / details / tooltip item lists.
+     * _initItemModel - fills the working list of the Panel items sub-page.
      * model     : ListModel to populate
-     * defs      : allPanelItemDefs / allTooltipDefs
+     * defs      : allPanelItemDefs
      * orderStr  : semicolon-separated enabled order string
      * extraFn   : optional function(def, tok, iconMap) → extra fields object
      */
@@ -2362,51 +2430,6 @@ KCM.AbstractKCM {
         }
         st_panelItemOrder = ids.join(";");
         st_panelItemIcons = serializePanelItemIcons(iconMap);
-    }
-
-    // ─────────────────────────────────────────────────────────────────────
-    // Tooltip items helpers
-    // ─────────────────────────────────────────────────────────────────────
-    function parseTooltipItemIcons() {
-        var raw = st_tooltipItemIcons || "";
-        var map = {};
-        raw.split(";").forEach(function (pair) {
-            var kv = pair.split("=");
-            if (kv.length === 2)
-                map[kv[0].trim()] = (kv[1].trim() === "1");
-        });
-        return map;
-    }
-    function serializeTooltipItemIcons(map) {
-        return allTooltipDefs.map(function (d) {
-            var v = (d.itemId in map) ? map[d.itemId] : true;
-            return d.itemId + "=" + (v !== false ? "1" : "0");
-        }).join(";");
-    }
-    function firstTooltipDisabledIndex() {
-        for (var i = 0; i < tooltipWorkingModel.count; ++i)
-            if (!tooltipWorkingModel.get(i).itemEnabled)
-                return i;
-        return -1;
-    }
-    function initTooltipModel() {
-        var iconMap = parseTooltipItemIcons();
-        _initItemModel(tooltipWorkingModel, allTooltipDefs, st_tooltipItemOrder, function (def, tok) {
-            return {
-                itemShowIcon: (tok in iconMap) ? iconMap[tok] : true
-            };
-        });
-    }
-    function applyTooltipItems() {
-        var ids = [], iconMap = {};
-        for (var i = 0; i < tooltipWorkingModel.count; ++i) {
-            var item = tooltipWorkingModel.get(i);
-            iconMap[item.itemId] = item.itemShowIcon;
-            if (item.itemEnabled)
-                ids.push(item.itemId);
-        }
-        st_tooltipItemOrder = ids.join(";");
-        st_tooltipItemIcons = serializeTooltipItemIcons(iconMap);
     }
 
     // ─────────────────────────────────────────────────────────────────────
@@ -2520,7 +2543,6 @@ KCM.AbstractKCM {
                     ConfigTooltipTab {
                         Layout.fillWidth: true
                         configRoot: root
-                        onPushSubPage: stack.push(tooltipSubPage)
                         enabled: !root.isDesktopConfig
                     }
                 }
@@ -2544,18 +2566,6 @@ KCM.AbstractKCM {
         ConfigPanelSubPage {
             configRoot: root
             workingModel: panelWorkingModel
-        }
-    }
-
-    // ════════════════════════════════════════════════════════════════════════
-    // SUB-PAGE: Tooltip Items - full parity with Panel Items sub-page
-    // ════════════════════════════════════════════════════════════════════════
-    // Tooltip items sub-page - extracted to ConfigTooltipSubPage.qml
-    Component {
-        id: tooltipSubPage
-        ConfigTooltipSubPage {
-            configRoot: root
-            workingModel: tooltipWorkingModel
         }
     }
 }

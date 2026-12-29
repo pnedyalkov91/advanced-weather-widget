@@ -32,8 +32,7 @@ import org.kde.plasma.plasmoid
 
 import "../js/astronomy/moonphase.js" as Moon
 import "../js/astronomy/suncalc.js" as SC
-import "../js/core/weather.js" as W
-import "../js/core/iconResolver.js" as IconResolver
+import "../js/core/tooltipIcons.js" as TooltipIcons
 import "../js/core/configUtils.js" as ConfigUtils
 import "../components"
 import "../js/astronomy/sunpath.js" as SunPath
@@ -101,114 +100,25 @@ Item {
     // Font used for tooltip rows
     readonly property font ttFont: Kirigami.Theme.defaultFont
 
-    // Custom icon map helper - delegates to ConfigUtils.parseConfigMap()
-    function getTooltipCustomIcon(itemId) {
-        var m = ConfigUtils.parseConfigMap(Cfg.of(Plasmoid.id).tooltipCustomIcons || "");
-        return (itemId in m) ? m[itemId] : "";
-    }
-
-    // Returns { type, source, svgFallback, isMask } for a given token + ttIconTheme
+    // Returns { type, source, svgFallback, isMask } for a given token (js/core/tooltipIcons.js)
     function ttItemIconInfo(tok) {
-        var theme = ttIconTheme;
-
-        if (theme === "wi-font") {
-            var glyphs = {
-                temperature: "\uF055",
-                feelslike: "\uF053",
-                condition: weatherRoot ? weatherRoot.panelItems.panelItemGlyph("condition") : "\uF013",
-                wind: "\uF050",
-                humidity: "\uF07A",
-                pressure: "\uF079",
-                dewpoint: "\uF078",
-                visibility: "\uF0B6",
-                moonphase: Moon.moonPhaseFontIcon(Moon.moonAgeFromPhase(SC.getMoonIllumination(new Date()).phase)),
-                "moonphase-moonrise": "\uF0C9",
-                "moonphase-moonset": "\uF0CA",
-                "suntimes-sunrise": "\uF051",
-                "suntimes-sunset": "\uF052",
-                preciprate: "\uF04E",
-                precipsum: "\uF07C",
-                uvindex: "\uF072",
-                airquality: "\uF074",
-                pollen: "\uF082",
-                spaceweather: "\uF06E",
-                alerts: "\uF0CE",
-                snowcover: "\uF076"
-            };
-            return {
-                type: "wi",
-                source: glyphs[tok] || "",
-                svgFallback: "",
-                isMask: false
-            };
-        }
-
-        if (theme === "custom") {
-            var defaults = {
-                temperature: "thermometer",
-                feelslike: "thermometer",
-                condition: W.weatherCodeToIcon(weatherRoot ? weatherRoot.weatherCode : -1, weatherRoot ? weatherRoot.isNightTime() : false),
-                wind: "weather-windy",
-                humidity: "weather-showers",
-                pressure: "weather-overcast",
-                dewpoint: "raindrop",
-                visibility: "weather-fog",
-                "moonphase-moonrise": "weather-clear-night",
-                "moonphase-moonset": "weather-clear-night",
-                "suntimes-sunrise": "weather-sunrise",
-                "suntimes-sunset": "weather-sunset",
-                preciprate: "weather-showers",
-                precipsum: "flood",
-                uvindex: "weather-clear",
-                airquality: "weather-many-clouds",
-                pollen: "sandstorm",
-                spaceweather: "solar-eclipse",
-                alerts: "weather-storm",
-                snowcover: "weather-snow-scattered"
-            };
-            // Moon phase token: use bundled SVG (shows actual phase) rather than custom icon
-            if (tok === "moonphase") {
-                var moonStemC = Moon.moonPhaseSvgStem(Moon.moonAgeFromPhase(SC.getMoonIllumination(new Date()).phase));
-                return IconResolver.resolveMoonPhase(moonStemC, ttIconSize, ttRoot.iconsBaseDir, "flat-color");
-            }
-            var saved = getTooltipCustomIcon(tok);
-            return {
-                type: "kde",
-                source: saved.length > 0 ? saved : (defaults[tok] || ""),
-                svgFallback: "",
-                isMask: false
-            };
-        }
-
-        // KDE / SVG themes - unified via IconResolver
-        // Pass theme directly; "kde" is handled by IconResolver internally.
-        var svgTheme = theme;
-
-        if (tok === "condition") {
-            if (!weatherRoot)
-                return {
-                    type: "kde",
-                    source: "weather-none-available",
-                    svgFallback: "",
-                    isMask: false
-                };
-            return IconResolver.resolveCondition(weatherRoot.weatherCode, weatherRoot.isNightTime(), ttIconSize, ttRoot.iconsBaseDir, svgTheme);
-        }
+        var ctx = {
+            theme: ttIconTheme,
+            size: ttIconSize,
+            iconsBase: iconsBaseDir,
+            custom: ConfigUtils.parseConfigMap(Cfg.of(Plasmoid.id).tooltipCustomIcons || ""),
+            code: weatherRoot ? weatherRoot.weatherCode : -1,
+            night: weatherRoot ? weatherRoot.isNightTime() : false,
+            windDirection: weatherRoot ? weatherRoot.windDirection : NaN
+        };
+        if (tok === "condition" && ttIconTheme === "wi-font")
+            ctx.conditionGlyph = weatherRoot ? weatherRoot.panelItems.panelItemGlyph("condition") : "";
         if (tok === "moonphase") {
-            var moonStem = Moon.moonPhaseSvgStem(Moon.moonAgeFromPhase(SC.getMoonIllumination(new Date()).phase));
-            return IconResolver.resolveMoonPhase(moonStem, ttIconSize, ttRoot.iconsBaseDir, svgTheme);
+            var age = Moon.moonAgeFromPhase(SC.getMoonIllumination(new Date()).phase);
+            ctx.moonStem = Moon.moonPhaseSvgStem(age);
+            ctx.moonGlyph = Moon.moonPhaseFontIcon(age);
         }
-        if (tok === "moonphase-moonrise")
-            return IconResolver.resolve("moonrise", ttIconSize, ttRoot.iconsBaseDir, svgTheme);
-        if (tok === "moonphase-moonset")
-            return IconResolver.resolve("moonset", ttIconSize, ttRoot.iconsBaseDir, svgTheme);
-        // Meteocons wind item: directional compass icon (static for all other themes)
-        if (tok === "wind") {
-            var windStem = W.windDirectionCompassStem(weatherRoot ? weatherRoot.windDirection : NaN);
-            return IconResolver.resolveWindDirection(windStem, ttIconSize, ttRoot.iconsBaseDir, svgTheme);
-        }
-
-        return IconResolver.resolve(tok, ttIconSize, ttRoot.iconsBaseDir, svgTheme);
+        return TooltipIcons.resolve(tok, ctx);
     }
 
     // ── Inner layout - anchored to root Item for proper sizing ───────────
@@ -425,28 +335,7 @@ Item {
 
         if (tok === "wind") {
             var windTxt = r.windValue(r.windKmh);
-            if (textMode)
-                return [textRow(i18n("Wind:") + " " + windTxt)];
-            // Icons mode: use wind-direction glyph for wi-font
-            var windInfo;
-            if (ttIconTheme === "wi-font") {
-                var g = isNaN(r.windDirection) ? "\uF050" : W.windDirectionGlyph(r.windDirection);
-                windInfo = {
-                    type: "wi",
-                    source: g,
-                    svgFallback: "",
-                    isMask: false
-                };
-            } else {
-                windInfo = ttItemIconInfo("wind");
-            }
-            return [
-                {
-                    iconInfo: windInfo,
-                    showIcon: showIcon,
-                    text: windTxt
-                }
-            ];
+            return [row("wind", windTxt, i18n("Wind:") + " " + windTxt)];
         }
 
         if (tok === "humidity")
