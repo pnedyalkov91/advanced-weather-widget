@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: advanced-weather-widget\n"
 "Report-Msgid-Bugs-To: https://github.com/pnedyalkov91/advanced-weather-widget/issues\n"
 "POT-Creation-Date: 2026-12-18 15:21+0200\n"
-"PO-Revision-Date: 2026-07-06 10:44+0300\n"
+"PO-Revision-Date: 2026-12-29 10:54+0200\n"
 "Last-Translator: Petar Nedyalkov <petar.nedyalkov91@gmail.com>\n"
 "Language-Team: Bulgarian <kde-i18n-doc@kde.org>\n"
 "Language: bg\n"
@@ -30,7 +30,7 @@ msgstr " до зазоряване"
 #: contents/ui/config/tabs/ConfigRadarTab.qml:500
 #: contents/ui/config/tabs/ConfigRadarTab.qml:719
 msgid "%1 %"
-msgstr ""
+msgstr "%1 %"
 
 #: contents/ui/main.qml:3081
 msgid "%1 %2"
@@ -38,27 +38,27 @@ msgstr "%1 %2"
 
 #: contents/ui/DetailsView.qml:689
 msgid "%1 %2 / 3 h"
-msgstr ""
+msgstr "%1 %2 / 3 ч"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:874
 msgctxt "@option:check continent and its number of webcams"
 msgid "%1 (%2)"
-msgstr ""
+msgstr "%1 (%2)"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1431
 msgctxt "@option:check place of a webcam list and its number of cameras"
 msgid "%1 (%2)"
-msgstr ""
+msgstr "%1 (%2)"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:896
 msgctxt "@option:check webcam source and its number of cameras"
 msgid "%1 (%2)"
-msgstr ""
+msgstr "%1 (%2)"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:209
 msgctxt "@item:inlistbox %1 is a language name written in that language"
 msgid "%1 (Default)"
-msgstr ""
+msgstr "%1 (по подразбиране)"
 
 #: contents/ui/main.qml:2944
 msgid "%1 - Today"
@@ -71,36 +71,36 @@ msgstr "%1 - Утре"
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1614
 msgctxt "size on disk"
 msgid "%1 GB"
-msgstr ""
+msgstr "%1 GB"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1615
 msgctxt "size on disk"
 msgid "%1 MB"
-msgstr ""
+msgstr "%1 MB"
 
 #: contents/ui/components/weathermap/TimeBar.qml:216
 msgid "%1 ahead"
-msgstr ""
+msgstr "%1 напред"
 
 #: contents/ui/components/weathermap/TimeBar.qml:202
 msgid "%1 back"
-msgstr ""
+msgstr "%1 назад"
 
 #: contents/ui/HistoryView.qml:729
 msgid "%1 day has no data yet"
 msgid_plural "%1 days have no data yet"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1 ден все още няма данни"
+msgstr[1] "%1 дни все още няма данни"
 
 #: contents/ui/components/weathermap/DateBox.qml:46
 #: contents/ui/components/WeatherMapView.qml:974
 #: contents/ui/components/WeatherMapView.qml:985
 msgid "%1 h"
-msgstr ""
+msgstr "%1 ч"
 
 #: contents/ui/components/WeatherMapView.qml:974
 msgid "%1 h %2"
-msgstr ""
+msgstr "%1 ч %2"
 
 #: contents/ui/main.qml:3254
 msgid "%1 is ending"
@@ -121,32 +121,32 @@ msgstr "Възможен %1 %2."
 #: contents/ui/components/weathermap/LayerPanel.qml:696
 msgctxt "distance of the Moon from the Earth's centre"
 msgid "%1 km"
-msgstr ""
+msgstr "%1 км"
 
 #: contents/ui/components/WeatherMapView.qml:974
 #: contents/ui/components/WeatherMapView.qml:985
 msgid "%1 min"
-msgstr ""
+msgstr "%1 мин"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1691
 msgctxt "cache space used, of its maximum size"
 msgid "%1 of %2"
-msgstr ""
+msgstr "%1 от %2"
 
 #: contents/ui/HistoryView.qml:298
 msgid "%1 per day"
-msgstr ""
+msgstr "%1 на ден"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:772
 #: contents/ui/components/weathermap/LayerPanel.qml:936
 msgid "%1 px"
-msgstr ""
+msgstr "%1 px"
 
 #: contents/ui/HistoryView.qml:277
 msgid "%1 snowy day"
 msgid_plural "%1 snowy days"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1 снежен ден"
+msgstr[1] "%1 снежни дни"
 
 #: contents/ui/main.qml:2930
 msgid "%1 there will be %2 with a low of %3 and a high of %4."
@@ -155,48 +155,48 @@ msgstr "%1 ще има %2 с минимална температура %3 и м�
 #: contents/ui/HistoryView.qml:263
 msgid "%1 wet day"
 msgid_plural "%1 wet days"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1 дъждовен ден"
+msgstr[1] "%1 дъждовни дни"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1904
 msgid "%1. Right-click to copy or paste it, drag it onto another level."
-msgstr ""
+msgstr "%1. Щракнете с десния бутон, за да го копирате или поставите, или го плъзнете на друго ниво."
 
 #: contents/ui/config/tabs/TempPaletteDialog.qml:170
 msgid "%1. Right-click to copy or paste it."
-msgstr ""
+msgstr "%1. Щракнете с десния бутон, за да го копирате или поставите."
 
 #: contents/ui/components/WeatherMapView.qml:2254
 msgid "%1/%2 · %3 fps"
-msgstr ""
+msgstr "%1/%2 · %3 кад./сек"
 
 #: contents/ui/components/weathermap/LoadBox.qml:168
 msgid "%1: %2/%3"
-msgstr ""
+msgstr "%1: %2/%3"
 
 #: contents/ui/components/weathermap/LayerRow.qml:277
 msgid "%1: options"
-msgstr ""
+msgstr "%1: настройки"
 
 #: contents/ui/WeatherService.qml:1359
 msgid "%1: request limit reached (HTTP %2) — trying again later"
-msgstr ""
+msgstr "%1: достигнат е лимитът на заявките (HTTP %2) — ще бъде направен нов опит по-късно"
 
 #: contents/ui/WeatherService.qml:1359
 msgid "%1: the API key was rejected (HTTP %2)"
-msgstr ""
+msgstr "%1: API ключът е отхвърлен (HTTP %2)"
 
 #: contents/ui/DetailsView.qml:4426
 msgid "%1h"
-msgstr ""
+msgstr "%1 ч"
 
 #: contents/ui/DetailsView.qml:4427
 msgid "%1h %2m"
-msgstr ""
+msgstr "%1 ч %2 мин"
 
 #: contents/ui/DetailsView.qml:4420 contents/ui/DetailsView.qml:4424
 msgid "%1m"
-msgstr ""
+msgstr "%1 мин"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1390
 msgctxt "@info %1 size %2 family"
@@ -207,8 +207,8 @@ msgstr "%1pt %2"
 msgctxt "@option:check folder of webcam lists"
 msgid "%2 (%1 list)"
 msgid_plural "%2 (%1 lists)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%2 (%1 списък)"
+msgstr[1] "%2 (%1 списъка)"
 
 #: contents/ui/js/spaceWeather.js:172 contents/ui/js/spaceWeather.js:186
 #: contents/ui/js/spaceWeather.js:198
@@ -233,7 +233,7 @@ msgstr "0 = автоматично. Увеличете, ако елементи�
 
 #: contents/ui/components/WeatherMapView.qml:1119
 msgid "0 h"
-msgstr ""
+msgstr "0 ч"
 
 #: contents/ui/main.qml:2089
 msgid "1 Alert"
@@ -242,39 +242,39 @@ msgstr "1 Предупреждение"
 #: contents/ui/components/WeatherMapView.qml:1119
 #: contents/ui/components/WeatherMapView.qml:1120
 msgid "1 d"
-msgstr ""
+msgstr "1 д"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:82
 #: contents/ui/components/WeatherMapView.qml:765
 msgid "10 m"
-msgstr ""
+msgstr "10 мин"
 
 #: contents/ui/components/WeatherMapView.qml:1119
 #: contents/ui/components/WeatherMapView.qml:1120
 msgid "12 h"
-msgstr ""
+msgstr "12 ч"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:77
 msgid "12 hours back to now, every hour."
-msgstr ""
+msgstr "12 часа назад до настоящия момент, през един час."
 
 #: contents/ui/components/WeatherMapView.qml:1119
 #: contents/ui/components/WeatherMapView.qml:1120
 msgid "2 d"
-msgstr ""
+msgstr "2 д"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:65
 msgid "2 hours back to 1 hour ahead, every 10 minutes. It stays so when a longer range is set."
-msgstr ""
+msgstr "От 2 часа назад до 1 час напред, през 10 минути. Така остава и когато е зададен по-дълъг период."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:97
 msgid "2 to 6 km: they often come before rain."
-msgstr ""
+msgstr "От 2 до 6 км: често се появяват преди дъжд."
 
 #: contents/ui/components/weathermap/TimeBar.qml:372
 msgctxt "@action:button large webcam picture, the pictures of the last 24 hours"
 msgid "24 h"
-msgstr ""
+msgstr "24 ч"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:298
 msgid "256 px"
@@ -283,16 +283,16 @@ msgstr "256 пиксела"
 #: contents/ui/components/WeatherMapView.qml:1119
 #: contents/ui/components/WeatherMapView.qml:1120
 msgid "3 d"
-msgstr ""
+msgstr "3 д"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:156
 msgid "3 hours. In the range of the satellite one hour, in that of the radar 10 minutes, while they are on: the button shows it. It stops on their first and last image."
-msgstr ""
+msgstr "3 часа. В диапазона на сателита — през един час, а в този на радара — през 10 минути, докато са активни; бутонът показва интервала. Спира на първото и последното изображение."
 
 #: contents/ui/components/weathermap/TimeBar.qml:380
 msgctxt "@action:button large webcam picture, one picture a day over 30 days"
 msgid "30 days"
-msgstr ""
+msgstr "30 дни"
 
 #: contents/ui/config/configAppearance.qml:272
 #: contents/ui/config/tabs/ConfigPanelTab.qml:419
@@ -306,11 +306,11 @@ msgstr "3D Oxygen (вградена)"
 
 #: contents/ui/components/WeatherMapView.qml:1120
 msgid "4 d"
-msgstr ""
+msgstr "4 д"
 
 #: contents/ui/components/WeatherMapView.qml:1119
 msgid "5 d"
-msgstr ""
+msgstr "5 д"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:302
 msgid "512 px"
@@ -318,7 +318,7 @@ msgstr "512 пиксела"
 
 #: contents/ui/components/WeatherMapView.qml:1120
 msgid "6 d"
-msgstr ""
+msgstr "6 д"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:194
 msgid "68°F"
@@ -327,16 +327,16 @@ msgstr "68°F"
 #: contents/ui/components/weathermap/HelpPanel.qml:83
 #: contents/ui/components/WeatherMapView.qml:765
 msgid "700 hPa"
-msgstr ""
+msgstr "700 hPa"
 
 #: contents/ui/components/WeatherMapView.qml:1119
 msgid "8 d"
-msgstr ""
+msgstr "8 д"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:272
 msgctxt "@info label: text"
 msgid ": "
-msgstr ""
+msgstr ": "
 
 #: contents/ui/main.qml:2596
 msgid "<b>Effective:</b> %1"
@@ -377,27 +377,27 @@ msgstr "<b>Защо слоевете на OWM може да не съвпада�
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:103
 msgid "A graph for each detail; point at a day to see its value in all of them"
-msgstr ""
+msgstr "Графика за всяка подробност; посочете ден, за да видите стойността му във всички графики"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:103
 msgid "A graph for each detail; point at an hour to see its value in all of them"
-msgstr ""
+msgstr "Графика за всяка подробност; посочете час, за да видите стойността му във всички графики"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:153
 msgid "A layer stops where its data stops."
-msgstr ""
+msgstr "Всеки слой се показва само докато има налични данни за него."
 
 #: contents/ui/config/tabs/TempPaletteDialog.qml:86
 msgid "A palette has 2 to 12 colors."
-msgstr ""
+msgstr "Една цветова палитра съдържа от 2 до 12 цвята."
 
 #: contents/ui/DetailsView.qml:2381
 msgid "A southward field (negative Bz) lets the solar wind couple with Earth's magnetic field."
-msgstr ""
+msgstr "Поле, насочено на юг (отрицателен Bz), позволява на слънчевия вятър да взаимодейства с магнитното поле на Земята."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:998
 msgid "A webcam of your own: the address of its picture (JPEG, PNG, WebP) or of its MJPEG stream, and where it is. A right click on the map adds one there too."
-msgstr ""
+msgstr "Ваша собствена уебкамера: адресът на изображението ѝ (JPEG, PNG, WebP) или на MJPEG потока, както и местоположението ѝ. Можете да добавите камера и с щракване с десния бутон върху картата."
 
 #: contents/ui/config/configGeneral.qml:668
 msgid "AEMET - Spain only (Key Required)"
@@ -418,7 +418,7 @@ msgstr "AEMET покрива само Испания - това местопол
 
 #: contents/ui/WeatherService.qml:1314
 msgid "AEMET only covers Spain — choose another weather provider or a location in Spain."
-msgstr ""
+msgstr "AEMET покрива само Испания — изберете друг доставчик на метеорологични данни или местоположение в Испания."
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:440
 msgid "AEMET only covers locations in Spain - other locations show \"Failed\" rather than switching provider (it's intentionally left out of Adaptive Mode too, since it's the one provider here with its own request limit). There is a limit on the number of requests to the AEMET API per minute, so don't click the refresh button too many times, as you may hit the limit and have to wait at least 1 minute before making another request.A failed request retries automatically once.<br/><br/>Fields AEMET doesn't publish at all - pressure, visibility, snow cover, and a daily accumulated precipitation total - show as \"N/A\" here rather than a bug. UV is a daily figure only, not hour-by-hour, and wind can be missing for days further out where AEMET's own forecast confidence drops off.<br/><br/>Free key: <a href='https://opendata.aemet.es/centrodedescargas/altaUsuario'>opendata.aemet.es</a>. New keys expire 3 months after creation (AEMET's policy, changed July 2026) - you'll need to request a new one when that happens.<br/><br/>Please don't refresh too often, as AEMET has a request limit per minute. If you hit it, you'll have to wait at least 1 minute before making another request."
@@ -447,7 +447,7 @@ msgstr "Изкуствен интелект за време. Изисква API 
 #: contents/ui/components/weathermap/HelpPanel.qml:117
 #: contents/ui/components/WeatherMapView.qml:991
 msgid "AOD"
-msgstr ""
+msgstr "AOD"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:316
 #: contents/ui/components/WeatherMapView.qml:1358
@@ -485,7 +485,7 @@ msgstr "Адаптивен (автоматично резервен)"
 #: contents/ui/components/WeatherMapView.qml:1375
 msgctxt "@action:button adds the webcam"
 msgid "Add"
-msgstr ""
+msgstr "Добавяне"
 
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:497
 msgid "Add Location Manually"
@@ -493,11 +493,11 @@ msgstr "Добавяне на местоположение ръчно"
 
 #: contents/ui/config/tabs/TempPaletteDialog.qml:234
 msgid "Add a color"
-msgstr ""
+msgstr "Добавяне на цвят"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1487
 msgid "Add a folder…"
-msgstr ""
+msgstr "Добавяне на папка…"
 
 #: contents/ui/CompactView.qml:879 contents/ui/CompactView.qml:1206
 msgid "Add a location"
@@ -505,32 +505,32 @@ msgstr "Добавяне на местоположение"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1029
 msgid "Add a webcam"
-msgstr ""
+msgstr "Добавяне на уебкамера"
 
 #: contents/ui/components/WeatherMapView.qml:1372
 msgctxt "@title form on the map"
 msgid "Add a webcam here"
-msgstr ""
+msgstr "Добавяне на уебкамера тук"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:989
 msgid "Add a webcam…"
-msgstr ""
+msgstr "Добавяне на уебкамера…"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1481
 msgid "Add lists…"
-msgstr ""
+msgstr "Добавяне на списъци…"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1498
 msgid "Add the webcam lists of a folder"
-msgstr ""
+msgstr "Добавяне на списъците с уебкамери от папка"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1519
 msgid "Add webcam lists"
-msgstr ""
+msgstr "Добавяне на списъци с уебкамери"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1490
 msgid "Adds every list of the folder and of its subfolders"
-msgstr ""
+msgstr "Добавя всички списъци от папката и нейните подпапки"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:833
 msgid "Advanced (all tabs)"
@@ -538,11 +538,11 @@ msgstr "Разширен (всички раздели)"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:404
 msgid "Advanced Weather Widget 1.8.x compatibility mode"
-msgstr ""
+msgstr "Режим на съвместимост с Advanced Weather Widget 1.8.x"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:797
 msgid "Africa"
-msgstr ""
+msgstr "Африка"
 
 #: contents/ui/main.qml:3045
 msgid "Afternoon"
@@ -550,7 +550,7 @@ msgstr "Следобед"
 
 #: contents/ui/DetailsView.qml:733
 msgid "Air %1"
-msgstr ""
+msgstr "Въздух %1"
 
 #: contents/ui/config/configAppearance.qml:1958
 #: contents/ui/config/configAppearance.qml:2081
@@ -562,7 +562,7 @@ msgstr "Качество на въздуха"
 
 #: contents/ui/js/airQuality.js:173
 msgid "Air Quality Index"
-msgstr ""
+msgstr "Индекс за качество на въздуха"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:794
 msgid "Air Quality index standard:"
@@ -574,21 +574,21 @@ msgstr "Качество на въздуха:"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:233
 msgid "Air pressure"
-msgstr ""
+msgstr "Атмосферно налягане"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:101
 msgid "Air pressure brought to sea level, in hPa. Blue and purple: lows (clouds, rain, wind). Orange and red: highs (settled weather, fog in winter)."
-msgstr ""
+msgstr "Атмосферно налягане, приведено към морското равнище, в hPa. Синьо и лилаво: области с ниско налягане (облаци, дъжд, вятър). Оранжево и червено: области с високо налягане (стабилно време, мъгла през зимата)."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:113
 #: contents/ui/components/weathermap/LayerPanel.qml:536
 #: contents/ui/components/weathermap/LoadBox.qml:37
 msgid "Air quality"
-msgstr ""
+msgstr "Качество на въздуха"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:1076
 msgid "Air quality (CAMS)"
-msgstr ""
+msgstr "Качество на въздуха (CAMS)"
 
 #: contents/ui/config/configAppearance.qml:1959
 #: contents/ui/config/configAppearance.qml:2082
@@ -634,11 +634,11 @@ msgstr "Опции за качество на въздуха"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:91
 msgid "Air temperature at 2 m. Play a whole day: the land warms up in the afternoon and cools down at night, the sea hardly changes. A sharp edge that moves is a front."
-msgstr ""
+msgstr "Температура на въздуха на височина 2 m. Пуснете анимацията за цял ден: сушата се затопля следобед и изстива през нощта, докато температурата над морето почти не се променя. Рязката движеща се граница е атмосферен фронт."
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:91
 msgid "Albanian"
-msgstr ""
+msgstr "Албански"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:700
 #: contents/ui/DetailsView.qml:2000 contents/ui/main.qml:2007
@@ -647,7 +647,7 @@ msgstr "Елша"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:356
 msgid "Alert Language"
-msgstr ""
+msgstr "Език на предупрежденията"
 
 #: contents/ui/config/configNotifications.qml:472
 msgid "Alert sound:"
@@ -665,7 +665,7 @@ msgstr "Предупреждения"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:382
 msgid "Alerts are shown in the language the issuing authority uses for your country."
-msgstr ""
+msgstr "Предупрежденията се показват на езика, използван от издаващия ги орган във вашата държава."
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:285
 msgid "Alerts provider:"
@@ -689,11 +689,11 @@ msgstr "Предупреждения:"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:350
 msgid "All"
-msgstr ""
+msgstr "Всички"
 
 #: contents/ui/DetailsView.qml:3068
 msgid "All clear"
-msgstr ""
+msgstr "Няма опасност"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2095
 msgid "All days show hourly forecast when opening the tab"
@@ -718,11 +718,11 @@ msgstr "Отминалите часове за днес остават на мя
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:274
 msgid "Also changed by the < > arrows and dots of the Pressure card in Details, and remembered. Station pressure uses the altitude set in the location settings when the weather provider does not send it."
-msgstr ""
+msgstr "Променя се и чрез стрелките < > и точките на картата „Налягане“ в раздела „Подробности“, като изборът се запазва. При налягане на станцията се използва надморската височина от настройките на местоположението, когато доставчикът на метеорологични данни не я предоставя."
 
 #: contents/ui/config/configNotifications.qml:601
 msgid "Also notify about routine test alerts"
-msgstr ""
+msgstr "Известяване и за рутинни тестови предупреждения"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:373
 msgid "Alt: %1 %2"
@@ -758,7 +758,7 @@ msgstr "Анимация при превъртане на редове"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1658
 msgid "Animate the scenes of the expanded cards"
-msgstr ""
+msgstr "Анимиране на сцените в разгънатите карти"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:489
 msgid "Animate the wind on the map (Open-Meteo)"
@@ -766,16 +766,16 @@ msgstr "Анимиране на вятъра на картата (Open-Meteo)"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1641
 msgid "Animations:"
-msgstr ""
+msgstr "Анимации:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1814
 #: contents/ui/config/tabs/TempPaletteDialog.qml:86
 msgid "Another palette has this name."
-msgstr ""
+msgstr "Вече има палитра с това име."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:799
 msgid "Antarctica"
-msgstr ""
+msgstr "Антарктида"
 
 #: contents/ui/config/configAppearance.qml:1903
 msgid "Apparent (feels-like) temperature"
@@ -793,7 +793,7 @@ msgstr "Външен вид"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:516
 msgid "Applies everywhere: panel, tooltip, widget header, Details, Forecast, Radar and History. Where space is tight (forecast and history lists, alerts), \"Region default (long)\" is shown in its short form."
-msgstr ""
+msgstr "Прилага се навсякъде: панела, подсказката, заглавната част на уиджета, разделите „Подробности“, „Прогноза“, „Радар“ и „История“. Когато мястото е ограничено (списъците с прогнози и история, предупрежденията), „Регион по подразбиране (пълно име)“ се показва в съкратен вид."
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:54
 #: contents/ui/config/subpages/ConfigPanelSubPage.qml:39
@@ -819,7 +819,7 @@ msgstr "Прилагане само тук"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:93
 msgid "Arabic"
-msgstr ""
+msgstr "Арабски"
 
 #: contents/ui/config/configLocation.qml:1471
 msgid "Are you sure? This is your last saved location. If you remove it, the widget will no longer show weather information."
@@ -835,15 +835,15 @@ msgstr "Стрелки"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:796
 msgid "Asia"
-msgstr ""
+msgstr "Азия"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:170
 msgid "At the bottom left of the map, small: the pictures loaded out of those of the range, and the pictures per second at most. Under them, the models: the global one, then the finer regional ones drawn over it in this view."
-msgstr ""
+msgstr "В долния ляв ъгъл на картата с дребен шрифт: броят заредени изображения спрямо всички за избрания диапазон и максималният брой изображения в секунда. Под тях са моделите: първо глобалният, а след това по-подробните регионални модели, показани върху него в този изглед."
 
 #: contents/ui/components/weathermap/LayerPanel.qml:671
 msgid "Atmosphere rim"
-msgstr ""
+msgstr "Атмосферен ореол"
 
 #: contents/ui/config/configAppearance.qml:1917
 #: contents/ui/config/configAppearance.qml:2019
@@ -909,7 +909,7 @@ msgstr "Автоматично (според местоположението)"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:833
 msgid "Automatic uses Pirate Weather's location-specific scale where available; other providers use US AQI globally, European CAQI in Europe, or Canadian AQHI in Canada."
-msgstr ""
+msgstr "Автоматичният режим използва специфичната за местоположението скала на Pirate Weather, когато е налична. При останалите доставчици се използва US AQI в световен мащаб, европейският CAQI в Европа или канадският AQHI в Канада."
 
 #: contents/ui/config/configLocation.qml:1600
 msgid "Automatically detect location"
@@ -927,7 +927,7 @@ msgstr "Лавина"
 
 #: contents/ui/HistoryView.qml:240
 msgid "Average"
-msgstr ""
+msgstr "Средно"
 
 #: contents/ui/js/airQuality.js:150
 msgid "Avoid strenuous outdoor activities."
@@ -949,7 +949,7 @@ msgstr "Назад"
 #: contents/ui/components/weathermap/DateBox.qml:152
 #: contents/ui/components/weathermap/HelpPanel.qml:168
 msgid "Back to now"
-msgstr ""
+msgstr "Към настоящия момент"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:952
 msgid "Badge Background Color"
@@ -977,11 +977,11 @@ msgstr "Балансирано (10 до 20 кадъра/сек)"
 
 #: contents/ui/components/WeatherMapView.qml:2204
 msgid "Basic radar map: WebGL is not available"
-msgstr ""
+msgstr "Основна радарна карта: WebGL не е наличен"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:76
 msgid "Basque"
-msgstr ""
+msgstr "Баски"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:705
 #: contents/ui/DetailsView.qml:2002 contents/ui/main.qml:2010
@@ -991,7 +991,7 @@ msgstr "Бреза"
 #: contents/ui/components/WeatherMapView.qml:1013
 msgctxt "color"
 msgid "Black"
-msgstr ""
+msgstr "Черно"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:277
 msgid "Black and White"
@@ -999,29 +999,29 @@ msgstr "Черно-бяло"
 
 #: contents/ui/main.qml:3518
 msgid "Blowing dust or sand"
-msgstr ""
+msgstr "Вдигане на прах или пясък от вятъра"
 
 #: contents/ui/main.qml:3534
 msgid "Blowing snow"
-msgstr ""
+msgstr "Снежна виелица"
 
 #: contents/ui/components/WeatherMapView.qml:1013
 msgctxt "color"
 msgid "Blue"
-msgstr ""
+msgstr "Синьо"
 
 #: contents/ui/components/WeatherMapView.qml:742
 #: contents/ui/config/tabs/ConfigRadarTab.qml:93
 msgid "Blue-red"
-msgstr ""
+msgstr "Синьо-червено"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:771
 msgid "Blur under the panels"
-msgstr ""
+msgstr "Замъгляване под панелите"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:86
 msgid "Bosnian"
-msgstr ""
+msgstr "Босненски"
 
 #: contents/ui/config/configAppearance.qml:1229
 #: contents/ui/config/subpages/ConfigPanelSubPage.qml:536
@@ -1035,7 +1035,7 @@ msgstr "И двете (изгрев и залез)"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1121
 msgid "Bottom"
-msgstr ""
+msgstr "Долу"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:829
 msgid "Bottom Center"
@@ -1051,7 +1051,7 @@ msgstr "Долу вдясно"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:779
 msgid "British Columbia roads (DriveBC)"
-msgstr ""
+msgstr "Пътища в Британска Колумбия (DriveBC)"
 
 #: contents/ui/config/configAppearance.qml:1025
 #: contents/ui/config/configAppearance.qml:1177
@@ -1087,23 +1087,23 @@ msgstr "CO"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1704
 msgid "Cache cleared."
-msgstr ""
+msgstr "Кешът е изчистен."
 
 #: contents/ui/DetailsView.qml:1642
 msgid "Calculated from the sea-level pressure for your altitude (%1 m)."
-msgstr ""
+msgstr "Изчислено от налягането на морското равнище за вашата надморска височина (%1 m)."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:780
 msgid "California roads (Caltrans)"
-msgstr ""
+msgstr "Пътища в Калифорния (Caltrans)"
 
 #: contents/ui/DetailsView.qml:622
 msgid "Calm"
-msgstr ""
+msgstr "Тихо"
 
 #: contents/ui/js/airQuality.js:164
 msgid "Canadian AQHI"
-msgstr ""
+msgstr "Канадски AQHI"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:774
 #: contents/ui/config/tabs/ConfigMiscTab.qml:818
@@ -1142,11 +1142,11 @@ msgstr "Височина на картите:"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:75
 msgid "Catalan"
-msgstr ""
+msgstr "Каталонски"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:661
 msgid "Celestial bodies"
-msgstr ""
+msgstr "Небесни тела"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:623
 msgid "Celsius (°C)"
@@ -1155,27 +1155,27 @@ msgstr "Целзий (°C)"
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2433
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2442
 msgid "Chance of precip."
-msgstr ""
+msgstr "Вероятност за валежи"
 
 #: contents/ui/ForecastView.qml:1898
 msgid "Chance of precipitation"
-msgstr ""
+msgstr "Вероятност за валежи"
 
 #: contents/ui/DetailsView.qml:1661
 msgid "Change over the last 3 hours, worked out from the readings the widget has collected. The open ring on the dial marks the pressure 3 hours ago."
-msgstr ""
+msgstr "Промяната през последните 3 часа, изчислена от измерванията, събрани от уиджета. Отвореният пръстен на циферблата показва налягането отпреди 3 часа."
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:584
 msgid "Change the color"
-msgstr ""
+msgstr "Промяна на цвета"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:584
 msgid "Change the color (replaces the colors of the G scale)"
-msgstr ""
+msgstr "Промяна на цвета (заменя цветовете на G скалата)"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:584
 msgid "Change the colors"
-msgstr ""
+msgstr "Промяна на цветовете"
 
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:657
 msgid "Changes staged. Click the main Apply button to save."
@@ -1183,7 +1183,7 @@ msgstr "Промените са подготвени. Щракнете буто�
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:468
 msgid "Change…"
-msgstr ""
+msgstr "Промяна…"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:249
 msgid "Check Status"
@@ -1202,7 +1202,7 @@ msgstr "Проверка…"
 
 #: contents/ui/js/airQuality.js:170
 msgid "China AQI"
-msgstr ""
+msgstr "Китайски AQI"
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:201
 msgid "Chinese weather provider with global coverage. API key required below."
@@ -1242,15 +1242,15 @@ msgstr "Избор от карта"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:382
 msgid "Choose the alert language for each saved location. If an alert is not published in that language, its native language is shown instead."
-msgstr ""
+msgstr "Изберете език за предупрежденията за всяко запазено местоположение. Ако дадено предупреждение не е публикувано на този език, вместо него се показва оригиналният му език."
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:410
 msgid "Choose the color of the graph"
-msgstr ""
+msgstr "Изберете цвят на графиката"
 
 #: contents/ui/HistoryView.qml:649
 msgid "Choose the day"
-msgstr ""
+msgstr "Изберете ден"
 
 #: contents/ui/config/configAppearance.qml:1924
 msgid "City / location name"
@@ -1258,11 +1258,11 @@ msgstr "Име на град / местоположение"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:627
 msgid "City names"
-msgstr ""
+msgstr "Имена на градове"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1558
 msgid "Clean style"
-msgstr ""
+msgstr "Изчистен стил"
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:365
 #: contents/ui/DetailsView.qml:3088
@@ -1279,7 +1279,7 @@ msgstr "Ясно (нощ)"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1695
 msgid "Clear Cache"
-msgstr ""
+msgstr "Изчистване на кеша"
 
 #: contents/ui/main.qml:3504
 msgid "Clear night"
@@ -1293,12 +1293,12 @@ msgstr "Ясно небе"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1704
 msgid "Clearing…"
-msgstr ""
+msgstr "Изчистване…"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:148
 #: contents/ui/components/weathermap/HelpPanel.qml:151
 msgid "Click"
-msgstr ""
+msgstr "Щракване"
 
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:695
 msgid "Click \"Test across providers\" to check if the coordinates are serviceable by each supported weather provider. Providers requiring an API key that is not configured will be skipped."
@@ -1306,12 +1306,12 @@ msgstr "Щракнете \"Тестване в доставчици\", за да
 
 #: contents/ui/ForecastView.qml:1039
 msgid "Click a day to show its hourly forecast. Double-click the graph to zoom in"
-msgstr ""
+msgstr "Щракнете върху ден, за да се покаже почасовата прогноза. Щракнете двукратно върху графиката, за да увеличите мащаба."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:136
 #: contents/ui/components/weathermap/HelpPanel.qml:141
 msgid "Click on the icon"
-msgstr ""
+msgstr "Щракнете върху иконата"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:581
 msgid "Click on the map to select a location"
@@ -1323,23 +1323,23 @@ msgstr "Щракнете, за да конфигурирате местопол�
 
 #: contents/ui/ForecastView.qml:1610
 msgid "Click to hide the hourly forecast"
-msgstr ""
+msgstr "Щракнете, за да скриете почасовата прогноза"
 
 #: contents/ui/ForecastView.qml:1610
 msgid "Click to show the hourly forecast"
-msgstr ""
+msgstr "Щракнете, за да покажете почасовата прогноза"
 
 #: contents/ui/components/weathermap/TimeBar.qml:433
 msgctxt "@info:tooltip closes the large webcam picture"
 msgid "Close"
-msgstr ""
+msgstr "Затваряне"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:535
 #: contents/ui/components/weathermap/LayerPanel.qml:997
 #: contents/ui/components/weathermap/LoadBox.qml:36
 #: contents/ui/HistoryView.qml:317 contents/ui/HistoryView.qml:343
 msgid "Cloud cover"
-msgstr ""
+msgstr "Облачност"
 
 #: contents/ui/components/RadarWebEngineView.qml:157
 #: contents/ui/components/weathermap/HelpPanel.qml:95
@@ -1349,7 +1349,7 @@ msgstr "Облаци"
 #: contents/ui/components/WeatherMapView.qml:1410
 msgctxt "@label cloud cover at the map pointer"
 msgid "Clouds: %1"
-msgstr ""
+msgstr "Облаци: %1"
 
 #: contents/ui/config/configNotifications.qml:100 contents/ui/main.qml:2153
 msgid "Coastal event"
@@ -1357,28 +1357,28 @@ msgstr "Крайбрежно явление"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:605
 msgid "Coasts and borders"
-msgstr ""
+msgstr "Брегови линии и граници"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:614
 msgid "Coasts and borders width"
-msgstr ""
+msgstr "Ширина на бреговите линии и границите"
 
 #: contents/ui/DetailsView.qml:606
 msgid "Cold"
-msgstr ""
+msgstr "Студено"
 
 #: contents/ui/HistoryView.qml:254
 msgid "Coldest night"
-msgstr ""
+msgstr "Най-студена нощ"
 
 #: contents/ui/FullView.qml:513
 msgid "Collapse all cards"
-msgstr ""
+msgstr "Свиване на всички карти"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:105
 #: contents/ui/components/weathermap/LayerPanel.qml:1033
 msgid "Color"
-msgstr ""
+msgstr "Цвят"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:669
 msgid "Color by temperature:"
@@ -1386,7 +1386,7 @@ msgstr "Оцветяване по температура:"
 
 #: contents/ui/components/weathermap/LayerRow.qml:309
 msgid "Color legend on the map"
-msgstr ""
+msgstr "Цветна легенда на картата"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:684
 msgid "Color the panel temperature with the same cold to hot scale as the forecast curve, instead of a fixed color."
@@ -1403,19 +1403,19 @@ msgstr "Цветен (цветни икони на KDE)"
 #: contents/ui/components/weathermap/LayerPanel.qml:967
 #: contents/ui/components/weathermap/RadarMenu.qml:179
 msgid "Colors"
-msgstr ""
+msgstr "Цветове"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:422
 msgid "Colors - %1"
-msgstr ""
+msgstr "Цветове — %1"
 
 #: contents/ui/DetailsView.qml:568
 msgid "Comfortable"
-msgstr ""
+msgstr "Комфортно"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:77
 msgid "Compact"
-msgstr ""
+msgstr "Компактно"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2548
 msgid "Compass in forecast:"
@@ -1423,7 +1423,7 @@ msgstr "Компас в прогнозата:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:390
 msgid "Compatibility:"
-msgstr ""
+msgstr "Съвместимост:"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:218
 #: contents/ui/config/tabs/ConfigPanelTab.qml:243
@@ -1501,7 +1501,7 @@ msgstr "Обмислете намаляване или преместване н
 
 #: contents/ui/DetailsView.qml:608
 msgid "Cool"
-msgstr ""
+msgstr "Прохладно"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:338
 msgid "Coordinates"
@@ -1510,11 +1510,11 @@ msgstr "Координати"
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1960
 #: contents/ui/config/tabs/TempPaletteDialog.qml:191
 msgid "Copy color"
-msgstr ""
+msgstr "Копиране на цвета"
 
 #: contents/ui/HistoryView.qml:764
 msgid "Could not reach Open-Meteo. Check your connection and try again."
-msgstr ""
+msgstr "Неуспешна връзка с Open-Meteo. Проверете връзката си с интернет и опитайте отново."
 
 #: contents/ui/config/configNotifications.qml:519
 msgid "Couldn't play that sound file: %1"
@@ -1526,19 +1526,19 @@ msgstr "Критичните известия се показват дори к�
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:85
 msgid "Croatian"
-msgstr ""
+msgstr "Хърватски"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:178
 msgid "Ctrl + / Ctrl −"
-msgstr ""
+msgstr "Ctrl + / Ctrl −"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:79
 msgid "Ctrl + double click"
-msgstr ""
+msgstr "Ctrl + двукратно щракване"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:183
 msgid "Ctrl held over the map"
-msgstr ""
+msgstr "Задържане на Ctrl над картата"
 
 #: contents/ui/config/configAppearance.qml:1994
 #: contents/ui/config/configAppearance.qml:2117
@@ -1565,7 +1565,7 @@ msgstr "Персонализиран (задаване на всяка един�
 
 #: contents/ui/components/weathermap/LayerPanel.qml:682
 msgid "Custom Moon"
-msgstr ""
+msgstr "Персонализирана Луна"
 
 #: contents/ui/config/configAppearance.qml:948
 msgid "Custom per-condition icons"
@@ -1573,7 +1573,7 @@ msgstr "Персонализирани икони за всяко състоян
 
 #: contents/ui/HistoryView.qml:390
 msgid "Custom range…"
-msgstr ""
+msgstr "Персонализиран диапазон…"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:330
 #: contents/ui/config/tabs/ConfigMiscTab.qml:414
@@ -1595,15 +1595,15 @@ msgstr "Настройки за дневна прогноза"
 
 #: contents/ui/HistoryView.qml:1032
 msgid "Daily details"
-msgstr ""
+msgstr "Дневни подробности"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2275
 msgid "Daily graph order:"
-msgstr ""
+msgstr "Подредба на дневните графики:"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2148
 msgid "Daily layout:"
-msgstr ""
+msgstr "Дневно оформление:"
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:191
 msgid "Dark Sky-compatible API with US alerts. API key required below."
@@ -1624,11 +1624,11 @@ msgstr "Обновяване на данните"
 
 #: contents/ui/HistoryView.qml:1243
 msgid "Data is available from %1 until yesterday."
-msgstr ""
+msgstr "Налични са данни от %1 до вчера."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:165
 msgid "Date"
-msgstr ""
+msgstr "Дата"
 
 #: contents/ui/config/configAppearance.qml:1993
 #: contents/ui/config/configAppearance.qml:2116
@@ -1643,16 +1643,16 @@ msgstr "Опции за дата / час"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:283
 msgid "Date and Time"
-msgstr ""
+msgstr "Дата и час"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1288
 msgid "Date and time"
-msgstr ""
+msgstr "Дата и час"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:856
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1337
 msgid "Date and time formats are set in Misc → Date and Time."
-msgstr ""
+msgstr "Форматите за дата и час се задават в „Разни → Дата и час“."
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:288
 msgid "Date format:"
@@ -1672,11 +1672,11 @@ msgstr "Ден"
 
 #: contents/ui/components/WeatherMapView.qml:1361
 msgid "Day and night"
-msgstr ""
+msgstr "Ден и нощ"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:426
 msgid "Day, Night and Globe"
-msgstr ""
+msgstr "Ден, нощ и глобус"
 
 #: contents/ui/DetailsView.qml:3779
 msgid "Daylight over"
@@ -1684,19 +1684,19 @@ msgstr "Дневната светлина свърши"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:169
 msgid "Days"
-msgstr ""
+msgstr "Дни"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:843
 msgid "Debug"
-msgstr ""
+msgstr "Отстраняване на грешки"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:847
 msgid "Debug mode:"
-msgstr ""
+msgstr "Режим за отстраняване на грешки:"
 
 #: contents/ui/DetailsView.qml:600
 msgid "Deep"
-msgstr ""
+msgstr "Дълбоко"
 
 #: contents/ui/components/WeatherMapView.qml:739
 #: contents/ui/config/tabs/ConfigPanelTab.qml:650
@@ -1711,11 +1711,11 @@ msgstr "По подразбиране (вградена сирена)"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:238
 msgid "Default air pressure level:"
-msgstr ""
+msgstr "Ниво на атмосферното налягане по подразбиране:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1994
 msgid "Default colors and limits"
-msgstr ""
+msgstr "Цветове и граници по подразбиране"
 
 #: contents/ui/config/configLocation.qml:1941
 msgid "Default location (click to unset)"
@@ -1723,7 +1723,7 @@ msgstr "Местоположение по подразбиране (щракне
 
 #: contents/ui/components/weathermap/LayerPanel.qml:542
 msgid "Default order"
-msgstr ""
+msgstr "Подредба по подразбиране"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1021
 msgid "Default tab:"
@@ -1732,7 +1732,7 @@ msgstr "Раздел по подразбиране:"
 #: contents/ui/config/tabs/ConfigRadarTab.qml:609
 #: contents/ui/config/tabs/ConfigRadarTab.qml:687
 msgid "Delete"
-msgstr ""
+msgstr "Изтриване"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:638
 msgid "Dense drizzle"
@@ -1740,7 +1740,7 @@ msgstr "Гъст ръмеж"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:920
 msgid "Density"
-msgstr ""
+msgstr "Плътност"
 
 #: contents/ui/DetailsView.qml:2710 contents/ui/DetailsView.qml:2712
 #: contents/ui/SimpleView.qml:217 contents/ui/SimpleView.qml:219
@@ -1749,7 +1749,7 @@ msgstr "Описание"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:861
 msgid "Detailed log output is on"
-msgstr ""
+msgstr "Подробното записване в дневника е включено"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:734
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:766
@@ -1782,7 +1782,7 @@ msgstr "Откриване / промяна на местоположение…
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1308
 msgid "Detect location"
-msgstr ""
+msgstr "Откриване на местоположение"
 
 #: contents/ui/config/configLocation.qml:1632
 msgid "Detecting…"
@@ -1799,7 +1799,7 @@ msgstr "Точка на оросяване"
 #: contents/ui/components/weathermap/LoadBox.qml:37
 #: contents/ui/components/WeatherMapView.qml:1416
 msgid "Dew point"
-msgstr ""
+msgstr "Точка на оросяване"
 
 #: contents/ui/config/configAppearance.qml:2040
 msgid "Dew point temperature"
@@ -1853,7 +1853,7 @@ msgstr "Показване на °C и °F заедно"
 
 #: contents/ui/main.qml:3526
 msgid "Distant precipitation"
-msgstr ""
+msgstr "Отдалечени валежи"
 
 #: contents/ui/config/configAppearance.qml:1966
 #: contents/ui/config/configAppearance.qml:2089
@@ -1864,23 +1864,23 @@ msgstr "Доминиращ вид полен и индекс"
 #: contents/ui/components/weathermap/HelpPanel.qml:74
 #: contents/ui/components/weathermap/HelpPanel.qml:78
 msgid "Double click on the icon"
-msgstr ""
+msgstr "Двукратно щракване върху иконата"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:864
 msgid "Double-click: radar range"
-msgstr ""
+msgstr "Двукратно щракване: диапазон на радара"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:895
 msgid "Double-click: satellite range"
-msgstr ""
+msgstr "Двукратно щракване: диапазон на сателита"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:182
 msgid "Download the forecast layers in the background"
-msgstr ""
+msgstr "Изтегляне на прогнозните слоеве във фонов режим"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1182
 msgid "Drag to change the order of the tabs"
-msgstr ""
+msgstr "Плъзнете, за да промените подредбата на разделите"
 
 #: contents/ui/config/subpages/ConfigPanelSubPage.qml:653
 #: contents/ui/config/subpages/ConfigTooltipSubPage.qml:641
@@ -1893,11 +1893,11 @@ msgstr "Влачете, за да пренаредите показаните е
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:478
 msgid "Drag to reorder the graphs, or use the edit button to change a color"
-msgstr ""
+msgstr "Плъзнете, за да пренаредите графиките, или използвайте бутона за редактиране, за да промените цвят"
 
 #: contents/ui/main.qml:3532
 msgid "Drifting snow"
-msgstr ""
+msgstr "Преместващ се сняг"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:66
 #: contents/ui/main.qml:3544
@@ -1906,12 +1906,12 @@ msgstr "Ръмеж"
 
 #: contents/ui/DetailsView.qml:566
 msgid "Dry"
-msgstr ""
+msgstr "Сухо"
 
 #: contents/ui/components/WeatherMapView.qml:1398
 msgctxt "@label no precipitation at that place"
 msgid "Dry"
-msgstr ""
+msgstr "Сухо"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:131
 msgid "Dual temperature"
@@ -1921,24 +1921,24 @@ msgstr "Двойна температура"
 #: contents/ui/components/WeatherMapView.qml:991
 #: contents/ui/components/WeatherMapView.qml:1417
 msgid "Dust"
-msgstr ""
+msgstr "Прах"
 
 #: contents/ui/main.qml:3516
 msgid "Dust haze"
-msgstr ""
+msgstr "Прашна мъгла"
 
 #: contents/ui/main.qml:3520
 msgid "Dust or sandstorm"
-msgstr ""
+msgstr "Прашна или пясъчна буря"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:70
 msgid "Dutch"
-msgstr ""
+msgstr "Нидерландски"
 
 #: contents/ui/components/WeatherMapView.qml:1385
 #: contents/ui/HistoryView.qml:191
 msgid "E"
-msgstr ""
+msgstr "И"
 
 #: contents/ui/main.qml:2566
 msgctxt "Alert severity"
@@ -1955,11 +1955,11 @@ msgstr "Всяко предупреждение се показва само в�
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1818
 msgid "Each level must go higher than the one before."
-msgstr ""
+msgstr "Всяко следващо ниво трябва да е по-високо от предходното."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:192
 msgid "Each new forecast run is downloaded as it comes out, so the map opens without waiting. Useful on a slow connection; it downloads even if you never open the map, so leave it off on a metered one."
-msgstr ""
+msgstr "Всяко ново изпълнение на прогнозния модел се изтегля веднага след публикуването му, така че картата се отваря без изчакване. Полезно при бавна връзка; изтеглянето се извършва дори когато не отваряте картата, затова оставете тази опция изключена при връзка с ограничен трафик."
 
 #: contents/ui/config/configNotifications.qml:333
 msgid "Each notification type can be enabled independently, with its own daily time where applicable."
@@ -1967,7 +1967,7 @@ msgstr "Всеки тип известие може да бъде активир
 
 #: contents/ui/config/tabs/TempPaletteDialog.qml:86
 msgid "Each temperature must be higher than the one before."
-msgstr ""
+msgstr "Всяка следваща температура трябва да е по-висока от предходната."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:541
 msgid "Economy (8 to 10 fps)"
@@ -1979,7 +1979,7 @@ msgstr "Редактиране на запазеното местоположе�
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1029
 msgid "Edit a webcam"
-msgstr ""
+msgstr "Редактиране на уебкамера"
 
 #: contents/ui/config/configLocation.qml:1996
 msgid "Edit location details"
@@ -1987,20 +1987,20 @@ msgstr "Редактиране на детайлите за местополож
 
 #: contents/ui/config/tabs/TempPaletteDialog.qml:95
 msgid "Edit temperature palette"
-msgstr ""
+msgstr "Редактиране на температурната палитра"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:965
 msgid "Edit this webcam"
-msgstr ""
+msgstr "Редактиране на тази уебкамера"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1829
 msgid "Edit wind palette"
-msgstr ""
+msgstr "Редактиране на палитрата на вятъра"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:603
 #: contents/ui/config/tabs/ConfigRadarTab.qml:673
 msgid "Edit…"
-msgstr ""
+msgstr "Редактиране…"
 
 #: contents/ui/DetailsView.qml:2715 contents/ui/SimpleView.qml:222
 msgid "Effective"
@@ -2008,7 +2008,7 @@ msgstr "Действащ"
 
 #: contents/ui/RadarView.qml:321
 msgid "Embedded radar paused"
-msgstr ""
+msgstr "Вграденият радар е на пауза"
 
 #: contents/ui/config/configNotifications.qml:346
 msgid "Enable alert notifications"
@@ -2048,16 +2048,16 @@ msgstr "Активирана"
 #: contents/ui/components/weathermap/TimeBar.qml:302
 msgctxt "@info keyboard key"
 msgid "End"
-msgstr ""
+msgstr "End"
 
 #: contents/ui/HistoryView.qml:668
 msgid "End date"
-msgstr ""
+msgstr "Крайна дата"
 
 #: contents/ui/components/WeatherMapView.qml:1377
 msgctxt "@info:tooltip on a webcam's picture"
 msgid "Enlarge"
-msgstr ""
+msgstr "Увеличаване"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:414
 msgid "Enter Location"
@@ -2121,15 +2121,15 @@ msgstr "Грешка (код %1)"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:185
 msgid "Esc"
-msgstr ""
+msgstr "Esc"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:793
 msgid "Europe"
-msgstr ""
+msgstr "Европа"
 
 #: contents/ui/js/airQuality.js:163
 msgid "European CAQI"
-msgstr ""
+msgstr "Европейски CAQI"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:762
 #: contents/ui/config/tabs/ConfigMiscTab.qml:814
@@ -2143,7 +2143,7 @@ msgstr "Вечер - "
 #: contents/ui/components/weathermap/HelpPanel.qml:104
 #: contents/ui/components/weathermap/LayerPanel.qml:1027
 msgid "Every (hPa)"
-msgstr ""
+msgstr "През (hPa)"
 
 #: contents/ui/js/airQuality.js:132
 msgid "Everyone may begin to experience health effects; sensitive groups may experience more serious effects."
@@ -2155,7 +2155,7 @@ msgstr "Отлично"
 
 #: contents/ui/FullView.qml:513
 msgid "Expand all cards"
-msgstr ""
+msgstr "Разгъване на всички карти"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2080
 msgid "Expand all days:"
@@ -2185,7 +2185,7 @@ msgstr "Екстремна геомагнитна буря."
 
 #: contents/ui/DetailsView.qml:614
 msgid "Extreme heat"
-msgstr ""
+msgstr "Изключително висока температура"
 
 #: contents/ui/js/airQuality.js:122
 msgid "Extremely Poor"
@@ -2209,7 +2209,7 @@ msgstr "Неуспешно: %1"
 
 #: contents/ui/WeatherService.qml:1365
 msgid "Failed: %1 — retrying…"
-msgstr ""
+msgstr "Неуспешно: %1 — нов опит…"
 
 #: contents/ui/js/airQuality.js:118
 msgid "Fair"
@@ -2217,19 +2217,19 @@ msgstr "Задоволително"
 
 #: contents/ui/DetailsView.qml:707
 msgid "Falling"
-msgstr ""
+msgstr "Спада"
 
 #: contents/ui/DetailsView.qml:709
 msgid "Falling quickly"
-msgstr ""
+msgstr "Спада бързо"
 
 #: contents/ui/DetailsView.qml:705
 msgid "Falling slowly"
-msgstr ""
+msgstr "Спада бавно"
 
 #: contents/ui/DetailsView.qml:711
 msgid "Falling very rapidly"
-msgstr ""
+msgstr "Спада много бързо"
 
 #: contents/ui/config/configAppearance.qml:1902
 #: contents/ui/config/configAppearance.qml:2004
@@ -2240,7 +2240,7 @@ msgstr "Усеща се като"
 
 #: contents/ui/HistoryView.qml:329
 msgid "Feels like"
-msgstr ""
+msgstr "Усеща се като"
 
 #: contents/ui/TooltipContent.qml:428
 msgid "Feels like:"
@@ -2264,11 +2264,11 @@ msgstr "Търсене"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:72
 msgid "Finnish"
-msgstr ""
+msgstr "Фински"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:772
 msgid "Finnish roads (Digitraffic)"
-msgstr ""
+msgstr "Финландски пътища (Digitraffic)"
 
 #: contents/ui/main.qml:3851
 msgid "First Quarter"
@@ -2282,7 +2282,7 @@ msgstr "Първи ден от седмицата:"
 #: contents/ui/components/weathermap/TimeBar.qml:195
 #: contents/ui/components/weathermap/TimeBar.qml:271
 msgid "First picture"
-msgstr ""
+msgstr "Първо изображение"
 
 #: contents/ui/DetailsView.qml:2399
 msgid "Flare Warning"
@@ -2313,11 +2313,11 @@ msgstr "Мъгла"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:1248
 msgid "Fold the layer column"
-msgstr ""
+msgstr "Свиване на колоната със слоевете"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:140
 msgid "Folded"
-msgstr ""
+msgstr "Свито"
 
 #: contents/ui/config/configAppearance.qml:266
 msgid "Font icons"
@@ -2352,7 +2352,7 @@ msgstr "Дни за прогноза:"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1989
 msgid "Forecast layout:"
-msgstr ""
+msgstr "Оформление на прогнозата:"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2532
 msgid "Forecast:"
@@ -2364,11 +2364,11 @@ msgstr "Горски пожар"
 
 #: contents/ui/components/weathermap/RadarMenu.qml:200
 msgid "Format"
-msgstr ""
+msgstr "Формат"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:73
 msgid "Format and Tiles"
-msgstr ""
+msgstr "Формат и плочки"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:564
 msgid "Format:"
@@ -2388,7 +2388,7 @@ msgstr "Безплатен и с отворен код. Не изисква API 
 
 #: contents/ui/DetailsView.qml:604
 msgid "Freezing"
-msgstr ""
+msgstr "Замръзване"
 
 #: contents/ui/components/WeatherMapView.qml:989
 #: contents/ui/components/WeatherMapView.qml:1396
@@ -2424,11 +2424,11 @@ msgstr "Замръзващ дъжд (нощ)"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:67
 msgid "French"
-msgstr ""
+msgstr "Френски"
 
 #: contents/ui/DetailsView.qml:632
 msgid "Fresh breeze"
-msgstr ""
+msgstr "Свеж бриз"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:886
 msgid "Friday"
@@ -2436,7 +2436,7 @@ msgstr "Петък"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:589
 msgid "Full"
-msgstr ""
+msgstr "Пълен"
 
 #: contents/ui/main.qml:3855
 msgid "Full Moon"
@@ -2445,15 +2445,15 @@ msgstr "Пълнолуние"
 #: contents/ui/components/weathermap/TimeBar.qml:426
 msgctxt "@info:tooltip large webcam picture, shows the map in full screen"
 msgid "Full screen"
-msgstr ""
+msgstr "Цял екран"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:499
 msgid "Full screen (F11)"
-msgstr ""
+msgstr "Цял екран (F11)"
 
 #: contents/ui/main.qml:3530
 msgid "Funnel cloud or tornado"
-msgstr ""
+msgstr "Фуниевиден облак или торнадо"
 
 #: contents/ui/config/configLocation.qml:1632
 msgid "GPS / GeoClue2 unavailable (install qt6-qtlocation for best accuracy). Using IP-based detection."
@@ -2461,11 +2461,11 @@ msgstr "GPS / GeoClue2 са недостъпни (инсталирайте qt6-q
 
 #: contents/ui/DetailsView.qml:638
 msgid "Gale"
-msgstr ""
+msgstr "Бурен вятър"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:77
 msgid "Galician"
-msgstr ""
+msgstr "Галисийски"
 
 #: contents/config/config.qml:52
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:762
@@ -2475,7 +2475,7 @@ msgstr "Общи"
 
 #: contents/ui/DetailsView.qml:628
 msgid "Gentle breeze"
-msgstr ""
+msgstr "Слаб бриз"
 
 #: contents/ui/config/configLocation.qml:938
 msgid "GeoClue2 unavailable, trying system location…"
@@ -2496,20 +2496,20 @@ msgstr "Очаква се геомагнитната активност да б�
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:66
 msgid "German"
-msgstr ""
+msgstr "Немски"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1811
 #: contents/ui/config/tabs/TempPaletteDialog.qml:86
 msgid "Give the palette a name."
-msgstr ""
+msgstr "Задайте име на палитрата."
 
 #: contents/ui/components/WeatherMapView.qml:1360
 msgid "Globe"
-msgstr ""
+msgstr "Глобус"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:475
 msgid "Globe glow:"
-msgstr ""
+msgstr "Сияние на глобуса:"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:925
 msgid "Glow intensity:"
@@ -2517,7 +2517,7 @@ msgstr "Интензивност на сиянието:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:508
 msgid "Glow of the atmosphere around the globe (globe button on the map). Lower it if the day side looks washed out."
-msgstr ""
+msgstr "Сиянието на атмосферата около глобуса (бутонът за глобус на картата). Намалете го, ако дневната страна изглежда избеляла."
 
 #: contents/ui/DetailsView.qml:582 contents/ui/js/airQuality.js:117
 #: contents/ui/js/airQuality.js:129
@@ -2528,12 +2528,12 @@ msgstr "Добро"
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2163
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2330
 msgid "Graphs"
-msgstr ""
+msgstr "Графики"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2180
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2346
 msgid "Graphs style:"
-msgstr ""
+msgstr "Стил на графиките:"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:710
 #: contents/ui/DetailsView.qml:2004 contents/ui/main.qml:2013
@@ -2542,36 +2542,36 @@ msgstr "Трева"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:82
 msgid "Greek"
-msgstr ""
+msgstr "Гръцки"
 
 #: contents/ui/components/WeatherMapView.qml:1013
 msgctxt "color"
 msgid "Green"
-msgstr ""
+msgstr "Зелено"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:166
 msgid "Green dot"
-msgstr ""
+msgstr "Зелена точка"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:163
 msgid "Grey-blue band"
-msgstr ""
+msgstr "Сиво-синя лента"
 
 #: contents/ui/HistoryView.qml:339
 msgid "Gusts"
-msgstr ""
+msgstr "Пориви"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:107
 msgid "H and L at the centers, followed from one picture to the next."
-msgstr ""
+msgstr "H и L в центровете, проследявани от едно изображение до следващото."
 
 #: contents/ui/main.qml:3600
 msgid "Hail showers"
-msgstr ""
+msgstr "Превалявания от градушка"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:589
 msgid "Half"
-msgstr ""
+msgstr "Половина"
 
 #: contents/ui/js/airQuality.js:134
 msgid "Hazardous"
@@ -2581,11 +2581,11 @@ msgstr "Опасно"
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:628
 #: contents/ui/main.qml:3514
 msgid "Haze"
-msgstr ""
+msgstr "Мъгла"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1277
 msgid "Header:"
-msgstr ""
+msgstr "Заглавна част:"
 
 #: contents/ui/DetailsView.qml:2707 contents/ui/SimpleView.qml:214
 msgid "Headline"
@@ -2607,7 +2607,7 @@ msgstr "Силно"
 
 #: contents/ui/main.qml:3536
 msgid "Heavy blowing snow"
-msgstr ""
+msgstr "Силна снежна виелица"
 
 #: contents/ui/main.qml:3546
 msgid "Heavy drizzle"
@@ -2616,7 +2616,7 @@ msgstr "Силен ръмеж"
 #: contents/ui/components/WeatherMapView.qml:1401
 msgctxt "@label radar echo at the map pointer, 10 to 50 mm/h, rain and snow not told apart"
 msgid "Heavy precipitation"
-msgstr ""
+msgstr "Силни валежи"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:646
 #: contents/ui/main.qml:3556
@@ -2626,7 +2626,7 @@ msgstr "Силен дъжд"
 #: contents/ui/components/WeatherMapView.qml:1405
 msgctxt "@label radar echo at the map pointer, 10 to 50 mm/h"
 msgid "Heavy rain"
-msgstr ""
+msgstr "Силен дъжд"
 
 #: contents/ui/main.qml:3584
 msgid "Heavy showers"
@@ -2639,7 +2639,7 @@ msgstr "Силен сняг"
 #: contents/ui/components/WeatherMapView.qml:1409
 msgctxt "@label radar echo at the map pointer, over 4 mm/h of water"
 msgid "Heavy snow"
-msgstr ""
+msgstr "Силен снеговалеж"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:668
 msgid "Heavy snow showers"
@@ -2651,7 +2651,7 @@ msgstr "Силен снеговалеж"
 
 #: contents/ui/main.qml:3604
 msgid "Heavy thunderstorm"
-msgstr ""
+msgstr "Силна гръмотевична буря"
 
 #: contents/ui/main.qml:3610
 msgid "Heavy thunderstorm with hail"
@@ -2659,11 +2659,11 @@ msgstr "Силна гръмотевична буря с градушка"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:92
 msgid "Hebrew"
-msgstr ""
+msgstr "Иврит"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:905
 msgid "Height"
-msgstr ""
+msgstr "Височина"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:148
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1245
@@ -2682,15 +2682,15 @@ msgstr "Скриване на префикс иконата"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1400
 msgid "Hide the lists"
-msgstr ""
+msgstr "Скриване на списъците"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1400
 msgid "Hide the places"
-msgstr ""
+msgstr "Скриване на местата"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:867
 msgid "Hide the sources"
-msgstr ""
+msgstr "Скриване на източниците"
 
 #: contents/ui/DetailsView.qml:596 contents/ui/DetailsView.qml:721
 #: contents/ui/js/airQuality.js:149 contents/ui/js/pollen.js:45
@@ -2704,23 +2704,23 @@ msgstr "Макс."
 #: contents/ui/components/WeatherMapView.qml:1412
 msgctxt "@item cloud level"
 msgid "High"
-msgstr ""
+msgstr "Високо"
 
 #: contents/ui/components/HistoryChartGraphs.qml:106
 #: contents/ui/components/HistoryChartKQC.qml:79
 #: contents/ui/ForecastView.qml:1103 contents/ui/SimpleView.qml:905
 msgctxt "@label chart legend"
 msgid "High"
-msgstr ""
+msgstr "Високо"
 
 #: contents/ui/FullView.qml:738
 msgctxt "@label daily maximum temperature"
 msgid "High"
-msgstr ""
+msgstr "Максимум"
 
 #: contents/ui/HistoryView.qml:242
 msgid "High %1 · Low %2"
-msgstr ""
+msgstr "Макс. %1 · Мин. %2"
 
 #: contents/ui/js/airQuality.js:149
 msgid "High Risk"
@@ -2741,7 +2741,7 @@ msgstr "Открояване на снега и зимните валежи с �
 #: contents/ui/components/weathermap/HelpPanel.qml:107
 #: contents/ui/components/weathermap/LayerPanel.qml:1054
 msgid "Highs and lows"
-msgstr ""
+msgstr "Максимуми и минимуми"
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:193
 msgid "Historical and forecast data provider. API key required below."
@@ -2749,37 +2749,37 @@ msgstr "Доставчик на исторически и прогнозни д�
 
 #: contents/ui/HistoryView.qml:1194
 msgid "Historical values are reanalysis data on a roughly 10 km grid, so they can differ from nearby station readings."
-msgstr ""
+msgstr "Историческите стойности са данни от повторен анализ с приблизителна разделителна способност 10 km, затова може да се различават от измерванията на близките метеорологични станции."
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:741
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1049
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1095
 #: contents/ui/FullView.qml:148
 msgid "History"
-msgstr ""
+msgstr "История"
 
 #: contents/ui/FullView.qml:1022
 msgid "History:"
-msgstr ""
+msgstr "История:"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:155
 #: contents/ui/components/weathermap/TimeBar.qml:195
 #: contents/ui/components/weathermap/TimeBar.qml:271
 msgctxt "@info keyboard key"
 msgid "Home"
-msgstr ""
+msgstr "Home"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:175
 msgid "Home / End"
-msgstr ""
+msgstr "Home / End"
 
 #: contents/ui/js/airQuality.js:166
 msgid "Hong Kong AQHI"
-msgstr ""
+msgstr "Хонконгски AQHI"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:781
 msgid "Hong Kong roads (Transport Department)"
-msgstr ""
+msgstr "Пътища в Хонконг (Департамент по транспорта)"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:210
 msgid "Horizontal"
@@ -2787,7 +2787,7 @@ msgstr "Хоризонтално"
 
 #: contents/ui/DetailsView.qml:612
 msgid "Hot"
-msgstr ""
+msgstr "Горещо"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2292
 msgid "Hourly Forecast Settings"
@@ -2795,11 +2795,11 @@ msgstr "Настройки на почасовата прогноза"
 
 #: contents/ui/ForecastView.qml:1665
 msgid "Hourly forecast for %1"
-msgstr ""
+msgstr "Почасова прогноза за %1"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2486
 msgid "Hourly graph order:"
-msgstr ""
+msgstr "Подредба на почасовите графики:"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2310
 msgid "Hourly layout:"
@@ -2807,15 +2807,15 @@ msgstr "Почасово оформление:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:468
 msgid "How dark the deep night is on the radar map when day and night are shown (button on the map)."
-msgstr ""
+msgstr "Колко тъмна да бъде дълбоката нощ на радарната карта, когато са показани денят и нощта (бутон на картата)."
 
 #: contents/ui/components/weathermap/LayerPanel.qml:1151
 msgid "How far ahead"
-msgstr ""
+msgstr "Колко напред"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:1136
 msgid "How far back"
-msgstr ""
+msgstr "Колко назад"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:975
 msgid "How often the rows scroll to reveal the next item"
@@ -2823,7 +2823,7 @@ msgstr "Колко често редовете се превъртат, за д�
 
 #: contents/ui/components/weathermap/LayerPanel.qml:505
 msgid "How to read the weather maps"
-msgstr ""
+msgstr "Как да разчитате метеорологичните карти"
 
 #: contents/ui/components/MapBackgroundChoicesLegacy.qml:45
 #: contents/ui/components/MapBackgroundChoices.qml:46
@@ -2832,7 +2832,7 @@ msgstr "Humanitarian (HOT)"
 
 #: contents/ui/DetailsView.qml:570
 msgid "Humid"
-msgstr ""
+msgstr "Влажно"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:109
 #: contents/ui/components/WeatherMapView.qml:1415
@@ -2850,15 +2850,15 @@ msgstr "Влажност:"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:88
 msgid "Hungarian"
-msgstr ""
+msgstr "Унгарски"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:776
 msgid "Hungarian roads (Útinform)"
-msgstr ""
+msgstr "Унгарски пътища (Útinform)"
 
 #: contents/ui/DetailsView.qml:646
 msgid "Hurricane"
-msgstr ""
+msgstr "Ураган"
 
 #: contents/ui/config/configLocation.qml:1057
 msgid "IP geolocation"
@@ -2866,7 +2866,7 @@ msgstr "IP геолокация"
 
 #: contents/ui/main.qml:3574
 msgid "Ice crystals"
-msgstr ""
+msgstr "Ледени кристали"
 
 #: contents/ui/components/WeatherMapView.qml:989
 #: contents/ui/components/WeatherMapView.qml:1397
@@ -2874,19 +2874,19 @@ msgstr ""
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:658
 #: contents/ui/main.qml:3578
 msgid "Ice pellets"
-msgstr ""
+msgstr "Ледени зърна"
 
 #: contents/ui/config/configAppearance.qml:784
 msgid "Ice pellets (day)"
-msgstr ""
+msgstr "Ледени зърна (денем)"
 
 #: contents/ui/config/configAppearance.qml:789
 msgid "Ice pellets (night)"
-msgstr ""
+msgstr "Ледени зърна (нощем)"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:777
 msgid "Icelandic roads (Vegagerðin)"
-msgstr ""
+msgstr "Исландски пътища (Vegagerðin)"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:265
 msgid "Icon and temperature"
@@ -2950,11 +2950,11 @@ msgstr "Във вертикален панел дългите имена на е
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1675
 msgctxt "the cache size in force until Plasma restarts"
 msgid "In force until then: %1."
-msgstr ""
+msgstr "В сила до рестартиране на Plasma: %1."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:421
 msgid "In this mode the map has the radar, satellite, wind, storm cell and alert layers of version 1.8.x. The forecast layers, the globe and the other settings of the newer map are not available, so their settings are hidden."
-msgstr ""
+msgstr "В този режим картата разполага със слоевете за радар, сателит, вятър, гръмотевични клетки и предупреждения от версия 1.8.x. Прогнозните слоеве, глобусът и останалите настройки на по-новата карта не са налични, затова настройките им са скрити."
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:727
 msgid ""
@@ -2970,7 +2970,7 @@ msgstr "Индивидуални единици"
 
 #: contents/ui/js/airQuality.js:169
 msgid "Indonesia SPU"
-msgstr ""
+msgstr "Индонезийски SPU"
 
 #: contents/ui/config/configLocation.qml:1199
 msgid ""
@@ -3006,7 +3006,7 @@ msgstr "Инструкция"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:596
 msgid "Interpolated pictures"
-msgstr ""
+msgstr "Интерполирани изображения"
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:492
 msgid "Interval:"
@@ -3035,11 +3035,11 @@ msgstr "Невалиден отговор от QWeather."
 
 #: contents/ui/js/airQuality.js:167
 msgid "Ireland AQIH"
-msgstr ""
+msgstr "Ирландски AQIH"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:78
 msgid "Irish"
-msgstr ""
+msgstr "Ирландски"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:102
 #: contents/ui/components/weathermap/LayerPanel.qml:536
@@ -3047,15 +3047,15 @@ msgstr ""
 #: contents/ui/components/weathermap/LoadBox.qml:37
 #: contents/ui/components/WeatherMapView.qml:1379
 msgid "Isobars"
-msgstr ""
+msgstr "Изобари"
 
 #: contents/ui/js/airQuality.js:168
 msgid "Israel AQHI"
-msgstr ""
+msgstr "Израелски AQHI"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:68
 msgid "Italian"
-msgstr ""
+msgstr "Италиански"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1209
 msgid "Item spacing:"
@@ -3092,7 +3092,7 @@ msgstr "Тема на иконите на KDE (Символична)"
 
 #: contents/ui/RadarView.qml:331
 msgid "KDE Plasma was started with MangoHud injected into it. The overlay can crash the whole desktop shell when the web-based radar starts, so the radar was not loaded."
-msgstr ""
+msgstr "KDE Plasma е стартирана с инжектиран в нея MangoHud. Този екранен слой може да срине цялата работна среда, когато се стартира уеб базираният радар, затова радарът не беше зареден."
 
 #: contents/ui/config/configAppearance.qml:943
 msgid "KDE System Icons (automatic, follows weather code)"
@@ -3127,12 +3127,12 @@ msgstr "Оставяне на притурката отворена"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:171
 msgid "Keys"
-msgstr ""
+msgstr "Клавиши"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:93
 #: contents/ui/components/weathermap/LayerPanel.qml:988
 msgid "Kinds shown"
-msgstr ""
+msgstr "Показвани видове"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:668
 msgid "Knots (kn)"
@@ -3145,13 +3145,13 @@ msgstr "Kp Индекс"
 
 #: contents/ui/ForecastView.qml:700 contents/ui/SimpleView.qml:788
 msgid "Kp index (G scale)"
-msgstr ""
+msgstr "Kp индекс (G скала)"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2042
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2249
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2460
 msgid "Kp index/G"
-msgstr ""
+msgstr "Kp индекс/G"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:486
 #: contents/ui/config/tabs/ConfigPanelTab.qml:579
@@ -3161,19 +3161,19 @@ msgstr "Голям"
 #: contents/ui/components/WeatherMapView.qml:1011
 msgctxt "text size"
 msgid "Large"
-msgstr ""
+msgstr "Голям"
 
 #: contents/ui/HistoryView.qml:366
 msgid "Last 30 days"
-msgstr ""
+msgstr "Последните 30 дни"
 
 #: contents/ui/HistoryView.qml:362
 msgid "Last 7 days"
-msgstr ""
+msgstr "Последните 7 дни"
 
 #: contents/ui/HistoryView.qml:370
 msgid "Last 90 days"
-msgstr ""
+msgstr "Последните 90 дни"
 
 #: contents/ui/main.qml:3859
 msgid "Last Quarter"
@@ -3181,13 +3181,13 @@ msgstr "Последна четвърт"
 
 #: contents/ui/HistoryView.qml:378
 msgid "Last month"
-msgstr ""
+msgstr "Миналия месец"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:159
 #: contents/ui/components/weathermap/TimeBar.qml:223
 #: contents/ui/components/weathermap/TimeBar.qml:302
 msgid "Last picture"
-msgstr ""
+msgstr "Последно изображение"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:541
 msgid "Lat:"
@@ -3203,7 +3203,7 @@ msgstr "Географска ширина"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1075
 msgid "Latitude, longitude:"
-msgstr ""
+msgstr "Географска ширина, дължина:"
 
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:543
 msgid "Latitude:"
@@ -3211,7 +3211,7 @@ msgstr "Географска ширина:"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:853
 msgid "Layers"
-msgstr ""
+msgstr "Слоеве"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:804
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1594
@@ -3226,11 +3226,11 @@ msgstr "Тип оформление:"
 #: contents/ui/components/weathermap/TimeBar.qml:426
 msgctxt "@info:tooltip large webcam picture"
 msgid "Leave full screen"
-msgstr ""
+msgstr "Изход от цял екран"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:499
 msgid "Leave full screen (F11 or Esc)"
-msgstr ""
+msgstr "Изход от цял екран (F11 или Esc)"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:380
 msgid "Leave this empty to use the public server. Set it to your own address if you run a self-hosted LibreWXR instance."
@@ -3238,7 +3238,7 @@ msgstr "Оставете това поле празно, за да използ�
 
 #: contents/ui/components/weathermap/LayerPanel.qml:1001
 msgid "Levels shown"
-msgstr ""
+msgstr "Показвани нива"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:300
 #: contents/ui/config/tabs/ConfigRadarTab.qml:322
@@ -3257,11 +3257,11 @@ msgstr "Слабо"
 
 #: contents/ui/DetailsView.qml:624
 msgid "Light air"
-msgstr ""
+msgstr "Слаб полъх"
 
 #: contents/ui/DetailsView.qml:626
 msgid "Light breeze"
-msgstr ""
+msgstr "Лек бриз"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:634
 #: contents/ui/main.qml:3542
@@ -3278,12 +3278,12 @@ msgstr "Лек замръзващ дъжд"
 
 #: contents/ui/main.qml:3598
 msgid "Light hail showers"
-msgstr ""
+msgstr "Слаби превалявания от градушка"
 
 #: contents/ui/components/WeatherMapView.qml:1399
 msgctxt "@label radar echo at the map pointer, under 2.5 mm/h, rain and snow not told apart"
 msgid "Light precipitation"
-msgstr ""
+msgstr "Слаби валежи"
 
 #: contents/ui/main.qml:3552
 msgid "Light rain"
@@ -3292,7 +3292,7 @@ msgstr "Лек дъжд"
 #: contents/ui/components/WeatherMapView.qml:1403
 msgctxt "@label radar echo at the map pointer, under 2.5 mm/h"
 msgid "Light rain"
-msgstr ""
+msgstr "Слаб дъжд"
 
 #: contents/ui/config/configAppearance.qml:718
 msgid "Light rain / Drizzle (day)"
@@ -3304,11 +3304,11 @@ msgstr "Лек дъжд / Ръмеж (нощ)"
 
 #: contents/ui/main.qml:3562
 msgid "Light rain and snow"
-msgstr ""
+msgstr "Слаб дъжд и сняг"
 
 #: contents/ui/main.qml:3586
 msgid "Light rain and snow showers"
-msgstr ""
+msgstr "Слаби превалявания от дъжд и сняг"
 
 #: contents/ui/main.qml:3580
 msgid "Light showers"
@@ -3321,7 +3321,7 @@ msgstr "Лек сняг"
 #: contents/ui/components/WeatherMapView.qml:1407
 msgctxt "@label radar echo at the map pointer, under 1 mm/h of water"
 msgid "Light snow"
-msgstr ""
+msgstr "Слаб снеговалеж"
 
 #: contents/ui/config/configAppearance.qml:762
 msgid "Light snow (day)"
@@ -3333,7 +3333,7 @@ msgstr "Лек сняг (нощ)"
 
 #: contents/ui/main.qml:3594
 msgid "Light snow pellet showers"
-msgstr ""
+msgstr "Слаби превалявания от снежни зърна"
 
 #: contents/ui/main.qml:3590
 msgid "Light snow showers"
@@ -3342,16 +3342,16 @@ msgstr "Леки снежни превалявания"
 #: contents/ui/components/weathermap/HelpPanel.qml:69
 #: contents/ui/components/weathermap/RadarMenu.qml:195
 msgid "Lightning"
-msgstr ""
+msgstr "Светкавици"
 
 #: contents/ui/main.qml:3524
 msgid "Lightning, no thunder"
-msgstr ""
+msgstr "Светкавици без гръмотевици"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:103
 #: contents/ui/components/weathermap/LayerPanel.qml:1021
 msgid "Lines"
-msgstr ""
+msgstr "Линии"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:979
 msgid "Lines:"
@@ -3363,15 +3363,15 @@ msgstr "Списък"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1534
 msgid "Lists of your own, in the format of the widget's list (JSON, gzipped or not). They stay on your computer. <a href='%1'>How to make one</a>"
-msgstr ""
+msgstr "Ваши собствени списъци във формата на списъка на уиджета (JSON, gzip или без компресия). Те остават на компютъра ви. <a href='%1'>Как да създадете такъв списък</a>"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:778
 msgid "Lithuanian roads (eismoinfo)"
-msgstr ""
+msgstr "Литовски пътища (eismoinfo)"
 
 #: contents/ui/RadarView.qml:353
 msgid "Load embedded radar anyway"
-msgstr ""
+msgstr "Зареждане на вградения радар въпреки това"
 
 #: contents/ui/DetailsView.qml:1096
 msgid "Loading details…"
@@ -3401,7 +3401,7 @@ msgstr "Зареждане на местоположения…"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:757
 msgid "Loading of the layers"
-msgstr ""
+msgstr "Зареждане на слоевете"
 
 #: contents/ui/RadarView.qml:287
 msgid "Loading radar…"
@@ -3463,7 +3463,7 @@ msgstr "Съобщение за пакет за местоположение"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:582
 msgid "Location search by %1 · Map data © %2"
-msgstr ""
+msgstr "Търсене на местоположение чрез %1 · Данни за картата © %2"
 
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:657
 msgid "Location staged. Click the main Apply button to save."
@@ -3483,7 +3483,9 @@ msgid ""
 "Logs every API request (address without keys, HTTP status, time taken, size, what came back), the provider fallback chain, caches, timers and how long the widget needs to load everything. Every line starts with [Advanced Weather Widget - <component>].\n"
 "View it with: journalctl --user -f | grep \"Advanced Weather Widget\". \n"
 "Please enable only when you experience issues with the widget."
-msgstr ""
+msgstr "Записва всяка API заявка (адрес без ключове, HTTP статус, време за изпълнение, размер и получен отговор), веригата за резервно преминаване между доставчиците, кешовете, таймерите и времето, необходимо на уиджета, за да зареди всичко. Всеки ред започва с [Advanced Weather Widget - <component>].\n"
+"Вижте го с: journalctl --user -f | grep \"Advanced Weather Widget\". \n"
+"Включвайте тази опция само когато имате проблеми с уиджета."
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:548
 msgid "Lon:"
@@ -3495,7 +3497,7 @@ msgstr "Дълж: %1°"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:774
 msgid "London roads (TfL)"
-msgstr ""
+msgstr "Пътища в Лондон (TfL)"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:373
 msgid "Longitude"
@@ -3511,15 +3513,15 @@ msgstr "Търсене на местоположение…"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:160
 msgid "Loop (L)"
-msgstr ""
+msgstr "Повторение (L)"
 
 #: contents/ui/components/weathermap/TimeBar.qml:253
 msgid "Loop: off, stops at the end"
-msgstr ""
+msgstr "Повторение: изключено, спира в края"
 
 #: contents/ui/components/weathermap/TimeBar.qml:253
 msgid "Loop: on"
-msgstr ""
+msgstr "Повторение: включено"
 
 #: contents/ui/DetailsView.qml:594 contents/ui/DetailsView.qml:719
 #: contents/ui/js/airQuality.js:147 contents/ui/js/pollen.js:43
@@ -3533,19 +3535,19 @@ msgstr "Мин."
 #: contents/ui/components/WeatherMapView.qml:1414
 msgctxt "@item cloud level"
 msgid "Low"
-msgstr ""
+msgstr "Ниско"
 
 #: contents/ui/components/HistoryChartGraphs.qml:116
 #: contents/ui/components/HistoryChartKQC.qml:89
 #: contents/ui/ForecastView.qml:1108 contents/ui/SimpleView.qml:910
 msgctxt "@label chart legend"
 msgid "Low"
-msgstr ""
+msgstr "Ниско"
 
 #: contents/ui/FullView.qml:758
 msgctxt "@label daily minimum temperature"
 msgid "Low"
-msgstr ""
+msgstr "Минимум"
 
 #: contents/ui/js/airQuality.js:147
 msgid "Low Risk"
@@ -3557,7 +3559,7 @@ msgstr "Ниска температура"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:71
 msgid "Luxembourgish"
-msgstr ""
+msgstr "Люксембургски"
 
 #: contents/ui/main.qml:2579
 msgctxt "Alert severity"
@@ -3576,11 +3578,11 @@ msgstr "Високо предупреждение за опасно време"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:90
 msgid "Macedonian"
-msgstr ""
+msgstr "Македонски"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:162
 msgid "Magenta band"
-msgstr ""
+msgstr "Пурпурна лента"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:814
 msgid "Magnetic Field (Bz)"
@@ -3606,11 +3608,11 @@ msgstr "Предимно ясно (нощ)"
 
 #: contents/ui/js/airQuality.js:171
 msgid "Malaysia API"
-msgstr ""
+msgstr "Малайзийски API"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:81
 msgid "Maltese"
-msgstr ""
+msgstr "Малтийски"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:349
 #: contents/ui/config/tabs/ConfigPanelTab.qml:490
@@ -3627,11 +3629,11 @@ msgstr "Ръчно"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1639
 msgid "Map Cache"
-msgstr ""
+msgstr "Кеш на картата"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1540
 msgid "Map Display"
-msgstr ""
+msgstr "Показване на картата"
 
 #: contents/ui/components/RadarWebEngineView.qml:180
 msgid "Map background"
@@ -3639,15 +3641,15 @@ msgstr "Фон на картата"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1548
 msgid "Map controls:"
-msgstr ""
+msgstr "Контроли на картата:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1565
 msgid "Map icon theme:"
-msgstr ""
+msgstr "Тема на иконите на картата:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1669
 msgid "Map tiles already seen stay on disk, so they are not downloaded a second time. A new size applies the next time Plasma starts."
-msgstr ""
+msgstr "Вече разгледаните картни плочки се запазват на диска, за да не се изтеглят повторно. Новият размер се прилага при следващото стартиране на Plasma."
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:197
 msgid "Marine and weather data provider. API key required below."
@@ -3655,26 +3657,26 @@ msgstr "Доставчик на морски и метеорологични д�
 
 #: contents/ui/components/weathermap/HelpPanel.qml:164
 msgid "Marks under the line"
-msgstr ""
+msgstr "Маркировки под линията"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1646
 msgid "Maximum size:"
-msgstr ""
+msgstr "Максимален размер:"
 
 #: contents/ui/components/HistoryChartGraphs.qml:111
 #: contents/ui/components/HistoryChartKQC.qml:84
 msgctxt "@label chart legend"
 msgid "Mean"
-msgstr ""
+msgstr "Средно"
 
 #: contents/ui/HistoryView.qml:327
 msgid "Mean temperature"
-msgstr ""
+msgstr "Средна температура"
 
 #: contents/ui/components/WeatherMapView.qml:1011
 msgctxt "text size"
 msgid "Medium"
-msgstr ""
+msgstr "Среден"
 
 #: contents/ui/js/airQuality.js:131
 msgid "Members of sensitive groups may experience health effects; the general public is less likely to be affected."
@@ -3703,7 +3705,7 @@ msgstr "Метрични (°C, km/h, hPa, mm)"
 #: contents/ui/components/WeatherMapView.qml:1413
 msgctxt "@item cloud level"
 msgid "Mid"
-msgstr ""
+msgstr "Средно"
 
 #: contents/ui/js/pollen.js:44
 msgid "Mild symptoms in highly sensitive individuals."
@@ -3723,7 +3725,7 @@ msgstr "Минимална ширина:"
 
 #: contents/ui/DetailsView.qml:2399
 msgid "Minor"
-msgstr ""
+msgstr "Слаба"
 
 #: contents/ui/js/spaceWeather.js:96
 msgid "Minor geomagnetic storm."
@@ -3737,7 +3739,7 @@ msgstr "Разни"
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:630
 #: contents/ui/main.qml:3522
 msgid "Mist"
-msgstr ""
+msgstr "Лека мъгла"
 
 #: contents/ui/components/RadarWebEngineView.qml:889
 msgid "Mod"
@@ -3762,7 +3764,7 @@ msgstr "Умерен риск"
 
 #: contents/ui/DetailsView.qml:630
 msgid "Moderate breeze"
-msgstr ""
+msgstr "Умерен бриз"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:636
 msgid "Moderate drizzle"
@@ -3775,7 +3777,7 @@ msgstr "Геомагнита буря"
 #: contents/ui/components/WeatherMapView.qml:1400
 msgctxt "@label radar echo at the map pointer, 2.5 to 10 mm/h, rain and snow not told apart"
 msgid "Moderate precipitation"
-msgstr ""
+msgstr "Умерени валежи"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:644
 msgid "Moderate rain"
@@ -3784,7 +3786,7 @@ msgstr "Умерен дъжд"
 #: contents/ui/components/WeatherMapView.qml:1404
 msgctxt "@label radar echo at the map pointer, 2.5 to 10 mm/h"
 msgid "Moderate rain"
-msgstr ""
+msgstr "Умерен дъжд"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:662
 msgid "Moderate rain showers"
@@ -3793,7 +3795,7 @@ msgstr "Умерени дъждовни превалявания"
 #: contents/ui/components/WeatherMapView.qml:1408
 msgctxt "@label radar echo at the map pointer, 1 to 4 mm/h of water"
 msgid "Moderate snow"
-msgstr ""
+msgstr "Умерен снеговалеж"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:652
 msgid "Moderate snowfall"
@@ -3813,7 +3815,7 @@ msgstr "Фаза на луната"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:695
 msgid "Moon distance"
-msgstr ""
+msgstr "Разстояние до Луната"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:514
 msgid "Moon mode:"
@@ -3849,7 +3851,7 @@ msgstr "Фаза на луната, изгрев и залез на луната
 
 #: contents/ui/components/weathermap/LayerPanel.qml:707
 msgid "Moon size"
-msgstr ""
+msgstr "Размер на Луната"
 
 #: contents/ui/TooltipContent.qml:521 contents/ui/TooltipContent.qml:568
 #: contents/ui/TooltipContent.qml:596
@@ -3922,7 +3924,7 @@ msgstr "Повечето хора с алергии ще изпитват дис
 #: contents/ui/components/weathermap/HelpPanel.qml:144
 #: contents/ui/components/weathermap/HelpPanel.qml:149
 msgid "Mouse wheel"
-msgstr ""
+msgstr "Колелце на мишката"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:715
 #: contents/ui/DetailsView.qml:2006 contents/ui/main.qml:2016
@@ -3936,16 +3938,16 @@ msgstr "Множество редове (висок панел)"
 #: contents/ui/components/WeatherMapView.qml:742
 #: contents/ui/config/tabs/ConfigRadarTab.qml:93
 msgid "Muted"
-msgstr ""
+msgstr "Приглушен"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:916
 msgid "My webcams:"
-msgstr ""
+msgstr "Моите уебкамери:"
 
 #: contents/ui/components/WeatherMapView.qml:1383
 #: contents/ui/HistoryView.qml:191
 msgid "N"
-msgstr ""
+msgstr "С"
 
 #: contents/ui/ForecastView.qml:2612 contents/ui/ForecastView.qml:3302
 #: contents/ui/main.qml:1848 contents/ui/main.qml:1883
@@ -3958,7 +3960,7 @@ msgstr "Няма данни"
 #: contents/ui/components/WeatherMapView.qml:1384
 #: contents/ui/HistoryView.qml:191
 msgid "NE"
-msgstr ""
+msgstr "СИ"
 
 #: contents/ui/config/configAppearance.qml:1973
 #: contents/ui/config/configAppearance.qml:2096
@@ -3973,28 +3975,28 @@ msgstr "NO₂"
 #: contents/ui/components/WeatherMapView.qml:1390
 #: contents/ui/HistoryView.qml:191
 msgid "NW"
-msgstr ""
+msgstr "СЗ"
 
 #: contents/ui/components/WeatherMapView.qml:1373
 msgctxt "@info:placeholder"
 msgid "Name"
-msgstr ""
+msgstr "Име"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1059
 msgid "Name:"
-msgstr ""
+msgstr "Име:"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:209
 msgid "Native language of the alert (Default)"
-msgstr ""
+msgstr "Език на предупреждението по подразбиране"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:362
 msgid "Native language:"
-msgstr ""
+msgstr "Език по подразбиране:"
 
 #: contents/ui/DetailsView.qml:636
 msgid "Near gale"
-msgstr ""
+msgstr "Почти бурен вятър"
 
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:521
 msgid "Need the coordinates for a place? You can look them up at <a href=\"https://www.mapcoordinates.net/\">mapcoordinates.net</a>."
@@ -4014,29 +4016,29 @@ msgstr "Новолуние"
 
 #: contents/ui/config/tabs/TempPaletteDialog.qml:95
 msgid "New temperature palette"
-msgstr ""
+msgstr "Нова температурна палитра"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1829
 msgid "New wind palette"
-msgstr ""
+msgstr "Нова палитра на вятъра"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:598
 #: contents/ui/config/tabs/ConfigRadarTab.qml:663
 msgid "New…"
-msgstr ""
+msgstr "Ново…"
 
 #: contents/ui/HistoryView.qml:469
 msgid "Next day"
-msgstr ""
+msgstr "Следващ ден"
 
 #: contents/ui/HistoryView.qml:469
 msgid "Next period"
-msgstr ""
+msgstr "Следващ период"
 
 #: contents/ui/components/weathermap/TimeBar.qml:294
 msgctxt "@info:tooltip large webcam picture, goes on one picture in time"
 msgid "Next picture"
-msgstr ""
+msgstr "Следващо изображение"
 
 #: contents/ui/DetailsView.qml:3748
 msgid "Night"
@@ -4044,15 +4046,15 @@ msgstr "Нощ"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:435
 msgid "Night darkness:"
-msgstr ""
+msgstr "Затъмняване през нощта:"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:719
 msgid "Night lights"
-msgstr ""
+msgstr "Нощни светлини"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:729
 msgid "Night lights density"
-msgstr ""
+msgstr "Плътност на нощните светлини"
 
 #: contents/ui/DetailsView.qml:1930
 msgid "Nitrogen Dioxide (NO₂)"
@@ -4064,11 +4066,11 @@ msgstr "Не"
 
 #: contents/ui/DetailsView.qml:3066
 msgid "No active alerts"
-msgstr ""
+msgstr "Няма активни предупреждения"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1248
 msgid "No country"
-msgstr ""
+msgstr "Няма държава"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:313
 #: contents/ui/components/WeatherMapView.qml:1355
@@ -4077,11 +4079,11 @@ msgstr "Няма данни"
 
 #: contents/ui/HistoryView.qml:784
 msgid "No data is available for this period yet. The most recent days can take up to about five days to appear."
-msgstr ""
+msgstr "Все още няма налични данни за този период. Най-скорошните дни може да се появят със закъснение до около пет дни."
 
 #: contents/ui/HistoryView.qml:1097
 msgid "No data yet"
-msgstr ""
+msgstr "Все още няма данни"
 
 #: contents/ui/DetailsView.qml:1096
 msgid "No details data"
@@ -4111,16 +4113,16 @@ msgstr "Няма зададено местоположение"
 #: contents/ui/components/WeatherMapView.qml:1369
 msgctxt "@info the webcam's picture did not load"
 msgid "No picture right now"
-msgstr ""
+msgstr "В момента няма изображение"
 
 #: contents/ui/components/WeatherMapView.qml:1363
 msgctxt "@info the place search found nothing"
 msgid "No place found"
-msgstr ""
+msgstr "Не е намерено място"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1259
 msgid "No places in this list"
-msgstr ""
+msgstr "Няма места в този списък"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:314
 #: contents/ui/components/WeatherMapView.qml:1356
@@ -4138,15 +4140,15 @@ msgstr "Няма запазени местоположения. Запазете
 
 #: contents/ui/DetailsView.qml:586
 msgid "No snow"
-msgstr ""
+msgstr "Няма сняг"
 
 #: contents/ui/RadarView.qml:220
 msgid "No video drivers found: WebGL is not available on this system. The Weather Maps are shown in the 1.8.x compatibility mode (radar, satellite, wind, storm cells and alerts). Install the drivers of your video card to get the full map."
-msgstr ""
+msgstr "Не са открити видео драйвери: WebGL не е наличен в тази система. Картите на времето се показват в режим на съвместимост с версия 1.8.x (радар, сателит, вятър, гръмотевични клетки и предупреждения). Инсталирайте драйверите на видеокартата си, за да използвате пълната карта."
 
 #: contents/ui/DetailsView.qml:3070
 msgid "No warnings in effect"
-msgstr ""
+msgstr "Няма предупреждения в сила"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:549
 msgid "No weather stations found for '%1'"
@@ -4173,11 +4175,11 @@ msgstr "Нормално"
 #: contents/ui/components/WeatherMapView.qml:1009
 msgctxt "isobar lines"
 msgid "Normal"
-msgstr ""
+msgstr "Нормални"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:794
 msgid "North America"
-msgstr ""
+msgstr "Северна Америка"
 
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:374
 msgid "Not available (HTTP %1)"
@@ -4243,21 +4245,21 @@ msgstr "OK"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:798
 msgid "Oceania"
-msgstr ""
+msgstr "Океания"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:672
 msgctxt "atmosphere rim at 0"
 msgid "Off"
-msgstr ""
+msgstr "Изключено"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:720
 msgctxt "night lights at 0"
 msgid "Off"
-msgstr ""
+msgstr "Изключено"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:861
 msgid "Off (warnings and errors are always logged)"
-msgstr ""
+msgstr "Изключено (предупрежденията и грешките винаги се записват в дневника)"
 
 #: contents/ui/config/configGeneral.qml:211
 msgid "Off - the workaround script has been removed, so it won't load on your next login. This session already started with GPU compositing disabled though, and your system isn't systemd-managed, so there's no way to clear that live - it stays disabled (including anything you open freshly in this session) until you log out and back in."
@@ -4273,7 +4275,7 @@ msgstr "Изключено - скриптът за заобикаляне беш
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:119
 msgid "Off: no data-point dots are shown."
-msgstr ""
+msgstr "Изключено: не се показват точки за отделните данни."
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:203
 msgid "Official Spanish meteorological agency - Spain locations only! API key required below."
@@ -4286,24 +4288,24 @@ msgstr "Маслина"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:102
 msgid "One compact graph; point at a day to see all the other details"
-msgstr ""
+msgstr "Една компактна графика; посочете ден, за да видите всички останали подробности"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:102
 msgid "One compact graph; point at an hour to see all the other details"
-msgstr ""
+msgstr "Една компактна графика; посочете час, за да видите всички останали подробности"
 
 #: contents/ui/components/weathermap/TimeBar.qml:382
 msgctxt "@info:tooltip"
 msgid "One picture a day, the last 30 days"
-msgstr ""
+msgstr "По едно изображение на ден за последните 30 дни"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:158
 msgid "One step ahead (→)"
-msgstr ""
+msgstr "Една стъпка напред (→)"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:156
 msgid "One step back (←)"
-msgstr ""
+msgstr "Една стъпка назад (←)"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2095
 msgid "Only the clicked day expands"
@@ -4312,15 +4314,15 @@ msgstr "Разгъва се само щракнатият ден"
 #: contents/ui/components/weathermap/LayerRow.qml:161
 #: contents/ui/components/weathermap/LayerRow.qml:236
 msgid "Opacity: %1 %"
-msgstr ""
+msgstr "Непрозрачност: %1 %"
 
 #: contents/ui/components/weathermap/LayerRow.qml:165
 msgid "Opacity: %1 % (Shift + wheel)"
-msgstr ""
+msgstr "Непрозрачност: %1 % (Shift + колелце)"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:135
 msgid "Open"
-msgstr ""
+msgstr "Отваряне"
 
 #: contents/ui/config/configLocation.qml:1203
 #: contents/ui/config/configLocation.qml:1580 contents/ui/RadarView.qml:427
@@ -4333,12 +4335,12 @@ msgstr "Отваряне на радара в браузър"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:1248
 msgid "Open the layer column"
-msgstr ""
+msgstr "Отваряне на колоната със слоевете"
 
 #: contents/ui/components/WeatherMapView.qml:1370
 msgctxt "@action:button opens the webcam's address in the browser"
 msgid "Open the source"
-msgstr ""
+msgstr "Отваряне на източника"
 
 #: contents/ui/config/configGeneral.qml:624
 msgid "Open-Meteo (recommended, free)"
@@ -4346,7 +4348,7 @@ msgstr "Open-Meteo (препоръчва се, безплатно)"
 
 #: contents/ui/HistoryView.qml:766
 msgid "Open-Meteo is rate limiting requests. Please try again in a little while."
-msgstr ""
+msgstr "Open-Meteo ограничава честотата на заявките. Опитайте отново след малко."
 
 #: contents/ui/components/MapBackgroundChoicesLegacy.qml:51
 #: contents/ui/components/MapBackgroundChoices.qml:55
@@ -4365,7 +4367,7 @@ msgstr "OpenFreeMap Liberty (светла)"
 
 #: contents/ui/components/MapBackgroundChoices.qml:53
 msgid "OpenFreeMap Liberty with relief"
-msgstr ""
+msgstr "OpenFreeMap Liberty с релеф"
 
 #: contents/ui/components/MapBackgroundChoicesLegacy.qml:48
 #: contents/ui/components/MapBackgroundChoices.qml:51
@@ -4384,7 +4386,7 @@ msgstr "OpenStreetMap (стандартна)"
 
 #: contents/ui/components/MapBackgroundChoices.qml:45
 msgid "OpenStreetMap Eclipse (dark)"
-msgstr ""
+msgstr "OpenStreetMap Eclipse (тъмна)"
 
 #: contents/ui/components/MapBackgroundChoicesLegacy.qml:47
 #: contents/ui/components/MapBackgroundChoices.qml:49
@@ -4405,11 +4407,11 @@ msgstr "Отваря автоматично почасовата прогноз�
 
 #: contents/ui/DetailsView.qml:574
 msgid "Oppressive"
-msgstr ""
+msgstr "Задушно"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1064
 msgid "Optional"
-msgstr ""
+msgstr "Незадължително"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:540
 #: contents/ui/components/weathermap/HelpPanel.qml:49
@@ -4422,7 +4424,7 @@ msgstr "Опции"
 #: contents/ui/components/weathermap/LayerRow.qml:166
 #: contents/ui/components/weathermap/LayerRow.qml:168
 msgid "Options: right click"
-msgstr ""
+msgstr "Опции: щракване с десния бутон"
 
 #: contents/ui/config/configNotifications.qml:371
 #: contents/ui/config/configNotifications.qml:422
@@ -4432,17 +4434,17 @@ msgstr "Оранжево"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:167
 msgid "Orange dot"
-msgstr ""
+msgstr "Оранжева точка"
 
 #: contents/ui/DetailsView.qml:3051
 msgid "Orange warning"
-msgstr ""
+msgstr "Оранжево предупреждение"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:134
 #: contents/ui/components/weathermap/LayerPanel.qml:513
 #: contents/ui/components/weathermap/LayerPanel.qml:527
 msgid "Order of the layers"
-msgstr ""
+msgstr "Подредба на слоевете"
 
 #: contents/ui/config/configAppearance.qml:706
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:56
@@ -4473,12 +4475,12 @@ msgstr "PM2.5"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:174
 msgid "Page Up / Page Down (or Ctrl + arrow)"
-msgstr ""
+msgstr "Page Up / Page Down (или Ctrl + стрелка)"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1855
 #: contents/ui/config/tabs/TempPaletteDialog.qml:114
 msgid "Palette name"
-msgstr ""
+msgstr "Име на палитрата"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:445
 msgid "Palette:"
@@ -4511,7 +4513,7 @@ msgstr "Елементи на панела:"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:765
 msgid "Panel opacity"
-msgstr ""
+msgstr "Непрозрачност на панела"
 
 #: contents/ui/config/configAppearance.qml:126
 msgid "Panel › Icon theme"
@@ -4550,7 +4552,7 @@ msgstr "Променлива облачност (нощ)"
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1965
 #: contents/ui/config/tabs/TempPaletteDialog.qml:196
 msgid "Paste color"
-msgstr ""
+msgstr "Поставяне на цвят"
 
 #: contents/ui/components/RadarWebEngineView.qml:184
 msgid "Pause"
@@ -4559,11 +4561,11 @@ msgstr "Пауза"
 #: contents/ui/components/weathermap/TimeBar.qml:287
 msgctxt "@info:tooltip large webcam picture"
 msgid "Pause"
-msgstr ""
+msgstr "Пауза"
 
 #: contents/ui/DetailsView.qml:736
 msgid "Peak %1"
-msgstr ""
+msgstr "Пик %1"
 
 #: contents/ui/config/configNotifications.qml:619
 msgid "Per alert type:"
@@ -4589,20 +4591,20 @@ msgstr "Изберете точно място на картата за по-л�
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1067
 msgid "Picture or stream:"
-msgstr ""
+msgstr "Изображение или поток:"
 
 #: contents/ui/components/WeatherMapView.qml:1374
 msgctxt "@info:placeholder"
 msgid "Picture, stream or page address"
-msgstr ""
+msgstr "Адрес на изображение, поток или страница"
 
 #: contents/ui/components/WeatherMapView.qml:2258
 msgid "Pictures loaded / pictures in the range<br>Pictures per second at most, set in the settings of the column"
-msgstr ""
+msgstr "Заредени изображения / изображения в диапазона<br>Максимален брой изображения в секунда, зададен в настройките на колоната"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:580
 msgid "Pictures per second"
-msgstr ""
+msgstr "Изображения в секунда"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1162
 msgid "Pipe  |"
@@ -4618,15 +4620,15 @@ msgstr "Pirate Weather API ключ:"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:785
 msgid "Pirate Weather returns one native index per request, so each enabled standard needs its own air-quality request. The live endpoint may also need a dev-endpoint fallback. Other providers can return multiple standards together."
-msgstr ""
+msgstr "Pirate Weather връща по един собствен индекс на заявка, затова всеки включен стандарт изисква отделна заявка за качеството на въздуха. Възможно е активната крайна точка да изисква резервен вариант чрез крайната точка за разработчици. Другите доставчици могат да връщат няколко стандарта едновременно."
 
 #: contents/ui/components/weathermap/LayerPanel.qml:641
 msgid "Place search"
-msgstr ""
+msgstr "Търсене на място"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1558
 msgid "Plasma theme"
-msgstr ""
+msgstr "Тема на Plasma"
 
 #: contents/ui/components/RadarWebEngineView.qml:183
 msgid "Play"
@@ -4635,15 +4637,15 @@ msgstr "Възпроизвеждане"
 #: contents/ui/components/weathermap/TimeBar.qml:287
 msgctxt "@info:tooltip large webcam picture, plays the past pictures one after the other"
 msgid "Play"
-msgstr ""
+msgstr "Възпроизвеждане"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:157
 msgid "Play or pause"
-msgstr ""
+msgstr "Възпроизвеждане или пауза"
 
 #: contents/ui/components/weathermap/TimeBar.qml:210
 msgid "Play or pause (Space)"
-msgstr ""
+msgstr "Възпроизвеждане или пауза (Space)"
 
 #: contents/ui/config/configNotifications.qml:456
 msgid "Plays a sound alongside the notification for alerts of that severity. A switch greyed out here means that severity is turned off above, so it never notifies - with or without sound. By default only Red and Purple play a sound."
@@ -4651,7 +4653,7 @@ msgstr "Възпроизвежда звук заедно с известието
 
 #: contents/ui/SimpleView.qml:950
 msgid "Point at a day to see its details. Double-click the graph, or hold Ctrl and scroll the mouse wheel, to zoom in."
-msgstr ""
+msgstr "Посочете ден, за да видите подробностите за него. Щракнете двукратно върху графиката или задръжте Ctrl и превъртете колелцето на мишката, за да увеличите мащаба."
 
 #: contents/ui/config/configAppearance.qml:1965
 #: contents/ui/config/configAppearance.qml:2088
@@ -4674,7 +4676,7 @@ msgstr "Полен:"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:1081
 msgid "Pollutant"
-msgstr ""
+msgstr "Замърсител"
 
 #: contents/ui/DetailsView.qml:578 contents/ui/js/airQuality.js:120
 msgid "Poor"
@@ -4691,7 +4693,7 @@ msgstr "Валежна сума"
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2261
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2472
 msgid "Precip sum"
-msgstr ""
+msgstr "Общо валежи"
 
 #: contents/ui/TooltipContent.qml:480
 msgid "Precip. Sum:"
@@ -4713,11 +4715,11 @@ msgstr "Валежи"
 #: contents/ui/ForecastView.qml:1898
 msgctxt "@label chart legend"
 msgid "Precipitation"
-msgstr ""
+msgstr "Валежи"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:984
 msgid "Precipitation (rain, snow)"
-msgstr ""
+msgstr "Валежи (дъжд, сняг)"
 
 #: contents/ui/config/configAppearance.qml:1944
 #: contents/ui/config/configAppearance.qml:2067
@@ -4727,7 +4729,7 @@ msgstr "Валежна сума"
 
 #: contents/ui/HistoryView.qml:335
 msgid "Precipitation hours"
-msgstr ""
+msgstr "Часове с валежи"
 
 #: contents/ui/config/configAppearance.qml:1938
 #: contents/ui/config/configAppearance.qml:2061
@@ -4737,7 +4739,7 @@ msgstr "Интензивност на валежите (mm/h)"
 
 #: contents/ui/ForecastView.qml:731
 msgid "Precipitation sum"
-msgstr ""
+msgstr "Общо количество валежи"
 
 #: contents/ui/TooltipContent.qml:475
 msgid "Precipitation:"
@@ -4749,11 +4751,11 @@ msgstr "Стил на префикса:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:166
 msgid "Prepare the radar in advance"
-msgstr ""
+msgstr "Предварително подготвяне на радара"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:994
 msgid "Prepare widget in advance:"
-msgstr ""
+msgstr "Предварително подготвяне на уиджета:"
 
 #: contents/ui/components/RadarWebEngineView.qml:160
 #: contents/ui/components/weathermap/HelpPanel.qml:100
@@ -4773,7 +4775,7 @@ msgstr "Налягане"
 
 #: contents/ui/DetailsView.qml:1660
 msgid "Pressure tendency"
-msgstr ""
+msgstr "Тенденция на атмосферното налягане"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:684
 #: contents/ui/TooltipContent.qml:463
@@ -4782,7 +4784,7 @@ msgstr "Налягане:"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:496
 msgid "Preview:"
-msgstr ""
+msgstr "Преглед:"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:194
 msgid "Preview: 20°C"
@@ -4790,16 +4792,16 @@ msgstr "Преглед: 20°C"
 
 #: contents/ui/HistoryView.qml:468
 msgid "Previous day"
-msgstr ""
+msgstr "Предишен ден"
 
 #: contents/ui/HistoryView.qml:468
 msgid "Previous period"
-msgstr ""
+msgstr "Предишен период"
 
 #: contents/ui/components/weathermap/TimeBar.qml:279
 msgctxt "@info:tooltip large webcam picture, goes back one picture in time"
 msgid "Previous picture"
-msgstr ""
+msgstr "Предишно изображение"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:171
 msgid "Primary unit shown first (e.g. °C / °F)"
@@ -4885,7 +4887,7 @@ msgstr "QtWebEngine не е инсталиран"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:589
 msgid "Quarter"
-msgstr ""
+msgstr "Четвърт"
 
 #: contents/ui/DetailsView.qml:2376 contents/ui/DetailsView.qml:2399
 #: contents/ui/js/spaceWeather.js:178
@@ -4961,11 +4963,11 @@ msgstr "Rain Viewer"
 #: contents/ui/components/WeatherMapView.qml:989
 #: contents/ui/components/WeatherMapView.qml:1394 contents/ui/main.qml:3564
 msgid "Rain and snow"
-msgstr ""
+msgstr "Дъжд и сняг"
 
 #: contents/ui/main.qml:3588
 msgid "Rain and snow showers"
-msgstr ""
+msgstr "Превалявания от дъжд и сняг"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:80
 msgid "Rain showers"
@@ -4977,15 +4979,15 @@ msgstr "Дъжд/Буря"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:47
 msgid "Range"
-msgstr ""
+msgstr "Диапазон"
 
 #: contents/ui/HistoryView.qml:727
 msgid "Range limited to %1 days"
-msgstr ""
+msgstr "Диапазонът е ограничен до %1 дни"
 
 #: contents/ui/HistoryView.qml:1253
 msgid "Range limited to %1 days: if the chosen range is longer, the end date is set automatically (for example, start date %2 gives end date %3)."
-msgstr ""
+msgstr "Диапазонът е ограничен до %1 дни: ако избраният период е по-дълъг, крайната дата се задава автоматично (например при начална дата %2 крайната дата става %3)."
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:163
 msgid "Read-only while Adaptive mode is on - turn it off above to choose a specific provider."
@@ -4993,12 +4995,12 @@ msgstr "Само за четене, докато Адаптивният режи
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1209
 msgid "Reading the list…"
-msgstr ""
+msgstr "Четене на списъка…"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:708
 msgctxt "Moon drawn at its real size"
 msgid "Real"
-msgstr ""
+msgstr "Реален"
 
 #: contents/ui/components/RadarWebEngineView.qml:185
 msgid "Real-time"
@@ -5021,11 +5023,11 @@ msgstr "Червено"
 #: contents/ui/components/WeatherMapView.qml:1013
 msgctxt "color"
 msgid "Red"
-msgstr ""
+msgstr "Червено"
 
 #: contents/ui/DetailsView.qml:3053
 msgid "Red warning"
-msgstr ""
+msgstr "Червено предупреждение"
 
 #: contents/ui/js/airQuality.js:149
 msgid "Reduce or reschedule strenuous outdoor activities, especially if you experience symptoms."
@@ -5058,13 +5060,13 @@ msgstr "По подразбиране за региона (кратък)"
 #: contents/ui/components/weathermap/LayerPanel.qml:946
 #: contents/ui/components/weathermap/LayerPanel.qml:973
 msgid "Regional models"
-msgstr ""
+msgstr "Регионални модели"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:536
 #: contents/ui/components/weathermap/LayerPanel.qml:1062
 #: contents/ui/components/weathermap/LoadBox.qml:37
 msgid "Relative humidity"
-msgstr ""
+msgstr "Относителна влажност"
 
 #: contents/ui/config/configAppearance.qml:2012
 #: contents/ui/config/configAppearance.qml:2156
@@ -5073,7 +5075,7 @@ msgstr "Относителна влажност %"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:110
 msgid "Relative humidity at 2 m: how close the air is to being saturated. Brown: dry (under 30 %, fire risk). Sand and green: usual. Blue: near 100 % (fog, low clouds, rain). It goes up at night and down in the afternoon even when the air keeps the same water. For the water itself, see the dew point."
-msgstr ""
+msgstr "Относителна влажност на височина 2 m: показва колко близо е въздухът до насищане. Кафяво: сухо (под 30 %, риск от пожари). Пясъчно и зелено: обичайни стойности. Синьо: близо до 100 % (мъгла, ниски облаци, дъжд). Влажността се повишава през нощта и спада следобед, дори когато количеството вода във въздуха остава същото. За самото количество водна пара вижте точката на оросяване."
 
 #: contents/ui/config/configAppearance.qml:1910
 msgid "Relative humidity percentage"
@@ -5081,12 +5083,12 @@ msgstr "Процент относителна влажност"
 
 #: contents/ui/config/tabs/TempPaletteDialog.qml:220
 msgid "Remove"
-msgstr ""
+msgstr "Премахване"
 
 #: contents/ui/components/WeatherMapView.qml:1371
 msgctxt "@action:button removes the user's webcam"
 msgid "Remove"
-msgstr ""
+msgstr "Премахване"
 
 #: contents/ui/config/configLocation.qml:1446
 msgid "Remove last location?"
@@ -5099,19 +5101,19 @@ msgstr "Премахване на запазено местоположение"
 #: contents/ui/components/WeatherMapView.qml:1365
 msgctxt "@info:tooltip the pin left on a found place"
 msgid "Remove the pin"
-msgstr ""
+msgstr "Премахване на маркера"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1469
 msgid "Remove these lists"
-msgstr ""
+msgstr "Премахване на тези списъци"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1469
 msgid "Remove this list"
-msgstr ""
+msgstr "Премахване на този списък"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:974
 msgid "Remove this webcam"
-msgstr ""
+msgstr "Премахване на тази уебкамера"
 
 #: contents/ui/config/configLocation.qml:1983
 msgid "Rename location"
@@ -5124,7 +5126,7 @@ msgstr "Преименуване на местоположение"
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:524
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1228
 msgid "Reorder"
-msgstr ""
+msgstr "Пренареждане"
 
 #: contents/ui/config/configNotifications.qml:585
 msgid "Repeat reminder until dismissed"
@@ -5160,22 +5162,22 @@ msgstr "Възстановяване на стойността по подраз
 
 #: contents/ui/components/weathermap/LayerPanel.qml:587
 msgid "Resolution while playing"
-msgstr ""
+msgstr "Разделителна способност при възпроизвеждане"
 
 #: contents/ui/ForecastView.qml:1066 contents/ui/ForecastView.qml:1067
 #: contents/ui/ForecastView.qml:1841 contents/ui/ForecastView.qml:1842
 #: contents/ui/HistoryView.qml:977 contents/ui/HistoryView.qml:978
 msgid "Restore"
-msgstr ""
+msgstr "Възстановяване"
 
 #: contents/ui/components/WeatherMapView.qml:2227
 msgid "Retry"
-msgstr ""
+msgstr "Повторен опит"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:139
 #: contents/ui/components/weathermap/HelpPanel.qml:142
 msgid "Right click on the icon"
-msgstr ""
+msgstr "Щракване с десния бутон върху иконата"
 
 #: contents/ui/main.qml:3540
 msgid "Rime fog"
@@ -5183,23 +5185,23 @@ msgstr "Замръзваща мъгла"
 
 #: contents/ui/DetailsView.qml:699
 msgid "Rising"
-msgstr ""
+msgstr "Покачва се"
 
 #: contents/ui/DetailsView.qml:701
 msgid "Rising quickly"
-msgstr ""
+msgstr "Покачва се бързо"
 
 #: contents/ui/DetailsView.qml:697
 msgid "Rising slowly"
-msgstr ""
+msgstr "Покачва се бавно"
 
 #: contents/ui/DetailsView.qml:703
 msgid "Rising very rapidly"
-msgstr ""
+msgstr "Покачва се много бързо"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:69
 msgid "Romansh"
-msgstr ""
+msgstr "Реторомански"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:92
 msgid "Round values:"
@@ -5207,21 +5209,21 @@ msgstr "Закръгляване на стойности:"
 
 #: contents/ui/config/configNotifications.qml:611
 msgid "Routine tests (for example \"Required Weekly Test\") are ignored: no notification and no sound."
-msgstr ""
+msgstr "Рутинните тестове (например „Required Weekly Test“) се игнорират: няма известие и звук."
 
 #: contents/ui/config/configNotifications.qml:611
 msgid "Routine tests (for example \"Required Weekly Test\") will show a notification, but never play an alert sound."
-msgstr ""
+msgstr "Рутинните тестове (например „Required Weekly Test“) показват известие, но никога не възпроизвеждат звук за предупреждение."
 
 #: contents/ui/components/WeatherMapView.qml:1387
 #: contents/ui/HistoryView.qml:191
 msgid "S"
-msgstr ""
+msgstr "Ю"
 
 #: contents/ui/components/WeatherMapView.qml:1386
 #: contents/ui/HistoryView.qml:191
 msgid "SE"
-msgstr ""
+msgstr "ЮИ"
 
 #: contents/ui/main.qml:2569
 msgctxt "Alert severity"
@@ -5235,7 +5237,7 @@ msgstr "SO₂"
 #: contents/ui/components/WeatherMapView.qml:1388
 #: contents/ui/HistoryView.qml:191
 msgid "SW"
-msgstr ""
+msgstr "ЮЗ"
 
 #: contents/ui/components/MapBackgroundChoices.qml:50
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:266
@@ -5263,11 +5265,11 @@ msgstr "Запазено, но все още не е активно - излез
 #: contents/ui/components/weathermap/LayerPanel.qml:650
 msgctxt "@option:check distance scale of a map"
 msgid "Scale bar"
-msgstr ""
+msgstr "Линейна скала"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:80
 msgid "Scottish Gaelic"
-msgstr ""
+msgstr "Шотландски келтски"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:996
 msgid "Scroll animation:"
@@ -5279,15 +5281,15 @@ msgstr "Интервал на превъртане (сек):"
 
 #: contents/ui/DetailsView.qml:1620
 msgid "Sea level"
-msgstr ""
+msgstr "Морско равнище"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:254
 msgid "Sea level (as in weather reports)"
-msgstr ""
+msgstr "Морско равнище (както в метеорологичните съобщения)"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:1010
 msgid "Sea level pressure"
-msgstr ""
+msgstr "Атмосферно налягане на морското равнище"
 
 #: contents/ui/config/configLocation.qml:1681
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:298
@@ -5297,7 +5299,7 @@ msgstr "Търсене на местоположение"
 #: contents/ui/components/WeatherMapView.qml:1362
 msgctxt "@info:tooltip map button and its field"
 msgid "Search a place"
-msgstr ""
+msgstr "Търсене на място"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:549
 msgid "Search a weather station to set your location"
@@ -5322,7 +5324,7 @@ msgstr "Търсене на местоположение…"
 #: contents/ui/components/WeatherMapView.qml:1364
 msgctxt "@info the place search could not be reached"
 msgid "Search unavailable"
-msgstr ""
+msgstr "Търсенето не е достъпно"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:171
 msgid "Secondary unit shown first (e.g. °F / °C)"
@@ -5330,19 +5332,19 @@ msgstr "Вторичната единица се показва първа (на
 
 #: contents/ui/HistoryView.qml:745
 msgid "Select a location to see its weather history"
-msgstr ""
+msgstr "Изберете местоположение, за да видите метеорологичната му история"
 
 #: contents/ui/HistoryView.qml:1227
 msgid "Select day"
-msgstr ""
+msgstr "Избор на ден"
 
 #: contents/ui/HistoryView.qml:1227
 msgid "Select end date"
-msgstr ""
+msgstr "Избор на крайна дата"
 
 #: contents/ui/HistoryView.qml:1227
 msgid "Select start date"
-msgstr ""
+msgstr "Избор на начална дата"
 
 #: contents/ui/config/configNotifications.qml:579
 msgid "Sends a single, low-priority heads-up as soon as a future alert is published (e.g. \"Heat warning starts tomorrow at 11:00\"). The normal alert notification above still fires separately once it actually becomes active."
@@ -5350,7 +5352,7 @@ msgstr "Изпраща еднократно известие с нисък пр�
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:73
 msgid "Separated"
-msgstr ""
+msgstr "Разделени"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:176
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1143
@@ -5359,7 +5361,7 @@ msgstr "Разделител:"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:87
 msgid "Serbian"
-msgstr ""
+msgstr "Сръбски"
 
 #: contents/ui/js/pollen.js:46
 msgid "Serious risk; avoid outdoor activities."
@@ -5389,7 +5391,7 @@ msgstr "Задаване на ваши собствени икони…"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:578
 msgid "Settings"
-msgstr ""
+msgstr "Настройки"
 
 #: contents/ui/config/configAppearance.qml:487
 msgid "Settings where this theme is not available keep their current theme."
@@ -5397,7 +5399,7 @@ msgstr "Настройките, при които тази тема не е на
 
 #: contents/ui/components/weathermap/LayerPanel.qml:564
 msgid "Settings: pictures per second, resolution while playing,<br>coasts and borders, Sun, Moon and night lights, dark map, see-through panels"
-msgstr ""
+msgstr "Настройки: изображения в секунда, разделителна способност при възпроизвеждане,<br>брегови линии и граници, Слънце, Луна и нощни светлини, тъмна карта, прозрачни панели"
 
 #: contents/ui/js/spaceWeather.js:93
 msgid "Severe geomagnetic storm."
@@ -5421,11 +5423,11 @@ msgstr "Интензивност на сянката:"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:143
 msgid "Shift + mouse wheel on the icon"
-msgstr ""
+msgstr "Shift + колелцето на мишката върху иконата"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:52
 msgid "Shortcuts"
-msgstr ""
+msgstr "Клавишни комбинации"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:951
 #: contents/ui/config/subpages/ConfigTooltipSubPage.qml:668
@@ -5454,15 +5456,15 @@ msgstr "Показване на двете единици:"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:109
 msgid "Show dots for every day"
-msgstr ""
+msgstr "Показване на точки за всеки ден"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:109
 msgid "Show dots for every hour"
-msgstr ""
+msgstr "Показване на точки за всеки час"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2196
 msgid "Show in daily forecast:"
-msgstr ""
+msgstr "Показване в дневната прогноза:"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:433
 msgid "Show in details"
@@ -5470,11 +5472,11 @@ msgstr "Показване в подробности"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2018
 msgid "Show in forecast:"
-msgstr ""
+msgstr "Показване в прогнозата:"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2400
 msgid "Show in hourly forecast:"
-msgstr ""
+msgstr "Показване в почасовата прогноза:"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:200
 msgid "Show in:"
@@ -5520,15 +5522,15 @@ msgstr "Показване на мерната единица за темпер�
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1400
 msgid "Show the lists"
-msgstr ""
+msgstr "Показване на списъците"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1400
 msgid "Show the places"
-msgstr ""
+msgstr "Показване на местата"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:867
 msgid "Show the sources"
-msgstr ""
+msgstr "Показване на източниците"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:657
 msgid "Show the wind at about 3000 m (700 hPa), the flow that steers the rain, instead of the surface wind at 10 m"
@@ -5560,11 +5562,11 @@ msgstr "Показване само на основната единица"
 
 #: contents/ui/DetailsView.qml:1635
 msgid "Showing sea-level pressure: the pressure reduced to sea level, as used in weather reports and forecasts."
-msgstr ""
+msgstr "Показва се налягането на морското равнище: налягането, приведено към морското равнище, както се използва в метеорологичните съобщения и прогнозите."
 
 #: contents/ui/DetailsView.qml:1636
 msgid "Showing station pressure: the air pressure at your location's altitude, like a barometer on your wall would read. The dial and the Low / Normal / High label still follow the sea-level equivalent."
-msgstr ""
+msgstr "Показва се налягането на станцията: атмосферното налягане на вашата надморска височина, както би го отчел барометърът на стената ви. Циферблатът и етикетът „Ниско / Нормално / Високо“ продължават да следват еквивалентното налягане на морското равнище."
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:125
 msgid "Showing ° only"
@@ -5580,7 +5582,7 @@ msgstr "Показани"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:413
 msgid "Shows the Weather Maps as they were in widget version 1.8.x. Turn it on if the map stays empty or does not load, for example because your internet provider or network blocks some of the sites the newer map uses."
-msgstr ""
+msgstr "Показва картите на времето във вида им от версия 1.8.x на уиджета. Включете тази опция, ако картата остава празна или не се зарежда, например защото интернет доставчикът или мрежата ви блокира някои от сайтовете, използвани от по-новата карта."
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:837
 msgid "Simple"
@@ -5593,7 +5595,7 @@ msgstr "Опростен (икона + температура)"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1318
 msgid "Simple / advanced view"
-msgstr ""
+msgstr "Опростен / разширен изглед"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:118
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1777
@@ -5614,7 +5616,7 @@ msgstr "Настройки за опростен режим на показва�
 
 #: contents/ui/HistoryView.qml:386
 msgid "Single day…"
-msgstr ""
+msgstr "Един ден…"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:137
 msgid "Single line (all items at once)"
@@ -5622,7 +5624,7 @@ msgstr "Единичен ред (всички елементи наведнъж)
 
 #: contents/ui/components/weathermap/LayerPanel.qml:1045
 msgid "Size"
-msgstr ""
+msgstr "Размер"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1462
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:321
@@ -5636,15 +5638,15 @@ msgstr "Пропуснато - API ключът не е конфигуриран
 
 #: contents/ui/config/configAppearance.qml:795
 msgid "Sleet / rain and snow (day)"
-msgstr ""
+msgstr "Суграшица / дъжд и сняг (денем)"
 
 #: contents/ui/config/configAppearance.qml:800
 msgid "Sleet / rain and snow (night)"
-msgstr ""
+msgstr "Суграшица / дъжд и сняг (нощем)"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:137
 msgid "Slider"
-msgstr ""
+msgstr "Плъзгач"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:642
 msgid "Slight rain"
@@ -5664,20 +5666,20 @@ msgstr "Лек снеговалеж"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:89
 msgid "Slovak"
-msgstr ""
+msgstr "Словашки"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:84
 msgid "Slovenian"
-msgstr ""
+msgstr "Словенски"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:775
 msgid "Slovenian roads (promet.si)"
-msgstr ""
+msgstr "Словенски пътища (promet.si)"
 
 #: contents/ui/components/WeatherMapView.qml:1011
 msgctxt "text size"
 msgid "Small"
-msgstr ""
+msgstr "Малък"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1174
 msgid "Small circle  ⚬"
@@ -5687,16 +5689,16 @@ msgstr "Малко кръгче  ⚬"
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:626
 #: contents/ui/main.qml:3512
 msgid "Smoke"
-msgstr ""
+msgstr "Дим"
 
 #: contents/ui/components/WeatherMapView.qml:748
 #: contents/ui/config/tabs/ConfigRadarTab.qml:737
 msgid "Smooth"
-msgstr ""
+msgstr "Плавно"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:549
 msgid "Smooth (20 to 30 fps)"
-msgstr ""
+msgstr "Плавно (20 до 30 кад./сек)"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:628
 msgid "Smooth radar tile edges"
@@ -5739,7 +5741,7 @@ msgstr "Снежна покривка:"
 
 #: contents/ui/main.qml:3576
 msgid "Snow crystals"
-msgstr ""
+msgstr "Снежни кристали"
 
 #: contents/ui/config/configAppearance.qml:1987
 #: contents/ui/config/configAppearance.qml:2110
@@ -5775,7 +5777,7 @@ msgstr "Снежна маска"
 
 #: contents/ui/main.qml:3596
 msgid "Snow pellet showers"
-msgstr ""
+msgstr "Превалявания от снежни зърна"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:82
 #: contents/ui/main.qml:3592
@@ -5788,7 +5790,7 @@ msgstr "Сняг/Лед"
 
 #: contents/ui/HistoryView.qml:275 contents/ui/HistoryView.qml:333
 msgid "Snowfall"
-msgstr ""
+msgstr "Снеговалеж"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:804
 #: contents/ui/DetailsView.qml:2354
@@ -5801,7 +5803,7 @@ msgstr "Звуци:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:795
 msgid "South America"
-msgstr ""
+msgstr "Южна Америка"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:157
 #: contents/ui/components/weathermap/HelpPanel.qml:172
@@ -5825,28 +5827,28 @@ msgstr "Опции за космическо време"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:74
 msgid "Spanish"
-msgstr ""
+msgstr "Испански"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:773
 msgid "Spanish roads (DGT)"
-msgstr ""
+msgstr "Испански пътища (DGT)"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:150
 msgid "Speed"
-msgstr ""
+msgstr "Скорост"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:1208
 msgid "Speed x%1"
-msgstr ""
+msgstr "Скорост x%1"
 
 #: contents/ui/main.qml:3528
 msgid "Squalls"
-msgstr ""
+msgstr "Бурен вятър с резки пориви"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2001
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2159
 msgid "Standard"
-msgstr ""
+msgstr "Стандартен"
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:187
 msgid "Standard provider. API key required below."
@@ -5854,19 +5856,19 @@ msgstr "Стандартен доставчик. Изисква API ключ п�
 
 #: contents/ui/HistoryView.qml:649
 msgid "Start date"
-msgstr ""
+msgstr "Начална дата"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1658
 msgid "Static scenes"
-msgstr ""
+msgstr "Статични сцени"
 
 #: contents/ui/DetailsView.qml:1620
 msgid "Station"
-msgstr ""
+msgstr "Станция"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:258
 msgid "Station (at your altitude, like a wall barometer)"
-msgstr ""
+msgstr "Станция (на вашата надморска височина, като стенен барометър)"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1896
 msgid "Stats items:"
@@ -5874,7 +5876,7 @@ msgstr "Статистически елементи:"
 
 #: contents/ui/DetailsView.qml:695
 msgid "Steady"
-msgstr ""
+msgstr "Стабилно"
 
 #: contents/ui/components/RadarWebEngineView.qml:191
 #: contents/ui/components/RadarWebEngineView.qml:889
@@ -5906,11 +5908,11 @@ msgstr "Силен"
 
 #: contents/ui/DetailsView.qml:634
 msgid "Strong breeze"
-msgstr ""
+msgstr "Силен бриз"
 
 #: contents/ui/DetailsView.qml:640
 msgid "Strong gale"
-msgstr ""
+msgstr "Силен бурен вятър"
 
 #: contents/ui/js/spaceWeather.js:94
 msgid "Strong geomagnetic storm."
@@ -5918,19 +5920,19 @@ msgstr "Силна геомагнитна буря"
 
 #: contents/ui/config/configAppearance.qml:806
 msgid "Strong wind / squalls (day)"
-msgstr ""
+msgstr "Силен вятър / пориви (денем)"
 
 #: contents/ui/config/configAppearance.qml:811
 msgid "Strong wind / squalls (night)"
-msgstr ""
+msgstr "Силен вятър / пориви (нощем)"
 
 #: contents/ui/HistoryView.qml:289
 msgid "Strongest gust"
-msgstr ""
+msgstr "Най-силен порив"
 
 #: contents/ui/HistoryView.qml:282
 msgid "Strongest wind"
-msgstr ""
+msgstr "Най-силен вятър"
 
 #: contents/ui/DetailsView.qml:1934
 msgid "Sulfur Dioxide (SO₂)"
@@ -6027,7 +6029,7 @@ msgstr "Залез:"
 
 #: contents/ui/HistoryView.qml:296 contents/ui/HistoryView.qml:341
 msgid "Sunshine"
-msgstr ""
+msgstr "Слънчево греене"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:155
 msgid "Swap order:"
@@ -6035,7 +6037,7 @@ msgstr "Размяна на реда:"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:73
 msgid "Swedish"
-msgstr ""
+msgstr "Шведски"
 
 #: contents/ui/components/RadarWebEngineViewLibreWXR.qml:534
 #: contents/ui/components/weathermap/LayerPanel.qml:749
@@ -6049,11 +6051,11 @@ msgstr "Смяна на местоположение"
 
 #: contents/ui/FullView.qml:622 contents/ui/main.qml:1047
 msgid "Switch to advanced view"
-msgstr ""
+msgstr "Превключване към разширен изглед"
 
 #: contents/ui/FullView.qml:622 contents/ui/main.qml:1047
 msgid "Switch to simple view"
-msgstr ""
+msgstr "Превключване към опростен изглед"
 
 #: contents/ui/config/configAppearance.qml:268
 #: contents/ui/config/tabs/ConfigPanelTab.qml:411
@@ -6099,15 +6101,15 @@ msgstr "Системна област › Опростено оформлени�
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:978
 msgid "Tabs & Header Behavior"
-msgstr ""
+msgstr "Поведение на разделите и заглавната част"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1131
 msgid "Tabs order:"
-msgstr ""
+msgstr "Подредба на разделите:"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1101
 msgid "Tabs position:"
-msgstr ""
+msgstr "Позиция на разделите:"
 
 #: contents/ui/components/RadarWebEngineView.qml:158
 #: contents/ui/components/weathermap/HelpPanel.qml:87
@@ -6128,7 +6130,7 @@ msgstr "Цвят на температурата"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2421
 msgid "Temperature and chance of precip."
-msgstr ""
+msgstr "Температура и вероятност за валежи"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:790
 msgid "Temperature badge"
@@ -6136,12 +6138,12 @@ msgstr "Значка с температура"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:725
 msgid "Temperature bands:"
-msgstr ""
+msgstr "Температурни диапазони:"
 
 #: contents/ui/config/tabs/TempPaletteDialog.qml:151
 #: contents/ui/config/tabs/TempPaletteDialog.qml:160
 msgid "Temperature color"
-msgstr ""
+msgstr "Цвят на температурата"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:616
 msgid "Temperature color:"
@@ -6153,15 +6155,15 @@ msgstr "Първо температура"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2225
 msgid "Temperature high"
-msgstr ""
+msgstr "Максимална температура"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2230
 msgid "Temperature low"
-msgstr ""
+msgstr "Минимална температура"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2218
 msgid "Temperature low/high"
-msgstr ""
+msgstr "Минимална/максимална температура"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:269
 msgid "Temperature only"
@@ -6169,11 +6171,11 @@ msgstr "Само температура"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:699
 msgid "Temperature opacity:"
-msgstr ""
+msgstr "Непрозрачност на температурата:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:629
 msgid "Temperature palette:"
-msgstr ""
+msgstr "Температурна палитра:"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:694
 msgid "Temperature shadow:"
@@ -6186,7 +6188,7 @@ msgstr "Температура:"
 
 #: contents/ui/DetailsView.qml:1658
 msgid "Tendency: collecting data"
-msgstr ""
+msgstr "Тенденция: събиране на данни"
 
 #: contents/ui/config/configNotifications.qml:498
 msgid "Test"
@@ -6219,11 +6221,11 @@ msgstr "Текстът ще следва системния шрифт и ще �
 
 #: contents/ui/components/weathermap/HelpPanel.qml:119
 msgid "The CAMS forecast. The colors follow the European Air Quality Index: cyan good, green fair, yellow moderate, red poor, dark red very poor, purple extremely poor. The scale is logarithmic: each band covers a wider range than the one before."
-msgstr ""
+msgstr "Прогнозата на CAMS. Цветовете следват Европейския индекс за качество на въздуха: циан — добро, зелено — задоволително, жълто — умерено, червено — лошо, тъмночервено — много лошо, лилаво — изключително лошо. Скалата е логаритмична: всеки следващ диапазон обхваща по-големи стойности от предходния."
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1016
 msgid "The Details, Forecast and History tabs are built in the background after startup and stay built when the widget is closed, so it opens at once. This uses more memory for the whole session, and the History tab loads its data at startup."
-msgstr ""
+msgstr "Разделите „Подробности“, „Прогноза“ и „История“ се изграждат във фонов режим след стартиране и остават готови, когато уиджетът бъде затворен, така че да се отваря веднага. Това използва повече памет през цялата сесия, а разделът „История“ зарежда данните си още при стартиране."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:562
 msgid "The Radar tab can animate the wind as moving particles (switch it on there). The wind data comes from <a href='https://open-meteo.com/'>Open-Meteo</a>, independently of the LibreWXR server. This sets the frame rate: lower it on a slow computer, raise it if strong winds look jerky."
@@ -6231,7 +6233,7 @@ msgstr "Разделът Радар може да анимира вятъра к
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:175
 msgid "The Radar tab opens at once on the most recent radar image, and the animation plays at once. It uses about 200 MB more memory: leave it off on a computer with little memory."
-msgstr ""
+msgstr "Разделът „Радар“ се отваря веднага с най-новото радарно изображение и анимацията започва веднага. Това използва около 200 MB допълнителна памет: оставете опцията изключена на компютри с малко памет."
 
 #: contents/ui/RadarView.qml:397
 msgid "The Radar tab requires the QtWebEngine package, which is not installed on this system."
@@ -6240,7 +6242,7 @@ msgstr "Разделът Радар изисква пакета QtWebEngine, к�
 #: contents/ui/components/WeatherMapView.qml:1376
 msgctxt "@info"
 msgid "The address must start with http:// or https://"
-msgstr ""
+msgstr "Адресът трябва да започва с http:// или https://"
 
 #: contents/ui/config/configLocation.qml:379
 msgid "The auto-detected location is already in your saved list."
@@ -6248,24 +6250,24 @@ msgstr "Автоматично откритото местоположение �
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1713
 msgid "The cache is full: the oldest images make room for the new ones. If the map downloads areas it has already shown again, choose a larger size."
-msgstr ""
+msgstr "Кешът е запълнен: най-старите изображения се изтриват, за да освободят място за новите. Ако картата изтегля повторно вече показвани области, изберете по-голям размер."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1704
 msgid "The cache will be cleared the next time the map opens."
-msgstr ""
+msgstr "Кешът ще бъде изчистен при следващото отваряне на картата."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:909
 msgid "The cameras shown by the webcams button on the map. Your own cameras are always shown."
-msgstr ""
+msgstr "Камерите, показвани чрез бутона за уебкамери на картата. Вашите собствени камери винаги се показват."
 
 #: contents/ui/ForecastView.qml:1134 contents/ui/ForecastView.qml:1922
 #: contents/ui/HistoryView.qml:1026
 msgid "The chart needs the Qt Graphs or the KDE Quick Charts QML module."
-msgstr ""
+msgstr "За графиката е необходим модулът Qt Graphs или KDE Quick Charts QML."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:145
 msgid "The colored layers share the map, one at a time: temperature, pressure, humidity, dew point, air quality. The column lists the layers as they are stacked on the map, the top one first; the order is set with the button left of the settings. The wind always goes over the others."
-msgstr ""
+msgstr "Цветните слоеве използват картата поотделно: температура, налягане, влажност, точка на оросяване и качество на въздуха. Колоната показва слоевете в реда, в който са подредени върху картата, като най-горният е първи; редът се задава с бутона вляво от настройките. Вятърът винаги се показва над останалите слоеве."
 
 #: contents/ui/config/configAppearance.qml:962
 msgid "The condition icon will automatically reflect the current weather using your KDE system icon theme. No customisation is needed."
@@ -6277,48 +6279,48 @@ msgstr "Геомагнитната (Kp/G) прогноза е достъпна �
 
 #: contents/ui/components/WeatherMapView.qml:2288
 msgid "The global model, then the finer regional<br>ones drawn over it in this view"
-msgstr ""
+msgstr "Глобалният модел, а след това по-подробните регионални<br>модели, показани върху него в този изглед"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:80
 msgid "The infrared picture of the clouds, from LibreWXR: the colder the top, the higher and whiter the cloud."
-msgstr ""
+msgstr "Инфрачервеното изображение на облаците от LibreWXR: колкото по-студен е връхният им слой, толкова по-високи и по-бели са облаците."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:108
 msgid "The isobars join the points of equal pressure. The wind blows almost along them, counterclockwise around a low in the northern hemisphere. The closer they are, the stronger the wind."
-msgstr ""
+msgstr "Изобарите свързват точките с еднакво атмосферно налягане. Вятърът духа почти успоредно на тях, обратно на часовниковата стрелка около област с ниско налягане в Северното полукълбо. Колкото по-близо са линиите една до друга, толкова по-силен е вятърът."
 
 #: contents/ui/components/weathermap/TimeBar.qml:374
 msgctxt "@info:tooltip"
 msgid "The last 24 hours"
-msgstr ""
+msgstr "Последните 24 часа"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:132
 msgid "The layer column"
-msgstr ""
+msgstr "Колоната със слоевете"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:161
 msgid "The line"
-msgstr ""
+msgstr "Линията"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:86
 msgid "The lines flow with the wind, their color is the speed (the wind palette of the settings). By default: white when calm, green and blue for a breeze, yellow and orange for a strong wind, red and violet for a storm. Where the lines bunch up and turn, the weather changes."
-msgstr ""
+msgstr "Линиите следват посоката на вятъра, а цветът им показва скоростта му (според палитрата на вятъра в настройките). По подразбиране: бяло при тихо време, зелено и синьо при лек вятър, жълто и оранжево при силен вятър, червено и виолетово при буря. Там, където линиите се сгъстяват и завиват, времето се променя."
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:461
 msgid "The map could not be loaded. Check your internet connection."
-msgstr ""
+msgstr "Картата не може да бъде заредена. Проверете връзката си с интернет."
 
 #: contents/ui/components/WeatherMapView.qml:2223
 msgid "The map did not load"
-msgstr ""
+msgstr "Картата не се зареди"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:471
 msgid "The map needs QtWebEngine, which is not installed. You can still search for a location above."
-msgstr ""
+msgstr "За картата е необходим QtWebEngine, който не е инсталиран. Все пак можете да потърсите местоположение по-горе."
 
 #: contents/ui/components/WeatherMapView.qml:2175
 msgid "The map page did not start its animation. Reload the map, or check the graphics setup."
-msgstr ""
+msgstr "Страницата на картата не стартира анимацията си. Презаредете картата или проверете графичната конфигурация."
 
 #: contents/ui/config/configLocation.qml:1186
 msgid "The map picker requires the QtLocation and QtPositioning packages, which are not installed on this system."
@@ -6326,43 +6328,43 @@ msgstr "Изборът на карта изисква пакетите QtLocatio
 
 #: contents/ui/components/WeatherMapView.qml:2224
 msgid "The map servers did not answer. Check the connection, then try again."
-msgstr ""
+msgstr "Сървърите на картата не отговориха. Проверете връзката и опитайте отново."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:186
 msgid "The same keys in every language. They work while the Weather Map tab is shown."
-msgstr ""
+msgstr "Едни и същи клавиши във всички езици. Те работят, докато е показан разделът „Карта на времето“."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:112
 msgid "The temperature at which dew forms. It tells how much water the air really holds. Under 10 °C the air feels dry, at 13 to 16 °C you notice it, from 18 °C it is muggy, from 21 °C oppressive, from 24 °C tropical. When the night cools down to the dew point, dew or fog forms."
-msgstr ""
+msgstr "Температурата, при която се образува роса. Тя показва колко водна пара всъщност съдържа въздухът. Под 10 °C въздухът се усеща сух; при 13–16 °C влажността вече се забелязва; от 18 °C е задушно; от 21 °C — тежко задушно; от 24 °C — тропическо. Когато въздухът се охлади през нощта до точката на оросяване, се образува роса или мъгла."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:133
 msgid "The thin button on its left edge opens or folds it. The map stays where it is when the column opens over it."
-msgstr ""
+msgstr "Тънкият бутон на левия му ръб го отваря или свива. Картата остава на мястото си, когато колоната се отвори върху нея."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:147
 msgid "The two clocks: how far back and how far ahead"
-msgstr ""
+msgstr "Двата часовника: колко назад и колко напред"
 
 #: contents/ui/DetailsView.qml:1638
 msgid "The value comes straight from the weather provider."
-msgstr ""
+msgstr "Стойността идва директно от доставчика на метеорологични данни."
 
 #: contents/ui/components/WeatherMapView.qml:2174
 msgid "The weather maps cannot play here"
-msgstr ""
+msgstr "Картите на времето не могат да се възпроизвеждат тук"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:99
 msgid "The whiter, the more of the sky is covered. With the three levels ticked you see the model's total cover, without counting twice the clouds over each other."
-msgstr ""
+msgstr "Колкото по-бяло е, толкова по-голяма част от небето е покрита. Когато са избрани и трите нива, виждате общата облачност на модела, без да се броят повторно облаците, разположени един над друг."
 
 #: contents/ui/DetailsView.qml:1661
 msgid "The widget collects pressure readings as it updates; about an hour of readings is needed to work out the trend."
-msgstr ""
+msgstr "Уиджетът събира измервания на налягането при всяко обновяване; необходими са около час измервания, за да се определи тенденцията."
 
 #: contents/ui/components/weathermap/LayerPanel.qml:552
 msgid "The wind is drawn over the map, so over every layer wherever it is in this list: its place here orders the column of the tab only."
-msgstr ""
+msgstr "Вятърът се изчертава върху картата и затова стои над всички слоеве независимо от мястото му в този списък: позицията му тук определя само реда в колоната на раздела."
 
 #: contents/ui/config/configGeneral.qml:231
 msgid "The workaround script wasn't found on disk. Try toggling the option off and on again."
@@ -6371,7 +6373,7 @@ msgstr "Скриптът за заобикаляне не беше открит 
 #: contents/ui/components/WeatherMapView.qml:1013
 msgctxt "color"
 msgid "Theme"
-msgstr ""
+msgstr "Тема"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:908
 msgid "Theme default"
@@ -6379,7 +6381,7 @@ msgstr "По подразбиране за темата"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:390
 msgid "There are no saved locations yet. Save a location on the Location page to choose its alert language."
-msgstr ""
+msgstr "Все още няма запазени местоположения. Запазете местоположение в страницата „Местоположение“, за да изберете езика на предупрежденията за него."
 
 #: contents/ui/config/configAppearance.qml:2589
 #: contents/ui/config/configAppearance.qml:2630
@@ -6389,22 +6391,22 @@ msgstr "Тези настройки се прилагат само когато 
 #: contents/ui/components/WeatherMapView.qml:1009
 msgctxt "isobar lines"
 msgid "Thick"
-msgstr ""
+msgstr "Дебели"
 
 #: contents/ui/components/WeatherMapView.qml:1009
 msgctxt "isobar lines"
 msgid "Thin"
-msgstr ""
+msgstr "Тънки"
 
 #: contents/ui/components/WeatherMapView.qml:2213
 msgid "This graphics setup does not offer WebGL (a GPU driver may be missing), so the plain radar is shown. The layers, the forecast animation and the time bar need WebGL. Click to hide this note."
-msgstr ""
+msgstr "Тази графична конфигурация не предлага WebGL (възможно е да липсва драйвер за GPU), затова се показва обикновеният радар. Слоевете, анимацията на прогнозата и времевата лента изискват WebGL. Щракнете, за да скриете тази бележка."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1283
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1286
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1322
 msgid "This list cannot be read"
-msgstr ""
+msgstr "Този списък не може да бъде прочетен"
 
 #: contents/ui/config/configLocation.qml:190
 msgid "This location is already in your saved list."
@@ -6412,11 +6414,11 @@ msgstr "Това местоположение вече е във вашия сп
 
 #: contents/ui/HistoryView.qml:374
 msgid "This month"
-msgstr ""
+msgstr "Този месец"
 
 #: contents/ui/HistoryView.qml:382
 msgid "This year"
-msgstr ""
+msgstr "Тази година"
 
 #: contents/ui/config/configNotifications.qml:84
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:84
@@ -6435,7 +6437,7 @@ msgstr "Гръмотевична буря (нощ)"
 
 #: contents/ui/main.qml:3606
 msgid "Thunderstorm with dust storm"
-msgstr ""
+msgstr "Гръмотевична буря с прашна буря"
 
 #: contents/ui/config/subpages/ConfigLocationSubPage.qml:86
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:672
@@ -6469,12 +6471,12 @@ msgstr "Размер на плочката:"
 
 #: contents/ui/components/weathermap/RadarMenu.qml:202
 msgid "Tiles"
-msgstr ""
+msgstr "Плочки"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:146
 #: contents/ui/components/weathermap/LayerPanel.qml:1109
 msgid "Time"
-msgstr ""
+msgstr "Час"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:380
 msgid "Time format:"
@@ -6482,7 +6484,7 @@ msgstr "Формат на часа:"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:154
 msgid "Time line"
-msgstr ""
+msgstr "Времева линия"
 
 #: contents/ui/config/configNotifications.qml:264
 msgid "Time:"
@@ -6500,7 +6502,7 @@ msgstr "Часова зона:"
 #: contents/ui/ForecastView.qml:1039 contents/ui/ForecastView.qml:1814
 #: contents/ui/HistoryView.qml:945
 msgid "Tip: double-click the graph, or hold Ctrl and scroll the mouse wheel, to zoom in"
-msgstr ""
+msgstr "Съвет: щракнете двукратно върху графиката или задръжте Ctrl и превъртете колелцето на мишката, за да увеличите мащаба"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:2021
 msgid "To unlock additional map layers (Rain, Clouds, Temperature, Wind, Pressure): disable Adaptive mode from the 'Provider' tab, select OpenWeatherMap as your weather provider, and enter your API key above. When you are ready, you can enable Adaptive mode again."
@@ -6581,7 +6583,7 @@ msgstr "Подсказка:"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1117
 msgid "Top"
-msgstr ""
+msgstr "Горе"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:833
 msgid "Top Center"
@@ -6598,13 +6600,13 @@ msgstr "Горе вдясно"
 #: contents/ui/components/WeatherMapView.qml:1411
 msgctxt "@label total cloud cover"
 msgid "Total"
-msgstr ""
+msgstr "Общо"
 
 #: contents/ui/components/HistoryChartGraphs.qml:1390
 #: contents/ui/components/HistoryChartKQC.qml:1454
 msgctxt "@label rain total shown in the chart"
 msgid "Total: %1"
-msgstr ""
+msgstr "Общо: %1"
 
 #: contents/ui/config/configNotifications.qml:553
 msgid "Treat alert notifications as critical"
@@ -6616,11 +6618,11 @@ msgstr "Съкращаване (един ред)"
 
 #: contents/ui/HistoryView.qml:773
 msgid "Try again"
-msgstr ""
+msgstr "Опитайте отново"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:83
 msgid "Turkish"
-msgstr ""
+msgstr "Турски"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:833
 msgid "Turn off all three switches above to pick a single standard here instead."
@@ -6628,7 +6630,7 @@ msgstr "Изключете и трите превключвателя по-го�
 
 #: contents/ui/js/airQuality.js:162
 msgid "UK DAQI"
-msgstr ""
+msgstr "Британски DAQI"
 
 #: contents/ui/main.qml:2577
 msgctxt "Alert severity"
@@ -6637,7 +6639,7 @@ msgstr "НЕИЗВЕСТНО"
 
 #: contents/ui/js/airQuality.js:165
 msgid "US AQI"
-msgstr ""
+msgstr "Американски AQI"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:750
 #: contents/ui/config/tabs/ConfigMiscTab.qml:810
@@ -6651,7 +6653,7 @@ msgstr "USG"
 #: contents/ui/components/weathermap/HelpPanel.qml:118
 #: contents/ui/components/WeatherMapView.qml:991
 msgid "UV"
-msgstr ""
+msgstr "UV"
 
 #: contents/ui/config/configAppearance.qml:1951
 #: contents/ui/config/configAppearance.qml:2074
@@ -6716,7 +6718,7 @@ msgstr "Неизвестно местоположение"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1214
 msgid "Unknown place"
-msgstr ""
+msgstr "Неизвестно място"
 
 #: contents/ui/FullView.qml:577
 msgid "Unpin widget"
@@ -6728,7 +6730,7 @@ msgstr "Неспокойно"
 
 #: contents/ui/DetailsView.qml:2664
 msgid "Until"
-msgstr ""
+msgstr "До"
 
 #: contents/ui/config/subpages/ConfigDetailsSubPage.qml:490
 msgid "Upcoming (auto)"
@@ -6795,24 +6797,24 @@ msgstr "Използване на настройките по подразбир
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:371
 msgid "Use the alert's native language"
-msgstr ""
+msgstr "Използване на оригиналния език на предупреждението"
 
 #: contents/ui/DetailsView.qml:1661
 msgid "Use the arrows or the dots below to switch between sea-level and station pressure."
-msgstr ""
+msgstr "Използвайте стрелките или точките отдолу, за да превключвате между налягането на морското равнище и налягането на станцията."
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:463
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:574
 msgid "Use the built-in color"
-msgstr ""
+msgstr "Използване на вградения цвят"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:574
 msgid "Use the built-in colors"
-msgstr ""
+msgstr "Използване на вградените цветове"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1680
 msgid "Used:"
-msgstr ""
+msgstr "Използвано:"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1517
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:376
@@ -6838,7 +6840,7 @@ msgstr "Стойностите се закръгляват до цели чис�
 #: contents/ui/components/weathermap/HelpPanel.qml:106
 #: contents/ui/components/weathermap/LayerPanel.qml:1040
 msgid "Values on the lines"
-msgstr ""
+msgstr "Стойности върху линиите"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:106
 msgid "Values show decimal places"
@@ -6846,7 +6848,7 @@ msgstr "Стойностите показват десетични знаци"
 
 #: contents/ui/components/MapBackgroundChoices.qml:47
 msgid "VersaTiles Muted"
-msgstr ""
+msgstr "VersaTiles Muted"
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:214
 msgid "Vertical"
@@ -6871,29 +6873,29 @@ msgstr "Много нездравословно"
 
 #: contents/ui/DetailsView.qml:602
 msgid "Very deep"
-msgstr ""
+msgstr "Много дълбоко"
 
 #: contents/ui/DetailsView.qml:598
 msgid "Very high"
-msgstr ""
+msgstr "Много високо"
 
 #: contents/ui/DetailsView.qml:572
 msgid "Very humid"
-msgstr ""
+msgstr "Много влажно"
 
 #: contents/ui/js/airQuality.js:172
 msgid "Vietnam AQI"
-msgstr ""
+msgstr "Виетнамски AQI"
 
 #: contents/ui/components/WeatherMapView.qml:1402
 msgctxt "@label radar echo at the map pointer, over 50 mm/h, rain and snow not told apart"
 msgid "Violent precipitation"
-msgstr ""
+msgstr "Изключително силни валежи"
 
 #: contents/ui/components/WeatherMapView.qml:1406
 msgctxt "@label radar echo at the map pointer, over 50 mm/h"
 msgid "Violent rain"
-msgstr ""
+msgstr "Изключително силен дъжд"
 
 #: contents/ui/config/subpages/ConfigMapSubPage.qml:664
 msgid "Violent rain showers"
@@ -6901,7 +6903,7 @@ msgstr "Силни дъждовни превалявания"
 
 #: contents/ui/DetailsView.qml:644
 msgid "Violent storm"
-msgstr ""
+msgstr "Изключително силна буря"
 
 #: contents/ui/config/configAppearance.qml:2046
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:2052
@@ -6935,12 +6937,12 @@ msgstr "Visual Crossing API ключ:"
 #: contents/ui/components/WeatherMapView.qml:742
 #: contents/ui/config/tabs/ConfigRadarTab.qml:93
 msgid "Vivid"
-msgstr ""
+msgstr "Ярък"
 
 #: contents/ui/components/WeatherMapView.qml:1389
 #: contents/ui/HistoryView.qml:191
 msgid "W"
-msgstr ""
+msgstr "З"
 
 #: contents/ui/main.qml:3861
 msgid "Waning Crescent"
@@ -6952,15 +6954,15 @@ msgstr "Намаляваща изпъкнала Луна"
 
 #: contents/ui/DetailsView.qml:610
 msgid "Warm"
-msgstr ""
+msgstr "Топло"
 
 #: contents/ui/HistoryView.qml:247
 msgid "Warmest day"
-msgstr ""
+msgstr "Най-топъл ден"
 
 #: contents/ui/DetailsView.qml:3055
 msgid "Warning"
-msgstr ""
+msgstr "Предупреждение"
 
 #: contents/ui/main.qml:3849
 msgid "Waxing Crescent"
@@ -6988,24 +6990,24 @@ msgstr "Доставчик на метеорологични предупреж�
 
 #: contents/ui/components/WeatherMapView.qml:1797
 msgid "Weather Map"
-msgstr ""
+msgstr "Карта на времето"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1575
 msgid "Weather Map (Bundled)"
-msgstr ""
+msgstr "Карта на времето (вградена)"
 
 #: contents/ui/config/configGeneral.qml:693
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:739 contents/ui/FullView.qml:147
 msgid "Weather Maps"
-msgstr ""
+msgstr "Карти на времето"
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:1090
 msgid "Weather Maps / Radar"
-msgstr ""
+msgstr "Карти на времето / Радар"
 
 #: contents/ui/config/configGeneral.qml:730
 msgid "Weather Maps / Radar is turned off, so these settings are read-only. Turn it on in Appearance › Widget › General › Visible tabs."
-msgstr ""
+msgstr "Картите на времето / Радарът са изключени, затова тези настройки са само за четене. Включете ги от „Външен вид › Уиджет › Общи › Видими раздели“."
 
 #: contents/ui/config/tabs/ConfigProviderTab.qml:68
 msgid "Weather Provider"
@@ -7032,7 +7034,7 @@ msgstr "Текст за състоянието на времето"
 
 #: contents/ui/HistoryView.qml:769
 msgid "Weather history is unavailable (HTTP %1)."
-msgstr ""
+msgstr "Историята на времето не е достъпна (HTTP %1)."
 
 #: contents/ui/config/configAppearance.qml:1874
 msgid "Weather icon + condition text"
@@ -7048,7 +7050,7 @@ msgstr "Тема на иконите за времето:"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:295
 msgid "Weather maps"
-msgstr ""
+msgstr "Карти на времето"
 
 #: contents/ui/WeatherService.qml:1254
 msgid "Weather provider:"
@@ -7092,33 +7094,33 @@ msgstr "Weatherbit API ключ:"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:73
 msgid "WebP or PNG, 256 or 512 px. The satellite follows them too."
-msgstr ""
+msgstr "WebP или PNG, 256 или 512 px. Сателитът също следва тези настройки."
 
 #: contents/ui/components/WeatherMapView.qml:1368
 msgctxt "@title a webcam without a name"
 msgid "Webcam"
-msgstr ""
+msgstr "Уебкамера"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1521
 msgid "Webcam lists (*.json *.json.gz *.gz *.tgz)"
-msgstr ""
+msgstr "Списъци с уебкамери (*.json *.json.gz *.gz *.tgz)"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1090
 msgid "Webcam lists:"
-msgstr ""
+msgstr "Списъци с уебкамери:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:756
 msgid "Webcam sources:"
-msgstr ""
+msgstr "Източници на уебкамери:"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:744
 msgid "Webcams"
-msgstr ""
+msgstr "Уебкамери"
 
 #: contents/ui/components/WeatherMapView.qml:1366
 msgctxt "@info:tooltip map button"
 msgid "Webcams"
-msgstr ""
+msgstr "Уебкамери"
 
 #: contents/ui/DetailsView.qml:2723 contents/ui/SimpleView.qml:230
 msgid "Website"
@@ -7126,33 +7128,33 @@ msgstr "Уебсайт"
 
 #: contents/ui/config/tabs/ConfigAlertsTab.qml:79
 msgid "Welsh"
-msgstr ""
+msgstr "Уелски"
 
 #: contents/ui/components/WeatherMapView.qml:989
 #: contents/ui/components/WeatherMapView.qml:1393
 msgid "Wet snow"
-msgstr ""
+msgstr "Мокър сняг"
 
 #: contents/ui/HistoryView.qml:268
 msgid "Wettest day"
-msgstr ""
+msgstr "Ден с най-много валежи"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:94
 msgid "What falls in the three hours around the time shown, in mm/h. Rain goes from blue to green, yellow, red and magenta as it gets heavier; snow is lilac and violet; the dangerous kinds (ice) have colors of their own. Under 0.05 mm/h nothing is drawn."
-msgstr ""
+msgstr "Количеството валежи през трите часа около показания момент, в mm/h. Дъждът преминава от синьо през зелено, жълто и червено до пурпурно с увеличаване на интензивността; снегът е в лилави и виолетови нюанси; опасните видове валежи (лед) имат собствени цветове. Под 0,05 mm/h не се изобразява нищо."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:75
 msgid "What the weather radars see falling, from LibreWXR. After now it is LibreWXR's nowcast, paler on the time line. In its range the time line slows down to its 10 minute steps."
-msgstr ""
+msgstr "Какво показват метеорологичните радари за валежите, от LibreWXR. След настоящия момент се показва прогнозата за съвсем близко бъдеще на LibreWXR, с по-блед цвят във времевата линия. В нейния диапазон времевата линия се забавя до стъпки от 10 минути."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:138
 msgid "Wheel"
-msgstr ""
+msgstr "Колелце"
 
 #: contents/ui/components/WeatherMapView.qml:1013
 msgctxt "color"
 msgid "White"
-msgstr ""
+msgstr "Бяло"
 
 #: contents/ui/config/configAppearance.qml:2545
 #: contents/ui/config/tabs/ConfigMiscTab.qml:213
@@ -7177,12 +7179,12 @@ msgstr "Приспособление › Общи › Тема на иконит
 
 #: contents/ui/components/weathermap/LayerPanel.qml:935
 msgid "Width"
-msgstr ""
+msgstr "Ширина"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:88
 #: contents/ui/components/weathermap/LayerPanel.qml:961
 msgid "Width of the bands"
-msgstr ""
+msgstr "Ширина на лентите"
 
 #: contents/ui/components/RadarWebEngineView.qml:159
 #: contents/ui/components/weathermap/HelpPanel.qml:81
@@ -7215,11 +7217,11 @@ msgstr "Стрелки за вятър"
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1882
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1891
 msgid "Wind color"
-msgstr ""
+msgstr "Цвят на вятъра"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:569
 msgid "Wind palette:"
-msgstr ""
+msgstr "Палитра на вятъра:"
 
 #: contents/ui/config/configAppearance.qml:2026
 #: contents/ui/config/configAppearance.qml:2149
@@ -7268,11 +7270,11 @@ msgstr "Жълто"
 #: contents/ui/components/WeatherMapView.qml:1013
 msgctxt "color"
 msgid "Yellow"
-msgstr ""
+msgstr "Жълто"
 
 #: contents/ui/DetailsView.qml:3049
 msgid "Yellow warning"
-msgstr ""
+msgstr "Жълто предупреждение"
 
 #: contents/ui/config/configLocation.qml:1352
 msgid "Yes"
@@ -7284,7 +7286,7 @@ msgstr "Да, премахни го"
 
 #: contents/ui/HistoryView.qml:358
 msgid "Yesterday"
-msgstr ""
+msgstr "Вчера"
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:375
 #: contents/ui/config/tabs/ConfigMiscTab.qml:491
@@ -7297,7 +7299,7 @@ msgstr "Избрахте <b>%1</b>. Да се приложи ли към вся�
 
 #: contents/ui/DetailsView.qml:1641
 msgid "Your altitude is not set (0 m), so it is the same as the sea-level pressure. Set the altitude in the location settings."
-msgstr ""
+msgstr "Надморската ви височина не е зададена (0 m), затова налягането съвпада с това на морското равнище. Задайте надморската височина в настройките на местоположението."
 
 #: contents/ui/components/LocationMapPickerView.qml:55
 #: contents/ui/components/WeatherMapView.qml:1380
@@ -7309,7 +7311,7 @@ msgstr "Увеличаване"
 #: contents/ui/ForecastView.qml:1057 contents/ui/ForecastView.qml:1832
 #: contents/ui/HistoryView.qml:968
 msgid "Zoom in (or double-click the graph, or hold Ctrl and scroll the mouse wheel)"
-msgstr ""
+msgstr "Увеличаване на мащаба (или щракнете двукратно върху графиката, или задръжте Ctrl и превъртете колелцето на мишката)"
 
 #: contents/ui/components/LocationMapPickerView.qml:55
 #: contents/ui/components/WeatherMapView.qml:1381
@@ -7321,7 +7323,7 @@ msgstr "Намаляване"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:161
 msgid "a click or a drag shows the picture under the pointer, and pauses."
-msgstr ""
+msgstr "щракване или плъзгане показва изображението под показалеца и поставя анимацията на пауза."
 
 #: contents/ui/main.qml:3305
 msgid "a decrease from yesterday"
@@ -7333,39 +7335,39 @@ msgstr "леко облачно"
 
 #: contents/ui/main.qml:2980
 msgid "a funnel cloud or tornado"
-msgstr ""
+msgstr "фуниевиден облак или торнадо"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:166
 msgid "a picture straight from a forecast file."
-msgstr ""
+msgstr "изображение директно от прогнозен файл."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:167
 msgid "a picture worked out between two files."
-msgstr ""
+msgstr "изображение, изчислено между два файла."
 
 #: contents/ui/main.qml:2976
 msgid "a thunderstorm with dust storm"
-msgstr ""
+msgstr "гръмотевична буря с прашна буря"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:83
 msgid "about 3000 m: the flow that carries the clouds and the rain, stronger and smoother. Only the global model is drawn: the regional models hold the 10 m wind only."
-msgstr ""
+msgstr "около 3000 m: въздушният поток, който пренася облаците и дъжда — по-силен и по-плавен. Показва се само глобалният модел: регионалните модели съдържат само вятъра на височина 10 m."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:114
 msgid "about 7 days back to 5 days ahead. Further on the CAMS forecast stops and the pictures stay empty."
-msgstr ""
+msgstr "около 7 дни назад до 5 дни напред. След този период прогнозата на CAMS приключва и изображенията остават празни."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:41
 msgid "about 7 days back to 6 days ahead."
-msgstr ""
+msgstr "около 7 дни назад до 6 дни напред."
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1972
 msgid "above %1 %2"
-msgstr ""
+msgstr "над %1 %2"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:98
 msgid "above 6 km: thin veils of ice, the sun still gets through."
-msgstr ""
+msgstr "над 6 km: тънки воали от ледени кристали, през които слънцето все още прониква."
 
 #: contents/ui/config/configAppearance.qml:466
 msgid "already set"
@@ -7378,25 +7380,25 @@ msgstr "увеличение спрямо вчера"
 #: contents/ui/SimpleView.qml:255
 msgid "and %1 more alert"
 msgid_plural "and %1 more alerts"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "и още %1 предупреждение"
+msgstr[1] "и още %1 предупреждения"
 
 #: contents/ui/config/tabs/TempPaletteDialog.qml:203
 msgid "at"
-msgstr ""
+msgstr "в"
 
 #: contents/ui/HistoryView.qml:305 contents/ui/HistoryView.qml:312
 #: contents/ui/HistoryView.qml:319
 msgid "average"
-msgstr ""
+msgstr "средно"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:176
 msgid "back to now."
-msgstr ""
+msgstr "обратно към настоящия момент."
 
 #: contents/ui/main.qml:2990
 msgid "blowing snow"
-msgstr ""
+msgstr "снежна виелица"
 
 #: contents/ui/main.qml:3031
 msgid "clear skies"
@@ -7404,7 +7406,7 @@ msgstr "ясно небе"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:185
 msgid "closes this panel, then leaves full screen."
-msgstr ""
+msgstr "затваря този панел и след това излиза от режима на цял екран."
 
 #: contents/ui/main.qml:3028
 msgid "cloudy skies"
@@ -7416,11 +7418,11 @@ msgstr "cm"
 
 #: contents/ui/main.qml:3000
 msgid "distant precipitation"
-msgstr ""
+msgstr "отдалечени валежи"
 
 #: contents/ui/main.qml:2992
 msgid "drifting snow"
-msgstr ""
+msgstr "преместващ се сняг"
 
 #: contents/ui/main.qml:3016
 msgid "drizzle"
@@ -7428,11 +7430,11 @@ msgstr "ръмеж"
 
 #: contents/ui/main.qml:3010
 msgid "dust haze"
-msgstr ""
+msgstr "прашна мъгла"
 
 #: contents/ui/main.qml:3012
 msgid "dust or sand storms"
-msgstr ""
+msgstr "прашни или пясъчни бури"
 
 #: contents/ui/config/subpages/ConfigLocationManualSubPage.qml:535
 msgid "e.g. Sofia, Bulgaria"
@@ -7464,7 +7466,7 @@ msgstr "фута"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:184
 msgid "full screen on or off."
-msgstr ""
+msgstr "включване или изключване на режима на цял екран."
 
 #: contents/ui/DetailsView.qml:2058 contents/ui/DetailsView.qml:2144
 msgid "grains/m³"
@@ -7472,7 +7474,7 @@ msgstr "зърна/m³"
 
 #: contents/ui/HistoryView.qml:125 contents/ui/HistoryView.qml:335
 msgid "h"
-msgstr ""
+msgstr "ч"
 
 #: contents/ui/components/RadarWebEngineView.qml:902
 #: contents/ui/config/tabs/ConfigMiscTab.qml:697 contents/ui/js/weather.js:758
@@ -7481,11 +7483,11 @@ msgstr "hPa"
 
 #: contents/ui/main.qml:3008
 msgid "hail"
-msgstr ""
+msgstr "градушка"
 
 #: contents/ui/main.qml:3020
 msgid "haze"
-msgstr ""
+msgstr "мъгла"
 
 #: contents/ui/main.qml:3315
 msgid "high"
@@ -7493,23 +7495,23 @@ msgstr "висока"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:117
 msgid "how hazy the air is (smoke, dust)."
-msgstr ""
+msgstr "колко замъглен е въздухът (дим, прах)."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:88
 msgid "how many degrees each color band covers."
-msgstr ""
+msgstr "колко градуса обхваща всяка цветна лента."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:71
 msgid "how the rain moves now. They are the same on every picture: they are not the wind of the time shown."
-msgstr ""
+msgstr "как се движи дъждът в момента. Те са еднакви на всяко изображение: не показват вятъра за съответния час."
 
 #: contents/ui/main.qml:2994
 msgid "ice crystals"
-msgstr ""
+msgstr "ледени кристали"
 
 #: contents/ui/main.qml:3004
 msgid "ice pellets"
-msgstr ""
+msgstr "ледени зърна"
 
 #: contents/ui/main.qml:1913 contents/ui/main.qml:2047
 msgid "in"
@@ -7530,15 +7532,15 @@ msgstr "inHg"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:138
 msgid "its options and its color legend, which can be hidden."
-msgstr ""
+msgstr "неговите настройки и цветната му легенда, която може да бъде скрита."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:139
 msgid "its options too."
-msgstr ""
+msgstr "също и неговите настройки."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:142
 msgid "its options, at the left of the icon."
-msgstr ""
+msgstr "неговите настройки вляво от иконата."
 
 #: contents/ui/main.qml:1924 contents/ui/SimpleView.qml:521
 #: contents/ui/TooltipContent.qml:469
@@ -7567,11 +7569,11 @@ msgstr "остават"
 
 #: contents/ui/main.qml:2978
 msgid "lightning"
-msgstr ""
+msgstr "светкавици"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:169
 msgid "lists the days of the range. The mouse wheel over the date goes to the next or previous day."
-msgstr ""
+msgstr "показва дните от диапазона. С колелцето на мишката върху датата се преминава към следващия или предишния ден."
 
 #: contents/ui/main.qml:3311
 msgid "low"
@@ -7614,7 +7616,7 @@ msgstr "минути"
 
 #: contents/ui/main.qml:3022
 msgid "mist"
-msgstr ""
+msgstr "мъглица"
 
 #: contents/ui/main.qml:1914
 msgid "mm"
@@ -7645,31 +7647,31 @@ msgstr "не е налично - оставено без промяна"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:79
 msgid "on the radar or the satellite: both at once."
-msgstr ""
+msgstr "на радара или на сателита: и двете едновременно."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:160
 msgid "on, the animation plays round again from the start; off, it stops on the last picture."
-msgstr ""
+msgstr "когато е включено, анимацията започва отначало след последното изображение; когато е изключено, спира на последното изображение."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:90
 msgid "on, the finer models (about 2 km) are drawn over the global one where they cover the map: the valleys, the heights and the coasts come out. Off, only the global model (about 25 km) is read: about three times less to download there."
-msgstr ""
+msgstr "когато е включено, по-подробните модели (около 2 km) се показват върху глобалния модел там, където покриват картата: така се открояват долините, възвишенията и крайбрежията. Когато е изключено, се използва само глобалният модел (около 25 km), което намалява изтегляните данни приблизително три пъти."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:85
 msgid "on, the finer models (about 2 km: AROME, ICON-D2, HRRR...) are drawn over the global one where they cover the map: a truer wind in the mountains and along the coasts. Off, only the global model (about 25 km) is read: about three times less to download there. No effect at 700 hPa."
-msgstr ""
+msgstr "когато е включено, по-подробните модели (около 2 km: AROME, ICON-D2, HRRR...) се показват върху глобалния модел там, където покриват картата: така вятърът в планините и по крайбрежията е по-точен. Когато е изключено, се използва само глобалният модел (около 25 km), което намалява изтегляните данни приблизително три пъти. Няма ефект при 700 hPa."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:164
 msgid "one per picture, colored once loaded, red when it failed."
-msgstr ""
+msgstr "по едно за всяко изображение; оцветява се след зареждане, а при неуспех става червено."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:173
 msgid "one step back or ahead, as the buttons of the time bar."
-msgstr ""
+msgstr "една стъпка назад или напред, както при бутоните на времевата лента."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:148
 msgid "opens the list of choices. It also gives the range of the radar or of the satellite, which stays when another layer is switched on."
-msgstr ""
+msgstr "отваря списъка с възможности. Показва също диапазона на радара или сателита, който се запазва при включване на друг слой."
 
 #: contents/ui/main.qml:3026
 msgid "overcast skies"
@@ -7677,7 +7679,7 @@ msgstr "напълно облачно"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:172
 msgid "play or pause."
-msgstr ""
+msgstr "възпроизвеждане или пауза."
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:1128
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:186
@@ -7703,24 +7705,24 @@ msgstr "дъжд"
 
 #: contents/ui/main.qml:2988
 msgid "rain and snow"
-msgstr ""
+msgstr "дъжд и сняг"
 
 #: contents/ui/main.qml:2986
 msgid "rain and snow showers"
-msgstr ""
+msgstr "превалявания от дъжд и сняг"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:93
 msgid "rain, snow, wet snow, rain and snow, freezing rain, freezing drizzle, ice pellets."
-msgstr ""
+msgstr "дъжд, сняг, мокър сняг, дъжд и сняг, леден дъжд, замръзваща мъгла, ледени зърна."
 
 #: contents/ui/components/WeatherMapView.qml:1367
 msgctxt "@info:tooltip map button, after Webcams"
 msgid "right click on the map to add one"
-msgstr ""
+msgstr "щракнете с десния бутон върху картата, за да добавите камера"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:144
 msgid "scrolls the column."
-msgstr ""
+msgstr "превърта колоната."
 
 #: contents/ui/config/configAppearance.qml:466
 msgid "selected here"
@@ -7741,7 +7743,7 @@ msgstr "превалявания и гръмотевични бури"
 #: contents/ui/components/weathermap/HelpPanel.qml:233
 msgctxt "@info a layer of the map is shown now"
 msgid "shown"
-msgstr ""
+msgstr "показан"
 
 #: contents/ui/main.qml:3306
 msgid "similar to yesterday"
@@ -7749,7 +7751,7 @@ msgstr "подобно на вчера"
 
 #: contents/ui/main.qml:3018
 msgid "smoke"
-msgstr ""
+msgstr "дим"
 
 #: contents/ui/main.qml:2996
 msgid "snow"
@@ -7757,11 +7759,11 @@ msgstr "снег"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:67
 msgid "snow in colors of its own."
-msgstr ""
+msgstr "сняг със собствена цветова палитра."
 
 #: contents/ui/main.qml:3006
 msgid "snow pellet showers"
-msgstr ""
+msgstr "превалявания от снежни зърна"
 
 #: contents/ui/main.qml:2984
 msgid "snow showers"
@@ -7769,11 +7771,11 @@ msgstr "снеговалеж"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:68
 msgid "softens the edges of the rain."
-msgstr ""
+msgstr "омекотява краищата на дъжда."
 
 #: contents/ui/main.qml:2982
 msgid "squalls"
-msgstr ""
+msgstr "шквалове"
 
 #: contents/ui/main.qml:3364
 msgid "strong"
@@ -7781,15 +7783,15 @@ msgstr "силна"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:182
 msgid "switch radar, satellite, wind, isobars, precipitation, clouds, temperature, pressure, humidity, dew point, air quality on or off."
-msgstr ""
+msgstr "включва или изключва радара, сателита, вятъра, изобарите, валежите, облаците, температурата, налягането, влажността, точката на оросяване и качеството на въздуха."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:56
 msgid "switches the isobars on or off."
-msgstr ""
+msgstr "включва или изключва изобарите."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:42
 msgid "switches the layer on or off."
-msgstr ""
+msgstr "включва или изключва слоя."
 
 #: contents/ui/config/configLocation.qml:1025
 msgid "system location"
@@ -7797,120 +7799,120 @@ msgstr "системно местоположение"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:116
 msgid "the Saharan dust."
-msgstr ""
+msgstr "сахарския прах."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:118
 msgid "the UV index of the day."
-msgstr ""
+msgstr "UV индекса за деня."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:134
 msgid "the button left of the settings: drag a layer by its handle to stack it, the first one on top; its switch takes it out of the column or puts it back."
-msgstr ""
+msgstr "бутонът вляво от настройките: плъзнете слоя за дръжката му, за да го подредите в колоната, като първият е най-отгоре; превключвателят му го премахва от колоната или го връща обратно."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:175
 msgid "the first or last picture."
-msgstr ""
+msgstr "първото или последното изображение."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:179
 msgid "the loop on or off."
-msgstr ""
+msgstr "включване или изключване на повторението."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:149
 msgid "the next or previous choice, shown in a bubble while it changes."
-msgstr ""
+msgstr "следващата или предишната опция, показана в балонче при промяна."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:152
 msgid "the next or previous speed, from the keyboard or the keypad."
-msgstr ""
+msgstr "следващата или предишната скорост от клавиатурата или цифровия блок."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:177
 msgid "the next or previous speed."
-msgstr ""
+msgstr "следващата или предишната скорост."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:151
 msgid "the next speed: x1, x2, x3, then x1 again."
-msgstr ""
+msgstr "следващата скорост: x1, x2, x3, след което отново x1."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:137
 msgid "the opacity of the layer, from 0 to 100 %."
-msgstr ""
+msgstr "непрозрачността на слоя от 0 до 100 %."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:143
 msgid "the opacity, shown in a bubble while it changes and drawn as the bar under the icon."
-msgstr ""
+msgstr "непрозрачността, показана в балонче при промяна и като лента под иконата."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:66
 msgid "the palette of the radar."
-msgstr ""
+msgstr "радарната палитра."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:84
 #: contents/ui/components/weathermap/HelpPanel.qml:89
 msgid "the palettes of the widget settings, where they can be made and changed."
-msgstr ""
+msgstr "палитрите в настройките на уиджета, където могат да бъдат създавани и променяни."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:115
 msgid "the pollutants."
-msgstr ""
+msgstr "замърсителите."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:104
 msgid "the pressure between two lines: 2, 4 or 8 hPa. Zoomed in close, a line comes between two."
-msgstr ""
+msgstr "разстоянието между две линии на налягането: 2, 4 или 8 hPa. При по-голямо увеличение между тях се появява допълнителна линия."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:106
 msgid "the pressure written on the lines, in three sizes."
-msgstr ""
+msgstr "стойността на налягането, изписана върху линиите, в три размера."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:174
 msgid "the previous or next picture from a forecast file."
-msgstr ""
+msgstr "предишното или следващото изображение от прогнозен файл."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:74
 msgid "the radar alone, on its range. A click on the satellite then adds it. The same double click gives back the layers from before."
-msgstr ""
+msgstr "само радарът в неговия диапазон. Щракване върху сателита след това го добавя. Същото двукратно щракване връща предишните слоеве."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:162
 msgid "the range of the radar, paler for its nowcast."
-msgstr ""
+msgstr "диапазонът на радара, показан по-бледо за прогнозата за съвсем близко бъдеще."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:163
 msgid "the range of the satellite."
-msgstr ""
+msgstr "диапазонът на сателита."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:69
 msgid "the recent strikes."
-msgstr ""
+msgstr "скорошните светкавици."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:158
 msgid "the same steps."
-msgstr ""
+msgstr "същите стъпки."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:78
 msgid "the satellite alone, on its range. A click on the radar then adds it."
-msgstr ""
+msgstr "само сателитът в неговия диапазон. Щракване върху радара след това го добавя."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:70
 msgid "the storms tracked."
-msgstr ""
+msgstr "проследяваните бури."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:105
 msgid "the theme's (white on a dark map, black on a light one) or a color of your choice."
-msgstr ""
+msgstr "цветът на темата (бял върху тъмна карта, черен върху светла) или цвят по ваш избор."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:72
 msgid "the warnings in force."
-msgstr ""
+msgstr "действащите предупреждения."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:183
 msgid "the wind and the temperature under the pointer."
-msgstr ""
+msgstr "вятърът и температурата под показалеца."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:82
 msgid "the wind you feel, shaped by the relief."
-msgstr ""
+msgstr "усещаният от вас вятър, повлиян от релефа."
 
 #: contents/ui/components/weathermap/HelpPanel.qml:103
 msgid "thin, normal or thick."
-msgstr ""
+msgstr "тънки, нормални или дебели."
 
 #: contents/ui/main.qml:3202
 msgid "this afternoon"
@@ -7930,7 +7932,7 @@ msgstr "тази вечер"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:96
 msgid "under about 2 km: grey days, fog, drizzle."
-msgstr ""
+msgstr "под около 2 km: сиви дни, мъгла, ръмеж."
 
 #: contents/ui/main.qml:2521
 msgid "until %1"
@@ -7942,7 +7944,7 @@ msgstr "до зазоряване"
 
 #: contents/ui/config/tabs/ConfigRadarTab.qml:1972
 msgid "up to"
-msgstr ""
+msgstr "до"
 
 #: contents/ui/main.qml:3317
 msgid "very high"
@@ -7959,7 +7961,7 @@ msgstr "вашето местоположение"
 
 #: contents/ui/components/weathermap/HelpPanel.qml:178
 msgid "zoom in or out."
-msgstr ""
+msgstr "увеличаване или намаляване на мащаба."
 
 #: contents/ui/js/airQuality.js:349
 msgid "µg/m³"
@@ -7967,22 +7969,22 @@ msgstr "µg/m³"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:921
 msgid "×%1"
-msgstr ""
+msgstr "×%1"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:709
 msgctxt "Moon size, as a multiple of the real Moon's"
 msgid "×%1"
-msgstr ""
+msgstr "×%1"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:615
 msgctxt "coasts and borders width, as a multiple"
 msgid "×%1"
-msgstr ""
+msgstr "×%1"
 
 #: contents/ui/components/weathermap/LayerPanel.qml:730
 msgctxt "night lights density, as a multiple"
 msgid "×%1"
-msgstr ""
+msgstr "×%1"
 
 #~ msgid "12-hour format"
 #~ msgstr "12-часов формат"
