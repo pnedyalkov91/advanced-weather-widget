@@ -1,3 +1,6 @@
+> **Attention, Apdatifier users!** Please avoid updating the widget using Apdatifier, as it may cause the widget to lose its configuration and reset. Please use Discover instead.
+I'm still working on a new mechanism to store the widget's configuration in an SQLite database, along with backup and restore functionality, for the next major release.
+
 # Advanced Weather Widget for KDE Plasma 6
 
 A modern, highly customizable weather widget built specifically for KDE Plasma 6.
