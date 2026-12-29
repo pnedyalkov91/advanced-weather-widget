@@ -266,6 +266,7 @@ var TREE = [
                             "headerShowDetectButton",
                             "headerShowRefreshButton",
                             "headerShowExpandAllButton",
+                            "headerShowEditDetailsButton",
                             "headerShowLayoutButton",
                             "headerShowDateTime",
                         ],

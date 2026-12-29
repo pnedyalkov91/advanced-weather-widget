@@ -304,6 +304,7 @@ QtObject {
     property var headerShowDetectButton: true
     property var headerShowRefreshButton: true
     property var headerShowExpandAllButton: true
+    property var headerShowEditDetailsButton: true
     property var headerShowLayoutButton: true
     property var widgetPopupSizeSimple: ""
     property var widgetPopupSizeAdvanced: ""
@@ -639,6 +640,7 @@ QtObject {
     onHeaderShowDetectButtonChanged: _changed("headerShowDetectButton")
     onHeaderShowRefreshButtonChanged: _changed("headerShowRefreshButton")
     onHeaderShowExpandAllButtonChanged: _changed("headerShowExpandAllButton")
+    onHeaderShowEditDetailsButtonChanged: _changed("headerShowEditDetailsButton")
     onHeaderShowLayoutButtonChanged: _changed("headerShowLayoutButton")
     onWidgetPopupSizeSimpleChanged: _changed("widgetPopupSizeSimple")
     onWidgetPopupSizeAdvancedChanged: _changed("widgetPopupSizeAdvanced")

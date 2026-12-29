@@ -425,6 +425,7 @@
     <entry name="headerShowRefreshButton"  type="Bool"><default>true</default></entry>
     <!-- Expand / collapse all button, shown on the Details tab (Advanced layout, cards mode) -->
     <entry name="headerShowExpandAllButton" type="Bool"><default>true</default></entry>
+    <entry name="headerShowEditDetailsButton" type="Bool"><default>true</default></entry>
     <entry name="headerShowLayoutButton"   type="Bool"><default>true</default></entry>
     <!-- Panel popup size kept per layout mode, "WIDTHxHEIGHT"; empty = not set yet. -->
     <entry name="widgetPopupSizeSimple"    type="String"><default></default></entry>

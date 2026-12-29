@@ -230,6 +230,7 @@ var ENTRIES = {
     headerShowDetectButton: { t: "B", d: true, k: "setting" },
     headerShowRefreshButton: { t: "B", d: true, k: "setting" },
     headerShowExpandAllButton: { t: "B", d: true, k: "setting" },
+    headerShowEditDetailsButton: { t: "B", d: true, k: "setting" },
     headerShowLayoutButton: { t: "B", d: true, k: "setting" },
     widgetPopupSizeSimple: { t: "S", d: "", k: "state" },
     widgetPopupSizeAdvanced: { t: "S", d: "", k: "state" },

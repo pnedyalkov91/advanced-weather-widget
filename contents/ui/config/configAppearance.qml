@@ -1481,6 +1481,7 @@ KCM.AbstractKCM {
     property bool st_headerShowPinButton: true
     property bool st_headerShowDetectButton: true
     property bool st_headerShowRefreshButton: true
+    property bool st_headerShowEditDetailsButton: true
     property bool st_headerShowLayoutButton: true
     property bool st_headerShowDateTime: false
     property string st_headerDateFormat: "locale-long"

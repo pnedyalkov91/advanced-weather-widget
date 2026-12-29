@@ -1286,6 +1286,12 @@ ColumnLayout {
                     onToggled: widgetTab.configRoot.st_headerShowRefreshButton = checked
                 }
                 PlasmaComponents3.Switch {
+                    visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
+                    text: i18n("Edit Details cards")
+                    checked: widgetTab.configRoot.st_headerShowEditDetailsButton
+                    onToggled: widgetTab.configRoot.st_headerShowEditDetailsButton = checked
+                }
+                PlasmaComponents3.Switch {
                     text: i18n("Simple / advanced view")
                     checked: widgetTab.configRoot.st_headerShowLayoutButton
                     onToggled: widgetTab.configRoot.st_headerShowLayoutButton = checked

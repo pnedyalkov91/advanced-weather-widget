@@ -241,6 +241,8 @@ Rectangle {
         Cfg.of(Plasmoid.id).widgetLayoutMode = isSimpleMode ? "advanced" : "simple";
     }
     onIsSimpleModeChanged: {
+        if (_detailsView)
+            _detailsView.editMode = false;
         _popupSizeSaveTimer.stop();
         Qt.callLater(_applyPopupSize);
     }
@@ -275,9 +277,12 @@ Rectangle {
     readonly property var _detailsView: detailsLoader.item
     readonly property bool _hdrShowToggleAll: Cfg.of(Plasmoid.id).headerShowExpandAllButton !== false && !isSimpleMode && showDetailsTab && activeTab === 0 && !!_detailsView && _detailsView.canToggleAll === true
     readonly property bool _detailsAllExpanded: !!_detailsView && _detailsView.allExpanded === true
+    // Edit the Details cards: same place; stays while editing, so there is a way back
+    readonly property bool _detailsEditing: !!_detailsView && _detailsView.editMode === true
+    readonly property bool _hdrShowEditDetails: !isSimpleMode && showDetailsTab && activeTab === 0 && !!_detailsView && (_detailsEditing || (Cfg.of(Plasmoid.id).headerShowEditDetailsButton !== false && _detailsView.hasData === true))
     // Simple mode: the forecast layout button (a menu with List / Cards / Strip / Graphs), while the forecast is shown
     readonly property bool _hdrShowForecastLayouts: isSimpleMode && Cfg.of(Plasmoid.id).simpleShowForecast !== false
-    readonly property bool _headerHasContent: _hdrShowForecastLayouts || _hdrShowLocation || _hdrShowDateTime || _hdrShowSwitcher || _hdrShowToggleAll || _hdrShowPin || _hdrShowDetect || _hdrShowRefresh || _hdrShowLayout || _hdrShowUpdating
+    readonly property bool _headerHasContent: _hdrShowForecastLayouts || _hdrShowLocation || _hdrShowDateTime || _hdrShowSwitcher || _hdrShowToggleAll || _hdrShowEditDetails || _hdrShowPin || _hdrShowDetect || _hdrShowRefresh || _hdrShowLayout || _hdrShowUpdating
 
     // Whether not-currently-shown tabs stay instantiated. True while the
     // popup is open and always on the desktop (Planar), which has no popup.
@@ -572,6 +577,22 @@ Rectangle {
                 PlasmaComponents3.ToolTip.text: fullView._detailsAllExpanded ? i18n("Collapse all cards") : i18n("Expand all cards")
                 onClicked: if (fullView._detailsView)
                     fullView._detailsView.toggleAllExpanded()
+            }
+
+            // ── Edit the Details cards (move, remove, add) ────────────────
+            PlasmaComponents3.ToolButton {
+                icon.name: "edit-entry"
+                flat: true
+                display: PlasmaComponents3.AbstractButton.IconOnly
+                width: 22
+                height: 22
+                checkable: true
+                checked: fullView._detailsEditing
+                visible: fullView._hdrShowEditDetails
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: fullView._detailsEditing ? i18n("Finish editing") : i18n("Edit the Details cards")
+                onClicked: if (fullView._detailsView)
+                    fullView._detailsView.editMode = !fullView._detailsView.editMode
             }
 
             // ── Location switcher dropdown ────────────────────────────────

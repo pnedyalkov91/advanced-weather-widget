@@ -67,8 +67,23 @@ Item {
     onHasDataChanged: if (hasData)
         Qt.callLater(root.replayEntrance)
 
+    // ── Edit mode (pencil button in the popup header) ────────────────────
+    // The cards give way to details/DetailsLayoutEditor.qml, where they are moved, removed
+    // and added. They are built again, with their entrance, when editing ends.
+    property bool editMode: false
+    onVisibleChanged: if (!visible)
+        editMode = false
+    Connections {
+        target: root.weatherRoot
+        ignoreUnknownSignals: true
+        function onExpandedChanged() {
+            if (!root.weatherRoot.expanded)
+                root.editMode = false;
+        }
+    }
+
     // Implicit height based on content (ScrollView's contentHeight) or empty label
-    implicitHeight: Math.max(hasData ? detailsScroll.contentHeight : (emptyLabel.implicitHeight + 40), 50)
+    implicitHeight: Math.max(editMode && editorLoader.item ? editorLoader.item.implicitHeight : (hasData ? detailsScroll.contentHeight : (emptyLabel.implicitHeight + 40)), 50)
 
     // Font for weather icons
     FontLoader {
@@ -458,7 +473,7 @@ Item {
         return root._isExpandableCard(id);
     })
     /** The header button is only offered when there is something to toggle. */
-    readonly property bool canToggleAll: hasData && _expandableIds.length > 0
+    readonly property bool canToggleAll: hasData && !editMode && _expandableIds.length > 0
     /** True when every expandable card is open (the button then collapses). */
     readonly property bool allExpanded: {
         var ids = _expandableIds;
@@ -848,7 +863,7 @@ Item {
     PlasmaComponents3.Label {
         id: emptyLabel
         anchors.centerIn: parent
-        visible: !root.hasData
+        visible: !root.hasData && !root.editMode
         text: (weatherRoot && weatherRoot.loading) ? i18n("Loading details…") : i18n("No details data")
         color: root.themeTextColor
         opacity: 0.4
@@ -865,7 +880,7 @@ Item {
         id: detailsScroll
         anchors.fill: parent
         clip: true
-        visible: root.hasData
+        visible: root.hasData && !root.editMode
         boundsBehavior: Flickable.StopAtBounds
         contentWidth: detailsColumn.width
         contentHeight: detailsColumn.height
@@ -935,7 +950,7 @@ Item {
             bottomPadding: width > detailsScroll.width ? 16 : 4
 
             Repeater {
-                model: root._cachedRows
+                model: root.editMode ? [] : root._cachedRows
 
                 delegate: RowLayout {
                     id: rowItem
@@ -1440,6 +1455,16 @@ Item {
             } // Repeater (rows)
         } // Column
     } // ScrollView
+
+    Loader {
+        id: editorLoader
+        anchors.fill: parent
+        active: root.editMode
+        sourceComponent: DetailsLayoutEditor {
+            view: root
+            onDone: root.editMode = false
+        }
+    }
 
     // Keep duration units translatable; the JS arc helpers return literal h/m.
     function durationText(totalMins) {
