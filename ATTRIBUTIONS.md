@@ -25,6 +25,7 @@ The README has the same names with their links and licence notes, in "Code Contr
 |---|---|
 | Brazilian Portuguese | [PauloAlbqrq](https://github.com/PauloAlbqrq) |
 | Bulgarian | Petar Nedyalkov |
+| Catalan | [damagost](https://github.com/damagost) |
 | Chinese (Simplified) | [Guokangz](https://github.com/Guokangz) |
 | Chinese (Traditional) | [Yo-oo](https://github.com/Yo-oo) |
 | Czech | [Zero-MF](https://github.com/Zero-MF) |
