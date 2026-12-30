@@ -210,11 +210,21 @@ var WidgetWebcams = (function () {
     return { type: 'FeatureCollection', features: features };
   }
 
-  /** A picture's address made new at time t, so no cache answers it. */
-  function freshUrl(url, t) {
-    var hash = '', at = url.indexOf('#');
-    if (at >= 0) { hash = url.slice(at); url = url.slice(0, at); }
-    return url + (url.indexOf('?') >= 0 ? '&' : '?') + '_aww=' + t + hash;
+  // A live picture is kept in the cache once per camera, each new one in the
+  // place of the last: fetched with cache 'reload' (no-cors: most cameras
+  // allow no more, and nothing of it is read here), then shown by the same
+  // address. The fragment is not sent and is no part of the cache's key; it
+  // makes the page load the picture again instead of showing the one it has.
+  var SHOT = /#aww\d+$/;
+  /** The address for an <img> to show url as fetched at time t. */
+  function shotUrl(url, t) { return String(url).split('#')[0] + '#aww' + t; }
+  /** A camera's own address back from a shotUrl. */
+  function unshot(url) { return String(url).replace(SHOT, ''); }
+  /** Fetches url anew; resolves to the address to show it by. */
+  function latest(url) {
+    return fetch(url, { mode: 'no-cors', cache: 'reload', referrerPolicy: 'no-referrer' }).then(function () {
+      return shotUrl(url, Date.now());
+    });
   }
 
   /** The same picture in the largest size its site serves, for the large
@@ -364,7 +374,7 @@ var WidgetWebcams = (function () {
   }
 
   if (typeof module !== 'undefined' && typeof window === 'undefined') {
-    module.exports = { kindOf: kindOf, validUrl: validUrl, pageHasPicture: pageHasPicture, ogImage: ogImage, spreadOffsets: spreadOffsets, decode: decode, userCams: userCams, toGeoJSON: toGeoJSON, offSources: offSources, isOff: isOff, listUrls: listUrls, readLists: readLists, zoneOff: zoneOff, inZoneOff: inZoneOff, listName: listName, mergeLists: mergeLists, freshUrl: freshUrl, largeUrl: largeUrl,
+    module.exports = { kindOf: kindOf, validUrl: validUrl, pageHasPicture: pageHasPicture, ogImage: ogImage, spreadOffsets: spreadOffsets, decode: decode, userCams: userCams, toGeoJSON: toGeoJSON, offSources: offSources, isOff: isOff, listUrls: listUrls, readLists: readLists, zoneOff: zoneOff, inZoneOff: inZoneOff, listName: listName, mergeLists: mergeLists, shotUrl: shotUrl, unshot: unshot, largeUrl: largeUrl,
       historyOf: historyOf, windyFrames: windyFrames, panomaxDayFrames: panomaxDayFrames, panomaxMonthFrames: panomaxMonthFrames,
       roundshotLatest: roundshotLatest, roundshotUrl: roundshotUrl, fotoUrl: fotoUrl, skapingUrl: skapingUrl, steppedFrames: steppedFrames, wallDate: wallDate,
       PICTURE: PICTURE, STREAM: STREAM, PAGE: PAGE, SOURCES: SOURCES, MAX_USER: MAX_USER };
@@ -380,7 +390,21 @@ var WidgetWebcams = (function () {
   var own = userCams(PARAMS.get('mycams'));
   var off = offSources(PARAMS.get('camsoff'));
   var lists = readLists(PARAMS.get('camlists')), listGen = 0;
-  var popup = null, refreshTimer = 0;
+  var popup = null, refreshTimer = 0, refreshNow = null;
+  // Whether the map can be seen (the widget says so: setMapShown). Unseen,
+  // no live picture is fetched and no stream runs.
+  var mapShown = true;
+  function setShown(shown) {
+    if (!!shown === mapShown) return;
+    mapShown = !!shown;
+    document.querySelectorAll('img[data-stream]').forEach(function (img) {
+      if (mapShown) img.src = img.getAttribute('data-stream');
+      else img.removeAttribute('src');
+    });
+    if (!mapShown && viewer) viewer.act('pause');
+    if (mapShown && refreshNow) refreshNow();
+  }
+  window.setMapShown = setShown;
   var btn = document.getElementById('lv-webcams');
 
   function map() { return _widgetAdapter.getMap(); }
@@ -719,8 +743,12 @@ var WidgetWebcams = (function () {
     }).catch(function () {});
   }
 
-  function closePopup() {
+  function stopRefresh() {
     if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = 0; }
+    refreshNow = null;
+  }
+  function closePopup() {
+    stopRefresh();
     if (popup) { var p = popup; popup = null; p.remove(); }
   }
   /** The box of a new popup at ll, the one open before closed. */
@@ -731,7 +759,7 @@ var WidgetWebcams = (function () {
     p.on('close', function () {
       // A stream keeps coming as long as its image holds the address.
       content.querySelectorAll('img').forEach(function (img) { img.removeAttribute('src'); });
-      if (popup === p) { popup = null; if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = 0; } }
+      if (popup === p) { popup = null; stopRefresh(); }
     });
     popup = p;
     return p;
@@ -839,7 +867,7 @@ var WidgetWebcams = (function () {
       and scrolls sideways, from its middle. For a camera whose site keeps
       its past pictures, the widget's time bar goes through them (camHist),
       the time of the one shown written over it. */
-  function openViewer(src, name, camUrl) {
+  function openViewer(src, name, camUrl, stream) {
     closeViewer();
     var v = el('div', 'lv-cam-viewer');
     var bar = el('div', 'lv-cam-viewer-bar');
@@ -858,14 +886,17 @@ var WidgetWebcams = (function () {
       // Once only: going through the pictures keeps the part looked at.
       if (wide && !centred) { centred = true; pane.scrollLeft = (pane.scrollWidth - pane.clientWidth) / 2; }
     });
+    if (stream) img.setAttribute('data-stream', src);
     img.src = src;
     // The small one shows at once; the large one replaces it when it has come.
-    var big = largeUrl(src);
-    if (big !== src) {
-      var pre = new Image();
-      pre.referrerPolicy = 'no-referrer';
-      pre.onload = function () { if (v.isConnected && img.src === src) img.src = big; };
-      pre.src = big;
+    var own = unshot(src), big = largeUrl(own);
+    if (big !== own) {
+      latest(big).then(function (shot) {
+        var pre = new Image();
+        pre.referrerPolicy = 'no-referrer';
+        pre.onload = function () { if (v.isConnected && img.src === src) img.src = shot; };
+        pre.src = shot;
+      }, function () {});
     }
     pane.appendChild(img);
     stage.appendChild(pane);
@@ -876,7 +907,7 @@ var WidgetWebcams = (function () {
     // ---- Going through the past pictures, from the widget's time bar ----
     var frames = [], at = -1, dir = 1, playing = false, timer = 0, range = HISTORY_DAY, asked = 0, loading = false;
     // The camera's own address tells its site, or for a page (Skaping) the picture it named.
-    var histUrl = historyOf(camUrl) ? camUrl : src;
+    var histUrl = historyOf(camUrl) ? camUrl : own;
     var hasHistory = !!historyOf(histUrl);
     /** The bar's state, told to the widget: '[camhist] ' + JSON. */
     function tell() {
@@ -952,6 +983,7 @@ var WidgetWebcams = (function () {
       if (what === 'close') closeViewer();
       else if (what === 'range') { if (value !== range && (value === HISTORY_DAY || value === HISTORY_MONTH)) load(value); }
       else if (none) return;
+      else if (what === 'pause') { if (playing) setPlaying(false); }
       else if (what === 'play') setPlaying(!playing);
       else if (what === 'step') { setPlaying(false); step(value < 0 ? -1 : 1); }
       else if (what === 'end') { setPlaying(false); show(value < 0 ? 0 : frames.length - 1, value < 0 ? 1 : -1); }
@@ -1078,12 +1110,12 @@ var WidgetWebcams = (function () {
     list.forEach(function (e) { if (picture) e.resolve(picture); else e.reject(new Error('no og:image')); });
   };
 
-  /** A promise of the address of the picture to show now: the picture's
-      own made new, or the one a known webcam page names (read again each
+  /** A promise of the address of the picture to show now, fetched anew: the
+      picture's own, or the one a known webcam page names (read again each
       time, since its address changes with each shot). */
   function pictureNow(cam, kind) {
-    if (kind === PICTURE) return Promise.resolve(freshUrl(cam.url, Date.now()));
-    return askPage(cam.url).then(function (url) { return freshUrl(url, Date.now()); });
+    if (kind === PICTURE) return latest(cam.url);
+    return askPage(cam.url).then(latest);
   }
 
   /** The credit of a listed camera: its source and the source's licence,
@@ -1119,6 +1151,7 @@ var WidgetWebcams = (function () {
     var user = i >= (listed || []).length;
     var kind = user ? kindOf(cam.url) : cam.kind;
     if (kind === PAGE && !user && !pageHasPicture(cam.url)) return;
+    setShown(true);   // a click: it is seen
     var fromPage = kind === PAGE && pageHasPicture(cam.url);
     var box = el('div', 'lv-cam-box');
     var head = el('div', 'lv-cam-head');
@@ -1135,9 +1168,9 @@ var WidgetWebcams = (function () {
       var offline = function () { img.style.display = 'none'; note.style.display = ''; note.textContent = tr('webcamOffline', 'No picture right now'); };
       img.addEventListener('error', offline);
       img.title = tr('webcamEnlarge', 'Enlarge');
-      img.addEventListener('click', function () { if (img.src) openViewer(img.src, cam.name || tr('webcam', 'Webcam'), cam.url); });
+      img.addEventListener('click', function () { if (img.src) openViewer(img.src, cam.name || tr('webcam', 'Webcam'), cam.url, kind === STREAM); });
       img.style.display = 'none';
-      if (kind === STREAM) img.src = cam.url;
+      if (kind === STREAM) { img.setAttribute('data-stream', cam.url); img.src = cam.url; }
       else pictureNow(cam, kind).then(function (src) { if (box.isConnected) img.src = src; }, offline);
       frame.appendChild(img);
       frame.appendChild(note);
@@ -1162,20 +1195,26 @@ var WidgetWebcams = (function () {
     showCam(i);
     pop.on('close', function () { if (shown === i) showCam(-1); });
     if (kind === PICTURE || fromPage) {
-      refreshTimer = setInterval(function () {
+      refreshNow = function () {
+        if (!mapShown) return;
         // The next one fetched aside, swapped in once it has come: no blank box between two.
         pictureNow(cam, kind).then(function (src) {
           var next = new Image();
           next.referrerPolicy = 'no-referrer';
           next.onload = function () {
             if (!img.isConnected) return;
-            // The large view follows, unless it goes through the past ones.
-            if (viewer && viewer.live() && viewer.cam === cam.url) viewer.img.src = largeUrl(next.src);
             img.src = next.src;
+            // The large view follows, unless it goes through the past ones.
+            var shown = viewer;
+            if (!shown || !shown.live() || shown.cam !== cam.url) return;
+            var own = unshot(next.src), big = largeUrl(own);
+            if (big === own) shown.img.src = next.src;
+            else latest(big).then(function (shot) { if (viewer === shown && shown.live()) shown.img.src = shot; }, function () {});
           };
           next.src = src;
         }, function () {});
-      }, REFRESH_MS);
+      };
+      refreshTimer = setInterval(refreshNow, REFRESH_MS);
     }
   }
 

@@ -3,7 +3,7 @@ import QtWebEngine
 
 // The radar map's own storage (QtWebEngine 6.9 and later): the wind kept from
 // the open-data files, the map tiles and the like survive a Plasma restart.
-// WeatherMapView.qml loads this file through a Loader: on an older
+// mapProfile.js loads this file, once for all widgets: on an older
 // QtWebEngine the type is missing, the load fails, and the map keeps the
 // default profile, whose storage lives in memory only.
 WebEngineProfilePrototype {
@@ -17,7 +17,7 @@ WebEngineProfilePrototype {
     // about 215 MB for the whole radar range over one area, the ring and
     // the levels in and out counted. 1 GB keeps several areas; the oldest
     // entries, those of images gone from the range, go first.
-    // WeatherMapView sets it from weatherMapCacheMB when it loads this file.
+    // mapProfile.js sets it from weatherMapCacheMB when it loads this file.
     // Never changed afterwards: written on the live profile (Qt 6.10), any
     // new size emptied the cache and broke the open page's requests.
     httpCacheMaximumSize: 1024 * 1024 * 1024

@@ -103,13 +103,11 @@ test('the sources turned off: left out, the indexes kept', () => {
   assert.equal(m.features.length, 1);
 });
 
-test('a picture address made new, its query and anchor kept', () => {
-  assert.equal(W.freshUrl('https://a.org/x.jpg', 5), 'https://a.org/x.jpg?_aww=5');
-  assert.equal(W.freshUrl('https://a.org/x.jpg?s=1', 5), 'https://a.org/x.jpg?s=1&_aww=5');
-  assert.equal(W.freshUrl('https://a.org/x.jpg#top', 5), 'https://a.org/x.jpg?_aww=5#top');
-  assert.equal(W.largeUrl('https://imgproxy.windy.com/_/normal/plain/current/1/original.jpg?_aww=5'), 'https://imgproxy.windy.com/_/full/plain/current/1/original.jpg?_aww=5');
-  assert.equal(W.largeUrl('https://www.foto-webcam.eu/webcam/bardolino/current/1200.jpg'), 'https://www.foto-webcam.eu/webcam/bardolino/current/1920.jpg');
-  assert.equal(W.largeUrl('https://a.org/x.jpg'), 'https://a.org/x.jpg');
+test('a live picture: one cache entry per camera, the fragment makes it load again', () => {
+  assert.equal(W.shotUrl('https://a.org/x.jpg', 5), 'https://a.org/x.jpg#aww5');
+  assert.equal(W.shotUrl('https://a.org/x.jpg?s=1#top', 5), 'https://a.org/x.jpg?s=1#aww5');
+  assert.equal(W.unshot(W.shotUrl('https://a.org/x.jpg?s=1', 5)), 'https://a.org/x.jpg?s=1');
+  assert.equal(W.unshot('https://a.org/x.jpg#top'), 'https://a.org/x.jpg#top');
 });
 
 test('the webcam sites whose pages are read for their picture', () => {

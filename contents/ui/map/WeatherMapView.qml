@@ -35,6 +35,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import "../js/core/configUtils.js" as ConfigUtils
 import "../js/core/debug.js" as Dbg
+import "mapProfile.js" as MapProfile
 import "controls"
 import "../store"
 
@@ -308,6 +309,8 @@ Item {
     // The help panel and the map's credits do not outlive the tab: they
     // close with the popup or on another tab, so the next opening starts on the map.
     onShownChanged: {
+        // Live webcam pictures and streams stop while the map is not seen.
+        call("setMapShown", shown);
         if (shown)
             return;
         helpPanel.close();
@@ -353,31 +356,18 @@ Item {
         themeGuardTimer.restart();
     }
 
-    // The map's own storage, see MapWebProfile.qml; no item where it cannot load.
-    // The cache size goes in as an initial property: the prototype's
-    // properties are read once, when its component completes.
-    Loader {
-        id: mapProfileLoader
-        Component.onCompleted: {
-            var mb = [250, 500, 1024, 2048].indexOf(Cfg.of(Plasmoid.id).weatherMapCacheMB) >= 0 ? Cfg.of(Plasmoid.id).weatherMapCacheMB : 1024;
-            // The setting is for the whole folder: half goes to the HTTP
-            // cache here, the rest to the page's stored pictures (storemax).
-            setSource("MapWebProfile.qml", {
-                httpCacheMaximumSize: mb * 1024 * 1024 / 2
-            });
-        }
-        onLoaded: radarRoot._applyMapProfile()
-    }
-
-    // Hands the map's profile to the view once, before the first page load.
-    // instance() is null until the prototype's component is complete, and
-    // QtWebEngine dereferences a null profile in setProfile: plasmashell
-    // crashed on it (2026-10-23), so a null one is never written.
+    // Hands the map's profile (its own storage, see mapProfile.js) to the
+    // view once, before the first page load. It is null where it cannot be
+    // made, and QtWebEngine dereferences a null profile in setProfile:
+    // plasmashell crashed on it (2026-10-23), so a null one is never written.
     property bool _mapProfileSet: false
     function _applyMapProfile() {
-        if (_mapProfileSet || radarRoot._lastPageUrl !== "" || !mapProfileLoader.item)
+        if (_mapProfileSet || radarRoot._lastPageUrl !== "")
             return;
-        var p = mapProfileLoader.item.instance();
+        var mb = [250, 500, 1024, 2048].indexOf(Cfg.of(Plasmoid.id).weatherMapCacheMB) >= 0 ? Cfg.of(Plasmoid.id).weatherMapCacheMB : 1024;
+        // The setting is for the whole folder: half goes to the HTTP cache
+        // here, the rest to the page's stored pictures (storemax).
+        var p = MapProfile.get(Qt.resolvedUrl("MapWebProfile.qml"), mb * 1024 * 1024 / 2);
         if (!p)
             return;
         webView.profile = p;
