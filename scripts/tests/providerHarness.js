@@ -106,6 +106,8 @@ function makeService(over = {}) {
     _tryProvider: rec('_tryProvider'), _formatUpdateText: (p) => 'updated:' + p,
     _fetchAlertsIfNeeded: rec('_fetchAlertsIfNeeded'), _fetchSunTimesOpenMeteo: rec('_fetchSunTimesOpenMeteo'),
     _fetchPollen: rec('_fetchPollen'), _mergeAqiData: rec('_mergeAqiData'),
+    // computed by the widget, no request; and which service the alerts come from ("Weather provider")
+    _completeSunTimes: rec('_completeSunTimes'), alertsProvider: 'provider',
   };
   Object.assign(svc, over);
   const proxy = new Proxy(svc, {

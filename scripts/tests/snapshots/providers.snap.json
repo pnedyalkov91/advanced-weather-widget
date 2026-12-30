@@ -54,11 +54,18 @@
      "windKmh": "NaN",
      "windDir": "NaN"
     }
-   ]
+   ],
+   "extra": {
+    "uvClearSky": 5,
+    "precipProbPct": 0,
+    "windMaxKmh": 18,
+    "precipProbMaxPct": 60,
+    "restOfDay": 1
+   }
   },
   "calls": [
    [
-    "_fetchSunTimesOpenMeteo"
+    "_completeSunTimes"
    ],
    [
     "_fetchAlertsIfNeeded"
@@ -86,7 +93,12 @@
     "windDeg": 210,
     "humidity": 40,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1014,
+    "dewPointC": 7,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 0
    },
    {
     "hour": "01:00",
@@ -96,7 +108,12 @@
     "windDeg": 225,
     "humidity": 41,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1010,
+    "dewPointC": 7.7,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 0
    },
    {
     "hour": "02:00",
@@ -106,7 +123,12 @@
     "windDeg": 240,
     "humidity": 42,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1011,
+    "dewPointC": 8.3,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 0
    },
    {
     "hour": "03:00",
@@ -116,7 +138,12 @@
     "windDeg": 255,
     "humidity": 43,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1012,
+    "dewPointC": 9,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 0
    },
    {
     "hour": "04:00",
@@ -126,7 +153,12 @@
     "windDeg": 270,
     "humidity": 44,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1013,
+    "dewPointC": 9.7,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 0
    },
    {
     "hour": "05:00",
@@ -136,7 +168,12 @@
     "windDeg": 285,
     "humidity": 45,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1014,
+    "dewPointC": 10.3,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 0
    },
    {
     "hour": "06:00",
@@ -146,7 +183,12 @@
     "windDeg": 300,
     "humidity": 46,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1010,
+    "dewPointC": 11,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 5
    },
    {
     "hour": "07:00",
@@ -156,7 +198,12 @@
     "windDeg": 315,
     "humidity": 47,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1011,
+    "dewPointC": 11.7,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 5
    },
    {
     "hour": "08:00",
@@ -166,7 +213,12 @@
     "windDeg": 330,
     "humidity": 48,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1012,
+    "dewPointC": 12.3,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 5
    },
    {
     "hour": "09:00",
@@ -176,7 +228,12 @@
     "windDeg": 345,
     "humidity": 49,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1013,
+    "dewPointC": 13,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 5
    },
    {
     "hour": "10:00",
@@ -186,7 +243,12 @@
     "windDeg": 0,
     "humidity": 50,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1014,
+    "dewPointC": 13.7,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 5
    },
    {
     "hour": "11:00",
@@ -196,7 +258,12 @@
     "windDeg": 15,
     "humidity": 51,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1010,
+    "dewPointC": 14.3,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 5
    },
    {
     "hour": "12:00",
@@ -206,7 +273,12 @@
     "windDeg": 30,
     "humidity": 52,
     "precipProb": 60,
-    "precipMm": 0.5
+    "precipMm": 0.5,
+    "pressureHpa": 1011,
+    "dewPointC": 15,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 5
    },
    {
     "hour": "13:00",
@@ -216,7 +288,12 @@
     "windDeg": 45,
     "humidity": 53,
     "precipProb": 60,
-    "precipMm": 0.5
+    "precipMm": 0.5,
+    "pressureHpa": 1012,
+    "dewPointC": 15.7,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 5
    },
    {
     "hour": "14:00",
@@ -226,7 +303,12 @@
     "windDeg": 60,
     "humidity": 54,
     "precipProb": 60,
-    "precipMm": 0.5
+    "precipMm": 0.5,
+    "pressureHpa": 1013,
+    "dewPointC": 16.3,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 5
    },
    {
     "hour": "15:00",
@@ -236,7 +318,12 @@
     "windDeg": 75,
     "humidity": 55,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1014,
+    "dewPointC": 17,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 5
    },
    {
     "hour": "16:00",
@@ -246,7 +333,12 @@
     "windDeg": 90,
     "humidity": 56,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1010,
+    "dewPointC": 17.7,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 5
    },
    {
     "hour": "17:00",
@@ -256,7 +348,12 @@
     "windDeg": 105,
     "humidity": 57,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1011,
+    "dewPointC": 18.3,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 5
    },
    {
     "hour": "18:00",
@@ -266,7 +363,12 @@
     "windDeg": 120,
     "humidity": 58,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1012,
+    "dewPointC": 19,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 5
    },
    {
     "hour": "19:00",
@@ -276,7 +378,12 @@
     "windDeg": 135,
     "humidity": 59,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1013,
+    "dewPointC": 19.7,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 0
    },
    {
     "hour": "20:00",
@@ -286,7 +393,12 @@
     "windDeg": 150,
     "humidity": 60,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1014,
+    "dewPointC": 20.3,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 0
    },
    {
     "hour": "21:00",
@@ -296,7 +408,12 @@
     "windDeg": 165,
     "humidity": 61,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1010,
+    "dewPointC": 21,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 0
    },
    {
     "hour": "22:00",
@@ -306,7 +423,12 @@
     "windDeg": 180,
     "humidity": 62,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1011,
+    "dewPointC": 21.7,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 0
    },
    {
     "hour": "23:00",
@@ -316,7 +438,12 @@
     "windDeg": 195,
     "humidity": 63,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "pressureHpa": 1012,
+    "dewPointC": 22.3,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 0
    },
    {
     "hour": "00:00",
@@ -327,6 +454,11 @@
     "humidity": 40,
     "precipProb": 0,
     "precipMm": 0,
+    "pressureHpa": 1013,
+    "dewPointC": 7,
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": 0,
     "isNextDay": true
    }
   ],
@@ -367,7 +499,18 @@
      "windDir": 200,
      "uvMax": 7.5,
      "pressureHpa": 1012,
-     "visibilityKm": 30
+     "visibilityKm": 30,
+     "apparentMaxC": "NaN",
+     "apparentMinC": "NaN",
+     "rainMm": "NaN",
+     "showersMm": "NaN",
+     "precipHours": "NaN",
+     "gustKmh": "NaN",
+     "daylightSec": "NaN",
+     "sunshineSec": "NaN",
+     "radiationMJ": "NaN",
+     "et0Mm": "NaN",
+     "uvClearSkyMax": "NaN"
     },
     {
      "day": "Tue",
@@ -382,7 +525,18 @@
      "windDir": 210,
      "uvMax": 7.5,
      "pressureHpa": 1013,
-     "visibilityKm": 30
+     "visibilityKm": 30,
+     "apparentMaxC": "NaN",
+     "apparentMinC": "NaN",
+     "rainMm": "NaN",
+     "showersMm": "NaN",
+     "precipHours": "NaN",
+     "gustKmh": "NaN",
+     "daylightSec": "NaN",
+     "sunshineSec": "NaN",
+     "radiationMJ": "NaN",
+     "et0Mm": "NaN",
+     "uvClearSkyMax": "NaN"
     },
     {
      "day": "Wed",
@@ -397,7 +551,18 @@
      "windDir": 220,
      "uvMax": 7.5,
      "pressureHpa": 1014,
-     "visibilityKm": 30
+     "visibilityKm": 30,
+     "apparentMaxC": "NaN",
+     "apparentMinC": "NaN",
+     "rainMm": "NaN",
+     "showersMm": "NaN",
+     "precipHours": "NaN",
+     "gustKmh": "NaN",
+     "daylightSec": "NaN",
+     "sunshineSec": "NaN",
+     "radiationMJ": "NaN",
+     "et0Mm": "NaN",
+     "uvClearSkyMax": "NaN"
     },
     {
      "day": "Thu",
@@ -412,7 +577,18 @@
      "windDir": 230,
      "uvMax": 7.5,
      "pressureHpa": 1015,
-     "visibilityKm": 30
+     "visibilityKm": 30,
+     "apparentMaxC": "NaN",
+     "apparentMinC": "NaN",
+     "rainMm": "NaN",
+     "showersMm": "NaN",
+     "precipHours": "NaN",
+     "gustKmh": "NaN",
+     "daylightSec": "NaN",
+     "sunshineSec": "NaN",
+     "radiationMJ": "NaN",
+     "et0Mm": "NaN",
+     "uvClearSkyMax": "NaN"
     },
     {
      "day": "Fri",
@@ -427,9 +603,25 @@
      "windDir": 240,
      "uvMax": 7.5,
      "pressureHpa": 1016,
-     "visibilityKm": 30
+     "visibilityKm": 30,
+     "apparentMaxC": "NaN",
+     "apparentMinC": "NaN",
+     "rainMm": "NaN",
+     "showersMm": "NaN",
+     "precipHours": "NaN",
+     "gustKmh": "NaN",
+     "daylightSec": "NaN",
+     "sunshineSec": "NaN",
+     "radiationMJ": "NaN",
+     "et0Mm": "NaN",
+     "uvClearSkyMax": "NaN"
     }
-   ]
+   ],
+   "extra": {
+    "windMaxKmh": 20,
+    "snowTodayCm": 0,
+    "precipProbMaxPct": 5
+   }
   },
   "calls": [
    [
@@ -439,7 +631,7 @@
   "requests": [
    [
     "GET",
-    "https://api.open-meteo.com/v1/forecast?latitude=42.7&longitude=23.3&timezone=Europe%2FSofia&forecast_days=5&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,surface_pressure,dew_point_2m,visibility,is_day,precipitation,uv_index,snow_depth&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max,pressure_msl_mean,visibility_mean"
+    "https://api.open-meteo.com/v1/forecast?latitude=42.7&longitude=23.3&timezone=Europe%2FSofia&forecast_days=5&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,surface_pressure,dew_point_2m,visibility,is_day,precipitation,uv_index,snow_depth,wind_gusts_10m,wind_speed_80m,wind_speed_120m,wind_speed_180m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,cape,lifted_index,convective_inhibition,precipitation_probability,vapour_pressure_deficit,shortwave_radiation,uv_index_clear_sky,freezing_level_height,soil_temperature_0cm,soil_temperature_6cm,soil_moisture_0_to_1cm,soil_moisture_3_to_9cm&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max,pressure_msl_mean,visibility_mean,apparent_temperature_max,apparent_temperature_min,rain_sum,showers_sum,precipitation_hours,wind_gusts_10m_max,daylight_duration,sunshine_duration,shortwave_radiation_sum,et0_fao_evapotranspiration,uv_index_clear_sky_max"
    ]
   ],
   "headers": [
@@ -479,7 +671,18 @@
      "windDir": 200,
      "uvMax": 7.5,
      "pressureHpa": 1012,
-     "visibilityKm": 30
+     "visibilityKm": 30,
+     "apparentMaxC": "NaN",
+     "apparentMinC": "NaN",
+     "rainMm": "NaN",
+     "showersMm": "NaN",
+     "precipHours": "NaN",
+     "gustKmh": "NaN",
+     "daylightSec": "NaN",
+     "sunshineSec": "NaN",
+     "radiationMJ": "NaN",
+     "et0Mm": "NaN",
+     "uvClearSkyMax": "NaN"
     },
     {
      "day": "Tue",
@@ -494,7 +697,18 @@
      "windDir": 210,
      "uvMax": 7.5,
      "pressureHpa": 1013,
-     "visibilityKm": 30
+     "visibilityKm": 30,
+     "apparentMaxC": "NaN",
+     "apparentMinC": "NaN",
+     "rainMm": "NaN",
+     "showersMm": "NaN",
+     "precipHours": "NaN",
+     "gustKmh": "NaN",
+     "daylightSec": "NaN",
+     "sunshineSec": "NaN",
+     "radiationMJ": "NaN",
+     "et0Mm": "NaN",
+     "uvClearSkyMax": "NaN"
     },
     {
      "day": "Wed",
@@ -509,7 +723,18 @@
      "windDir": 220,
      "uvMax": 7.5,
      "pressureHpa": 1014,
-     "visibilityKm": 30
+     "visibilityKm": 30,
+     "apparentMaxC": "NaN",
+     "apparentMinC": "NaN",
+     "rainMm": "NaN",
+     "showersMm": "NaN",
+     "precipHours": "NaN",
+     "gustKmh": "NaN",
+     "daylightSec": "NaN",
+     "sunshineSec": "NaN",
+     "radiationMJ": "NaN",
+     "et0Mm": "NaN",
+     "uvClearSkyMax": "NaN"
     },
     {
      "day": "Thu",
@@ -524,7 +749,18 @@
      "windDir": 230,
      "uvMax": 7.5,
      "pressureHpa": 1015,
-     "visibilityKm": 30
+     "visibilityKm": 30,
+     "apparentMaxC": "NaN",
+     "apparentMinC": "NaN",
+     "rainMm": "NaN",
+     "showersMm": "NaN",
+     "precipHours": "NaN",
+     "gustKmh": "NaN",
+     "daylightSec": "NaN",
+     "sunshineSec": "NaN",
+     "radiationMJ": "NaN",
+     "et0Mm": "NaN",
+     "uvClearSkyMax": "NaN"
     },
     {
      "day": "Fri",
@@ -539,13 +775,29 @@
      "windDir": 240,
      "uvMax": 7.5,
      "pressureHpa": 1016,
-     "visibilityKm": 30
+     "visibilityKm": 30,
+     "apparentMaxC": "NaN",
+     "apparentMinC": "NaN",
+     "rainMm": "NaN",
+     "showersMm": "NaN",
+     "precipHours": "NaN",
+     "gustKmh": "NaN",
+     "daylightSec": "NaN",
+     "sunshineSec": "NaN",
+     "radiationMJ": "NaN",
+     "et0Mm": "NaN",
+     "uvClearSkyMax": "NaN"
     }
-   ]
+   ],
+   "extra": {
+    "windMaxKmh": 20,
+    "snowTodayCm": 0,
+    "precipProbMaxPct": 5
+   }
   },
   "urls": [
-   "https://api.open-meteo.com/v1/forecast?latitude=42.7&longitude=23.3&timezone=Europe%2FSofia&forecast_days=5&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,surface_pressure,dew_point_2m,visibility,is_day,precipitation,uv_index,snow_depth&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max,pressure_msl_mean,visibility_mean&models=dwd_icon_seamless",
-   "https://api.open-meteo.com/v1/forecast?latitude=42.7&longitude=23.3&timezone=Europe%2FSofia&forecast_days=5&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,surface_pressure,dew_point_2m,visibility,is_day,precipitation,uv_index,snow_depth&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max,pressure_msl_mean,visibility_mean"
+   "https://api.open-meteo.com/v1/forecast?latitude=42.7&longitude=23.3&timezone=Europe%2FSofia&forecast_days=5&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,surface_pressure,dew_point_2m,visibility,is_day,precipitation,uv_index,snow_depth,wind_gusts_10m,wind_speed_80m,wind_speed_120m,wind_speed_180m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,cape,lifted_index,convective_inhibition,precipitation_probability,vapour_pressure_deficit,shortwave_radiation,uv_index_clear_sky,freezing_level_height,soil_temperature_0cm,soil_temperature_6cm,soil_moisture_0_to_1cm,soil_moisture_3_to_9cm&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max,pressure_msl_mean,visibility_mean,apparent_temperature_max,apparent_temperature_min,rain_sum,showers_sum,precipitation_hours,wind_gusts_10m_max,daylight_duration,sunshine_duration,shortwave_radiation_sum,et0_fao_evapotranspiration,uv_index_clear_sky_max&models=dwd_icon_seamless",
+   "https://api.open-meteo.com/v1/forecast?latitude=42.7&longitude=23.3&timezone=Europe%2FSofia&forecast_days=5&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,surface_pressure,dew_point_2m,visibility,is_day,precipitation,uv_index,snow_depth,wind_gusts_10m,wind_speed_80m,wind_speed_120m,wind_speed_180m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,cape,lifted_index,convective_inhibition,precipitation_probability,vapour_pressure_deficit,shortwave_radiation,uv_index_clear_sky,freezing_level_height,soil_temperature_0cm,soil_temperature_6cm,soil_moisture_0_to_1cm,soil_moisture_3_to_9cm&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max,pressure_msl_mean,visibility_mean,apparent_temperature_max,apparent_temperature_min,rain_sum,showers_sum,precipitation_hours,wind_gusts_10m_max,daylight_duration,sunshine_duration,shortwave_radiation_sum,et0_fao_evapotranspiration,uv_index_clear_sky_max"
   ]
  },
  "openMeteo hourly": {
@@ -562,7 +814,20 @@
     "precipMm": 0,
     "pressureHpa": 1010,
     "visibilityKm": 20,
-    "uvIndex": 0
+    "uvIndex": 0,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T01:00",
@@ -576,7 +841,20 @@
     "precipMm": 0,
     "pressureHpa": 1011,
     "visibilityKm": 20,
-    "uvIndex": 0
+    "uvIndex": 0,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T02:00",
@@ -590,7 +868,20 @@
     "precipMm": 0,
     "pressureHpa": 1012,
     "visibilityKm": 20,
-    "uvIndex": 0
+    "uvIndex": 0,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T03:00",
@@ -604,7 +895,20 @@
     "precipMm": 0,
     "pressureHpa": 1010,
     "visibilityKm": 20,
-    "uvIndex": 0
+    "uvIndex": 0,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T04:00",
@@ -618,7 +922,20 @@
     "precipMm": 0,
     "pressureHpa": 1011,
     "visibilityKm": 20,
-    "uvIndex": 0
+    "uvIndex": 0,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T05:00",
@@ -632,7 +949,20 @@
     "precipMm": 0,
     "pressureHpa": 1012,
     "visibilityKm": 20,
-    "uvIndex": 0
+    "uvIndex": 0,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T06:00",
@@ -646,7 +976,20 @@
     "precipMm": 0,
     "pressureHpa": 1010,
     "visibilityKm": 20,
-    "uvIndex": 4.5
+    "uvIndex": 4.5,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T07:00",
@@ -660,7 +1003,20 @@
     "precipMm": 0,
     "pressureHpa": 1011,
     "visibilityKm": 20,
-    "uvIndex": 4.5
+    "uvIndex": 4.5,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T08:00",
@@ -674,7 +1030,20 @@
     "precipMm": 0,
     "pressureHpa": 1012,
     "visibilityKm": 20,
-    "uvIndex": 4.5
+    "uvIndex": 4.5,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T09:00",
@@ -688,7 +1057,20 @@
     "precipMm": 0,
     "pressureHpa": 1010,
     "visibilityKm": 20,
-    "uvIndex": 4.5
+    "uvIndex": 4.5,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T10:00",
@@ -702,7 +1084,20 @@
     "precipMm": 0,
     "pressureHpa": 1011,
     "visibilityKm": 20,
-    "uvIndex": 4.5
+    "uvIndex": 4.5,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T11:00",
@@ -716,7 +1111,20 @@
     "precipMm": 0,
     "pressureHpa": 1012,
     "visibilityKm": 20,
-    "uvIndex": 4.5
+    "uvIndex": 4.5,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T12:00",
@@ -730,7 +1138,20 @@
     "precipMm": 0.5,
     "pressureHpa": 1010,
     "visibilityKm": 20,
-    "uvIndex": 4.5
+    "uvIndex": 4.5,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T13:00",
@@ -744,7 +1165,20 @@
     "precipMm": 0.5,
     "pressureHpa": 1011,
     "visibilityKm": 20,
-    "uvIndex": 4.5
+    "uvIndex": 4.5,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T14:00",
@@ -758,7 +1192,20 @@
     "precipMm": 0.5,
     "pressureHpa": 1012,
     "visibilityKm": 20,
-    "uvIndex": 4.5
+    "uvIndex": 4.5,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T15:00",
@@ -772,7 +1219,20 @@
     "precipMm": 0,
     "pressureHpa": 1010,
     "visibilityKm": 20,
-    "uvIndex": 4.5
+    "uvIndex": 4.5,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T16:00",
@@ -786,7 +1246,20 @@
     "precipMm": 0,
     "pressureHpa": 1011,
     "visibilityKm": 20,
-    "uvIndex": 4.5
+    "uvIndex": 4.5,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T17:00",
@@ -800,7 +1273,20 @@
     "precipMm": 0,
     "pressureHpa": 1012,
     "visibilityKm": 20,
-    "uvIndex": 4.5
+    "uvIndex": 4.5,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T18:00",
@@ -814,7 +1300,20 @@
     "precipMm": 0,
     "pressureHpa": 1010,
     "visibilityKm": 20,
-    "uvIndex": 4.5
+    "uvIndex": 4.5,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T19:00",
@@ -828,7 +1327,20 @@
     "precipMm": 0,
     "pressureHpa": 1011,
     "visibilityKm": 20,
-    "uvIndex": 0
+    "uvIndex": 0,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T20:00",
@@ -842,7 +1354,20 @@
     "precipMm": 0,
     "pressureHpa": 1012,
     "visibilityKm": 20,
-    "uvIndex": 0
+    "uvIndex": 0,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T21:00",
@@ -856,7 +1381,20 @@
     "precipMm": 0,
     "pressureHpa": 1010,
     "visibilityKm": 20,
-    "uvIndex": 0
+    "uvIndex": 0,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T22:00",
@@ -870,7 +1408,20 @@
     "precipMm": 0,
     "pressureHpa": 1011,
     "visibilityKm": 20,
-    "uvIndex": 0
+    "uvIndex": 0,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-16T23:00",
@@ -884,7 +1435,20 @@
     "precipMm": 0,
     "pressureHpa": 1012,
     "visibilityKm": 20,
-    "uvIndex": 0
+    "uvIndex": 0,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN"
    },
    {
     "timeIso": "2026-06-17T00:00",
@@ -899,11 +1463,24 @@
     "pressureHpa": 1010,
     "visibilityKm": 20,
     "uvIndex": 0,
+    "dewPointC": "NaN",
+    "apparentC": "NaN",
+    "pressureStationHpa": "NaN",
+    "cloudPct": "NaN",
+    "gustKmh": "NaN",
+    "snowDepthCm": "NaN",
+    "snowfallCm": "NaN",
+    "rainMm": "NaN",
+    "showersMm": "NaN",
+    "freezingLevelM": "NaN",
+    "capeJkg": "NaN",
+    "isDay": "NaN",
+    "radiationWm2": "NaN",
     "isNextDay": true
    }
   ],
   "requests": [
-   "https://api.open-meteo.com/v1/forecast?latitude=42.7&longitude=23.3&timezone=Europe%2FSofia&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,relative_humidity_2m,precipitation_probability,precipitation,pressure_msl,visibility,uv_index&start_date=2026-06-16&end_date=2026-06-17"
+   "https://api.open-meteo.com/v1/forecast?latitude=42.7&longitude=23.3&timezone=Europe%2FSofia&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,relative_humidity_2m,precipitation_probability,precipitation,pressure_msl,visibility,uv_index,dew_point_2m,apparent_temperature,surface_pressure,cloud_cover,wind_gusts_10m,snow_depth,snowfall,rain,showers,freezing_level_height,cape,is_day,shortwave_radiation&start_date=2026-06-16&end_date=2026-06-17"
   ]
  },
  "openWeather current": {
@@ -986,7 +1563,15 @@
      "windKmh": "NaN",
      "windDir": "NaN"
     }
-   ]
+   ],
+   "extra": {
+    "precipProbPct": 60,
+    "windMaxKmh": 18,
+    "apparentMaxC": 19.8,
+    "apparentMinC": 19.8,
+    "precipProbMaxPct": 60,
+    "restOfDay": 1
+   }
   },
   "calls": [
    [
@@ -1016,6 +1601,8 @@
     "code": 0,
     "windKmh": 7.2,
     "windDeg": 120,
+    "gustKmh": "NaN",
+    "apparentC": "NaN",
     "humidity": 40,
     "precipProb": 0,
     "precipMm": "NaN"
@@ -1026,6 +1613,8 @@
     "code": 0,
     "windKmh": 10.8,
     "windDeg": 150,
+    "gustKmh": "NaN",
+    "apparentC": "NaN",
     "humidity": 43,
     "precipProb": 0,
     "precipMm": "NaN"
@@ -1036,6 +1625,8 @@
     "code": 0,
     "windKmh": 14.4,
     "windDeg": 180,
+    "gustKmh": "NaN",
+    "apparentC": "NaN",
     "humidity": 46,
     "precipProb": 0,
     "precipMm": "NaN"
@@ -1046,6 +1637,8 @@
     "code": 0,
     "windKmh": 18,
     "windDeg": 210,
+    "gustKmh": "NaN",
+    "apparentC": "NaN",
     "humidity": 49,
     "precipProb": 0,
     "precipMm": "NaN"
@@ -1056,6 +1649,8 @@
     "code": 63,
     "windKmh": 7.2,
     "windDeg": 240,
+    "gustKmh": "NaN",
+    "apparentC": "NaN",
     "humidity": 52,
     "precipProb": 60,
     "precipMm": 0.5
@@ -1066,6 +1661,8 @@
     "code": 0,
     "windKmh": 10.8,
     "windDeg": 270,
+    "gustKmh": "NaN",
+    "apparentC": "NaN",
     "humidity": 55,
     "precipProb": 0,
     "precipMm": "NaN"
@@ -1076,6 +1673,8 @@
     "code": 0,
     "windKmh": 14.4,
     "windDeg": 300,
+    "gustKmh": "NaN",
+    "apparentC": "NaN",
     "humidity": 58,
     "precipProb": 0,
     "precipMm": "NaN"
@@ -1086,6 +1685,8 @@
     "code": 0,
     "windKmh": 18,
     "windDeg": 330,
+    "gustKmh": "NaN",
+    "apparentC": "NaN",
     "humidity": 61,
     "precipProb": 0,
     "precipMm": "NaN"
@@ -1096,6 +1697,8 @@
     "code": 0,
     "windKmh": 7.2,
     "windDeg": 0,
+    "gustKmh": "NaN",
+    "apparentC": "NaN",
     "humidity": 40,
     "precipProb": 0,
     "precipMm": "NaN",
@@ -1185,7 +1788,11 @@
      "windKmh": 24,
      "windDir": 240
     }
-   ]
+   ],
+   "extra": {
+    "precipProbMaxPct": 5,
+    "snowTodayCm": 0
+   }
   },
   "calls": [
    [
@@ -1215,7 +1822,10 @@
     "windDeg": 0,
     "humidity": 40,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "01:00",
@@ -1225,7 +1835,10 @@
     "windDeg": 15,
     "humidity": 41,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "02:00",
@@ -1235,7 +1848,10 @@
     "windDeg": 30,
     "humidity": 42,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "03:00",
@@ -1245,7 +1861,10 @@
     "windDeg": 45,
     "humidity": 43,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "04:00",
@@ -1255,7 +1874,10 @@
     "windDeg": 60,
     "humidity": 44,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "05:00",
@@ -1265,7 +1887,10 @@
     "windDeg": 75,
     "humidity": 45,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "06:00",
@@ -1275,7 +1900,10 @@
     "windDeg": 90,
     "humidity": 46,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "07:00",
@@ -1285,7 +1913,10 @@
     "windDeg": 105,
     "humidity": 47,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "08:00",
@@ -1295,7 +1926,10 @@
     "windDeg": 120,
     "humidity": 48,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "09:00",
@@ -1305,7 +1939,10 @@
     "windDeg": 135,
     "humidity": 49,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "10:00",
@@ -1315,7 +1952,10 @@
     "windDeg": 150,
     "humidity": 50,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "11:00",
@@ -1325,7 +1965,10 @@
     "windDeg": 165,
     "humidity": 51,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "12:00",
@@ -1335,7 +1978,10 @@
     "windDeg": 180,
     "humidity": 52,
     "precipProb": 60,
-    "precipMm": 0.5
+    "precipMm": 0.5,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "13:00",
@@ -1345,7 +1991,10 @@
     "windDeg": 195,
     "humidity": 53,
     "precipProb": 60,
-    "precipMm": 0.5
+    "precipMm": 0.5,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "14:00",
@@ -1355,7 +2004,10 @@
     "windDeg": 210,
     "humidity": 54,
     "precipProb": 60,
-    "precipMm": 0.5
+    "precipMm": 0.5,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "15:00",
@@ -1365,7 +2017,10 @@
     "windDeg": 225,
     "humidity": 55,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "16:00",
@@ -1375,7 +2030,10 @@
     "windDeg": 240,
     "humidity": 56,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "17:00",
@@ -1385,7 +2043,10 @@
     "windDeg": 255,
     "humidity": 57,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "18:00",
@@ -1395,7 +2056,10 @@
     "windDeg": 270,
     "humidity": 58,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "19:00",
@@ -1405,7 +2069,10 @@
     "windDeg": 285,
     "humidity": 59,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "20:00",
@@ -1415,7 +2082,10 @@
     "windDeg": 300,
     "humidity": 60,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "21:00",
@@ -1425,7 +2095,10 @@
     "windDeg": 315,
     "humidity": 61,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "22:00",
@@ -1435,7 +2108,10 @@
     "windDeg": 330,
     "humidity": 62,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "23:00",
@@ -1445,7 +2121,10 @@
     "windDeg": 345,
     "humidity": 63,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "00:00",
@@ -1456,6 +2135,9 @@
     "humidity": 40,
     "precipProb": 0,
     "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN",
     "isNextDay": true
    }
   ],
@@ -1473,6 +2155,7 @@
    "windDirection": 250,
    "dewPointC": 9,
    "visibilityKm": 10,
+   "extra": {},
    "precipMmh": 0.2,
    "uvIndex": 7,
    "snowDepthCm": "NaN",
@@ -1560,6 +2243,9 @@
    ]
   },
   "calls": [
+   [
+    "_completeSunTimes"
+   ],
    [
     "_fetchAlertsIfNeeded"
    ]
@@ -2070,7 +2756,12 @@
      "windKmh": 24,
      "windDir": 240
     }
-   ]
+   ],
+   "extra": {
+    "windMaxKmh": 20,
+    "snowTodayCm": 0,
+    "precipProbMaxPct": 5
+   }
   },
   "calls": [
    [
@@ -2080,7 +2771,7 @@
   "requests": [
    [
     "GET",
-    "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/42.7,23.3?key=KEY&unitGroup=metric&include=current,days,alerts&iconSet=icons2"
+    "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/42.7,23.3?key=KEY&unitGroup=metric&include=current,days,alerts&iconSet=icons2&elements=add:pm10,add:pm2p5,add:no2,add:o3,add:so2,add:co,add:aqius"
    ]
   ],
   "headers": [
@@ -2097,7 +2788,10 @@
     "windDeg": 0,
     "humidity": 40,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "01:00",
@@ -2107,7 +2801,10 @@
     "windDeg": 15,
     "humidity": 41,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "02:00",
@@ -2117,7 +2814,10 @@
     "windDeg": 30,
     "humidity": 42,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "03:00",
@@ -2127,7 +2827,10 @@
     "windDeg": 45,
     "humidity": 43,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "04:00",
@@ -2137,7 +2840,10 @@
     "windDeg": 60,
     "humidity": 44,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "05:00",
@@ -2147,7 +2853,10 @@
     "windDeg": 75,
     "humidity": 45,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "06:00",
@@ -2157,7 +2866,10 @@
     "windDeg": 90,
     "humidity": 46,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "07:00",
@@ -2167,7 +2879,10 @@
     "windDeg": 105,
     "humidity": 47,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "08:00",
@@ -2177,7 +2892,10 @@
     "windDeg": 120,
     "humidity": 48,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "09:00",
@@ -2187,7 +2905,10 @@
     "windDeg": 135,
     "humidity": 49,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "10:00",
@@ -2197,7 +2918,10 @@
     "windDeg": 150,
     "humidity": 50,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "11:00",
@@ -2207,7 +2931,10 @@
     "windDeg": 165,
     "humidity": 51,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "12:00",
@@ -2217,7 +2944,10 @@
     "windDeg": 180,
     "humidity": 52,
     "precipProb": 60,
-    "precipMm": 0.5
+    "precipMm": 0.5,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "13:00",
@@ -2227,7 +2957,10 @@
     "windDeg": 195,
     "humidity": 53,
     "precipProb": 60,
-    "precipMm": 0.5
+    "precipMm": 0.5,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "14:00",
@@ -2237,7 +2970,10 @@
     "windDeg": 210,
     "humidity": 54,
     "precipProb": 60,
-    "precipMm": 0.5
+    "precipMm": 0.5,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "15:00",
@@ -2247,7 +2983,10 @@
     "windDeg": 225,
     "humidity": 55,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "16:00",
@@ -2257,7 +2996,10 @@
     "windDeg": 240,
     "humidity": 56,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "17:00",
@@ -2267,7 +3009,10 @@
     "windDeg": 255,
     "humidity": 57,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "18:00",
@@ -2277,7 +3022,10 @@
     "windDeg": 270,
     "humidity": 58,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "19:00",
@@ -2287,7 +3035,10 @@
     "windDeg": 285,
     "humidity": 59,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "20:00",
@@ -2297,7 +3048,10 @@
     "windDeg": 300,
     "humidity": 60,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "21:00",
@@ -2307,7 +3061,10 @@
     "windDeg": 315,
     "humidity": 61,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "22:00",
@@ -2317,7 +3074,10 @@
     "windDeg": 330,
     "humidity": 62,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "23:00",
@@ -2327,7 +3087,10 @@
     "windDeg": 345,
     "humidity": 63,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "00:00",
@@ -2338,6 +3101,9 @@
     "humidity": 40,
     "precipProb": 0,
     "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN",
     "isNextDay": true
    }
   ],
@@ -2424,9 +3190,18 @@
      "windKmh": 24,
      "windDir": "NaN"
     }
-   ]
+   ],
+   "extra": {
+    "precipProbMaxPct": 5,
+    "windMaxKmh": 20,
+    "precipHours": 3,
+    "snowTodayCm": 0
+   }
   },
   "calls": [
+   [
+    "_completeSunTimes"
+   ],
    [
     "_fetchAlertsIfNeeded"
    ]
@@ -2434,7 +3209,7 @@
   "requests": [
    [
     "GET",
-    "https://api.weatherapi.com/v1/forecast.json?key=KEY&q=42.7%2C23.3&days=6&alerts=yes"
+    "https://api.weatherapi.com/v1/forecast.json?key=KEY&q=42.7%2C23.3&days=6&alerts=yes&aqi=yes&pollen=yes"
    ]
   ],
   "headers": [
@@ -2451,7 +3226,10 @@
     "windDeg": 0,
     "humidity": 40,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "01:00",
@@ -2461,7 +3239,10 @@
     "windDeg": 15,
     "humidity": 41,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "02:00",
@@ -2471,7 +3252,10 @@
     "windDeg": 30,
     "humidity": 42,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "03:00",
@@ -2481,7 +3265,10 @@
     "windDeg": 45,
     "humidity": 43,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "04:00",
@@ -2491,7 +3278,10 @@
     "windDeg": 60,
     "humidity": 44,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "05:00",
@@ -2501,7 +3291,10 @@
     "windDeg": 75,
     "humidity": 45,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "06:00",
@@ -2511,7 +3304,10 @@
     "windDeg": 90,
     "humidity": 46,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "07:00",
@@ -2521,7 +3317,10 @@
     "windDeg": 105,
     "humidity": 47,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "08:00",
@@ -2531,7 +3330,10 @@
     "windDeg": 120,
     "humidity": 48,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "09:00",
@@ -2541,7 +3343,10 @@
     "windDeg": 135,
     "humidity": 49,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "10:00",
@@ -2551,7 +3356,10 @@
     "windDeg": 150,
     "humidity": 50,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "11:00",
@@ -2561,7 +3369,10 @@
     "windDeg": 165,
     "humidity": 51,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "12:00",
@@ -2571,7 +3382,10 @@
     "windDeg": 180,
     "humidity": 52,
     "precipProb": 60,
-    "precipMm": 0.5
+    "precipMm": 0.5,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "13:00",
@@ -2581,7 +3395,10 @@
     "windDeg": 195,
     "humidity": 53,
     "precipProb": 60,
-    "precipMm": 0.5
+    "precipMm": 0.5,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "14:00",
@@ -2591,7 +3408,10 @@
     "windDeg": 210,
     "humidity": 54,
     "precipProb": 60,
-    "precipMm": 0.5
+    "precipMm": 0.5,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "15:00",
@@ -2601,7 +3421,10 @@
     "windDeg": 225,
     "humidity": 55,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "16:00",
@@ -2611,7 +3434,10 @@
     "windDeg": 240,
     "humidity": 56,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "17:00",
@@ -2621,7 +3447,10 @@
     "windDeg": 255,
     "humidity": 57,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "18:00",
@@ -2631,7 +3460,10 @@
     "windDeg": 270,
     "humidity": 58,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "19:00",
@@ -2641,7 +3473,10 @@
     "windDeg": 285,
     "humidity": 59,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "20:00",
@@ -2651,7 +3486,10 @@
     "windDeg": 300,
     "humidity": 60,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "21:00",
@@ -2661,7 +3499,10 @@
     "windDeg": 315,
     "humidity": 61,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "22:00",
@@ -2671,7 +3512,10 @@
     "windDeg": 330,
     "humidity": 62,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "23:00",
@@ -2681,7 +3525,10 @@
     "windDeg": 345,
     "humidity": 63,
     "precipProb": 0,
-    "precipMm": 0
+    "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN"
    },
    {
     "hour": "00:00",
@@ -2692,11 +3539,14 @@
     "humidity": 40,
     "precipProb": 0,
     "precipMm": 0,
+    "apparentC": "NaN",
+    "gustKmh": "NaN",
+    "uvIndex": "NaN",
     "isNextDay": true
    }
   ],
   "requests": [
-   "https://api.weatherapi.com/v1/forecast.json?key=KEY&q=42.7%2C23.3&days=6&alerts=yes"
+   "https://api.weatherapi.com/v1/forecast.json?key=KEY&q=42.7%2C23.3&days=6&alerts=yes&aqi=yes&pollen=yes"
   ]
  }
 }

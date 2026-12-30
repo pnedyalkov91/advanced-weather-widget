@@ -17,6 +17,7 @@
 
 var _prototype = null;
 var _profile = null;
+var _memoryOnly = {};   // applet id -> "keep nothing on disk" is on for it
 
 /** The profile, made on the first call with an HTTP cache of cacheBytes;
     later calls give the same one, whatever they pass. url: MapWebProfile.qml.
@@ -35,4 +36,33 @@ function get(url, cacheBytes) {
     if (_prototype)
         _profile = _prototype.instance();
     return _profile;
+}
+
+/** Whether the profile (and so its folder) has been made in this session. */
+function inUse() {
+    return _profile !== null;
+}
+
+/** The HTTP cache's limit in force, 0 while there is no profile. */
+function maxBytes() {
+    return _profile ? _profile.httpCacheMaximumSize : 0;
+}
+
+function clearHttpCache() {
+    if (_profile)
+        _profile.clearHttpCache();
+}
+
+/** Every widget tells its choice, so one that keeps nothing does not delete
+    the folder another one uses. */
+function setMemoryOnly(id, on) {
+    _memoryOnly[id] = on === true;
+}
+
+/** True when no widget of this session keeps the map's cache on disk. */
+function allMemoryOnly() {
+    var ids = Object.keys(_memoryOnly);
+    return ids.length > 0 && ids.every(function (id) {
+        return _memoryOnly[id];
+    });
 }

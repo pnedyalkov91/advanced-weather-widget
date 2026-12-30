@@ -657,13 +657,20 @@ var WidgetWebcams = (function () {
     m.setLayoutProperty(CAMS, 'symbol-sort-key', camOrder());
   }
 
+  /** A place on the far side of the globe: its screen point q is over the
+      near side, so unprojecting it gives another place. */
+  function behindGlobe(m, ll, q) {
+    var seen = m.unproject(q);
+    var lon = ((seen.lng - ll[0]) % 360 + 540) % 360 - 180;
+    return Math.abs(lon) * Math.cos(ll[1] * Math.PI / 180) > 0.5 || Math.abs(seen.lat - ll[1]) > 0.5;
+  }
   /** The group or camera under a point of the screen, groups first: the
       source's points near it (symbols placed over others cannot be asked
       with queryRenderedFeatures), none behind the globe. */
   function hitAt(pt) {
     var m = map();
     if (!on || !m || !m.getLayer(GROUPS)) return null;
-    var best = null, bestD = Infinity, tr = m.transform;
+    var best = null, bestD = Infinity;
     m.querySourceFeatures(SOURCE).forEach(function (f) {
       var p = f.properties;
       if (p.cluster ? p.cluster_id === spreadId : false) return;
@@ -673,7 +680,7 @@ var WidgetWebcams = (function () {
       if (d > r + 2) return;
       d -= p.cluster ? 1000 : 0;
       if (d >= bestD) return;
-      if (tr && tr.isLocationOccluded && tr.isLocationOccluded(maplibregl.LngLat.convert(ll))) return;
+      if (behindGlobe(m, ll, q)) return;
       best = f; bestD = d;
     });
     return best;
@@ -1325,7 +1332,11 @@ var WidgetWebcams = (function () {
     if (wired || !m) return;
     wired = true;
     m.on('style.load', apply);
-    m.on('styleimagemissing', onMissingImage);
+    // A count's picture made when the map asks for it. MapLibre 6 takes it
+    // from this resolver: an image added by a 'styleimagemissing' listener
+    // comes too late there (badges of 1000 cameras and more stayed away).
+    if (m.setMissingStyleImageResolver) m.setMissingStyleImageResolver(function (id) { onMissingImage({ id: id }); });
+    else m.on('styleimagemissing', onMissingImage);
     m.on('styledata', keepOnTop);
     // A click on a camera or a group: preventDefault tells the map's other
     // click handlers (the alerts' box) that it was taken.

@@ -107,6 +107,7 @@ var TREE = [
                             "weatherMapPrepareLayers",
                             "weatherMapCacheMB",
                             "weatherMapCacheAutoClearDays",
+                            "weatherMapNoDiskCache",
                         ],
                     },
                     {

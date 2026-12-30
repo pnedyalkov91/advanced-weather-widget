@@ -205,8 +205,8 @@ Item {
 <head>\
 <meta charset="utf-8"/>\
 <meta name="viewport" content="width=device-width,initial-scale=1"/>\
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>\
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>\
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous"/>\
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"><\/script>\
 <style>\
   * { margin:0; padding:0; box-sizing:border-box; }\
   html, body, #map { width:100%; height:100%; overflow:hidden; }\
@@ -598,13 +598,19 @@ function loadMapLibre(onReady) {\
     var css = document.createElement("link");\
     css.rel = "stylesheet";\
     css.href = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";\
+    css.integrity = "sha256-V2sIX92Uh6ZaGSFTKMHghsB85b9toJtmazgG09AI2uk=";\
+    css.crossOrigin = "anonymous";\
     document.head.appendChild(css);\
     var gl = document.createElement("script");\
     gl.src = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";\
+    gl.integrity = "sha256-vpYzxNhw4m+zfxz+XFp3GBZnEUAD6hYgeseFDY2ordE=";\
+    gl.crossOrigin = "anonymous";\
     gl.onerror = function() { MAPLIBRE_STATE = "failed"; };\
     gl.onload = function() {\
         var br = document.createElement("script");\
         br.src = "https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js";\
+        br.integrity = "sha256-WezY0rMnedJPG9Jrh8iJDyfkpueFjZk70X5Nh45tJnc=";\
+        br.crossOrigin = "anonymous";\
         br.onerror = function() { MAPLIBRE_STATE = "failed"; };\
         br.onload = function() { MAPLIBRE_STATE = "ready"; onReady(); };\
         document.head.appendChild(br);\

@@ -55,10 +55,10 @@
         SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       -->
     <link
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous"
       rel="stylesheet"
     />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
     <!--
       WIDGET PATCH: map rotation (leaflet-rotate, GPL-3.0, github.com/Raruto/leaflet-rotate).
       Must load synchronously, right after leaflet.js and before any script
@@ -67,7 +67,7 @@
       class before createMap() (glue-adapter.js) instantiates it. Pinned to
       an exact version, same convention as the maplibre-gl CDN loads below.
     -->
-    <script src="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate.js"></script>
+    <script src="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate.js" integrity="sha256-Ta4E5oRGbcJDRqmfp6qbzK7uDvaQyR0yDOGP6Bi1Ng8=" crossorigin="anonymous"></script>
     <style>
 /* SPDX-License-Identifier: MIT */
 /* ==========================================================================
@@ -3560,13 +3560,19 @@ var WidgetLeafletAdapter = function () {
     var css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';
+    css.integrity = 'sha256-V2sIX92Uh6ZaGSFTKMHghsB85b9toJtmazgG09AI2uk=';
+    css.crossOrigin = 'anonymous';
     document.head.appendChild(css);
     var gl = document.createElement('script');
     gl.src = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+    gl.integrity = 'sha256-vpYzxNhw4m+zfxz+XFp3GBZnEUAD6hYgeseFDY2ordE=';
+    gl.crossOrigin = 'anonymous';
     gl.onerror = function () { maplibreState = 'failed'; };
     gl.onload = function () {
       var bridge = document.createElement('script');
       bridge.src = 'https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js';
+      bridge.integrity = 'sha256-WezY0rMnedJPG9Jrh8iJDyfkpueFjZk70X5Nh45tJnc=';
+      bridge.crossOrigin = 'anonymous';
       bridge.onerror = function () { maplibreState = 'failed'; };
       bridge.onload = function () { maplibreState = 'ready'; onReady(); };
       document.head.appendChild(bridge);

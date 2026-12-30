@@ -184,6 +184,7 @@ var ENTRIES = {
     weatherMapRegionalOff: { t: "S", d: "[]", k: "setting" },
     weatherMapCacheMB: { t: "I", d: 1024, k: "setting" },
     weatherMapCacheAutoClearDays: { t: "I", d: 0, k: "setting" },
+    weatherMapNoDiskCache: { t: "B", d: false, k: "setting" },
     weatherMapCacheActiveMB: { t: "I", d: 0, k: "state" },
     weatherMapCacheClearAt: { t: "S", d: "", k: "state" },
     weatherMapCacheClearDone: { t: "S", d: "", k: "state" },

@@ -52,13 +52,19 @@ var WidgetLeafletAdapter = function () {
     var css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';
+    css.integrity = 'sha256-V2sIX92Uh6ZaGSFTKMHghsB85b9toJtmazgG09AI2uk=';
+    css.crossOrigin = 'anonymous';
     document.head.appendChild(css);
     var gl = document.createElement('script');
     gl.src = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+    gl.integrity = 'sha256-vpYzxNhw4m+zfxz+XFp3GBZnEUAD6hYgeseFDY2ordE=';
+    gl.crossOrigin = 'anonymous';
     gl.onerror = function () { maplibreState = 'failed'; };
     gl.onload = function () {
       var bridge = document.createElement('script');
       bridge.src = 'https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js';
+      bridge.integrity = 'sha256-WezY0rMnedJPG9Jrh8iJDyfkpueFjZk70X5Nh45tJnc=';
+      bridge.crossOrigin = 'anonymous';
       bridge.onerror = function () { maplibreState = 'failed'; };
       bridge.onload = function () { maplibreState = 'ready'; onReady(); };
       document.head.appendChild(bridge);

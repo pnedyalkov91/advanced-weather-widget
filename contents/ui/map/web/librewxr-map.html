@@ -44,7 +44,7 @@
         SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       -->
     <link
-      href="https://unpkg.com/maplibre-gl@6.13.0/dist/maplibre-gl.css"
+      href="./vendor/maplibre-gl/maplibre-gl.css"
       rel="stylesheet"
     />
     <!--
@@ -7458,7 +7458,6 @@ WidgetWind.createTableWindLayer = function (maplibregl) {
         lon: new Float64Array(N), lat: new Float64Array(N), ok: new Uint8Array(N), okJ: new Uint8Array(N),
         a11: new Float32Array(N), a12: new Float32Array(N), a21: new Float32Array(N), a22: new Float32Array(N)
       };
-      var tr = map._camera && map._camera.transform ? map._camera.transform : map.transform;
       var i, j, k, count = 0;
       // On the globe up to the poles (the open-data files reach them);
       // flat, the world ends at Mercator's edge, and past it unproject
@@ -7473,9 +7472,12 @@ WidgetWind.createTableWindLayer = function (maplibregl) {
           var x = i * CELL, y = j * CELL, ll = map.unproject([x, y]);
           if (!ll || !isFinite(ll.lat) || Math.abs(ll.lat) > maxLat) continue;
           var p = map.project(ll);
-          // Off the globe, unproject lands elsewhere; behind it, it is hidden.
-          if (Math.abs(p.x - x) > 0.5 || Math.abs(p.y - y) > 0.5) continue;
-          if (tr && tr.isLocationOccluded && tr.isLocationOccluded(ll)) continue;
+          // Off the globe unproject gives a place on its edge, which does
+          // not come back to the same pixel. On the globe a good place comes
+          // back exactly; one past the edge is a few hundredths off. (Public
+          // calls only: MapLibre's own occlusion test has no public name.)
+          var off = t.globe ? 0.02 : 0.5;
+          if (Math.abs(p.x - x) > off || Math.abs(p.y - y) > off) continue;
           k = j * cols + i;
           t.lon[k] = ll.lng;
           t.lat[k] = ll.lat;
@@ -12246,8 +12248,9 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = WidgetEa
 
     <script type="module">
 // MapLibre 6 only ships as an ES module; its worker is a module too.
-import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.13.0/dist/maplibre-gl.mjs';
-maplibregl.setWorkerUrl('https://unpkg.com/maplibre-gl@6.13.0/dist/maplibre-gl-worker.mjs');
+import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
+// Absolute: MapLibre cannot derive the worker's address from a local file.
+maplibregl.setWorkerUrl(new URL('./vendor/maplibre-gl/maplibre-gl-worker.mjs', document.baseURI).href);
 // ==========================================================================
 // Glue script 2: MapLibre adapter (adapted from examples/src/maplibre.html.js).
 // Implements the viewer-core.js adapter contract with MapLibre GL JS 6,
@@ -19569,13 +19572,20 @@ var WidgetWebcams = (function () {
     m.setLayoutProperty(CAMS, 'symbol-sort-key', camOrder());
   }
 
+  /** A place on the far side of the globe: its screen point q is over the
+      near side, so unprojecting it gives another place. */
+  function behindGlobe(m, ll, q) {
+    var seen = m.unproject(q);
+    var lon = ((seen.lng - ll[0]) % 360 + 540) % 360 - 180;
+    return Math.abs(lon) * Math.cos(ll[1] * Math.PI / 180) > 0.5 || Math.abs(seen.lat - ll[1]) > 0.5;
+  }
   /** The group or camera under a point of the screen, groups first: the
       source's points near it (symbols placed over others cannot be asked
       with queryRenderedFeatures), none behind the globe. */
   function hitAt(pt) {
     var m = map();
     if (!on || !m || !m.getLayer(GROUPS)) return null;
-    var best = null, bestD = Infinity, tr = m.transform;
+    var best = null, bestD = Infinity;
     m.querySourceFeatures(SOURCE).forEach(function (f) {
       var p = f.properties;
       if (p.cluster ? p.cluster_id === spreadId : false) return;
@@ -19585,7 +19595,7 @@ var WidgetWebcams = (function () {
       if (d > r + 2) return;
       d -= p.cluster ? 1000 : 0;
       if (d >= bestD) return;
-      if (tr && tr.isLocationOccluded && tr.isLocationOccluded(maplibregl.LngLat.convert(ll))) return;
+      if (behindGlobe(m, ll, q)) return;
       best = f; bestD = d;
     });
     return best;
@@ -20237,7 +20247,11 @@ var WidgetWebcams = (function () {
     if (wired || !m) return;
     wired = true;
     m.on('style.load', apply);
-    m.on('styleimagemissing', onMissingImage);
+    // A count's picture made when the map asks for it. MapLibre 6 takes it
+    // from this resolver: an image added by a 'styleimagemissing' listener
+    // comes too late there (badges of 1000 cameras and more stayed away).
+    if (m.setMissingStyleImageResolver) m.setMissingStyleImageResolver(function (id) { onMissingImage({ id: id }); });
+    else m.on('styleimagemissing', onMissingImage);
     m.on('styledata', keepOnTop);
     // A click on a camera or a group: preventDefault tells the map's other
     // click handlers (the alerts' box) that it was taken.

@@ -106,3 +106,20 @@ The script reads other platforms too with `--all-sources`, for a list made
 for oneself: such a list is added in the settings (Weather Maps, Webcam
 lists) and stays on the user's computer. Those platforms reserve their
 rights, so their cameras are not shipped with the widget.
+
+# MapLibre GL JS
+
+`maplibre-gl/`: the library that draws the radar map (librewxr-map.html),
+BSD-3-Clause (`maplibre-gl/LICENSE.txt`,
+https://github.com/maplibre/maplibre-gl-js). The version is in
+`maplibre-gl/VERSION`. A local copy, so the map does not download it from
+unpkg.com on every new web profile (and the page can run without keeping a
+disk cache).
+
+To move to another version, from the widget's source folder:
+
+    python3 scripts/update_map_libs.py --check      # is there a newer one?
+    python3 scripts/update_map_libs.py 6.23.1       # or: latest
+
+Then look at the radar map in Plasma before releasing: the map's own code
+(`scripts/librewxr-map-src/glue-adapter*.js`) uses this library's API.

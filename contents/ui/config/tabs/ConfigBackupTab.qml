@@ -602,15 +602,19 @@ ColumnLayout {
                 rows: [
                     {kind: "ok", label: i18n("Weather and history data"), note: i18n("will be removed")},
                     {kind: "ok", label: i18n("Popup size, open cards, notifications already sent"), note: i18n("will be removed")},
+                    {kind: "ok", label: i18n("Weather Maps cache on disk"), note: i18n("will be removed")},
                     {kind: "off", label: i18n("Settings, location and API keys"), note: i18n("stay as they are")}
                 ],
                 hint: i18n("The widget fetches the data again, and a notification that was already shown may be shown once more."),
                 okText: i18n("Clear cache"),
                 okIcon: "edit-clear-history",
                 action: function () {
-                    if (Cfg.clearCache(backupTab.appletId))
+                    if (Cfg.clearCache(backupTab.appletId)) {
+                        // Only the map can empty its cache: ask it (after
+                        // clearCache, which forgets earlier requests).
+                        Cfg.of(backupTab.appletId).weatherMapCacheClearAt = new Date().toISOString();
                         backupTab.showMessage(Kirigami.MessageType.Positive, i18n("The cache was cleared."), "reset");
-                    else
+                    } else
                         backupTab.showMessage(Kirigami.MessageType.Error, i18n("The cache could not be cleared."), "reset");
                     backupTab.refresh();
                 }

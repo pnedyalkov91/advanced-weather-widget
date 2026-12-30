@@ -360,10 +360,18 @@ Item {
     // view once, before the first page load. It is null where it cannot be
     // made, and QtWebEngine dereferences a null profile in setProfile:
     // plasmashell crashed on it (2026-10-23), so a null one is never written.
+    readonly property bool memoryOnly: Cfg.of(Plasmoid.id).weatherMapNoDiskCache === true
     property bool _mapProfileSet: false
     function _applyMapProfile() {
         if (_mapProfileSet || radarRoot._lastPageUrl !== "")
             return;
+        // "Keep no cache on disk": the view stays on the default profile,
+        // which holds everything in memory (RadarView builds a new view when
+        // the choice changes).
+        if (radarRoot.memoryOnly) {
+            Cfg.of(Plasmoid.id).weatherMapCacheActiveMB = 0;
+            return;
+        }
         var mb = [250, 500, 1024, 2048].indexOf(Cfg.of(Plasmoid.id).weatherMapCacheMB) >= 0 ? Cfg.of(Plasmoid.id).weatherMapCacheMB : 1024;
         // The setting is for the whole folder: half goes to the HTTP cache
         // here, the rest to the page's stored pictures (storemax).
@@ -378,6 +386,24 @@ Item {
         _autoClearIfDue();
         // A request left from the settings is handled before the first page.
         _clearCacheIfAsked();
+    }
+
+    // "Clear cache and remembered items" (Backup settings) forgets the size
+    // in force too: say it again.
+    readonly property int _activeMB: Cfg.of(Plasmoid.id).weatherMapCacheActiveMB || 0
+    on_ActiveMBChanged: {
+        if (_activeMB === 0 && _mapProfileSet)
+            Cfg.of(Plasmoid.id).weatherMapCacheActiveMB = Math.round(2 * MapProfile.maxBytes() / 1048576);
+    }
+
+    MapCacheDate {
+        id: clearedDate
+    }
+    // The last emptying of the shared cache, by this widget or another.
+    function _lastCleared() {
+        var own = Cfg.of(Plasmoid.id).weatherMapCacheClearDone || "";
+        var any = clearedDate.lastCleared();
+        return any > own ? any : own;
     }
 
     // Emptying the cache, asked from the settings (weatherMapCacheClearAt).
@@ -406,7 +432,7 @@ Item {
     function _autoClearIfDue() {
         if (radarRoot._autoClearDays <= 0 || !radarRoot._mapProfileSet || radarRoot._cacheClearing || (radarRoot.shown && radarRoot._lastPageUrl !== ""))
             return;
-        var last = Date.parse(Cfg.of(Plasmoid.id).weatherMapCacheClearDone || "");
+        var last = Date.parse(radarRoot._lastCleared());
         if (isNaN(last) || Date.now() - last >= radarRoot._autoClearDays * 86400000)
             Cfg.of(Plasmoid.id).weatherMapCacheClearAt = new Date().toISOString();
     }
@@ -437,6 +463,7 @@ Item {
             return;
         radarRoot._cacheClearing = false;
         Cfg.of(Plasmoid.id).weatherMapCacheClearDone = radarRoot._cacheClearRequest;
+        clearedDate.setCleared(radarRoot._cacheClearRequest);
         Dbg.log("Weather Map", "map cache emptied");
         // A page already open keeps tiles in memory that are gone from the
         // disk: load it again. A first load held back runs now.
@@ -1442,9 +1469,10 @@ Item {
             ["hour12", is24h ? 0 : 1], ["dtfmt", weatherRoot ? weatherRoot.dateTimeSpec : ""], ["locale", Qt.locale().name.replace("_", "-")],
             ["strings", JSON.stringify(strings)], ["bg", radarRoot._bgOverride !== "" ? radarRoot._bgOverride : mapBackground], ["bglist", backgroundChoices.toJson()],
             ["font", Kirigami.Theme.defaultFont.family || ""],
-            // IndexedDB: emptied when this time is new to it, and its room in MB.
-            ["cacheclear", Cfg.of(Plasmoid.id).weatherMapCacheClearDone || ""],
-            ["storemax", Math.floor((Cfg.of(Plasmoid.id).weatherMapCacheActiveMB || 0) * 0.45)]
+            // IndexedDB: emptied when this time is new to it, and its room in MB
+            // (in memory, without a disk cache: small).
+            ["cacheclear", _lastCleared()],
+            ["storemax", memoryOnly ? 100 : Math.floor((Cfg.of(Plasmoid.id).weatherMapCacheActiveMB || 0) * 0.45)]
         ];
         return Qt.resolvedUrl("web/librewxr-map.html") + "?" + params.map(function (kv) { return kv[0] + "=" + encodeURIComponent(kv[1]); }).join("&");
     }

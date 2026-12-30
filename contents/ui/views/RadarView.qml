@@ -62,7 +62,7 @@ Item {
     readonly property string radarProvider: Cfg.of(Plasmoid.id).radarProvider || "rainviewer"
     // "LibreWXR 1.8.x compatibility mode" (General > Weather Maps): the map of
     // widget version 1.8.x instead of the newer one, for a network where a host
-    // the newer map needs (vector base maps, wind files, MapLibre from unpkg...)
+    // the newer map needs (vector base maps, wind files, fallback libraries from unpkg...)
     // is blocked. Changing it swaps the loaded map at once.
     readonly property bool librewxrCompat182: Cfg.of(Plasmoid.id).librewxrCompat182 === true
     // The browser has no WebGL (no video driver installed, a blocked GPU): the
@@ -235,6 +235,17 @@ Item {
         }
     }
 
+    // "Keep no cache on disk" changes the map's web profile, which a view
+    // takes once, before its first page: build the map again.
+    readonly property bool noDiskCache: Cfg.of(Plasmoid.id).weatherMapNoDiskCache === true
+    property bool _rebuilding: false
+    onNoDiskCacheChanged: {
+        if (!radarLoader.item)
+            return;
+        radarRoot._rebuilding = true;
+        Qt.callLater(function () { radarRoot._rebuilding = false; });
+    }
+
     Loader {
         id: radarLoader
         anchors {
@@ -243,7 +254,7 @@ Item {
             right: parent.right
             bottom: parent.bottom
         }
-        active: (radarRoot.visible || radarRoot.keepLoaded) && radarRoot.loadEmbeddedRadar
+        active: (radarRoot.visible || radarRoot.keepLoaded) && radarRoot.loadEmbeddedRadar && !radarRoot._rebuilding
         source: radarRoot.radarSource
         // Load synchronously: QtWebEngine has GUI-thread requirements during
         // init and is historically fragile when created via an async Loader,

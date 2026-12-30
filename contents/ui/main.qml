@@ -42,6 +42,7 @@ import "panel"
 import "service"
 import "views"
 import "store"
+import "map"
 
 PlasmoidItem {
     id: root
@@ -932,6 +933,9 @@ PlasmoidItem {
     // Display texts of the values (UV, air quality, pollen, space weather, snow, alerts, Kp forecast) live in
     // service/TextHelpers.qml. The views, the panel and the notifications call them on weatherRoot, so each one
     // stays here as a one-line forwarder.
+    // "Keep no cache on disk" (Radar settings): deletes what was saved before.
+    MapDiskCacheEraser {}
+
     TextHelpers {
         id: textHelpersImpl
         weatherRoot: root

@@ -469,7 +469,6 @@ WidgetWind.createTableWindLayer = function (maplibregl) {
         lon: new Float64Array(N), lat: new Float64Array(N), ok: new Uint8Array(N), okJ: new Uint8Array(N),
         a11: new Float32Array(N), a12: new Float32Array(N), a21: new Float32Array(N), a22: new Float32Array(N)
       };
-      var tr = map._camera && map._camera.transform ? map._camera.transform : map.transform;
       var i, j, k, count = 0;
       // On the globe up to the poles (the open-data files reach them);
       // flat, the world ends at Mercator's edge, and past it unproject
@@ -484,9 +483,12 @@ WidgetWind.createTableWindLayer = function (maplibregl) {
           var x = i * CELL, y = j * CELL, ll = map.unproject([x, y]);
           if (!ll || !isFinite(ll.lat) || Math.abs(ll.lat) > maxLat) continue;
           var p = map.project(ll);
-          // Off the globe, unproject lands elsewhere; behind it, it is hidden.
-          if (Math.abs(p.x - x) > 0.5 || Math.abs(p.y - y) > 0.5) continue;
-          if (tr && tr.isLocationOccluded && tr.isLocationOccluded(ll)) continue;
+          // Off the globe unproject gives a place on its edge, which does
+          // not come back to the same pixel. On the globe a good place comes
+          // back exactly; one past the edge is a few hundredths off. (Public
+          // calls only: MapLibre's own occlusion test has no public name.)
+          var off = t.globe ? 0.02 : 0.5;
+          if (Math.abs(p.x - x) > off || Math.abs(p.y - y) > off) continue;
           k = j * cols + i;
           t.lon[k] = ll.lng;
           t.lat[k] = ll.lat;

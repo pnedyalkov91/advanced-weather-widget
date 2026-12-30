@@ -236,12 +236,12 @@ test('metNo: sends the User-Agent the met.no terms of service ask for, with the 
   assert.match(env.requests[0].url, /lat=42\.7&lon=23\.3&altitude=550$/);
 });
 
-test('metNo: the sunrise and sunset come from a second service call (met.no has none)', async () => {
+test('metNo: the sunrise and sunset are computed by the service (met.no has none)', async () => {
   const p = PROVIDERS.find((x) => x.name === 'metNo');
   const { env, P, s, args } = setup(p);
   P.fetchCurrent(...args(CHAIN, 0));
   await env.settle();
-  assert.deepEqual(s.calls.map((c) => c[0]), ['_fetchSunTimesOpenMeteo', '_fetchAlertsIfNeeded']);
+  assert.deepEqual(s.calls.map((c) => c[0]), ['_completeSunTimes', '_fetchAlertsIfNeeded']);
 });
 
 test('pirateWeather: the air quality of the answer is passed on, daily snow/rain accumulation (cm) becomes mm', async () => {

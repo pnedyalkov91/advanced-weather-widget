@@ -38,7 +38,7 @@
         SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       -->
     <link
-      href="https://unpkg.com/maplibre-gl@6.13.0/dist/maplibre-gl.css"
+      href="./vendor/maplibre-gl/maplibre-gl.css"
       rel="stylesheet"
     />
     <!--
@@ -199,8 +199,9 @@ if (!hasWebGL()) location.replace('librewxr-map-leaflet.html' + location.search)
 
     <script type="module">
 // MapLibre 6 only ships as an ES module; its worker is a module too.
-import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.13.0/dist/maplibre-gl.mjs';
-maplibregl.setWorkerUrl('https://unpkg.com/maplibre-gl@6.13.0/dist/maplibre-gl-worker.mjs');
+import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
+// Absolute: MapLibre cannot derive the worker's address from a local file.
+maplibregl.setWorkerUrl(new URL('./vendor/maplibre-gl/maplibre-gl-worker.mjs', document.baseURI).href);
 /*@__WIDGET_GLUE_ADAPTER__*/
 var _widgetAdapter = new WidgetMapLibreAdapter(maplibregl);
 // Module code is not global: tests reach the map through remote debugging.

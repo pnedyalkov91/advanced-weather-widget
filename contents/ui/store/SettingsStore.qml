@@ -258,6 +258,7 @@ QtObject {
     property var weatherMapRegionalOff: "[]"
     property var weatherMapCacheMB: 1024
     property var weatherMapCacheAutoClearDays: 0
+    property var weatherMapNoDiskCache: false
     property var weatherMapCacheActiveMB: 0
     property var weatherMapCacheClearAt: ""
     property var weatherMapCacheClearDone: ""
@@ -595,6 +596,7 @@ QtObject {
     onWeatherMapRegionalOffChanged: _changed("weatherMapRegionalOff")
     onWeatherMapCacheMBChanged: _changed("weatherMapCacheMB")
     onWeatherMapCacheAutoClearDaysChanged: _changed("weatherMapCacheAutoClearDays")
+    onWeatherMapNoDiskCacheChanged: _changed("weatherMapNoDiskCache")
     onWeatherMapCacheActiveMBChanged: _changed("weatherMapCacheActiveMB")
     onWeatherMapCacheClearAtChanged: _changed("weatherMapCacheClearAt")
     onWeatherMapCacheClearDoneChanged: _changed("weatherMapCacheClearDone")

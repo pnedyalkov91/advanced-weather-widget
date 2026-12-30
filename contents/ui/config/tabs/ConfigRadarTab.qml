@@ -353,7 +353,7 @@ GridLayout {
 
     // LibreWXR 1.8.x compatibility mode: the Weather Maps as they were in
     // widget version 1.8.x. The newer map reads more files from more hosts
-    // (vector base maps, the wind files, MapLibre from unpkg.com...); on a
+    // (vector base maps, the wind files, fallback libraries from unpkg.com...); on a
     // network where one of them is blocked it stays empty, while the 1.8.x map,
     // which needs fewer, keeps working.
     QQC2.Label {
@@ -1552,6 +1552,8 @@ GridLayout {
     // ── Map cache: the tiles the map keeps on disk (its web profile's HTTP
     // cache, see MapWebProfile.qml), LibreWXR only.
     readonly property bool cacheShown: radarTab.configRoot.st_radarEnabled && radarTab.newMapSettings
+    // The size, the clearing and the space used mean nothing without a disk cache.
+    readonly property bool diskCacheShown: radarTab.cacheShown && !radarTab.configRoot.st_weatherMapNoDiskCache
     readonly property var cacheSizes: [250, 500, 1024, 2048]
     // The size in force: the one the map's profile was made with in this
     // Plasma session, else (no map yet) the one chosen. The alert and the
@@ -1621,16 +1623,37 @@ GridLayout {
         visible: radarTab.cacheShown
     }
 
+    Item {
+        visible: radarTab.cacheShown && radarTab.columns === 2
+    }
+    ColumnLayout {
+        visible: radarTab.cacheShown
+        Layout.fillWidth: true
+        spacing: Kirigami.Units.smallSpacing
+        WrappingSwitch {
+            objectName: "weatherMapNoDiskCacheSwitch"
+            text: i18n("Do not keep a cache on disk")
+            checked: radarTab.configRoot.st_weatherMapNoDiskCache
+            onToggled: radarTab.configRoot.st_weatherMapNoDiskCache = checked
+        }
+        QQC2.Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+            text: i18n("The map keeps what it downloads in memory only, and downloads it again after Plasma restarts: more network traffic. What is already saved on disk is deleted.")
+        }
+    }
+
     QQC2.Label {
         text: i18n("Maximum size:")
-        visible: radarTab.cacheShown
+        visible: radarTab.diskCacheShown
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
         Layout.topMargin: radarTab.columns === 2 ? Kirigami.Units.smallSpacing : 0
     }
     ColumnLayout {
-        visible: radarTab.cacheShown
+        visible: radarTab.diskCacheShown
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
         QQC2.ComboBox {
@@ -1657,14 +1680,14 @@ GridLayout {
 
     QQC2.Label {
         text: i18n("Clear automatically:")
-        visible: radarTab.cacheShown
+        visible: radarTab.diskCacheShown
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
     }
     QQC2.ComboBox {
         readonly property var days: [0, 1, 7, 30]
-        visible: radarTab.cacheShown
+        visible: radarTab.diskCacheShown
         Layout.preferredWidth: 200
         model: [i18n("Never"), i18n("Every day"), i18n("Every week"), i18n("Every month")]
         currentIndex: Math.max(0, days.indexOf(radarTab.configRoot.st_weatherMapCacheAutoClearDays))
@@ -1673,13 +1696,13 @@ GridLayout {
 
     QQC2.Label {
         text: i18n("Used:")
-        visible: radarTab.cacheShown
+        visible: radarTab.diskCacheShown
         wrapMode: Text.Wrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 14
         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
     }
     RowLayout {
-        visible: radarTab.cacheShown
+        visible: radarTab.diskCacheShown
         Layout.fillWidth: true
         spacing: Kirigami.Units.largeSpacing
         QQC2.Label {
@@ -1703,7 +1726,7 @@ GridLayout {
     Kirigami.InlineMessage {
         Layout.columnSpan: radarTab.columns
         Layout.fillWidth: true
-        visible: radarTab.cacheShown && radarTab.configRoot.mapCacheUsedBytes >= 0.85 * radarTab.cacheMaxBytes
+        visible: radarTab.diskCacheShown && radarTab.configRoot.mapCacheUsedBytes >= 0.85 * radarTab.cacheMaxBytes
         type: Kirigami.MessageType.Information
         text: i18n("The cache is full: the oldest images make room for the new ones. If the map downloads areas it has already shown again, choose a larger size.")
     }
