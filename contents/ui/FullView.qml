@@ -619,7 +619,7 @@ Rectangle {
                 height: 26
                 visible: fullView._hdrShowLayout
                 ToolTip.visible: hovered
-                ToolTip.text: fullView.isSimpleMode ? i18n("Switch to advanced view") : i18n("Switch to simple view")
+                ToolTip.text: fullView.isSimpleMode ? i18n("Switch to simple view") : i18n("Switch to advanced view")
                 onClicked: fullView.switchLayoutMode()
             }
 
