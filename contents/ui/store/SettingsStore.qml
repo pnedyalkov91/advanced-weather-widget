@@ -288,7 +288,6 @@ QtObject {
     property var spaceWeatherExpandedItems: "gscale,kp,solarwind,aurora,bz,xray"
     property var detailsPastDays: 5
     property var detailsHiddenParts: ""
-    property var detailsPastDays: 5
     property var widgetIconTheme: "symbolic"
     property var conditionIconTheme: "kde"
     property var widgetConditionCustomIcons: ""
@@ -629,8 +628,8 @@ QtObject {
     onAqiExpandedItemsChanged: _changed("aqiExpandedItems")
     onPollenExpandedItemsChanged: _changed("pollenExpandedItems")
     onSpaceWeatherExpandedItemsChanged: _changed("spaceWeatherExpandedItems")
-    onDetailsHiddenPartsChanged: _changed("detailsHiddenParts")
     onDetailsPastDaysChanged: _changed("detailsPastDays")
+    onDetailsHiddenPartsChanged: _changed("detailsHiddenParts")
     onWidgetIconThemeChanged: _changed("widgetIconTheme")
     onConditionIconThemeChanged: _changed("conditionIconTheme")
     onWidgetConditionCustomIconsChanged: _changed("widgetConditionCustomIcons")
@@ -761,5 +760,6 @@ QtObject {
     onNotificationSpaceWeatherLastKpChanged: _changed("notificationSpaceWeatherLastKp")
     onNotificationSentKeysChanged: _changed("notificationSentKeys")
     onAlertNotificationStateChanged: _changed("alertNotificationState")
+    onDebugFiltersOffChanged: _changed("debugFiltersOff")
     onDebugModeChanged: _changed("debugMode")
 }

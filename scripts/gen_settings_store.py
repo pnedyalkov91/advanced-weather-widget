@@ -78,10 +78,14 @@ TYPES = {"Bool": "B", "Int": "I", "Double": "D", "String": "S"}
 
 def parse():
     entries = []
+    seen = set()
     for e in ET.parse(MAIN_XML).getroot().iter(NS + "entry"):
         name = e.get("name")
         if name in BOOTSTRAP:
             continue
+        if name in seen:
+            raise ValueError("Duplicate <entry> name in main.xml: %s" % name)
+        seen.add(name)
         t = TYPES[e.get("type")]
         d = e.find(NS + "default")
         raw = d.text if d is not None and d.text is not None else ""
