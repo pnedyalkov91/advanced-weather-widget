@@ -127,6 +127,7 @@ var ENTRIES = {
     librewxrWebcamSourcesOff: { t: "S", d: "", k: "setting" },
     librewxrWebcamLists: { t: "S", d: "[]", k: "setting" },
     librewxrMyWebcamsState: { t: "S", d: "{}", k: "setting" },
+    librewxrStreamScript: { t: "S", d: "", k: "setting" },
     librewxrGlow: { t: "I", d: 30, min: 0, max: 100, k: "setting" },
     librewxrNightDepth: { t: "I", d: 40, min: 10, max: 80, k: "setting" },
     librewxrWindDensity: { t: "D", d: 1.0, min: 0.5, max: 2.0, k: "setting" },

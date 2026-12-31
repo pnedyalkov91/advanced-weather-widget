@@ -201,6 +201,7 @@ QtObject {
     property var librewxrWebcamSourcesOff: ""
     property var librewxrWebcamLists: "[]"
     property var librewxrMyWebcamsState: "{}"
+    property var librewxrStreamScript: ""
     property var librewxrGlow: 30
     property var librewxrNightDepth: 40
     property var librewxrWindDensity: 1.0
@@ -544,6 +545,7 @@ QtObject {
     onLibrewxrWebcamSourcesOffChanged: _changed("librewxrWebcamSourcesOff")
     onLibrewxrWebcamListsChanged: _changed("librewxrWebcamLists")
     onLibrewxrMyWebcamsStateChanged: _changed("librewxrMyWebcamsState")
+    onLibrewxrStreamScriptChanged: _changed("librewxrStreamScript")
     onLibrewxrGlowChanged: _changed("librewxrGlow")
     onLibrewxrNightDepthChanged: _changed("librewxrNightDepth")
     onLibrewxrWindDensityChanged: _changed("librewxrWindDensity")

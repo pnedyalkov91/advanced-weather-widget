@@ -82,6 +82,7 @@ KCM.AbstractKCM {
     property string st_librewxrWebcamSourcesOff: ""
     property string st_librewxrWebcamLists: "[]"
     property string st_librewxrMyWebcamsState: "{}"
+    property string st_librewxrStreamScript: ""
     property string st_librewxrUserWebcams: ""
     property string st_librewxrWindPalettes: "[]"
     property string st_librewxrWindPalette: ""

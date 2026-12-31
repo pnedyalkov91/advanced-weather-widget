@@ -630,6 +630,11 @@ body.lv-anim #aww-blur-load {
 .lv-cam-open circle { fill: rgba(255, 255, 255, .18); transition: fill .15s; }
 .lv-cam-open path { fill: #fff; }
 .lv-cam-open:hover circle { fill: var(--accent); }
+.lv-cam-live { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.lv-cam-live video, .lv-cam-live img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.lv-cam-live .lv-cam-note { color: #ccc; }
+.lv-cam-spin { position: relative; width: 40px; height: 40px; border: 4px solid rgba(255, 255, 255, .2); border-top-color: var(--accent); border-radius: 50%; animation: lv-cam-spin .9s linear infinite; }
+@keyframes lv-cam-spin { to { transform: rotate(360deg); } }
 .lv-cam-modes { position: absolute; right: 8px; top: 8px; z-index: 1; display: flex; gap: 4px; }
 .lv-cam-modes button { width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .6); color: #fff; cursor: pointer; }
 .lv-cam-modes button:hover { background: rgba(0, 0, 0, .8); }

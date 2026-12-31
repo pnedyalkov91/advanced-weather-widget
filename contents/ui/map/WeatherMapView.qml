@@ -36,6 +36,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as Plasma5Support
 import "../js/core/camOps.js" as CamOps
 import "../js/core/camPlaces.js" as CamPlaces
+import "../js/core/streamAnswer.js" as StreamAnswer
 import "../js/core/configUtils.js" as ConfigUtils
 import "../js/core/debug.js" as Dbg
 import "mapProfile.js" as MapProfile
@@ -280,7 +281,7 @@ Item {
         if (!Array.isArray(lists))
             return "[]";
         // A list with places turned off in it goes with them ({ url, off });
-        // one of My webcams says so.
+        // one of My webcams says so, and whether the stream script plays it.
         return JSON.stringify(lists.filter(function (l) {
             return l && l.on !== false && typeof l.url === "string";
         }).map(function (l) {
@@ -291,7 +292,8 @@ Item {
                 return {
                     url: l.url + (l.rev ? "#" + l.rev : ""),
                     off: off,
-                    my: true
+                    my: true,
+                    script: l.script === true
                 };
             return off.length ? {
                 url: l.url,
@@ -306,6 +308,76 @@ Item {
     property string camPage: ""
     // Its video's own controls shown (YouTube): the camera says so.
     property bool camControls: true
+    // It goes through the user's stream script, and its name, shown with the time.
+    property bool camScript: false
+    property string camTitle: ""
+    // The user's stream script (settings), run for the cameras marked for it
+    // (stream-from-script.sh).
+    readonly property string streamScript: Cfg.of(Plasmoid.id).librewxrStreamScript || ""
+    readonly property string streamRunner: decodeURIComponent(String(Qt.resolvedUrl("../../scripts/stream-from-script.sh")).replace(/^file:\/\//, ""))
+    // The camera going through the script now: { page, url, time, error, group,
+    // done }, group being the processes still serving it, stopped with the
+    // camera and with the widget, done: the script has answered. The popup asks for it ("[cam-stream] " page; an empty
+    // page: it is closed), or the large view, which plays the popup's.
+    property var camStream: null
+    property bool camStreamInPopup: false
+    function askStream(page) {
+        dropStream();
+        if (streamScript === "" || !/^https?:\/\//i.test(page))
+            return;
+        camStream = {
+            page: page,
+            url: "",
+            time: "",
+            error: "",
+            group: 0
+        };
+        streamRun.connectSource("sh " + shellQuote(streamRunner) + " " + shellQuote(streamScript) + " " + shellQuote(page) + " cors");
+    }
+    function dropStream() {
+        if (camStream)
+            stopGroup(camStream.group);
+        camStream = null;
+    }
+    function stopGroup(group) {
+        if (group > 1)
+            relayStopper.connectSource("kill -- -" + group);
+    }
+    // Neither the popup nor the large view shows it any more.
+    function dropUnseenStream() {
+        if (camStream && !camStreamInPopup && camStream.page !== camPage)
+            dropStream();
+    }
+    onCamPageChanged: dropUnseenStream()
+    Component.onDestruction: dropStream()
+    Plasma5Support.DataSource {
+        id: relayStopper
+        engine: "executable"
+        connectedSources: []
+        onNewData: sourceName => disconnectSource(sourceName)
+    }
+    Plasma5Support.DataSource {
+        id: streamRun
+        engine: "executable"
+        connectedSources: []
+        onNewData: (sourceName, data) => {
+            disconnectSource(sourceName);
+            var got = StreamAnswer.read(String(data["stdout"] || ""));
+            var s = radarRoot.camStream;
+            // Closed, or another camera asked meanwhile: its script stopped.
+            if (!s || !sourceName.endsWith(" " + radarRoot.shellQuote(s.page) + " cors")) {
+                radarRoot.stopGroup(got.group);
+                return;
+            }
+            got.page = s.page;
+            got.done = true;
+            radarRoot.camStream = got;
+            radarRoot.call("webcamStream", got.page, got.url, got.time, got.error);
+            // The large view waits for the same answer.
+            if (camPageLoader.item && camPageLoader.item.waiting && radarRoot.camPage === got.page)
+                camPageLoader.item.take(got);
+        }
+    }
     // Its past pictures, told by the page ("[camhist] "): { has, loading,
     // n, at, playing, range, time }; the time bar goes through them.
     property var camHist: null
@@ -1652,6 +1724,8 @@ Item {
             "webcamName": i18nc("@info:placeholder", "Name"),
             "webcamUrl": i18nc("@info:placeholder", "Picture, stream or page address"),
             "webcamAddBtn": i18nc("@action:button adds the webcam", "Add"),
+            "webcamScript": i18nc("@option:check", "Use the stream script"),
+            "webcamPreviewScript": i18nc("@info", "Played by your stream script: no preview"),
             "webcamControls": i18nc("@option:check", "Show the YouTube controls"),
             "webcamEdit": i18n("Edit this webcam"),
             "webcamEditBtn": i18nc("@action:button changes the user's webcam", "Edit"),
@@ -1748,7 +1822,7 @@ Item {
         var params = [
             ["lat", lat], ["lon", lon], ["zoom", initialZoom], ["layer", "radar"], ["color", colorScheme], ["arrows", arrowsOn ? 1 : 0],
             ["wind", 0], ["windlevel", windLevel], ["windfps", windRate[0]], ["windmaxfps", windRate[1]], ["windwidth", windLineWidth],
-            ["proj", projection], ["night", dayNight ? 1 : 0], ["webcams", webcamsOn ? 1 : 0], ["myoff", myWebcamsState], ["camsoff", webcamSourcesOff], ["camkinds", webcamKinds], ["camlists", webcamLists], ["camtargets", webcamTargets], ["glow", glow], ["nightdepth", nightDepth], ["prepare", prepareMode],
+            ["proj", projection], ["night", dayNight ? 1 : 0], ["webcams", webcamsOn ? 1 : 0], ["myoff", myWebcamsState], ["camsoff", webcamSourcesOff], ["camkinds", webcamKinds], ["camlists", webcamLists], ["camtargets", webcamTargets], ["camscript", streamScript !== "" ? 1 : 0], ["glow", glow], ["nightdepth", nightDepth], ["prepare", prepareMode],
             ["windpalette", windPalette], ["winddensity", windDensity], ["temp", 0], ["temppalette", tempPalette],
             ["tempopacity", tempOpacity], ["tempstep", tempStep], ["tempunit", tempUnit], ["lines", mapLinesOn ? 1 : 0], ["lineswidth", mapLinesWidth], ["cities", mapCitiesOn ? 1 : 0], ["search", mapSearchOn ? 1 : 0], ["scale", mapScale], ["sky", globeSkyOn ? 1 : 0], ["lights", nightLights], ["lightsdensity", nightLightsDensity], ["rim", rimGlow], ["moondist", moonCustom ? moonDistance : moonDrawnDistance], ["moonsize", moonCustom ? moonSize : moonDrawnSize],
             ["windunit", windUnit], ["cells", activeCells], ["alerts", alertsOn ? 1 : 0], ["smooth", smoothOn ? 1 : 0],
@@ -2291,14 +2365,23 @@ Item {
                         } else if (message.indexOf("[webcam-page] ") === 0) {
                             radarRoot.readWebcamPage(message.slice(14));
                         } else if (message.indexOf("[cam-page] ") === 0) {
-                            // { page, controls }
+                            // { page, controls, script, name }
                             try {
                                 var camAt = JSON.parse(message.slice(11));
                                 if (/^https?:\/\//i.test(camAt.page)) {
                                     radarRoot.camControls = camAt.controls !== false;
+                                    radarRoot.camScript = camAt.script === true;
+                                    radarRoot.camTitle = String(camAt.name || "");
                                     radarRoot.camPage = camAt.page;
                                 }
                             } catch (e) {}
+                        } else if (message.indexOf("[cam-stream] ") === 0) {
+                            var streamPage = message.slice(13);
+                            radarRoot.camStreamInPopup = streamPage !== "";
+                            if (streamPage !== "")
+                                radarRoot.askStream(streamPage);
+                            else
+                                radarRoot.dropUnseenStream();
                         } else if (message.indexOf("[camop] ") === 0) {
                             // A camera of a list of My webcams added, changed or removed.
                             try {
@@ -2772,6 +2855,18 @@ Item {
                 source: active ? "controls/WebcamPage.qml" : ""
                 onLoaded: {
                     item.controls = radarRoot.camControls;
+                    item.title = radarRoot.camTitle;
+                    if (radarRoot.camScript) {
+                        item.useScript = true;
+                        // The popup may already play it: the same stream, no second run.
+                        if (!radarRoot.camStream || radarRoot.camStream.page !== radarRoot.camPage)
+                            radarRoot.askStream(radarRoot.camPage);
+                        var s = radarRoot.camStream;
+                        if (s && s.done)
+                            item.given = s;
+                        else
+                            item.waiting = s !== null;
+                    }
                     item.address = radarRoot.camPage;
                 }
                 Connections {

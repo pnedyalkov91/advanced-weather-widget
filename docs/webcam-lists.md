@@ -66,7 +66,8 @@ widget's own list is not shown twice.
 
 "Add a webcam…" in My webcams can also take a list ("Choose a list…"). It is
 shown there, with a box to hide it, and its cameras are treated as your own:
-any page is kept, and opens over the map. It is either in the format above,
+any page is kept, and opens over the map, or is played by your
+[stream script](#a-stream-script) ("Use the stream script", for the whole list). It is either in the format above,
 with kind 2 for a camera's page, or as `my-webcams.json`:
 
 ```json
@@ -76,13 +77,60 @@ with kind 2 for a camera's page, or as `my-webcams.json`:
 ```
 
 `type` (`"picture"` or `"video"`), `ct` (continent), `co` (country) and `cat`
-(categories) are optional. For a YouTube video, `"controls": 0` hides the
+(categories) are optional. `"script": 1` sends the camera through your stream script. For a YouTube video, `"controls": 0` hides the
 controls of its player.
 
 The webcams added by hand are in
 `~/.local/share/advanced-weather-widget/my-webcams.json`, first under My
 webcams. A list added there, written the same way and not compressed, has its
 webcams edited and removed one by one too: the changes go to its own file.
+
+## A stream script
+
+Some webcams only give a web page. If you have a script that finds the video
+stream of such a page, the widget can run it and play the stream on the map:
+
+1. in Settings, Weather Maps, Webcams, enter its path in "Stream script"
+   (options may follow it);
+2. add the camera with the address of its page, and tick "Use the stream
+   script" (or tick it on a whole list of My webcams).
+
+The script gets the address of the page as its last argument, and answers on
+its standard output, one item a line:
+
+| Line | Needed | Meaning |
+|---|---|---|
+| `https://…` | yes | address of the stream: HLS (`.m3u8`), MP4, WebM, MJPEG or a picture |
+| `TIME=14:32:10` | no | local time of the camera, `HH:MM` or `HH:MM:SS`, before the address or within a second after it |
+| `ERROR=message` | no | shown instead of the video, when there is no stream |
+
+- The first `http(s)` address printed is the one played: send your own messages
+  to the standard error (`>&2`).
+- It has 30 seconds to answer.
+- It may end once the address is printed. If it keeps running (a local
+  `ffmpeg`, say), the widget stops it when the camera is closed.
+- If it prints nothing, the page of the camera opens as usual.
+- A script that starts `mpv` with the address works too: the widget takes the
+  address, and `mpv` does not open.
+
+```sh
+#!/bin/sh
+# Prints the first HLS stream named in a web page.
+page=$1
+echo "Looking for a stream in $page" >&2
+stream=$(curl -fsSL --max-time 20 "$page" | grep -oE "https?://[^\"' <>]+\.m3u8[^\"' <>]*" | head -n 1)
+if [ -z "$stream" ]; then
+    echo "ERROR=No stream found"
+    exit 1
+fi
+echo "TIME=$(TZ=Europe/Paris date +%H:%M:%S)"
+echo "$stream"
+```
+
+Try it in a terminal first: `sh my-script.sh https://example.org/my-camera`.
+The widget runs it with your own rights, so only use a script you trust, with
+webcams you are allowed to play this way. It is not saved in the backups of the
+settings: enter it again after a restore on another computer.
 
 ## Categories
 

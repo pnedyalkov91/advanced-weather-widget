@@ -1315,7 +1315,8 @@ ColumnLayout {
                         count: file && typeof file === "object" ? file.count : -1,
                         note: typeof file === "string" && file !== "reading" ? file : "",
                         on: l.on !== false && !(file && typeof file === "object" && CamPlaces.allOff(listOff, file)),
-                        offCount: listOff.length
+                        offCount: listOff.length,
+                        script: l.script === true
                     });
                     if (open[key])
                         webcamLists.placeRows({
@@ -1391,6 +1392,14 @@ ColumnLayout {
                         QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                     }
+                    // A list added: all its cameras through the stream script,
+                    // or only those its file marks.
+                    QQC2.CheckBox {
+                        visible: myRow.kind === "list" && myRow.modelData.index >= 0 && radarTab.configRoot.st_librewxrStreamScript !== ""
+                        text: i18nc("@option:check", "Use the stream script")
+                        checked: myRow.modelData.script === true
+                        onClicked: webcamLists.setScript(myRow.modelData.index, !myRow.modelData.script)
+                    }
                     QQC2.ToolButton {
                         visible: myRow.kind === "list" && myRow.modelData.index >= 0
                         icon.name: "list-remove"
@@ -1452,6 +1461,32 @@ ColumnLayout {
                 wrapMode: Text.WordWrap
                 opacity: 0.7
                 text: i18n("A webcam of your own: the address of its picture (JPEG, PNG, WebP) or of its MJPEG stream, or the embed code its site gives, and where it is. A right click on the map adds one there too.")
+            }
+
+            // A script of the user's that finds the stream of a page: the widget
+            // runs it and plays the stream itself (stream-from-script.sh).
+            RowLayout {
+                Layout.fillWidth: true
+                QQC2.Label {
+                    text: i18nc("@label:textbox", "Stream script:")
+                }
+                QQC2.TextField {
+                    Layout.fillWidth: true
+                    placeholderText: i18n("Path of a script, e.g. /home/me/bin/camera.sh")
+                    text: radarTab.configRoot.st_librewxrStreamScript
+                    onTextEdited: radarTab.configRoot.st_librewxrStreamScript = text.trim()
+                }
+            }
+            QQC2.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+                text: i18n("Optional. For a webcam marked \"Use the stream script\", the widget runs this script with the address of its page, and plays the video stream it prints. Only enter a script you trust. It is not saved in the backups.") + " <a href=\"https://github.com/pnedyalkov91/advanced-weather-widget/blob/main/docs/webcam-lists.md#a-stream-script\">" + i18n("How to write one") + "</a>"
+                onLinkActivated: link => Qt.openUrlExternally(link)
+                HoverHandler {
+                    enabled: parent.hoveredLink !== ""
+                    cursorShape: Qt.PointingHandCursor
+                }
             }
 
             // Lists added to My webcams, from the editor below: files of the
@@ -1529,6 +1564,7 @@ ColumnLayout {
                     camUrlField.text = c ? c.url : "";
                     camPlaceField.text = c ? Number(c.lat).toFixed(5) + ", " + Number(c.lon).toFixed(5) : "";
                     camControlsBox.checked = !(c && c.controls === 0);
+                    camScriptBox.checked = !!(c && c.script);
                     cats = CamPlaces.catsOf(c ? c.cat : null);
                     // Its continent and country as saved; a new place fills
                     // them again (placeOf), the user may change them then.
@@ -1653,10 +1689,8 @@ ColumnLayout {
                     };
                     if (embed && embed.url === cam.url)
                         cam.page = embed.page;
-                    // Not used here, only kept.
-                    var old = index >= 0 ? myWebcams.camsOf(list)[index] : null;
-                    if (old && old.script)
-                        cam.script = old.script;
+                    if (camScriptBox.checked)
+                        cam.script = 1;
                     if (onTube && !camControlsBox.checked)
                         cam.controls = 0;
                     cam.type = camTypeBox.currentIndex === 1 ? "video" : "picture";
@@ -1808,6 +1842,14 @@ ColumnLayout {
                         id: camCountryField
                         Layout.fillWidth: true
                         placeholderText: i18n("None, found from the place")
+                    }
+                    Item {
+                        visible: camScriptBox.visible
+                    }
+                    QQC2.CheckBox {
+                        id: camScriptBox
+                        visible: radarTab.configRoot.st_librewxrStreamScript !== ""
+                        text: i18nc("@option:check", "Use the stream script")
                     }
                     Item {
                         visible: camControlsBox.visible
@@ -2113,8 +2155,16 @@ ColumnLayout {
                         readFile(l.url);
                 });
             }
+            function setScript(index, on) {
+                var next = lists.slice();
+                next[index] = Object.assign({}, next[index], {
+                    script: on
+                });
+                save(next);
+            }
             // Adds lists to My webcams, 200 lists at most in all; one that was
-            // in Webcam lists moves there.
+            // in Webcam lists moves there. Through the stream script at first,
+            // when there is one.
             function addMine(urls) {
                 readDirs(urls.map(dirOf), function () {
                     var next = lists.slice();
@@ -2125,7 +2175,8 @@ ColumnLayout {
                         var l = {
                             url: url,
                             on: true,
-                            my: true
+                            my: true,
+                            script: radarTab.configRoot.st_librewxrStreamScript !== ""
                         };
                         if (at >= 0 && next[at].my !== true)
                             next[at] = l;

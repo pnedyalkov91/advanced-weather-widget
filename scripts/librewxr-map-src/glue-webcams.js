@@ -174,7 +174,7 @@ var WidgetWebcams = (function () {
       one its address, or { url, off } with the places turned off in it.
       Local files or web addresses, at most MAX_LISTS: [{ url, off }],
       off as zoneOff gives it. A list of My webcams (my, see myListCams)
-      says so. */
+      says so, and whether all its cameras go through the stream script. */
   function readLists(saved) {
     var list = saved;
     if (typeof saved === 'string') {
@@ -186,7 +186,7 @@ var WidgetWebcams = (function () {
     }).filter(function (l) { return l && /^(file:\/\/\/|https?:\/\/)\S+$/i.test(l.url.trim()); })
       .map(function (l) {
         var list = { url: l.url.trim(), off: zoneOff(l.off) };
-        if (l.my) list.my = true;
+        if (l.my) { list.my = true; list.script = !!l.script; }
         return list;
       }).slice(0, MAX_LISTS);
   }
@@ -272,8 +272,7 @@ var WidgetWebcams = (function () {
     }).slice(0, MAX_USER).map(function (c) {
       var cam = { lon: +c.lon, lat: +c.lat, name: String(c.name || '').slice(0, 80), url: c.url.trim() };
       if (validUrl(c.page)) cam.page = c.page.trim();
-      // Not read here, only kept: a list made for another tool stays whole.
-      if (c.script) cam.script = 1;
+      if (c.script) cam.script = 1;     // through the user's stream script
       if (c.controls === 0) cam.controls = 0;   // YouTube's own controls hidden
       if (c.type === 'video' || c.type === 'picture') cam.type = c.type;
       // Its place (my-webcams.sh), for the places turned off in the settings.
@@ -290,9 +289,10 @@ var WidgetWebcams = (function () {
   /** The cameras of a list added to My webcams, as the user's own are:
       its file is either a list of cameras as my-webcams.json, or one in
       the format of the widget's list. Any page is kept, unlike in decode:
-      the widget opens it. Credited to the list, whose file only the user
-      changes. */
-  function myListCams(data, name, url) {
+      the widget opens it, or the stream script plays it. script: all of
+      them go through that script, else those that say so. Credited to
+      the list, whose file only the user changes. */
+  function myListCams(data, script, name, url) {
     // Its cameras can be changed one by one in a plain list, not compressed.
     var file = String(url || '').split(/[?#]/)[0];
     var edit = Array.isArray(data) && /^file:/i.test(file) && !/\.(gz|tgz)$/i.test(file);
@@ -313,6 +313,9 @@ var WidgetWebcams = (function () {
         if (validUrl(c[6])) cam.source = c[6].trim();
         if (validUrl(c[11])) cam.video = c[11].trim();
       }
+      if (script) cam.script = 1;
+      // A page through the script is a video, unless it says otherwise.
+      if (cam.script && !cam.type && userKind(cam) === PAGE) cam.type = 'video';
       if (edit) cam.entry = { list: file, i: at, raw: g };
       cam.src = -1;
       cam.credit = String((rows && data.source) || name || '').slice(0, 80);
@@ -331,6 +334,7 @@ var WidgetWebcams = (function () {
     cam.url = f.url.trim();
     cam.type = f.type;
     if (f.page) cam.page = f.page; else delete cam.page;
+    if (f.script) cam.script = 1; else delete cam.script;
     if (f.controls === false) cam.controls = 0; else delete cam.controls;
     if (f.cat && f.cat.length) cam.cat = f.cat.slice(); else delete cam.cat;
     return cam;
@@ -658,7 +662,7 @@ var WidgetWebcams = (function () {
   }
 
   if (typeof module !== 'undefined' && typeof window === 'undefined') {
-    module.exports = { kindOf: kindOf, embedOf: embedOf, youtubeOf: youtubeOf, myListCams: myListCams, formCam: formCam, readTargets: readTargets, userKind: userKind, withMyLists: withMyLists, zoneOn: zoneOn, mineOff: mineOff, shownMine: shownMine, clipOf: clipOf, clipTime: clipTime, fileTime: fileTime, isVideo: isVideo, videoOf: videoOf, camKinds: camKinds, ofKinds: ofKinds, validUrl: validUrl, pageHasPicture: pageHasPicture, ogImage: ogImage, spreadOffsets: spreadOffsets, decode: decode, userCams: userCams, toGeoJSON: toGeoJSON, offSources: offSources, isOff: isOff, listUrls: listUrls, readLists: readLists, zoneOff: zoneOff, inZoneOff: inZoneOff, listName: listName, mergeLists: mergeLists, shotUrl: shotUrl, unshot: unshot, largeUrl: largeUrl,
+    module.exports = { kindOf: kindOf, embedOf: embedOf, youtubeOf: youtubeOf, myListCams: myListCams, formCam: formCam, clockShift: clockShift, readTargets: readTargets, userKind: userKind, withMyLists: withMyLists, zoneOn: zoneOn, mineOff: mineOff, shownMine: shownMine, clipOf: clipOf, clipTime: clipTime, fileTime: fileTime, isVideo: isVideo, videoOf: videoOf, camKinds: camKinds, ofKinds: ofKinds, validUrl: validUrl, pageHasPicture: pageHasPicture, ogImage: ogImage, spreadOffsets: spreadOffsets, decode: decode, userCams: userCams, toGeoJSON: toGeoJSON, offSources: offSources, isOff: isOff, listUrls: listUrls, readLists: readLists, zoneOff: zoneOff, inZoneOff: inZoneOff, listName: listName, mergeLists: mergeLists, shotUrl: shotUrl, unshot: unshot, largeUrl: largeUrl,
       historyOf: historyOf, windyFrames: windyFrames, panomaxDayFrames: panomaxDayFrames, panomaxMonthFrames: panomaxMonthFrames,
       roundshotLatest: roundshotLatest, roundshotUrl: roundshotUrl, fotoUrl: fotoUrl, skapingUrl: skapingUrl, steppedFrames: steppedFrames, pacedFrames: pacedFrames, lookFor: lookFor, wallDate: wallDate,
       PICTURE: PICTURE, STREAM: STREAM, PAGE: PAGE, VIDEO: VIDEO, SOURCES: SOURCES, MAX_USER: MAX_USER };
@@ -677,6 +681,8 @@ var WidgetWebcams = (function () {
   var ownHidden = mineOff(PARAMS.get('myoff'));
   var off = offSources(PARAMS.get('camsoff'));
   var kinds = camKinds(PARAMS.get('camkinds'));
+  // The user has a stream script (settings): a camera may go through it.
+  var scriptOn = PARAMS.get('camscript') === '1';
   var lists = readLists(PARAMS.get('camlists')), listGen = 0;
   // Read again, the lists shown stay until the new ones have come.
   var listStale = false;
@@ -726,8 +732,10 @@ var WidgetWebcams = (function () {
     return hlsLoading;
   }
   /** Plays the file or the live stream at url in video. One that does
-      not play ends in its 'error' event. */
-  function playVideo(video, url) {
+      not play ends in its 'error' event. wait: until when (ms) a list not
+      there yet is asked for again, every 2 s; a stream script may give its
+      address before its first part. */
+  function playVideo(video, url, wait) {
     endHls(video);
     if (!isHls(url)) { video.src = url; return; }
     video.removeAttribute('src');
@@ -742,6 +750,8 @@ var WidgetWebcams = (function () {
         if (data.type === Hls.ErrorTypes.MEDIA_ERROR && Date.now() - saved > 5000) {
           saved = Date.now();
           hls.recoverMediaError();
+        } else if (data.type === Hls.ErrorTypes.NETWORK_ERROR && wait && Date.now() < wait) {
+          setTimeout(function () { if (video.hls === hls) playVideo(video, url, wait); }, 2000);
         } else fail();
       });
       hls.loadSource(url);
@@ -834,7 +844,7 @@ var WidgetWebcams = (function () {
     var gen = ++listGen;
     var mine = lists.map(function (l) {
       return readList(l.url).then(function (data) {
-        return zoneOn(l.my ? myListCams(data, listName(l.url), l.url) : decode(data, listName(l.url)), l.off);
+        return zoneOn(l.my ? myListCams(data, l.script, listName(l.url), l.url) : decode(data, listName(l.url)), l.off);
       }, function (e) {
         console.warn('webcams: list ' + l.url + ': ' + e);
         return [];
@@ -1744,8 +1754,69 @@ var WidgetWebcams = (function () {
   /** The widget's answer: the meta tags of the page, empty when it did not read. */
   /** Asks the widget to show the page of a camera over the map (WebcamPage.qml). */
   function openPage(cam) {
-    console.log('[cam-page] ' + JSON.stringify({ page: cam.page || cam.url, controls: cam.controls !== 0 }));
+    console.log('[cam-page] ' + JSON.stringify({ page: cam.page || cam.url, controls: cam.controls !== 0,
+      script: !!cam.script && scriptOn, name: cam.name || '' }));
   }
+  // The camera of the popup played through the user's stream script.
+  var streamWait = null;
+  function endStream() {
+    var w = streamWait;
+    streamWait = null;
+    if (!w) return;
+    if (w.video) dropVideo(w.video);
+    if (w.img) w.img.removeAttribute('src');
+    clearInterval(w.clock);
+    console.log('[cam-stream] ');
+  }
+  /** How far the camera's local time ("HH:MM") is from our clock, in ms, to
+      the quarter of an hour: minutes and seconds are ours. now: a Date. */
+  function clockShift(time, now) {
+    var hm = /^(\d{1,2}):(\d{2})/.exec(time || '');
+    if (!hm) return null;
+    var m = (+hm[1] * 60 + +hm[2]) - (now.getHours() * 60 + now.getMinutes());
+    m = ((m % 1440) + 1440) % 1440;
+    if (m > 720) m -= 1440;
+    return Math.round(m / 15) * 15 * 60000;
+  }
+  /** The stream the script gave for page (empty: none), and the camera's
+      time (TIME=), else the one the stream gives. error: the script's own
+      message (ERROR=), shown instead. */
+  window.webcamStream = function (page, url, time, error) {
+    var w = streamWait;
+    if (!w || w.page !== page || !w.frame.isConnected) return;
+    w.frame.textContent = '';
+    var none = function () { w.frame.textContent = ''; w.frame.appendChild(el('div', 'lv-cam-note', error || tr('webcamOffline', 'No picture right now'))); };
+    if (!url) { none(); return; }
+    var spin = el('div', 'lv-cam-spin'), clock = el('div', 'lv-cam-stamp');
+    var video = w.video = videoEl();
+    // Turning until it plays, and again while it waits for more.
+    video.addEventListener('playing', function () { spin.style.display = 'none'; });
+    video.addEventListener('waiting', function () { spin.style.display = ''; });
+    video.addEventListener('error', function () {
+      if (streamWait !== w || w.img) return;
+      if (isHls(url)) { none(); return; }
+      // Not a video: an MJPEG stream or a picture.
+      w.img = el('img');
+      w.img.addEventListener('load', function () { spin.style.display = 'none'; });
+      w.img.addEventListener('error', none);
+      dropVideo(video);
+      video.replaceWith(w.img);
+      w.video = null;
+      w.img.src = url;
+    });
+    w.frame.appendChild(video);
+    w.frame.appendChild(spin);
+    var shift = clockShift(time, new Date());
+    var pad = function (k) { return (k < 10 ? '0' : '') + k; };
+    w.clock = setInterval(function () {
+      var at = shift !== null ? Date.now() + shift : video.hls && video.hls.playingDate ? video.hls.playingDate.getTime() : null;
+      if (at === null || !(video.currentTime || (w.img && w.img.naturalWidth))) { clock.remove(); return; }
+      var d = new Date(at);
+      clock.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+      if (!clock.isConnected) w.frame.appendChild(clock);
+    }, 250);
+    playVideo(video, url, Date.now() + 120000);
+  };
   /** The picture a page just opened gives of itself: the point of the
       user's camera that has this page shows it from now on. */
   window.webcamPicture = function (page, picture) {
@@ -1975,7 +2046,19 @@ var WidgetWebcams = (function () {
       frame.appendChild(note);
       box.appendChild(frame);
     }
-    if (user && kind === PAGE && !fromPage) {
+    if (user && kind === PAGE && !fromPage && cam.script && scriptOn) {
+      // Through the user's stream script: the widget runs it ("[cam-stream] ")
+      // and hands back the stream (webcamStream), played here; a spinner
+      // until then. A click shows it in large, the same stream.
+      endStream();
+      var streamBox = el('div', 'lv-cam-frame lv-cam-open lv-cam-live');
+      streamBox.appendChild(el('div', 'lv-cam-spin'));
+      streamBox.title = tr('webcamEnlarge', 'Enlarge');
+      streamBox.addEventListener('click', function () { openPage(cam); });
+      box.appendChild(streamBox);
+      streamWait = { page: cam.page || cam.url, frame: streamBox };
+      console.log('[cam-stream] ' + streamWait.page);
+    } else if (user && kind === PAGE && !fromPage) {
       // A page the widget opens itself (WebcamPage.qml).
       var open = el('button', 'lv-cam-frame lv-cam-open');
       open.type = 'button';
@@ -2016,7 +2099,10 @@ var WidgetWebcams = (function () {
     var pop = newPopup(ll, 'lv-cam-popup', box);
     dragBy(pop, head);
     showCam(i);
-    pop.on('close', function () { if (shown === i) showCam(-1); });
+    pop.on('close', function () {
+      if (shown === i) showCam(-1);
+      if (streamWait && box.contains(streamWait.frame)) endStream();
+    });
     if (kind === PICTURE || fromPage) {
       refreshNow = function () {
         if (!mapShown || mode === 'video') return;
@@ -2087,11 +2173,12 @@ var WidgetWebcams = (function () {
       box.textContent = '';
     }
     function note(text) { clear(); box.appendChild(el('div', 'lv-cam-note', text)); }
-    return function (url) {
+    return function (url, script) {
       var mine = ++turn;
       if (!validUrl(url)) { note(tr('webcamPreview', 'Preview')); return; }
       url = url.trim();
       var kind = kindOf(url);
+      if (script) { note(tr('webcamPreviewScript', 'Played by your stream script: no preview')); return; }
       if (kind === PAGE && !pageHasPicture(url)) { note(tr('webcamPreviewPage', 'A page: no preview')); return; }
       note(tr('loading', 'Loading…'));
       var failed = function () { if (mine === turn && box.isConnected) note(tr('webcamPreviewNone', 'No picture at this address')); };
@@ -2170,6 +2257,12 @@ var WidgetWebcams = (function () {
     // Where it is saved: the user's own file, or a list added to it.
     var where = el('select');
     options(where, [['', 'my-webcams.json']].concat(targets.map(function (t) { return [t.url, t.name]; })));
+    // Through the user's stream script, when there is one.
+    var useScript = el('label', 'lv-cam-check'), through = el('input');
+    through.type = 'checkbox';
+    through.checked = !!raw.script;
+    useScript.appendChild(through);
+    useScript.appendChild(document.createTextNode(' ' + tr('webcamScript', 'Use the stream script')));
     // For a YouTube video: its player's own controls, shown unless unticked.
     var controls = el('label', 'lv-cam-check'), check = el('input');
     check.type = 'checkbox';
@@ -2191,7 +2284,7 @@ var WidgetWebcams = (function () {
     var read = function () {
       var u = url.value.trim();
       return formCam(raw, { name: name.value, url: u, page: page && page.url === u ? page.page : null,
-        type: type.value, controls: !onTube() || check.checked, cat: cats });
+        type: type.value, script: scriptOn ? through.checked : !!raw.script, controls: !onTube() || check.checked, cat: cats });
     };
     var update = function () {
       controls.style.display = onTube() ? '' : 'none';
@@ -2206,7 +2299,8 @@ var WidgetWebcams = (function () {
       why.textContent = text;
       hidden.style.display = text ? '' : 'none';
     };
-    var look = function () { preview(url.value); };
+    var look = function () { preview(url.value, scriptOn && through.checked); };
+    through.addEventListener('change', look);
     // The embed code of a webcam site, pasted: its picture, page and name.
     url.addEventListener('input', function () {
       err.style.display = 'none';
@@ -2232,7 +2326,7 @@ var WidgetWebcams = (function () {
     row.appendChild(ok);
     [name, url, shot, field(tr('webcamType', 'Type:'), type), field(tr('webcamCat', 'Category:'), cat), chips]
       .concat(!old && targets.length ? [field(tr('webcamList', 'List:'), where)] : [])
-      .concat([controls, hidden, err, row]).forEach(function (n) { form.appendChild(n); });
+      .concat(scriptOn ? [useScript] : []).concat([controls, hidden, err, row]).forEach(function (n) { form.appendChild(n); });
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       if (ok.disabled) return;

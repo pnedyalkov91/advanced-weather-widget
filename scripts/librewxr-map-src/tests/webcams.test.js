@@ -226,7 +226,7 @@ test('the user lists: their addresses, names and cameras', () => {
   assert.deepEqual(W.listUrls('nope'), []);
   assert.equal(W.listName('file:///home/a/My%20cams.json.gz'), 'My cams');
   assert.equal(W.listName('https://a.org/l.tgz?x=1'), 'l');
-  const mine = W.decode({ v: 1, source: 'My site', link: 'https://my.site', c: [[1, 2, 'A', 'https://my.site/a.jpg'], [3, 4, 'B', 'https://a.org/b.jpg', 0, null, null, 7]] }, 'cams');
+  const mine = W.decode({ v: 1, source: 'My site', link: 'https://my.site', c: [[1, 2, 'A', 'https://my.site/a.jpg'], [3, 4, 'B', 'https://a.org/b.jpg', 0, null, null, 7]] }, true, 'cams');
   assert.equal(mine[0].src, -1);
   assert.equal(mine[0].credit, 'My site');
   assert.equal(mine[0].creditLink, 'https://my.site');
@@ -391,20 +391,22 @@ test('the user cameras hidden in the settings are left out, by place or all', ()
 });
 
 test('a list added to My webcams: said in the settings', () => {
-  assert.deepEqual(W.readLists('[{"url":"file:///a.json","my":true,"off":["eu|"]},{"url":"file:///b.json"}]'),
-    [{ url: 'file:///a.json', off: { 'eu|': 1 }, my: true }, { url: 'file:///b.json', off: null }]);
+  assert.deepEqual(W.readLists('[{"url":"file:///a.json","my":true,"script":true,"off":["eu|"]},{"url":"file:///b.json"}]'),
+    [{ url: 'file:///a.json', off: { 'eu|': 1 }, my: true, script: true }, { url: 'file:///b.json', off: null }]);
 });
 
-test('a list added to My webcams: both formats, any page kept', () => {
+test('a list added to My webcams: both formats, any page kept, the script', () => {
   const as = [{ lon: 1, lat: 2, name: 'A', url: 'https://a.org/cam/1', ct: 'eu', co: 'France' }, { lon: 1, lat: 2, name: 'B', url: 'https://a.org/b.jpg', script: 1 }, { lon: 'x', lat: 2, url: 'https://a.org/c' }];
-  const own = W.myListCams(as, 'cams');
+  const own = W.myListCams(as, false, 'cams');
   assert.deepEqual(own.map((c) => [c.name, c.script, c.type, c.credit]), [['A', undefined, undefined, 'cams'], ['B', 1, undefined, 'cams']]);
-  assert.ok(W.inZoneOff(own[0], { 'eu|France': 1 }));
-  const rows = W.myListCams({ v: 1, source: 'S', link: 'https://s.org', c: [[1, 2, 'P', 'https://a.org/page', 2], [1, 2, 'I', 'https://a.org/image?id=3', 0, 900, 'https://a.org/3', null, null, 'as', 'Japan'], [1, 2, 'Q', 'https://a.org/q'], null, [1, 2, 'bad', 'ftp://x']] }, 'cams');
+  const all = W.myListCams(as, true, 'cams');
+  assert.deepEqual(all.map((c) => [c.script, c.type]), [[1, 'video'], [1, undefined]]);
+  assert.ok(W.inZoneOff(all[0], { 'eu|France': 1 }));
+  const rows = W.myListCams({ v: 1, source: 'S', link: 'https://s.org', c: [[1, 2, 'P', 'https://a.org/page', 2], [1, 2, 'I', 'https://a.org/image?id=3', 0, 900, 'https://a.org/3', null, null, 'as', 'Japan'], [1, 2, 'Q', 'https://a.org/q'], null, [1, 2, 'bad', 'ftp://x']] }, true, 'cams');
   assert.deepEqual(rows.map((c) => W.userKind(c)), [W.PAGE, W.PICTURE, W.PAGE]);
-  assert.deepEqual(rows.map((c) => c.type), [undefined, undefined, undefined]);
+  assert.deepEqual(rows.map((c) => c.type), ['video', undefined, 'video']);
   assert.deepEqual([rows[1].ele, rows[1].source, rows[1].page, rows[1].credit, rows[1].co], [900, 'https://a.org/3', undefined, 'S', 'Japan']);
-  assert.deepEqual(W.myListCams('nope', 'cams'), []);
+  assert.deepEqual(W.myListCams('nope', true, 'cams'), []);
 });
 
 test('the lists added to My webcams come after the own ones, each address once', () => {
@@ -415,7 +417,7 @@ test('the lists added to My webcams come after the own ones, each address once',
 
 test('a camera changed in the form: the fields it does not show are kept', () => {
   const old = { lon: 1, lat: 2, name: 'A', url: 'https://a.org/1', page: 'https://a.org', script: 1, cat: ['beach'], co: 'France', note: 'x' };
-  assert.deepEqual(W.formCam(old, { name: ' B ', url: ' https://a.org/2 ', type: 'video', controls: false, cat: [] }),
+  assert.deepEqual(W.formCam(old, { name: ' B ', url: ' https://a.org/2 ', type: 'video', script: true, controls: false, cat: [] }),
     { lon: 1, lat: 2, name: 'B', url: 'https://a.org/2', type: 'video', script: 1, controls: 0, co: 'France', note: 'x' });
   assert.equal('controls' in W.formCam({ ...old, controls: 0 }, { name: 'A', url: 'https://a.org/1', type: 'video', controls: true, cat: [] }), false);
   assert.equal(W.userCams([{ ...old, controls: 0 }])[0].controls, 0);
@@ -426,7 +428,16 @@ test('the lists a camera can be added to, and where each camera is in its file',
   assert.deepEqual(W.readTargets('[{"url":"file:///a/b.json","on":false},{"url":"https://a.org/c.json"},null]'), [{ url: 'file:///a/b.json', name: W.listName('file:///a/b.json'), on: false, part: false }]);
   assert.deepEqual(W.readTargets('no'), []);
   const cams = [{ url: 'bad' }, { lon: 1, lat: 2, name: 'A', url: 'https://a.org/1', note: 'x' }];
-  assert.deepEqual(W.myListCams(cams, 'l', 'file:///a/b.json#12')[0].entry, { list: 'file:///a/b.json', i: 1, raw: cams[1] });
-  assert.equal(W.myListCams(cams, 'l', 'file:///a/b.json.gz')[0].entry, undefined);
-  assert.equal(W.myListCams(cams, 'l', 'https://a.org/b.json')[0].entry, undefined);
+  assert.deepEqual(W.myListCams(cams, true, 'l', 'file:///a/b.json#12')[0].entry, { list: 'file:///a/b.json', i: 1, raw: cams[1] });
+  assert.equal(W.myListCams(cams, true, 'l', 'file:///a/b.json.gz')[0].entry, undefined);
+  assert.equal(W.myListCams(cams, true, 'l', 'https://a.org/b.json')[0].entry, undefined);
+});
+
+test("the camera's local time, from the script: only its shift from our clock", () => {
+  const now = new Date(2026, 0, 1, 23, 50, 12);
+  assert.equal(W.clockShift('23:51:40', now), 0);
+  assert.equal(W.clockShift('00:49', now), 3600000);
+  assert.equal(W.clockShift('17:52', now), -6 * 3600000);
+  assert.equal(W.clockShift('05:20', now), 5.5 * 3600000);
+  assert.equal(W.clockShift('', now), null);
 });

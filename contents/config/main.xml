@@ -227,6 +227,8 @@
     <entry name="librewxrUserWebcams"   type="String"><default></default></entry>
     <!-- Webcam sources hidden on the radar map, by continent and number in the list file: "eu:3,na:0" (a number alone: on every continent); set in the Weather Maps settings -->
     <entry name="librewxrWebcamSourcesOff" type="String"><default></default></entry>
+    <!-- The user's own command that finds the video stream of a webcam's page (stream-from-script.sh); never in a backup; set in the Weather Maps settings -->
+    <entry name="librewxrStreamScript"  type="String"><default></default></entry>
     <!-- The user's own webcam lists, in the format of the widget's list: JSON [{url, on}], url a local file or web address; set in the Weather Maps settings -->
     <entry name="librewxrWebcamLists"   type="String"><default>[]</default></entry>
     <!-- Which of the user's own webcams (my-webcams.json) are shown, as a list's: JSON {on, off: ["eu|France"]}; set in the Weather Maps settings -->
