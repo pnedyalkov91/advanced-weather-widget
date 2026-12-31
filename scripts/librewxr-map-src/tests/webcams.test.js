@@ -251,3 +251,94 @@ test('a camera in several lists: shown once, from the next list when the first o
   assert.deepEqual(W.toGeoJSON(listed, [], {}).features.map((f) => f.properties.i), [0, 1, 3]);
   assert.deepEqual(W.toGeoJSON(listed, [], W.offSources('0')).features.map((f) => f.properties.i), [1, 2, 3]);
 });
+
+test('pictures at a pace of their own: only those there, whatever their minutes', async () => {
+  const MIN = 60000, at = (d, h, m) => Date.UTC(2026, 11, d, h, m);
+  const store = (times) => { const set = new Set(times); return (t) => Promise.resolve(set.has(t)); };
+  // Every half hour, 2 to 4 minutes late (La Bresse, front de neige).
+  const last = at(11, 10, 2), half = [];
+  for (let k = 0; k < 60; k++) half.push(last - k * 30 * MIN + (k % 3 && k ? (k % 3) * MIN : 0));
+  let f = await W.pacedFrames(last, 'day', (t) => 'u' + t, store(half));
+  assert.equal(f.length, 48);
+  assert.ok(f.every((x) => half.includes(x.t) && x.url === 'u' + x.t));
+  assert.equal(f[47].t, last);
+  // Every 10 minutes on the hour, one missing.
+  const tens = [];
+  for (let k = 0; k < 160; k++) if (k !== 1) tens.push(at(11, 10, 0) - k * 10 * MIN);
+  f = await W.pacedFrames(at(11, 10, 0), 'day', (t) => t, store(tens));
+  assert.equal(f.length, 143);
+  // A month: the ones near noon, today's not made yet.
+  const days = half.slice(0, 3);
+  for (let d = 1; d < 30; d++) days.push(at(11, 12, 2) - d * 24 * 60 * MIN);
+  f = await W.pacedFrames(last, 'month', (t) => t, store(days));
+  assert.equal(f.length, 29);
+  assert.equal(f[28].t, at(10, 12, 2));
+  // None there: no frames, for the bar to stay away.
+  assert.deepEqual(await W.pacedFrames(last, 'day', (t) => t, store([])), []);
+});
+
+test('the next picture there looked for, those missing asked for once', () => {
+  const list = ['a', null, null, 'd', null].map((x, i) => ({ url: x ? x : 'none' + i }));
+  let asked = [];
+  const get = (url, ok, ko) => { asked.push(url); if (/^none/.test(url)) ko(); else ok(); };
+  const look = (i, d) => { let got; W.lookFor(list, i, d, get, (n) => { got = n; }, () => { got = 'none'; }); return got; };
+  assert.equal(look(1, 1), 3);
+  assert.deepEqual(asked, ['none1', 'none2', 'd']);
+  asked = [];
+  assert.equal(look(2, -1), 0);
+  assert.deepEqual(asked, ['a']);
+  assert.equal(look(4, 1), 'none');
+  // Given up: nothing lands any more, nor is asked for.
+  let late = null, landed = 0, n = 0;
+  const quit = W.lookFor([{ url: 'x' }, { url: 'y' }], 0, 1, (u, ok, ko) => { n++; late = ko; }, () => { landed++; }, () => { landed++; });
+  quit();
+  late();
+  assert.equal(landed + n, 1);
+});
+
+test('a video clip: a file of its own, or the one beside the picture of a Skaping video camera', () => {
+  const s3 = 'https://skaping.s3.gra.io.cloud.ovh.net/';
+  assert.equal(W.kindOf('https://a.example/piste.mp4?x=1'), W.VIDEO);
+  assert.equal(W.clipOf(s3 + '8-milles-nautic/brehal/video/2026/12/11/10-46.jpg?_aww=5'), s3 + '8-milles-nautic/brehal/video/2026/12/11/10-46.mp4');
+  assert.equal(W.clipTime(s3 + '8-milles-nautic/brehal/video/2026/12/11/10-46.mp4'), Date.UTC(2026, 11, 11, 10, 46));
+  assert.equal(W.clipTime('https://a.example/piste.mp4'), null);
+  const made = Date.UTC(2026, 11, 11, 12, 25, 2);
+  assert.equal(W.fileTime('Fri, 11 Dec 2026 12:25:02 GMT'), made - new Date(made).getTimezoneOffset() * 60000);
+  assert.equal(W.fileTime(null), null);
+  assert.equal(W.clipOf(s3 + 'la-bresse/hohneck/2026/12/04/large/16-00.jpg'), null);
+  assert.ok(W.isVideo({ kind: W.PAGE, url: 'https://www.skaping.com/8-milles-nautic/brehal/video' }));
+  assert.ok(W.isVideo({ kind: W.PAGE, url: 'https://www.skaping.com/etretat/video/falaise-aval' }));
+  assert.ok(!W.isVideo({ kind: W.PAGE, url: 'https://www.skaping.com/8-milles-nautic/brehal' }));
+});
+
+test('a camera that gives a video is marked as one on the map', () => {
+  const cams = [{ lon: 1, lat: 2, url: 'https://a.example/a.jpg', kind: W.PICTURE, dir: 90 }, { lon: 1, lat: 2, url: 'http://a.example/mjpg/video.mjpg', kind: W.STREAM }];
+  const own = [{ lon: 1, lat: 2, url: 'https://a.example/b.mp4' }, { lon: 1, lat: 2, url: 'https://a.example/b.jpg' }];
+  assert.deepEqual(W.toGeoJSON(cams, own).features.map((f) => f.properties),
+    [{ i: 0, user: 0, d: 90 }, { i: 1, user: 0, v: 1 }, { i: 2, user: 1, v: 1 }, { i: 3, user: 1 }]);
+});
+
+test('a photo camera that also has a video: from its list, or London’s clip beside the picture', () => {
+  const tfl = 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.01350';
+  assert.equal(W.videoOf({ url: tfl + '.jpg' }), tfl + '.mp4');
+  assert.equal(W.videoOf({ url: 'https://a.example/a.jpg' }), null);
+  const live = 'https://a.example/live/playlist.m3u8';
+  const cams = W.decode({ v: 1, c: [[1, 2, 'a', 'https://a.example/a.jpg', 0, null, null, 19, null, 'na', null, live], [1, 2, 'b', 'https://a.example/b.jpg', 0, null, null, 19, null, 'na', null, 'javascript:1']] });
+  assert.equal(W.videoOf(cams[0]), live);
+  assert.equal(W.videoOf(cams[1]), null);
+  assert.equal(W.toGeoJSON(cams, []).features[0].properties.v, 1);
+  assert.equal(W.kindOf(live + '?a=1'), W.VIDEO);
+});
+
+test('only photo or video webcams on the map', () => {
+  const cams = [{ lon: 1, lat: 1, url: 'https://a.example/a.jpg', kind: W.PICTURE },
+    { lon: 2, lat: 2, url: 'https://a.example/b.mp4', kind: W.VIDEO },
+    { lon: 3, lat: 3, url: 'https://a.example/c.jpg', kind: W.PICTURE, video: 'https://a.example/c.m3u8' },
+    { lon: 4, lat: 4, url: 'https://www.skaping.com/x/video', kind: W.PAGE }];
+  const own = [{ lon: 5, lat: 5, url: 'https://a.example/d.jpg' }, { lon: 6, lat: 6, url: 'https://a.example/e.m3u8' }];
+  const shown = (kinds) => W.toGeoJSON(cams, own, {}, W.camKinds(kinds)).features.map((f) => f.properties.i);
+  assert.deepEqual(shown(''), [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(shown('photo'), [0, 2, 3, 4]);
+  assert.deepEqual(shown('video'), [1, 2, 3, 5]);
+  assert.deepEqual(shown('bad'), [0, 1, 2, 3, 4, 5]);
+});

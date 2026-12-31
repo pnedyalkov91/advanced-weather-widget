@@ -77,6 +77,8 @@ Item {
     // Webcams on the map, switched from the button under the day and night one.
     readonly property bool webcamsOn: Plasmoid.configuration.librewxrWebcams === true
     readonly property string webcamSourcesOff: Plasmoid.configuration.librewxrWebcamSourcesOff || ""
+    // Photo webcams, video ones, or both (""), from the halves of the webcam button.
+    readonly property string webcamKinds: Plasmoid.configuration.librewxrWebcamKinds || ""
     // The user's own webcams (right click on the map, or the settings).
     readonly property string userWebcams: Plasmoid.configuration.librewxrUserWebcams || "[]"
     // The addresses of the user's webcam lists that are on, as JSON.
@@ -305,6 +307,8 @@ Item {
     // The help panel and the map's credits do not outlive the tab: they
     // close with the popup or on another tab, so the next opening starts on the map.
     onShownChanged: {
+        // The webcams' videos stop while the map is not seen.
+        call("setMapShown", shown);
         if (shown)
             return;
         helpPanel.close();
@@ -1374,6 +1378,16 @@ Item {
             "webcamUrl": i18nc("@info:placeholder", "Picture, stream or page address"),
             "webcamAddBtn": i18nc("@action:button adds the webcam", "Add"),
             "webcamBadUrl": i18nc("@info", "The address must start with http:// or https://"),
+            "webcamVideoLoading": i18nc("@info over the photo of a webcam, until its video starts", "Loading the video…"),
+            "webcamPlay": i18nc("@info:tooltip button over a webcam's video", "Play"),
+            "webcamPause": i18nc("@info:tooltip button over a webcam's video", "Pause"),
+            "webcamLive": i18nc("@info over a webcam's live video, followed by the date and time", "Live"),
+            "webcamNoVideo": i18nc("@info over the photo of a webcam whose video does not play", "No video right now"),
+            "webcamKindPhoto": i18nc("@info:tooltip half of a button, showing or hiding the photo webcams on the map", "Photo webcams"),
+            "webcamKindVideo": i18nc("@info:tooltip half of a button, showing or hiding the video webcams on the map", "Video webcams"),
+            "webcamPhotoMode": i18nc("@info:tooltip button showing the photo of a webcam that also has a video", "Photo"),
+            "webcamVideoMode": i18nc("@info:tooltip button showing the video of a webcam that also has a photo", "Video"),
+            "webcamVideo": i18nc("@info after the name of a webcam that gives a video", "video"),
             "webcamEnlarge": i18nc("@info:tooltip on a webcam's picture", "Enlarge"),
             "cancel": i18n("Cancel"),
             "isobars": i18n("Isobars"),
@@ -1421,7 +1435,7 @@ Item {
         var params = [
             ["lat", lat], ["lon", lon], ["zoom", initialZoom], ["layer", "radar"], ["color", colorScheme], ["arrows", arrowsOn ? 1 : 0],
             ["wind", 0], ["windlevel", windLevel], ["windfps", windRate[0]], ["windmaxfps", windRate[1]], ["windwidth", windLineWidth],
-            ["proj", projection], ["night", dayNight ? 1 : 0], ["webcams", webcamsOn ? 1 : 0], ["mycams", userWebcams], ["camsoff", webcamSourcesOff], ["camlists", webcamLists], ["glow", glow], ["nightdepth", nightDepth], ["prepare", prepareMode],
+            ["proj", projection], ["night", dayNight ? 1 : 0], ["webcams", webcamsOn ? 1 : 0], ["mycams", userWebcams], ["camsoff", webcamSourcesOff], ["camkinds", webcamKinds], ["camlists", webcamLists], ["glow", glow], ["nightdepth", nightDepth], ["prepare", prepareMode],
             ["windpalette", windPalette], ["winddensity", windDensity], ["temp", 0], ["temppalette", tempPalette],
             ["tempopacity", tempOpacity], ["tempstep", tempStep], ["tempunit", tempUnit], ["lines", mapLinesOn ? 1 : 0], ["lineswidth", mapLinesWidth], ["cities", mapCitiesOn ? 1 : 0], ["search", mapSearchOn ? 1 : 0], ["scale", mapScale], ["sky", globeSkyOn ? 1 : 0], ["lights", nightLights], ["lightsdensity", nightLightsDensity], ["rim", rimGlow], ["moondist", moonCustom ? moonDistance : moonDrawnDistance], ["moonsize", moonCustom ? moonSize : moonDrawnSize],
             ["windunit", windUnit], ["cells", activeCells], ["alerts", alertsOn ? 1 : 0], ["smooth", smoothOn ? 1 : 0],
@@ -2059,9 +2073,12 @@ Item {
                                 radarRoot.camHist = null;
                         } else if (title.indexOf("cams:") === 0) {
                             // Switched with the webcam button: the page already shows it.
-                            var cams = title.substring(5) === "1";
+                            var parts = title.substring(5).split(":");
+                            var cams = parts[0] === "1", kinds = parts[1] || "";
                             if (cams !== radarRoot.webcamsOn)
                                 Plasmoid.configuration.librewxrWebcams = cams;
+                            if (kinds !== radarRoot.webcamKinds)
+                                Plasmoid.configuration.librewxrWebcamKinds = kinds;
                         } else if (title.indexOf("bg:") === 0) {
                             // Picked from the in-map picker: the page already swapped
                             // its tiles, so persist the choice without reloading.
@@ -2137,6 +2154,9 @@ Item {
                         }
                         function onWebcamSourcesOffChanged() {
                             radarRoot.call("setWebcamSourcesOff", radarRoot.webcamSourcesOff);
+                        }
+                        function onWebcamKindsChanged() {
+                            radarRoot.call("setWebcamKinds", radarRoot.webcamKinds);
                         }
                         function onUserWebcamsChanged() {
                             radarRoot.call("setUserWebcams", radarRoot.userWebcams);
