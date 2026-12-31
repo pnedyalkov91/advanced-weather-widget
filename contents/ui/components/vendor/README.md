@@ -92,6 +92,16 @@ whose terms let them be shown:
   (https://dot.ca.gov/conditions-of-use).
 - Transport Department traffic cameras (Hong Kong), from DATA.GOV.HK, reuse
   allowed with the source named (https://data.gov.hk/en/terms-and-conditions).
+- CITA motorway cameras (Luxembourg), under CC0
+  (https://creativecommons.org/publicdomain/zero/1.0/).
+- Canton of Geneva motorway cameras (SITG, Switzerland), open data
+  (https://sitg.ge.ch/donnees/infomob-camera).
+- Open Data Euskadi traffic cameras (Basque Country, Spain), under CC BY 4.0.
+- MeteoGalicia weather cameras (Galicia, Spain), under CC BY-SA 4.0.
+- Calle 30 cameras (Madrid, Spain), from datos.madrid.es, under CC BY 4.0.
+- Malaga traffic cameras (Spain), under CC BY-SA 4.0.
+- Vigo traffic cameras (Spain), under ODC-BY 1.0.
+- Grand Lyon road cameras (CRITER, France), under the Licence Ouverte.
 
 Only the cameras that answered with a recent picture when the file was made
 are kept, with their place, name, elevation, addresses and continent. The pictures stay

@@ -1484,21 +1484,26 @@ body {
       .cam-btn.active svg {
         stroke: var(--accent);
       }
-      /* The webcams button's camera is a filled drawing, its light a
-         hole of the button's color. */
-      .locate-btn.cam-btn svg {
-        stroke: none;
-        width: 20px;
-        height: 20px;
-        fill: var(--text-secondary);
+      /* The webcams button, cut across from corner to corner: photos over,
+         videos under, each half lit when it is on. */
+      .cams-btn {
+        padding: 0;
+        overflow: hidden;
       }
-      .locate-btn.cam-btn:hover svg,
-      .locate-btn.cam-btn.active svg {
-        fill: var(--accent);
+      .locate-btn.cams-btn svg {
+        width: 100%;
+        height: 100%;
+        --half: var(--text-secondary);
       }
-      .locate-btn.cam-btn svg .lv-cam-light {
-        fill: var(--card-bg);
-      }
+      .cams-btn .lv-half { --half: var(--text-secondary); }
+      .cams-btn .lv-half.on, .cams-btn .lv-half.over { --half: var(--accent); }
+      .cams-btn .lv-half polygon { fill: var(--accent); fill-opacity: 0; stroke: none; }
+      .cams-btn .lv-half.on polygon { fill-opacity: .2; }
+      .cams-btn .lv-half-photo path, .cams-btn .lv-half-photo circle { fill: none; stroke: var(--half); stroke-width: 2; stroke-linejoin: round; }
+      .cams-btn .lv-half-video path { fill: var(--half); stroke: none; }
+      .cams-btn .lv-cam-light { fill: var(--btn-bg); stroke: none; }
+      .cams-btn .lv-cut { stroke: var(--btn-border); stroke-width: 1; }
+      .cams-btn.active .lv-cut { stroke: var(--accent); }
       .night-btn:hover svg path,
       .night-btn.active svg path {
         fill: var(--accent);
@@ -1714,6 +1719,8 @@ body.lv-anim #aww-blur-load {
 .lv-cam svg { width: 14px; height: 14px; stroke: none; fill: var(--accent); }
 .lv-cam svg .lv-cam-light { fill: var(--btn-bg); }
 .lv-cam-user svg { fill: #f0a030; }
+.lv-cam svg.lv-cam-photo { width: 15px; height: 15px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.lv-cam-user svg.lv-cam-photo { stroke: #f0a030; }
 .lv-cam-user { border-color: #f0a030; }
 /* Where a camera looks: a 60 degree beam out of its badge, turned by the
    camera's direction (--dir, from north) less the map's (--lv-bearing). */
@@ -1735,13 +1742,23 @@ body.lv-anim #aww-blur-load {
   padding: 8px 10px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
 }
 .lv-cam-popup .maplibregl-popup-tip { display: none; }
-.lv-cam-popup .maplibregl-popup-close-button { color: var(--text-secondary); font-size: 16px; padding: 0 6px; }
+.lv-cam-popup .maplibregl-popup-close-button { color: var(--text-secondary); width: 34px; height: 34px; padding: 0; font-size: 36px; line-height: 32px; border-radius: 0 8px 0 8px; z-index: 2; }
+.lv-cam-popup .maplibregl-popup-close-button:hover { color: var(--text); background: rgba(128, 128, 128, .25); }
 .lv-cam-box { display: flex; flex-direction: column; gap: 6px; min-width: 220px; font-size: 12px; }
-.lv-cam-head { display: flex; gap: 8px; align-items: baseline; padding-right: 18px; cursor: move; user-select: none; touch-action: none; }
+.lv-cam-head { display: flex; gap: 8px; align-items: baseline; min-height: 24px; padding-right: 30px; cursor: move; user-select: none; touch-action: none; }
 .lv-cam-name { font-weight: 600; }
 .lv-cam-ele { color: var(--text-secondary); }
-.lv-cam-frame { width: 520px; max-width: 75vw; min-height: 60px; display: flex; align-items: center; justify-content: center; }
-.lv-cam-frame img { user-select: none; -webkit-user-drag: none; width: 100%; height: auto; max-height: 60vh; object-fit: contain; border-radius: 4px; }
+.lv-cam-frame { position: relative; width: 520px; max-width: 75vw; min-height: 60px; display: flex; align-items: center; justify-content: center; }
+.lv-cam-frame img, .lv-cam-frame video { user-select: none; -webkit-user-drag: none; width: 100%; height: auto; max-height: min(60vh, calc(100vh - var(--aww-bottom, 0px) - 110px)); object-fit: contain; border-radius: 4px; }
+/* Photo or video, for a webcam that has both. */
+.lv-cam-stamp.lv-cam-hint { top: 8px; bottom: auto; left: 8px; z-index: 1; }
+.lv-cam-modes { position: absolute; right: 8px; top: 8px; z-index: 1; display: flex; gap: 4px; }
+.lv-cam-modes button { width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .6); color: #fff; cursor: pointer; }
+.lv-cam-modes button:hover { background: rgba(0, 0, 0, .8); }
+.lv-cam-modes button.on { background: var(--accent); }
+.lv-cam-modes svg { width: 16px; height: 16px; fill: currentColor; stroke: none; }
+.lv-cam-modes svg.lv-cam-photo { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.lv-cam-modes .lv-cam-light { fill: rgba(0, 0, 0, .6); }
 .lv-cam-note { color: var(--text-secondary); }
 .lv-cam-foot { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
 .lv-cam-link { color: var(--accent); text-decoration: none; }
@@ -1749,6 +1766,7 @@ body.lv-anim #aww-blur-load {
 .lv-cam-credit { color: var(--text-secondary); font-size: 10px; }
 .lv-cam-licence { color: inherit; }
 .lv-cam-licence:hover { color: var(--accent); }
+.lv-cam-popup { z-index: 3; }   /* over the cameras of a group spread out, the scale and the credits */
 .lv-cam-form input {
   background: var(--input-bg, transparent); color: var(--input-text, var(--text));
   border: 1px solid var(--input-border, var(--btn-border)); border-radius: 4px; padding: 4px 6px; font: inherit;
@@ -1765,22 +1783,30 @@ body.lv-anim #aww-blur-load {
 .lv-cam-spread { z-index: 2; }
 .lv-cam-leg { position: absolute; left: 50%; top: 50%; height: 2px; margin-top: -1px; background: var(--accent); opacity: .6;
   transform-origin: 0 50%; pointer-events: none; z-index: -1; }
-.lv-cam-frame img { cursor: zoom-in; }
+.lv-cam-frame img, .lv-cam-frame video { cursor: zoom-in; }
 /* A webcam's picture in large, over the map. */
 .lv-cam-viewer { position: fixed; inset: 0; bottom: calc(var(--aww-bottom, 0px) / var(--aww-scale, 1)); z-index: 1000; display: flex; flex-direction: column; background: rgba(0, 0, 0, .88); font-family: var(--font-ui); }
 .lv-cam-viewer-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; box-sizing: border-box; padding: 6px 96px 6px 12px; color: #fff; }
 .lv-cam-viewer-pane { flex: 1; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
 /* Filled whatever its own size: a small picture is enlarged, not stretched. */
-.lv-cam-viewer-pane img { width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.lv-cam-viewer-pane img, .lv-cam-viewer-pane video { width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
 .lv-cam-viewer-wide .lv-cam-viewer-pane { overflow-x: auto; justify-content: flex-start; cursor: grab; }
 .lv-cam-viewer-wide .lv-cam-viewer-pane img { width: auto; max-width: none; height: 100%; }
-.lv-cam-viewer-pane img { transform-origin: 0 0; }
+.lv-cam-viewer-pane img, .lv-cam-viewer-pane video { transform-origin: 0 0; }
 .lv-cam-viewer-zoomed .lv-cam-viewer-pane { cursor: grab; }
 .lv-cam-viewer-zoomed .lv-cam-viewer-pane:active { cursor: grabbing; }
 /* The large webcam picture: the past pictures under it, the time over it. */
 .lv-cam-viewer-stage { position: relative; flex: 1; min-height: 0; display: flex; }
 .lv-cam-stamp { position: absolute; left: 12px; bottom: 10px; padding: 3px 9px; border-radius: 4px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 14px; font-variant-numeric: tabular-nums; pointer-events: none; }
-.lv-cam-stamp-missing { color: #f9a; }
+/* A popup video's play or pause button, at its bottom right under the pointer. */
+.lv-cam-ctl { position: absolute; right: 10px; bottom: 10px; z-index: 1; opacity: 0; pointer-events: none; transition: opacity 150ms; }
+.lv-cam-frame:hover .lv-cam-ctl, .lv-cam-ctl.paused { opacity: 1; pointer-events: auto; }
+.lv-cam-play { display: block; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); box-shadow: 0 1px 5px rgba(0, 0, 0, .5); cursor: pointer; }
+.lv-cam-play:hover { filter: brightness(1.15); }
+.lv-cam-play svg { display: block; width: 100%; height: 100%; }
+.lv-cam-play svg path { fill: #fff; }
+/* A live picture held still. */
+.lv-cam-freeze { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; transform-origin: 0 0; }
 
     </style>
   </head>
