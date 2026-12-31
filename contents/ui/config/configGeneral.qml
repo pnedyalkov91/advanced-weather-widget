@@ -564,9 +564,9 @@ KCM.AbstractKCM {
                 ConfigRadarTab {
                     Layout.fillWidth: true
                     configRoot: root
-                    // Read-only while the tab is hidden in the widget: enabled: false
-                    // cascades to every control inside the grid.
-                    enabled: root.radarTabVisible
+                    // Read-only while the tab is hidden in the widget; the
+                    // sub-tabs can still be opened to read the settings.
+                    readOnly: !root.radarTabVisible
                 }
             }
 
