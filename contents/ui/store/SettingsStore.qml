@@ -196,6 +196,7 @@ QtObject {
     property var librewxrProjection: "flat"
     property var librewxrDayNight: true
     property var librewxrWebcams: false
+    property var librewxrWebcamKinds: ""
     property var librewxrUserWebcams: ""
     property var librewxrWebcamSourcesOff: ""
     property var librewxrWebcamLists: "[]"
@@ -538,6 +539,7 @@ QtObject {
     onLibrewxrProjectionChanged: _changed("librewxrProjection")
     onLibrewxrDayNightChanged: _changed("librewxrDayNight")
     onLibrewxrWebcamsChanged: _changed("librewxrWebcams")
+    onLibrewxrWebcamKindsChanged: _changed("librewxrWebcamKinds")
     onLibrewxrUserWebcamsChanged: _changed("librewxrUserWebcams")
     onLibrewxrWebcamSourcesOffChanged: _changed("librewxrWebcamSourcesOff")
     onLibrewxrWebcamListsChanged: _changed("librewxrWebcamLists")

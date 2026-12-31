@@ -122,6 +122,7 @@ var ENTRIES = {
     librewxrProjection: { t: "S", d: "flat", k: "setting" },
     librewxrDayNight: { t: "B", d: true, k: "setting" },
     librewxrWebcams: { t: "B", d: false, k: "setting" },
+    librewxrWebcamKinds: { t: "S", d: "", k: "setting" },
     librewxrUserWebcams: { t: "S", d: "", k: "setting" },
     librewxrWebcamSourcesOff: { t: "S", d: "", k: "setting" },
     librewxrWebcamLists: { t: "S", d: "[]", k: "setting" },

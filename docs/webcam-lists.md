@@ -1,8 +1,8 @@
 # Webcam lists of your own
 
-The Weather Maps tab shows webcams from open sources (OpenStreetMap and road
-agencies in Europe, Canada, California and Hong Kong). You can add your own
-cameras on top:
+The Weather Maps tab shows webcams from open sources (OpenStreetMap, road and
+weather agencies and cities in Europe, Canada, California and Hong Kong). You
+can add your own cameras on top:
 
 - one by one: a right click on the map, or Settings, Weather Maps, My webcams;
 - as list files: Settings, Weather Maps, Webcam lists, "Add lists…" (several
@@ -43,14 +43,15 @@ A JSON file, gzipped or not (`.json`, `.json.gz`):
 | 0 | longitude | yes | degrees, east positive |
 | 1 | latitude | yes | degrees, north positive |
 | 2 | name | yes | text, `""` if none |
-| 3 | url | yes | `http(s)` address of the latest picture (JPEG, PNG, WebP) or of an MJPEG stream |
-| 4 | kind | no | 0 picture (default), 1 MJPEG stream |
+| 3 | url | yes | `http(s)` address of the latest picture (JPEG, PNG, WebP), of an MJPEG stream, or of a video (MP4, WebM, HLS) |
+| 4 | kind | no | 0 picture (default), 1 MJPEG stream, 3 video |
 | 5 | elevation | no | metres, or `null` |
 | 6 | page | no | the camera's web page, or `null` |
 | 7 | source | no | `null` (the list's own source) |
 | 8 | direction | no | where the camera looks, degrees from north (0 to 360), or `null` |
 | 9 | continent | no | `"eu"` Europe, `"as"` Asia, `"af"` Africa, `"na"` North America (with Central America, the Caribbean and Greenland), `"sa"` South America, `"oc"` Oceania, `"an"` Antarctica, or `null` |
 | 10 | country | no | its name in English (`"France"`), or `null` |
+| 11 | video | no | address of the video a picture camera also has (MP4, WebM, HLS), or `null`: its box shows either |
 
 Fields left out at the end of a row are `null`.
 

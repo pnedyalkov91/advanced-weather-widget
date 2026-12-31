@@ -221,6 +221,8 @@
     <entry name="librewxrDayNight"      type="Bool"><default>true</default></entry>
     <!-- Webcams shown on the radar map; switched from the webcam button on the map -->
     <entry name="librewxrWebcams"       type="Bool"><default>false</default></entry>
+    <!-- Which webcams the radar map shows: "photo", "video", or empty for both; switched from the halves of the webcam button on the map -->
+    <entry name="librewxrWebcamKinds"   type="String"><default></default></entry>
     <!-- The user's own webcams on the radar map, added with a right click: JSON [{lon, lat, name, url}] -->
     <entry name="librewxrUserWebcams"   type="String"><default></default></entry>
     <!-- Webcam sources hidden on the radar map, by continent and number in the list file: "eu:3,na:0" (a number alone: on every continent); set in the Weather Maps settings -->
