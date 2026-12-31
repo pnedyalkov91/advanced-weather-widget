@@ -26,7 +26,7 @@
  * for (mostly US / non-European events). They start at 101 so that they can
  * never clash with a number a feed sends in its own awareness_type parameter.
  *
- * Keep the list in configNotifications.qml (alertTypeList / alertTypeListOthers)
+ * Keep the list in ConfigNotifyAlertsTab.qml (alertTypeList / alertTypeListOthers)
  * and TextHelpers.alertTypeGlyph() in step with this file.
  */
 .pragma library

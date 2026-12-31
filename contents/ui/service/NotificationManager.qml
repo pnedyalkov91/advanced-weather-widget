@@ -402,7 +402,7 @@ Item {
      *  unreadable, playback just fails silently (see the
      *  Connections on alertSoundLoader) - the notification itself is unaffected either way,
      *  since it's sent independently via KNotification. Keep this filename
-     *  in sync with defaultAlertSoundUrl in configNotifications.qml, which
+     *  in sync with defaultAlertSoundUrl in ConfigNotifyAlertsTab.qml, which
      *  uses the same bundled file for its "Test" button's fallback. */
     function _defaultAlertSoundUrl() {
         return Qt.resolvedUrl("../../sounds/alert-default.ogg");
