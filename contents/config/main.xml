@@ -223,12 +223,14 @@
     <entry name="librewxrWebcams"       type="Bool"><default>false</default></entry>
     <!-- Which webcams the radar map shows: "photo", "video", or empty for both; switched from the halves of the webcam button on the map -->
     <entry name="librewxrWebcamKinds"   type="String"><default></default></entry>
-    <!-- The user's own webcams on the radar map, added with a right click: JSON [{lon, lat, name, url}] -->
+    <!-- The user's own webcams from before their file (my-webcams.json), or from a backup: JSON [{lon, lat, name, url}]; moved into the file, then emptied -->
     <entry name="librewxrUserWebcams"   type="String"><default></default></entry>
     <!-- Webcam sources hidden on the radar map, by continent and number in the list file: "eu:3,na:0" (a number alone: on every continent); set in the Weather Maps settings -->
     <entry name="librewxrWebcamSourcesOff" type="String"><default></default></entry>
     <!-- The user's own webcam lists, in the format of the widget's list: JSON [{url, on}], url a local file or web address; set in the Weather Maps settings -->
     <entry name="librewxrWebcamLists"   type="String"><default>[]</default></entry>
+    <!-- Which of the user's own webcams (my-webcams.json) are shown, as a list's: JSON {on, off: ["eu|France"]}; set in the Weather Maps settings -->
+    <entry name="librewxrMyWebcamsState" type="String"><default>{}</default></entry>
     <!-- Glow of the globe's atmosphere, percent of full strength; set in the Radar settings -->
     <entry name="librewxrGlow"          type="Int"><default>30</default><min>0</min><max>100</max></entry>
     <!-- Darkness of the deep night on the radar map, percent of black; set in the Radar settings -->

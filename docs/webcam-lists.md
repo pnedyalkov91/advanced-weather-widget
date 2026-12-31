@@ -5,6 +5,8 @@ weather agencies and cities in Europe, Canada, California and Hong Kong). You
 can add your own cameras on top:
 
 - one by one: a right click on the map, or Settings, Weather Maps, My webcams;
+  the form can put it in a category and in any plain list of My webcams, and the
+  Edit button of its bubble opens the same form;
 - as list files: Settings, Weather Maps, Webcam lists, "Add lists…" (several
   files at once) or "Add a folder…" (every list of a folder and of its
   subfolders, a list per country in a folder per continent, say).
@@ -52,12 +54,46 @@ A JSON file, gzipped or not (`.json`, `.json.gz`):
 | 9 | continent | no | `"eu"` Europe, `"as"` Asia, `"af"` Africa, `"na"` North America (with Central America, the Caribbean and Greenland), `"sa"` South America, `"oc"` Oceania, `"an"` Antarctica, or `null` |
 | 10 | country | no | its name in English (`"France"`), or `null` |
 | 11 | video | no | address of the video a picture camera also has (MP4, WebM, HLS), or `null`: its box shows either |
+| 12 | categories | no | a text or a list of them (`"beach"`, `["beach", "top"]`), or `null` |
 
 Fields left out at the end of a row are `null`.
 
 The picture address must always give the latest picture: the map reloads it
 every minute while its popup is open. A camera whose picture is already in the
 widget's own list is not shown twice.
+
+## A list in My webcams
+
+"Add a webcam…" in My webcams can also take a list ("Choose a list…"). It is
+shown there, with a box to hide it, and its cameras are treated as your own:
+any page is kept, and opens over the map. It is either in the format above,
+with kind 2 for a camera's page, or as `my-webcams.json`:
+
+```json
+[
+  {"lon": 7.7521, "lat": 48.5734, "name": "Cathedral", "url": "https://my.site/cathedral", "type": "video", "ct": "eu", "co": "France"}
+]
+```
+
+`type` (`"picture"` or `"video"`), `ct` (continent), `co` (country) and `cat`
+(categories) are optional. For a YouTube video, `"controls": 0` hides the
+controls of its player.
+
+The webcams added by hand are in
+`~/.local/share/advanced-weather-widget/my-webcams.json`, first under My
+webcams. A list added there, written the same way and not compressed, has its
+webcams edited and removed one by one too: the changes go to its own file.
+
+## Categories
+
+When at least one camera of a list has a category (`"cat": ["beach", "top"]`,
+or field 12 of a row), the list unfolds into two branches: by country, and by
+category, then continent and country. Each has boxes of its own, and never
+changes the other's. The map shows every camera ticked in either: to see only
+some categories, untick "By country" first. These names are
+translated: `landscape`, `beach`, `city`, `harbour`, `lake`, `ski`,
+`mountain`, `volcano`, `unesco`, `animals`, `christmas`, `traffic`, `top`,
+`new`, `web`. Any other is shown as it is written.
 
 ## Making a list with an AI assistant
 

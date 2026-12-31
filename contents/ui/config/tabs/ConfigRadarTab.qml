@@ -26,9 +26,12 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import QtQuick.Dialogs as QtDialogs
+import QtCore
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.plasmoid
+import "../../js/core/camOps.js" as CamOps
+import "../../js/core/camPlaces.js" as CamPlaces
 import "../../js/core/configUtils.js" as ConfigUtils
 import "../../js/core/weather.js" as W
 import "../../map/web/vendor/webcams-sources.js" as CamSources
@@ -1132,12 +1135,12 @@ ColumnLayout {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 opacity: 0.7
-                text: i18n("The cameras shown by the webcams button on the map. Your own cameras are always shown.")
+                text: i18n("The cameras shown by the webcams button on the map. Your own cameras can be filtered by place in My webcams.")
             }
         }
 
         // The user's own webcams, one by one: the same as a right click on the
-        // map adds (JSON [{lon, lat, name, url}]), at most 200.
+        // map adds (JSON [{lon, lat, name, url}]), at most 20000.
         QQC2.Label {
             text: i18n("My webcams:")
             visible: radarTab.newMapSettings
@@ -1152,10 +1155,36 @@ ColumnLayout {
             spacing: 8
             visible: radarTab.newMapSettings
 
+            // Kept in a file (my-webcams.sh), read and changed here; the map
+            // reads it again when it shows.
+            property string fileText: ""
+            // Where it is, shown in the tree.
+            readonly property string path: decodeURIComponent(String(StandardPaths.writableLocation(StandardPaths.GenericDataLocation)).replace(/^file:\/\//, "")) + "/advanced-weather-widget/my-webcams.json"
+            // The cameras of the setting (older versions, a backup restored)
+            // first go into the file, but for those already in it; the setting
+            // is emptied once they are saved there, as the map does.
+            property string takeCommand: ""
+            Component.onCompleted: {
+                var given = [];
+                try {
+                    given = JSON.parse(radarTab.configRoot.st_librewxrUserWebcams || "[]");
+                } catch (e) {}
+                if (!Array.isArray(given) || given.length === 0) {
+                    placer.connectSource("sh " + quote(tool) + " read");
+                    return;
+                }
+                takeCommand = "sh " + quote(tool) + " ops " + quote(JSON.stringify(given.map(function (c) {
+                    return {
+                        op: "new",
+                        cam: c
+                    };
+                })));
+                placer.connectSource(takeCommand);
+            }
             readonly property var cams: {
                 var l = [];
                 try {
-                    l = JSON.parse(radarTab.configRoot.st_librewxrUserWebcams || "[]");
+                    l = JSON.parse(myWebcams.fileText || radarTab.configRoot.st_librewxrUserWebcams || "[]");
                 } catch (e) {
                     l = [];
                 }
@@ -1163,38 +1192,239 @@ ColumnLayout {
                     return c && typeof c.url === "string";
                 }) : [];
             }
-            function save(next) {
-                radarTab.configRoot.st_librewxrUserWebcams = JSON.stringify(next);
+            // Saved into the file at once, only what changed (camOps.js: a
+            // whole list of thousands of cameras is too long for a command);
+            // each camera then gets its continent and country (my-webcams.sh
+            // ops), for the tree.
+            // index: one of the lists added to My webcams (webcamLists.lists), its
+            // own file then changed, else the user's own.
+            function save(next, index) {
+                var ops = CamOps.camOps(camsOf(index), next);
+                if (index >= 0) {
+                    var url = webcamLists.lists[index].url;
+                    webcamLists.setCams(url, next);
+                    if (ops.length === 0)
+                        return;
+                    var cmd = "sh " + quote(tool) + " ops " + quote(JSON.stringify(ops)) + " " + quote(webcamLists.pathOf(url));
+                    listChanges[cmd] = url;
+                    placer.connectSource(cmd);
+                    webcamLists.setRev(index);
+                    return;
+                }
+                fileText = JSON.stringify(next);
+                if (ops.length > 0)
+                    placer.connectSource("sh " + quote(tool) + " ops " + quote(JSON.stringify(ops)));
+            }
+            // The commands changing a list's file, with its address.
+            property var listChanges: ({})
+            // The cameras of the user's own list (-1), or of one added to it.
+            function camsOf(index) {
+                return index >= 0 ? (webcamLists.lists[index] && webcamLists.fileCams[webcamLists.lists[index].url]) || [] : cams;
+            }
+            function quote(t) {
+                return "'" + String(t).replace(/'/g, "'\\''") + "'";
+            }
+            readonly property string tool: decodeURIComponent(String(Qt.resolvedUrl("../../../scripts/my-webcams.sh")).replace(/^file:\/\//, ""))
+            Plasma5Support.DataSource {
+                id: placer
+                engine: "executable"
+                connectedSources: []
+                onNewData: (sourceName, data) => {
+                    disconnectSource(sourceName);
+                    var out = String(data["stdout"] || "");
+                    if (sourceName === myWebcams.takeCommand) {
+                        myWebcams.takeCommand = "";
+                        if (out.indexOf("FILE\n") !== 0)
+                            return;
+                        myWebcams.fileText = out.slice(5);
+                        Cfg.of(Plasmoid.id).librewxrUserWebcams = "";
+                        radarTab.configRoot.st_librewxrUserWebcams = "";
+                        return;
+                    }
+                    var listUrl = myWebcams.listChanges[sourceName];
+                    if (listUrl) {
+                        delete myWebcams.listChanges[sourceName];
+                        // Changes that did not fit the file: read as it is.
+                        if (out.indexOf("FILE\n") !== 0)
+                            webcamLists.readAgain(listUrl);
+                        else if (!Object.keys(myWebcams.listChanges).some(function (k) {
+                            return myWebcams.listChanges[k] === listUrl;
+                        }))
+                            webcamLists.setFile(listUrl, out.slice(5));
+                        return;
+                    }
+                    if (out.indexOf("FILE\n") !== 0) {
+                        // Changes that no longer fit the file (changed on the
+                        // map meanwhile): the file as it is.
+                        if (sourceName.indexOf(" ops ") >= 0)
+                            connectSource("sh " + myWebcams.quote(myWebcams.tool) + " read");
+                        return;
+                    }
+                    var placed;
+                    try {
+                        placed = JSON.parse(out.slice(5));
+                    } catch (e) {
+                        return;
+                    }
+                    // Only if nothing changed meanwhile.
+                    if (Array.isArray(placed) && (sourceName.indexOf(" read") >= 0 || placed.length === myWebcams.cams.length)) {
+                        var text = JSON.stringify(placed);
+                        myWebcams.fileText = text;
+                    }
+                }
+            }
+
+            // The list itself, to show or hide it whole, as one of Webcam lists;
+            // under it, unfolded, the cameras by category (if they have any),
+            // continent and country, each with a box of its own.
+            readonly property var treeRows: {
+                var off = webcamLists.mine.off, open = webcamLists.openDirs, cams = myWebcams.cams;
+                // First, even with no camera yet: those added by hand go there.
+                var out = [{
+                        kind: "list",
+                        index: -1,
+                        depth: 0,
+                        key: webcamLists.mine.key,
+                        name: webcamLists.nameOf(webcamLists.mine.url),
+                        path: path,
+                        count: cams.length,
+                        on: webcamLists.mine.on && !CamPlaces.allOff(off, webcamLists.mineInfo),
+                        offCount: cams.length ? off.length : 0
+                    }];
+                if (cams.length && open[webcamLists.mine.key])
+                    out = out.concat(webcamLists.placeRows({
+                        url: webcamLists.mine.url,
+                        index: -1,
+                        on: webcamLists.mine.on,
+                        off: off,
+                        mine: true
+                    }, 1));
+                // The lists added here ("my"), as Webcam lists shows its own.
+                webcamLists.lists.forEach(function (l, i) {
+                    if (l.my !== true)
+                        return;
+                    var listOff = Array.isArray(l.off) ? l.off : [], file = webcamLists.fileInfo[l.url];
+                    var key = "#my#" + l.url;
+                    out.push({
+                        kind: "list",
+                        index: i,
+                        depth: 0,
+                        key: key,
+                        name: webcamLists.nameOf(l.url),
+                        path: decodeURIComponent(l.url.replace(/^file:\/\//, "")),
+                        count: file && typeof file === "object" ? file.count : -1,
+                        note: typeof file === "string" && file !== "reading" ? file : "",
+                        on: l.on !== false && !(file && typeof file === "object" && CamPlaces.allOff(listOff, file)),
+                        offCount: listOff.length
+                    });
+                    if (open[key])
+                        webcamLists.placeRows({
+                            url: l.url,
+                            index: i,
+                            my: true,
+                            on: l.on !== false,
+                            off: listOff
+                        }, 1).forEach(function (row) {
+                            out.push(row);
+                        });
+                });
+                return out;
             }
 
             Repeater {
-                model: myWebcams.cams
+                model: myWebcams.treeRows
                 delegate: RowLayout {
+                    id: myRow
                     required property var modelData
-                    required property int index
+                    readonly property string kind: modelData.kind
+                    // A country unfolds into its cameras where they can be changed.
+                    readonly property bool unfolds: (kind === "list" && modelData.count !== 0) || ((kind === "branch" || kind === "category" || kind === "continent") && modelData.unfolds) || (kind === "country" && myWebcams.camsOf(modelData.index).length > 0)
+                    readonly property bool expanded: unfolds && !!webcamLists.openDirs[modelData.key]
                     Layout.fillWidth: true
+                    Layout.leftMargin: Kirigami.Units.gridUnit * 1.5 * modelData.depth
+                    spacing: 0
 
+                    QQC2.ToolButton {
+                        // A row that does not unfold keeps the room of the arrow.
+                        opacity: myRow.unfolds ? 1 : 0
+                        enabled: myRow.unfolds
+                        icon.name: myRow.expanded ? "arrow-down" : (Qt.application.layoutDirection === Qt.RightToLeft ? "arrow-left" : "arrow-right")
+                        display: QQC2.AbstractButton.IconOnly
+                        text: myRow.kind === "country" ? (myRow.expanded ? i18n("Hide the webcams") : i18n("Show the webcams")) : (myRow.expanded ? i18n("Hide the places") : i18n("Show the places"))
+                        QQC2.ToolTip.text: text
+                        QQC2.ToolTip.visible: hovered && enabled
+                        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                        onClicked: {
+                            var open = Object.assign({}, webcamLists.openDirs);
+                            open[myRow.modelData.key] = !myRow.expanded;
+                            webcamLists.openDirs = open;
+                        }
+                    }
                     QQC2.Label {
+                        visible: myRow.kind === "note"
+                        Layout.fillWidth: true
+                        opacity: 0.7
+                        text: visible ? myRow.modelData.name : ""
+                    }
+                    QQC2.CheckBox {
+                        visible: myRow.kind !== "cam" && myRow.kind !== "note"
+                        Layout.fillWidth: true
+                        text: !visible ? "" : myRow.kind === "branch" ? myRow.modelData.name : myRow.kind === "list" && myRow.modelData.count === 0 ? i18nc("@option:check name of a webcam list with no camera", "%1 (empty)", myRow.modelData.name) : myRow.modelData.count < 0 ? myRow.modelData.name + (myRow.modelData.note ? " (" + myRow.modelData.note + ")" : "") : i18nc("@option:check place of a webcam list and its number of cameras", "%1 (%2)", myRow.modelData.name, myRow.modelData.count.toLocaleString(Qt.locale(), "f", 0))
+                        checkState: {
+                            var m = myRow.modelData;
+                            if (myRow.kind === "list")
+                                return !m.on ? Qt.Unchecked : m.offCount ? Qt.PartiallyChecked : Qt.Checked;
+                            if (!m.tokens)
+                                return Qt.Unchecked;
+                            return m.offCount === m.tokens.length ? Qt.Unchecked : m.offCount ? Qt.PartiallyChecked : Qt.Checked;
+                        }
+                        // Read from the settings: the box's own state is already
+                        // the next one when it is clicked.
+                        onClicked: {
+                            var m = myRow.modelData;
+                            if (myRow.kind === "list")
+                                webcamLists.setOn([m.index], !m.on);
+                            else
+                                webcamLists.setPlaces(m.index, m.tokens, webcamLists.turnsOn(m));
+                        }
+                        QQC2.ToolTip.text: myRow.kind === "list" ? myRow.modelData.path : ""
+                        QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
+                        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    }
+                    QQC2.ToolButton {
+                        visible: myRow.kind === "list" && myRow.modelData.index >= 0
+                        icon.name: "list-remove"
+                        display: QQC2.AbstractButton.IconOnly
+                        text: i18n("Remove this list")
+                        QQC2.ToolTip.text: text
+                        QQC2.ToolTip.visible: hovered
+                        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                        onClicked: webcamLists.remove([myRow.modelData.index])
+                    }
+                    QQC2.Label {
+                        visible: myRow.kind === "cam"
                         Layout.fillWidth: true
                         elide: Text.ElideRight
-                        text: modelData.name || modelData.url
-                        QQC2.ToolTip.text: modelData.url + "\n" + Number(modelData.lat).toFixed(4) + ", " + Number(modelData.lon).toFixed(4)
-                        QQC2.ToolTip.visible: camHover.hovered
+                        text: myRow.kind === "cam" ? (myRow.modelData.cam.name || myRow.modelData.cam.url) : ""
+                        QQC2.ToolTip.text: myRow.kind === "cam" ? myRow.modelData.cam.url + "\n" + Number(myRow.modelData.cam.lat).toFixed(4) + ", " + Number(myRow.modelData.cam.lon).toFixed(4) : ""
+                        QQC2.ToolTip.visible: camHover.hovered && myRow.kind === "cam"
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                         HoverHandler {
                             id: camHover
                         }
                     }
                     QQC2.ToolButton {
+                        visible: myRow.kind === "cam"
                         icon.name: "document-edit"
                         display: QQC2.AbstractButton.IconOnly
                         text: i18n("Edit this webcam")
                         QQC2.ToolTip.text: text
                         QQC2.ToolTip.visible: hovered
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-                        onClicked: webcamDialog.openFor(index)
+                        onClicked: webcamDialog.openFor(myRow.modelData.camIndex, myRow.modelData.index)
                     }
                     QQC2.ToolButton {
+                        visible: myRow.kind === "cam"
                         icon.name: "list-remove"
                         display: QQC2.AbstractButton.IconOnly
                         text: i18n("Remove this webcam")
@@ -1202,9 +1432,9 @@ ColumnLayout {
                         QQC2.ToolTip.visible: hovered
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                         onClicked: {
-                            var next = myWebcams.cams.slice();
-                            next.splice(index, 1);
-                            myWebcams.save(next);
+                            var next = myWebcams.camsOf(myRow.modelData.index).slice();
+                            next.splice(myRow.modelData.camIndex, 1);
+                            myWebcams.save(next, myRow.modelData.index);
                         }
                     }
                 }
@@ -1213,15 +1443,30 @@ ColumnLayout {
             QQC2.Button {
                 icon.name: "list-add"
                 text: i18n("Add a webcam…")
-                enabled: myWebcams.cams.length < 200
-                onClicked: webcamDialog.openFor(-1)
+                enabled: myWebcams.cams.length < 20000
+                onClicked: webcamDialog.openFor(-1, -1)
             }
 
             QQC2.Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 opacity: 0.7
-                text: i18n("A webcam of your own: the address of its picture (JPEG, PNG, WebP) or of its MJPEG stream, and where it is. A right click on the map adds one there too.")
+                text: i18n("A webcam of your own: the address of its picture (JPEG, PNG, WebP) or of its MJPEG stream, or the embed code its site gives, and where it is. A right click on the map adds one there too.")
+            }
+
+            // Lists added to My webcams, from the editor below: files of the
+            // user's, kept where they are.
+            QtDialogs.FileDialog {
+                id: myListDialog
+                title: i18n("Add a list to My webcams")
+                fileMode: QtDialogs.FileDialog.OpenFiles
+                nameFilters: [i18n("Webcam lists (*.json *.json.gz *.gz *.tgz)"), i18n("All files (*)")]
+                onAccepted: {
+                    webcamDialog.close();
+                    webcamLists.addMine(selectedFiles.map(function (f) {
+                        return f.toString();
+                    }));
+                }
             }
 
             // Editor of one webcam: name, picture address, place as
@@ -1230,6 +1475,7 @@ ColumnLayout {
                 id: webcamDialog
 
                 property int index: -1   // webcam edited; -1 for a new one
+                property var embed: null // { url, page } of the embed code pasted
                 readonly property var place: {
                     var m = /^\s*(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)\s*$/.exec(camPlaceField.text);
                     if (!m)
@@ -1239,20 +1485,156 @@ ColumnLayout {
                 }
                 readonly property bool urlOk: /^https?:\/\/[^\s\/]+\S*$/i.test(camUrlField.text.trim())
 
-                function openFor(i) {
+                // The code a webcam site gives to show a camera elsewhere, a
+                // picture in a link, or null (embedOf in glue-webcams.js).
+                function embedOf(text) {
+                    var tube = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^\s\"'<>]*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})(?![\w-])/i.exec(text);
+                    if (tube)
+                        return {
+                            url: "https://i.ytimg.com/vi/" + tube[1] + "/hqdefault.jpg",
+                            page: "https://www.youtube.com/watch?v=" + tube[1],
+                            name: ""
+                        };
+                    var a = /<a\b[^>]*>/i.exec(text), img = /<img\b[^>]*>/i.exec(text);
+                    if (!a || !img)
+                        return null;
+                    function attr(tag, key) {
+                        var m = new RegExp("\\s" + key + "\\s*=\\s*([\"'])(.*?)\\1", "i").exec(tag);
+                        return m ? m[2].replace(/&quot;/g, "\"").replace(/&#0?39;/g, "'").replace(/&amp;/g, "&").trim() : "";
+                    }
+                    var url = attr(img[0], "src"), page = attr(a[0], "href");
+                    return /^https?:\/\//i.test(url) && /^https?:\/\//i.test(page) ? {
+                        url: url,
+                        page: page,
+                        name: attr(img[0], "alt").slice(0, 80)
+                    } : null;
+                }
+
+                // Its page, or its address, is a YouTube video.
+                readonly property bool onTube: {
+                    var u = camUrlField.text.trim(), code = embedOf(embed && embed.url === u ? embed.page : u);
+                    return !!code && code.page.indexOf("https://www.youtube.com/") === 0;
+                }
+                // The list of the camera, as myWebcams.camsOf takes it.
+                property int list: -1
+                function openFor(i, inList) {
                     index = i;
-                    var c = i >= 0 ? myWebcams.cams[i] : null;
+                    list = inList;
+                    var c = i >= 0 ? myWebcams.camsOf(inList)[i] : null;
+                    embed = c && c.page ? {
+                        url: c.url,
+                        page: c.page
+                    } : null;
                     camNameField.text = c ? (c.name || "") : "";
                     camUrlField.text = c ? c.url : "";
                     camPlaceField.text = c ? Number(c.lat).toFixed(5) + ", " + Number(c.lon).toFixed(5) : "";
+                    camControlsBox.checked = !(c && c.controls === 0);
+                    cats = CamPlaces.catsOf(c ? c.cat : null);
+                    // Its continent and country as saved; a new place fills
+                    // them again (placeOf), the user may change them then.
+                    placedAt = place ? place.join(",") : "";
+                    setPlace(c && typeof c.ct === "string" ? c.ct : "", c && typeof c.co === "string" ? c.co : "");
+                    typeSet = !!(c && (c.type === "video" || c.type === "picture"));
+                    camTypeBox.currentIndex = typeSet ? (c.type === "video" ? 1 : 0) : (guessVideo(camUrlField.text) ? 1 : 0);
                     open();
                 }
 
+                // Its categories, and those offered: known by name, then those the
+                // user's lists have besides. [{ cat, name }]
+                property var cats: []
+                readonly property var catChoices: {
+                    var ids = Object.keys(webcamLists.catNames), more = [];
+                    [webcamLists.mineInfo].concat(webcamLists.lists.filter(function (l) {
+                        return l.my === true;
+                    }).map(function (l) {
+                        return webcamLists.fileInfo[l.url];
+                    })).forEach(function (info) {
+                        Object.keys(info && info.cats || {}).forEach(function (k) {
+                            if (k !== "" && ids.indexOf(k) < 0 && more.indexOf(k) < 0)
+                                more.push(k);
+                        });
+                    });
+                    return ids.concat(more.sort()).filter(function (k) {
+                        return cats.indexOf(k) < 0;
+                    }).map(function (k) {
+                        return {
+                            cat: k,
+                            name: webcamLists.catName(k)
+                        };
+                    });
+                }
+                // Where a new one is saved: the user's own file, or a list added
+                // to it whose cameras can be changed. [{ index, name }]
+                readonly property var targets: [{
+                        index: -1,
+                        name: webcamLists.nameOf(webcamLists.mine.url)
+                    }].concat(webcamLists.lists.map(function (l, i) {
+                    return {
+                        index: i,
+                        name: webcamLists.nameOf(l.url),
+                        can: l.my === true && !!webcamLists.fileCams[l.url]
+                    };
+                }).filter(function (t) {
+                    return t.can;
+                }))
+
+                // The continents offered, the last for none.
+                readonly property var continents: webcamSources.continents.concat([{
+                    ct: "",
+                    name: i18n("Unknown place")
+                }])
+                function setPlace(ct, co) {
+                    var k = continents.findIndex(function (c) {
+                        return c.ct === ct;
+                    });
+                    camContinentBox.currentIndex = k >= 0 ? k : continents.length - 1;
+                    camCountryField.text = co;
+                }
+                // The place whose continent and country are shown, so that
+                // only a new one asks for them.
+                property string placedAt: ""
+                onPlaceChanged: {
+                    if (visible && place && place.join(",") !== placedAt)
+                        placeTimer.restart();
+                }
+                Timer {
+                    id: placeTimer
+                    interval: 400
+                    onTriggered: {
+                        var pl = webcamDialog.place;
+                        if (!pl)
+                            return;
+                        webcamDialog.placedAt = pl.join(",");
+                        placeFinder.connectSource("python3 -I " + myWebcams.quote(myWebcams.tool.replace(/my-webcams\.sh$/, "place-cams.py")) + " " + Number(pl[0]) + " " + Number(pl[1]));
+                    }
+                }
+                Plasma5Support.DataSource {
+                    id: placeFinder
+                    engine: "executable"
+                    connectedSources: []
+                    onNewData: (sourceName, data) => {
+                        disconnectSource(sourceName);
+                        var m = /^([a-z]*)\|(.*)$/.exec(String(data["stdout"] || "").trim());
+                        // Only for the place still in the field.
+                        if (m && sourceName.endsWith(" " + webcamDialog.placedAt.replace(",", " ")))
+                            webcamDialog.setPlace(m[1], m[2]);
+                    }
+                }
+
+                // Picture or video: guessed from the address (as the map does)
+                // until chosen.
+                property bool typeSet: false
+                function guessVideo(u) {
+                    var path = String(u).trim().split(/[?#]/)[0];
+                    return /\.(mp4|m4v|webm|m3u8)$/i.test(path) || /mjpg|mjpeg|video\.cgi|faststream/i.test(u) || /^https?:\/\/([^\/?#:]+\.)?skaping\.com\/.*\/video(pano|-|\/|$)/i.test(String(u).trim());
+                }
                 parent: QQC2.Overlay.overlay
                 anchors.centerIn: parent
                 modal: true
                 width: Math.min(parent ? parent.width - Kirigami.Units.gridUnit * 2 : 600, Kirigami.Units.gridUnit * 30)
                 title: index >= 0 ? i18n("Edit a webcam") : i18n("Add a webcam")
+                // Rows come and go: the height follows them.
+                contentHeight: camGrid.implicitHeight
                 standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
                 onOpened: okButton().enabled = Qt.binding(function () {
                     return webcamDialog.urlOk && webcamDialog.place !== null;
@@ -1269,18 +1651,51 @@ ColumnLayout {
                         name: camNameField.text.trim().slice(0, 80),
                         url: camUrlField.text.trim()
                     };
-                    var next = myWebcams.cams.slice();
+                    if (embed && embed.url === cam.url)
+                        cam.page = embed.page;
+                    // Not used here, only kept.
+                    var old = index >= 0 ? myWebcams.camsOf(list)[index] : null;
+                    if (old && old.script)
+                        cam.script = old.script;
+                    if (onTube && !camControlsBox.checked)
+                        cam.controls = 0;
+                    cam.type = camTypeBox.currentIndex === 1 ? "video" : "picture";
+                    // Its place as shown: "at" tells my-webcams.sh it is placed.
+                    cam.ct = continents[camContinentBox.currentIndex] ? continents[camContinentBox.currentIndex].ct : "";
+                    cam.co = camCountryField.text.trim().slice(0, 60);
+                    cam.at = [cam.lon, cam.lat];
+                    var next = myWebcams.camsOf(list).slice();
+                    if (cats.length)
+                        cam.cat = cats.slice();
                     if (index >= 0)
                         next[index] = cam;
                     else
                         next.push(cam);
-                    myWebcams.save(next);
+                    myWebcams.save(next, list);
                 }
 
                 GridLayout {
+                    id: camGrid
                     anchors.fill: parent
                     columns: 2
 
+                    // Or a whole list at once, kept in its own file.
+                    QQC2.Button {
+                        visible: webcamDialog.index < 0
+                        Layout.columnSpan: 2
+                        icon.name: "document-open"
+                        text: i18n("Choose a list…")
+                        enabled: webcamLists.lists.length < 200
+                        onClicked: myListDialog.open()
+                    }
+                    QQC2.Label {
+                        visible: webcamDialog.index < 0
+                        Layout.columnSpan: 2
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        opacity: 0.7
+                        text: i18n("A file of several webcams, shown under My webcams. Or a single one:")
+                    }
                     QQC2.Label {
                         text: i18n("Name:")
                     }
@@ -1296,6 +1711,78 @@ ColumnLayout {
                         id: camUrlField
                         Layout.fillWidth: true
                         placeholderText: "https://…/webcam.jpg"
+                        onTextEdited: {
+                            var code = webcamDialog.embedOf(text);
+                            if (!code)
+                                return;
+                            webcamDialog.embed = code;
+                            if (!camNameField.text.trim())
+                                camNameField.text = code.name;
+                            text = code.url;
+                        }
+                        onTextChanged: {
+                            if (!webcamDialog.typeSet)
+                                camTypeBox.currentIndex = webcamDialog.guessVideo(text) ? 1 : 0;
+                        }
+                    }
+                    QQC2.Label {
+                        text: i18n("Type:")
+                    }
+                    QQC2.ComboBox {
+                        id: camTypeBox
+                        model: [i18n("Picture"), i18n("Video")]
+                        onActivated: webcamDialog.typeSet = true
+                    }
+                    QQC2.Label {
+                        text: i18nc("@label of a webcam", "Category:")
+                    }
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: Kirigami.Units.smallSpacing
+                        QQC2.ComboBox {
+                            // Always on its first line: what is picked goes beside it.
+                            model: [webcamDialog.cats.length ? i18nc("@item adds a webcam category to those chosen", "Add another…") : i18nc("@item no webcam category", "None")].concat(webcamDialog.catChoices.map(function (c) {
+                                return c.name;
+                            }))
+                            onActivated: at => {
+                                if (at > 0)
+                                    webcamDialog.cats = webcamDialog.cats.concat([webcamDialog.catChoices[at - 1].cat]);
+                                currentIndex = 0;
+                            }
+                        }
+                        Repeater {
+                            model: webcamDialog.cats
+                            delegate: QQC2.Button {
+                                required property string modelData
+                                text: webcamLists.catName(modelData)
+                                icon.name: "list-remove"
+                                QQC2.ToolTip.text: i18nc("@action:button removes the user's webcam", "Remove")
+                                QQC2.ToolTip.visible: hovered
+                                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                                onClicked: {
+                                    var gone = modelData;
+                                    webcamDialog.cats = webcamDialog.cats.filter(function (c) {
+                                        return c !== gone;
+                                    });
+                                }
+                            }
+                        }
+                    }
+                    QQC2.Label {
+                        visible: camListBox.visible
+                        text: i18nc("@label the file a webcam is saved in", "List:")
+                    }
+                    QQC2.ComboBox {
+                        id: camListBox
+                        visible: webcamDialog.index < 0 && webcamDialog.targets.length > 1
+                        Layout.fillWidth: true
+                        model: webcamDialog.targets.map(function (t) {
+                            return t.name;
+                        })
+                        currentIndex: Math.max(0, webcamDialog.targets.findIndex(function (t) {
+                            return t.index === webcamDialog.list;
+                        }))
+                        onActivated: at => webcamDialog.list = webcamDialog.targets[at].index
                     }
                     QQC2.Label {
                         text: i18n("Latitude, longitude:")
@@ -1304,6 +1791,31 @@ ColumnLayout {
                         id: camPlaceField
                         Layout.fillWidth: true
                         placeholderText: "48.58, 7.75"
+                    }
+                    QQC2.Label {
+                        text: i18n("Continent:")
+                    }
+                    QQC2.ComboBox {
+                        id: camContinentBox
+                        model: webcamDialog.continents.map(function (c) {
+                            return c.name;
+                        })
+                    }
+                    QQC2.Label {
+                        text: i18n("Country:")
+                    }
+                    QQC2.TextField {
+                        id: camCountryField
+                        Layout.fillWidth: true
+                        placeholderText: i18n("None, found from the place")
+                    }
+                    Item {
+                        visible: camControlsBox.visible
+                    }
+                    QQC2.CheckBox {
+                        id: camControlsBox
+                        visible: webcamDialog.onTube
+                        text: i18nc("@option:check", "Show the YouTube controls")
                     }
                 }
             }
@@ -1340,6 +1852,38 @@ ColumnLayout {
             function save(next) {
                 radarTab.configRoot.st_librewxrWebcamLists = JSON.stringify(next);
             }
+            // The user's own webcams (my-webcams.json), shown in My webcams by
+            // place, hidden whole or by place as a list is: { on, off: ["eu|France"] }.
+            readonly property var mine: {
+                var st = {};
+                try {
+                    st = JSON.parse(radarTab.configRoot.st_librewxrMyWebcamsState || "{}") || {};
+                } catch (e) {
+                    st = {};
+                }
+                return {
+                    kind: "list",
+                    mine: true,
+                    key: "#mine",
+                    depth: 0,
+                    url: "my-webcams.json",
+                    on: st.on !== false,
+                    off: Array.isArray(st.off) ? st.off.filter(function (t) {
+                        return typeof t === "string";
+                    }) : [],
+                    index: -1
+                };
+            }
+            function saveMine(on, off) {
+                var st = {};
+                if (!on)
+                    st.on = false;
+                if (off.length)
+                    st.off = off.slice().sort();
+                radarTab.configRoot.st_librewxrMyWebcamsState = JSON.stringify(st);
+            }
+            // Its places, as placesOf gives a list's, from each camera's own.
+            readonly property var mineInfo: CamPlaces.infoOf(myWebcams.cams.map(CamPlaces.placeOf))
             function nameOf(url) {
                 return decodeURIComponent(url.split(/[?#]/)[0].split("/").pop() || url);
             }
@@ -1370,6 +1914,9 @@ ColumnLayout {
                     return nodes[key];
                 }
                 lists.forEach(function (l, i) {
+                // Shown in My webcams.
+                if (l.my === true)
+                    return;
                 var dir = realDir(dirOf(l.url)), from = typeof l.root === "string" ? realDir(l.root) : "";
                 var root = from && (dir === from || dir.indexOf(from + "/") === 0) ? from : dir;
                     var n = node(root, decodeURIComponent(root.split("/").pop() || root), null), path = [n];
@@ -1382,7 +1929,7 @@ ColumnLayout {
                     n.lists.push({
                         kind: "list",
                         url: l.url,
-                        on: l.on !== false,
+                        on: l.on !== false && !(Array.isArray(l.off) && CamPlaces.allOff(l.off, fileInfo[l.url])),
                         off: Array.isArray(l.off) ? l.off : [],
                         index: i
                     });
@@ -1423,10 +1970,32 @@ ColumnLayout {
                 });
                 return out;
             }
-            // The rows of a list's places: its continents, then, unfolded, their
-            // countries, with their number of cameras (read from the file).
+            // The categories known by name; another one is shown as it is written.
+            readonly property var catNames: ({
+                    landscape: i18nc("webcam category", "Landscapes"),
+                    beach: i18nc("webcam category", "Beaches"),
+                    city: i18nc("webcam category", "Cities"),
+                    harbour: i18nc("webcam category", "Harbours"),
+                    lake: i18nc("webcam category", "Lakes"),
+                    ski: i18nc("webcam category", "Ski slopes"),
+                    mountain: i18nc("webcam category", "Mountains"),
+                    volcano: i18nc("webcam category", "Volcanoes"),
+                    unesco: i18nc("webcam category", "UNESCO sites"),
+                    animals: i18nc("webcam category", "Animals"),
+                    christmas: i18nc("webcam category", "Christmas"),
+                    traffic: i18nc("webcam category", "Traffic"),
+                    top: i18nc("webcam category", "Top webcams"),
+                    "new": i18nc("webcam category", "New webcams"),
+                    web: i18nc("webcam category", "From the web")
+                })
+            function catName(cat) {
+                return cat === "" ? i18n("No category") : catNames[cat] || cat.charAt(0).toUpperCase() + cat.slice(1);
+            }
+            // The rows of a list's places: its categories if it has any, its
+            // continents, then, unfolded, their countries, with their number of
+            // cameras (read from the file).
             function placeRows(l, depth) {
-                var info = fileInfo[l.url];
+                var info = l.mine ? mineInfo : fileInfo[l.url];
                 if (info === undefined || typeof info === "string")
                     return [{
                         kind: "note",
@@ -1434,49 +2003,19 @@ ColumnLayout {
                         key: l.url + "#note",
                         name: info === undefined || info === "reading" ? i18n("Reading the list…") : info
                     }];
-                var out = [];
-                webcamSources.continents.concat([{
-                    ct: "",
-                    name: i18n("Unknown place")
-                }]).forEach(function (c) {
-                    var countries = info[c.ct];
-                    if (!countries)
-                        return;
-                    var names = Object.keys(countries).sort(function (a, b) {
-                        return a === "" ? 1 : b === "" ? -1 : a.localeCompare(b);
-                    });
-                    var tokens = names.map(function (co) {
-                        return c.ct + "|" + co;
-                    });
-                    var key = l.url + "#" + c.ct;
-                    out.push({
-                        kind: "continent",
-                        depth: depth,
-                        key: key,
-                        index: l.index,
-                        name: c.name,
-                        count: names.reduce(function (t, co) {
-                            return t + countries[co];
-                        }, 0),
-                        tokens: tokens,
-                        offCount: tokens.filter(function (t) {
-                            return l.off.indexOf(t) >= 0;
-                        }).length,
-                        unfolds: names.length > 1 || names[0] !== ""
-                    });
-                    if (openDirs[key] && (names.length > 1 || names[0] !== ""))
-                        names.forEach(function (co, k) {
-                            out.push({
-                                kind: "country",
-                                depth: depth + 1,
-                                key: key + "|" + co,
-                                index: l.index,
-                                name: co || i18n("No country"),
-                                count: countries[co],
-                                token: tokens[k],
-                                on: l.off.indexOf(tokens[k]) < 0
-                            });
-                        });
+                var out = CamPlaces.rows(l, info, {
+                    depth: depth,
+                    open: openDirs,
+                    continents: webcamSources.continents.concat([{
+                        ct: "",
+                        name: i18n("Unknown place")
+                    }]),
+                    noCountry: i18n("No country"),
+                    byCountry: i18n("By country"),
+                    byCategory: i18n("By category"),
+                    catName: catName,
+                    catOrder: Object.keys(catNames),
+                    cams: l.mine ? myWebcams.cams : l.my ? fileCams[l.url] || null : null
                 });
                 return out.length ? out : [{
                     kind: "note",
@@ -1485,18 +2024,58 @@ ColumnLayout {
                     name: i18n("No places in this list")
                 }];
             }
-            // What each list file holds, by its address: { continent: { country:
-            // number of cameras } } ("" for none), or a text while it is read or
-            // when it cannot be.
+            // What each list file holds, by its address (CamPlaces.infoOf), or a
+            // text while it is read or when it cannot be.
             property var fileInfo: ({})
+            // The cameras of those that can be changed one by one: a plain list,
+            // as my-webcams.json, in a file that is not compressed.
+            property var fileCams: ({})
             property var reading: ({})
+            function pathOf(url) {
+                return decodeURIComponent(url.replace(/^file:\/\//, "").split(/[?#]/)[0]);
+            }
+            function setFile(url, text) {
+                var data = null;
+                if (!/\.(gz|tgz)$/i.test(pathOf(url)))
+                    try {
+                        data = JSON.parse(text);
+                    } catch (e) {}
+                var all = Object.assign({}, fileCams);
+                if (Array.isArray(data) && data.every(function (c) {
+                    return c && typeof c.url === "string";
+                }))
+                    all[url] = data;
+                else
+                    delete all[url];
+                fileCams = all;
+                var info = Object.assign({}, fileInfo);
+                info[url] = placesOf(text);
+                fileInfo = info;
+            }
+            function setCams(url, cams) {
+                setFile(url, JSON.stringify(cams));
+            }
+            function readAgain(url) {
+                var info = Object.assign({}, fileInfo);
+                delete info[url];
+                fileInfo = info;
+                readFile(url);
+            }
+            // Its file changed: the map reads it again.
+            function setRev(index) {
+                var next = lists.slice();
+                next[index] = Object.assign({}, next[index], {
+                    rev: Date.now()
+                });
+                save(next);
+            }
             function readFile(url) {
                 if (fileInfo[url] !== undefined || url.indexOf("file://") !== 0)
                     return;
                 var info = Object.assign({}, fileInfo);
                 info[url] = "reading";
                 fileInfo = info;
-                var path = decodeURIComponent(url.replace(/^file:\/\//, "").split(/[?#]/)[0]);
+                var path = pathOf(url);
                 var cmd = "zcat -f -- '" + path.replace(/'/g, "'\\''") + "'";
                 reading[cmd] = url;
                 fileReader.connectSource(cmd);
@@ -1508,29 +2087,71 @@ ColumnLayout {
                 } catch (e) {
                     return i18n("This list cannot be read");
                 }
-                if (!data || !Array.isArray(data.c))
+                // A list of cameras as my-webcams.json, or the lists' format.
+                var plain = Array.isArray(data);
+                if (!plain && (!data || !Array.isArray(data.c)))
                     return i18n("This list cannot be read");
-                var info = {};
-                data.c.forEach(function (c) {
-                    if (!Array.isArray(c))
-                        return;
-                    var ct = typeof c[9] === "string" ? c[9] : "", co = typeof c[10] === "string" ? c[10].slice(0, 60) : "";
-                    var byCo = info[ct] = info[ct] || {};
-                    byCo[co] = (byCo[co] || 0) + 1;
-                });
-                return info;
+                return CamPlaces.infoOf((plain ? data : data.c).filter(function (c) {
+                    return plain ? c && typeof c.url === "string" : Array.isArray(c);
+                }).map(function (c) {
+                    var p = CamPlaces.placeOf(plain ? c : {
+                        ct: c[9],
+                        co: c[10],
+                        cat: c[12]
+                    });
+                    if (!webcamSources.continents.some(function (k) {
+                        return k.ct === p.ct;
+                    }))
+                        p.ct = "";
+                    return p;
+                }));
             }
-            // Turns places of a list on or off (their "continent|country").
+            // The files of the lists added to My webcams, for their numbers.
+            function readMine() {
+                lists.forEach(function (l) {
+                    if (l.my === true)
+                        readFile(l.url);
+                });
+            }
+            // Adds lists to My webcams, 200 lists at most in all; one that was
+            // in Webcam lists moves there.
+            function addMine(urls) {
+                readDirs(urls.map(dirOf), function () {
+                    var next = lists.slice();
+                    urls.map(realUrl).forEach(function (url) {
+                        var at = next.findIndex(function (l) {
+                            return decodeURIComponent(realUrl(l.url)) === decodeURIComponent(url);
+                        });
+                        var l = {
+                            url: url,
+                            on: true,
+                            my: true
+                        };
+                        if (at >= 0 && next[at].my !== true)
+                            next[at] = l;
+                        else if (at < 0 && next.length < 200)
+                            next.push(l);
+                    });
+                    save(next);
+                });
+            }
+            // What a click on a row's box does: a place partly on is turned all
+            // on; a branch partly on is emptied, as its list is.
+            function turnsOn(row) {
+                return row.kind === "branch" ? row.offCount === row.tokens.length : row.offCount > 0;
+            }
+            // Turns places of a list on or off (their tokens, see camPlaces.js).
             function setPlaces(index, tokens, on) {
-                var next = lists.slice();
-                var off = (Array.isArray(next[index].off) ? next[index].off : []).filter(function (t) {
-                    return tokens.indexOf(t) < 0;
-                });
-                if (!on)
-                    off = off.concat(tokens);
-                next[index] = Object.assign({}, next[index], {
-                    off: off.sort()
-                });
+                if (index < 0) {
+                    var st = CamPlaces.turnIn(mine, tokens, on, mineInfo);
+                    saveMine(st.on, st.off);
+                    return;
+                }
+                var next = lists.slice(), l = next[index];
+                next[index] = Object.assign({}, l, CamPlaces.turnIn({
+                    on: l.on !== false,
+                    off: Array.isArray(l.off) ? l.off : []
+                }, tokens, on, fileInfo[l.url]));
                 save(next);
             }
 
@@ -1544,9 +2165,7 @@ ColumnLayout {
                     delete webcamLists.reading[sourceName];
                     if (!url)
                         return;
-                    var info = Object.assign({}, webcamLists.fileInfo);
-                    info[url] = data["exit code"] === 0 ? webcamLists.placesOf((data["stdout"] || "").toString()) : i18n("This list cannot be read");
-                    webcamLists.fileInfo = info;
+                    webcamLists.setFile(url, data["exit code"] === 0 ? (data["stdout"] || "").toString() : "");
                 }
             }
             // The folders unfolded, kept here since a change rebuilds the rows.
@@ -1598,8 +2217,20 @@ ColumnLayout {
             });
             readDirs(dirs);
         }
-        onListsChanged: readListDirs()
-        Component.onCompleted: readListDirs()
+            // Nothing is read before the page is complete: the readers are still
+        // being set up then, which would stop a file half read.
+        property bool ready: false
+        onListsChanged: {
+            if (!ready)
+                return;
+            readListDirs();
+            readMine();
+        }
+        Component.onCompleted: {
+            ready = true;
+            readListDirs();
+            readMine();
+        }
 
         Plasma5Support.DataSource {
             id: dirReader
@@ -1668,11 +2299,16 @@ ColumnLayout {
                 listFinder.connectSource("find '" + path.replace(/'/g, "'\\''") + "' -maxdepth 4 -type f \\( -name '*.json' -o -name '*.gz' -o -name '*.tgz' \\) | sort");
             }
             function setOn(indexes, on) {
+                if (indexes.length === 1 && indexes[0] < 0) {
+                    var st = CamPlaces.turnList(mine, on, mineInfo);
+                    saveMine(st.on, st.off);
+                    return;
+                }
                 var next = lists.slice();
                 indexes.forEach(function (i) {
-                    next[i] = Object.assign({}, next[i], {
-                        on: on
-                    });
+                    next[i] = Object.assign({}, next[i], CamPlaces.turnList({
+                        off: Array.isArray(next[i].off) ? next[i].off : []
+                    }, on, fileInfo[next[i].url]));
                 });
                 save(next);
             }
@@ -1689,7 +2325,7 @@ ColumnLayout {
                     required property var modelData
                     readonly property string kind: modelData.kind
                     readonly property bool folder: kind === "folder"
-                    readonly property bool unfolds: folder || (kind === "list" && modelData.url.indexOf("file://") === 0) || (kind === "continent" && modelData.unfolds)
+                    readonly property bool unfolds: folder || (kind === "list" && (modelData.mine || modelData.url.indexOf("file://") === 0)) || ((kind === "branch" || kind === "category" || kind === "continent") && modelData.unfolds)
                     readonly property bool expanded: unfolds && !!webcamLists.openDirs[modelData.key]
                     readonly property int total: folder ? modelData.indexes.length : 1
                     Layout.fillWidth: true
@@ -1713,7 +2349,7 @@ ColumnLayout {
                             var open = Object.assign({}, lists.openDirs);
                             open[m.key] = opening;
                             lists.openDirs = open;
-                            if (isList && opening)
+                            if (isList && opening && !m.mine)
                                 lists.readFile(m.url);
                         }
                     }
@@ -1732,7 +2368,9 @@ ColumnLayout {
                                 return i18ncp("@option:check folder of webcam lists", "%2 (%1 list)", "%2 (%1 lists)", listRow.total, m.name);
                             if (listRow.kind === "list")
                                 return webcamLists.nameOf(m.url);
-                            if (listRow.kind === "continent" || listRow.kind === "country")
+                            if (listRow.kind === "branch")
+                                return m.name;
+                            if (listRow.kind === "category" || listRow.kind === "continent" || listRow.kind === "country")
                                 return i18nc("@option:check place of a webcam list and its number of cameras", "%1 (%2)", m.name, m.count.toLocaleString(Qt.locale(), "f", 0));
                             return "";
                         }
@@ -1742,10 +2380,8 @@ ColumnLayout {
                                 return m.onCount === 0 ? Qt.Unchecked : m.onCount === listRow.total ? Qt.Checked : Qt.PartiallyChecked;
                             if (listRow.kind === "list")
                                 return !m.on ? Qt.Unchecked : m.off.length ? Qt.PartiallyChecked : Qt.Checked;
-                            if (listRow.kind === "continent")
+                            if (m.tokens)
                                 return m.offCount === m.tokens.length ? Qt.Unchecked : m.offCount ? Qt.PartiallyChecked : Qt.Checked;
-                            if (listRow.kind === "country")
-                                return m.on ? Qt.Checked : Qt.Unchecked;
                             return Qt.Unchecked;
                         }
                         // Read from the lists: the box's own state is already the
@@ -1757,18 +2393,16 @@ ColumnLayout {
                                 webcamLists.setOn(m.indexes, m.onCount < listRow.total);
                             else if (listRow.kind === "list")
                                 webcamLists.setOn([m.index], !m.on);
-                            else if (listRow.kind === "continent")
-                                webcamLists.setPlaces(m.index, m.tokens, m.offCount > 0);
-                            else if (listRow.kind === "country")
-                                webcamLists.setPlaces(m.index, [m.token], !m.on);
+                            else if (m.tokens)
+                                webcamLists.setPlaces(m.index, m.tokens, webcamLists.turnsOn(m));
                         }
-                        QQC2.ToolTip.text: listRow.folder ? decodeURIComponent(listRow.modelData.key) : (listRow.kind === "list" ? listRow.modelData.url : "")
+                        QQC2.ToolTip.text: listRow.folder ? decodeURIComponent(listRow.modelData.key) : (listRow.kind === "list" ? (listRow.modelData.mine ? i18n("Your own webcams, added on the map with a right click or here:\n%1", myWebcams.path) : listRow.modelData.url) : "")
                         QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                     }
                     QQC2.ToolButton {
-                        opacity: listRow.folder || listRow.kind === "list" ? 1 : 0
-                        enabled: listRow.folder || listRow.kind === "list"
+                        opacity: listRow.folder || (listRow.kind === "list" && !listRow.modelData.mine) ? 1 : 0
+                        enabled: listRow.folder || (listRow.kind === "list" && !listRow.modelData.mine)
                         icon.name: "list-remove"
                         display: QQC2.AbstractButton.IconOnly
                         text: listRow.folder ? i18n("Remove these lists") : i18n("Remove this list")

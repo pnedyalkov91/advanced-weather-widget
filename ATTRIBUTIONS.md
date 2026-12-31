@@ -50,7 +50,7 @@ The README has the same names with their links and licence notes, in "Code Contr
 | Meteocons | Bas Milius | MIT |
 | Loop, satellite and smoothing icons | KDE's Breeze icon theme | LGPL-3.0 |
 | Radar icon, based on "Radar" (Nimble Tiny Line Icons) | Zlatko Najdenovski | CC Attribution |
-| Coasts and borders | Natural Earth | Public domain |
+| Coasts and borders, countries of the webcams | Natural Earth | Public domain |
 | The Moon's colours and the city lights | NASA (SVS CGI Moon Kit, Earth Observatory Black Marble 2016) | Public domain |
 | SunCalc | Vladimir Agafonkin | BSD |
 | Leaflet | Vladimir Agafonkin | BSD 2-Clause |

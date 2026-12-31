@@ -625,6 +625,11 @@ body.lv-anim #aww-blur-load {
 .lv-cam-frame img, .lv-cam-frame video { user-select: none; -webkit-user-drag: none; width: 100%; height: auto; max-height: min(60vh, calc(100vh - var(--aww-bottom, 0px) - 110px)); object-fit: contain; border-radius: 4px; }
 /* Photo or video, for a webcam that has both. */
 .lv-cam-stamp.lv-cam-hint { top: 8px; bottom: auto; left: 8px; z-index: 1; }
+.lv-cam-open { aspect-ratio: 16 / 9; height: auto; border: 0; padding: 0; border-radius: 4px; background: #000; cursor: pointer; }
+.lv-cam-open svg { width: 72px; height: 72px; }
+.lv-cam-open circle { fill: rgba(255, 255, 255, .18); transition: fill .15s; }
+.lv-cam-open path { fill: #fff; }
+.lv-cam-open:hover circle { fill: var(--accent); }
 .lv-cam-modes { position: absolute; right: 8px; top: 8px; z-index: 1; display: flex; gap: 4px; }
 .lv-cam-modes button { width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .6); color: #fff; cursor: pointer; }
 .lv-cam-modes button:hover { background: rgba(0, 0, 0, .8); }
@@ -639,12 +644,29 @@ body.lv-anim #aww-blur-load {
 .lv-cam-credit { color: var(--text-secondary); font-size: 10px; }
 .lv-cam-licence { color: inherit; }
 .lv-cam-licence:hover { color: var(--accent); }
-.lv-cam-popup { z-index: 3; }   /* over the cameras of a group spread out, the scale and the credits */
-.lv-cam-form input {
+.lv-cam-form input, .lv-cam-form select {
   background: var(--input-bg, transparent); color: var(--input-text, var(--text));
   border: 1px solid var(--input-border, var(--btn-border)); border-radius: 4px; padding: 4px 6px; font: inherit;
 }
-.lv-cam-form input:focus { outline: none; border-color: var(--accent); }
+.lv-cam-form { width: 290px; max-height: calc(100vh - var(--aww-bottom, 0px) - 60px); overflow-y: auto; }
+.lv-cam-popup { z-index: 3; }   /* over the cameras of a group spread out, the scale and the credits */
+/* The buttons stay in sight when the form scrolls. */
+.lv-cam-form > .lv-cam-foot { position: sticky; bottom: 0; background: var(--btn-bg); }
+.lv-cam-form > .lv-cam-name { padding-right: 30px; }
+.lv-cam-form select { flex: 1; min-width: 0; }
+.lv-cam-form select option { background: var(--input-bg, var(--btn-bg)); color: var(--input-text, var(--text)); }
+.lv-cam-label { min-width: 64px; }
+.lv-cam-preview { position: relative; flex: none; height: 130px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  border-radius: 4px; background: rgba(128, 128, 128, .15); text-align: center; }
+.lv-cam-preview img, .lv-cam-preview video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.lv-cam-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.lv-cam-chip { border: 1px solid var(--accent); border-radius: 10px; padding: 1px 8px; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.lv-cam-hidden { padding: 4px 6px; border-left: 3px solid var(--accent); }
+.lv-cam-err { color: #e5534b; }
+.lv-cam-acts { display: flex; gap: 6px; }
+.lv-cam-form input:focus, .lv-cam-form select:focus { outline: none; border-color: var(--accent); }
+.lv-cam-form .lv-cam-check { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.lv-cam-form .lv-cam-check input { width: auto; margin: 0; accent-color: var(--accent); }
 .lv-cam-del, .lv-cam-add {
   background: transparent; color: var(--text); cursor: pointer;
   border: 1px solid var(--btn-border); border-radius: 4px; padding: 3px 10px; font: inherit;
