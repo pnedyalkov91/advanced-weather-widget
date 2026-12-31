@@ -1271,7 +1271,7 @@ PlasmoidItem {
     // Startup + config change reactions
     // ══════════════════════════════════════════════════════════════════════
 
-    // ── Debug mode (Settings → Misc → Debug) ─────────────────────────────────
+    // ── Debug mode (Settings → General → Debug) ──────────────────────────────
     // js/core/debug.js is a .pragma library, so it cannot read Plasmoid itself: this
     // pushes the setting into it, and prints the environment + the (secret-free)
     // configuration once whenever debug mode is on.
@@ -1285,7 +1285,7 @@ PlasmoidItem {
             hasSelectedTown: hasSelectedTown
         });
         Dbg.dumpConfig("Startup", Cfg.of(Plasmoid.id), _debugConfigKeys);
-        Dbg.log("Startup", "API keys are never printed - only whether one is set. URLs in the log have their key/appid/token parameters removed.");
+        Dbg.log("Debug", "API keys are never printed - only whether one is set. URLs in the log have their key/appid/token parameters removed.");
     }
     // ── GUI-thread stall detector (debug mode only, first 60 s after the widget starts) ───────
     // A 50 ms timer that fires much later than due means the GUI thread was busy: nothing ran, no
@@ -1324,7 +1324,7 @@ PlasmoidItem {
         if (Cfg.of(Plasmoid.id).debugMode === undefined)
             Dbg.warn("Debug", "config key 'debugMode' does not exist - add the <entry name=\"debugMode\" type=\"Bool\"> to contents/config/main.xml, then restart plasmashell. Debug output stays off until then.");
         var on = Cfg.of(Plasmoid.id).debugMode === true;
-        Dbg.setEnabled(on, source);
+        Dbg.configure(Cfg.of(Plasmoid.id), source);
         if (on)
             _debugBanner();
     }
@@ -1401,6 +1401,9 @@ PlasmoidItem {
 
     Connections {
         target: Cfg.of(Plasmoid.id)
+        function onDebugFiltersOffChanged() {
+            Dbg.setFilters(Cfg.of(Plasmoid.id).debugFiltersOff);
+        }
         function onDebugModeChanged() {
             root._syncDebugMode("changed in Settings");
         }

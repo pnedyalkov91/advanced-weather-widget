@@ -43,10 +43,10 @@ KCM.AbstractKCM {
     function saveConfig() { bridge.save() }
     Kirigami.ColumnView.fillWidth: true
 
-    // Debug mode (Settings -> Misc -> Debug). This dialog runs in its own QML
+    // Debug mode (Settings -> General -> Debug). This dialog runs in its own QML
     // engine, so js/core/debug.js has to be told separately from the applet itself.
     QtObject {
-        Component.onCompleted: Dbg.setEnabled(Cfg.of(Plasmoid.id).debugMode === true, "settings dialog")
+        Component.onCompleted: Dbg.configure(Cfg.of(Plasmoid.id), "settings dialog")
     }
 
     FontLoader {
@@ -1578,10 +1578,6 @@ KCM.AbstractKCM {
     property bool st_aqiShowUs: false
     property bool st_aqiShowEu: false
     property bool st_aqiShowCa: false
-
-    // Debug mode (Misc tab -> Debug), applied live so this dialog's own traces start/stop at once.
-    property bool st_debugMode: false
-    onSt_debugModeChanged: Dbg.setEnabled(st_debugMode, "toggled in this dialog")
 
     // ── Font config aliases ───────────────────────────────────────────────
     property bool st_useSystemFont: true

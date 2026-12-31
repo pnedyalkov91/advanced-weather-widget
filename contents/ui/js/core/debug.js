@@ -18,8 +18,10 @@
 /**
  * debug.js - central debug / diagnostics helper for the widget.
  *
- * Turned on with Settings -> Misc -> Debug -> "Debug mode"
- * (config key `debugMode`). When it is OFF every call here is a cheap no-op
+ * Turned on with Settings -> General -> Debug -> "Debug mode"
+ * (config key `debugMode`). The same tab chooses what is logged (config key
+ * `debugFiltersOff`, see AREAS below): a ";" separated list of what is switched
+ * OFF, so an empty value - the default - logs everything. When it is OFF every call here is a cheap no-op
  * (log/mark/cycle…) or returns a plain XMLHttpRequest (xhr), so normal use
  * pays nothing. Warnings and errors (warn/error) are always printed.
  *
@@ -44,10 +46,13 @@
  *   var sw = Dbg.stopwatch(); ...; Dbg.log("X", "took", sw.ms(), "ms")
  *   var req = Dbg.xhr("Open-Meteo", "current");         // instead of new XMLHttpRequest()
  *
+ * A component name that is new to the widget belongs in AREAS; one that is in no
+ * area is always logged.
+ *
  * NOTE: this is a .pragma library, so it has no access to Plasmoid. Each QML
  * engine (the applet, and the separate settings dialog) must call
- * Dbg.setEnabled(Cfg.of(Plasmoid.id).debugMode === true) itself - see
- * main.qml and the config pages.
+ * Dbg.configure(Cfg.of(Plasmoid.id), source) itself - see main.qml and the
+ * config pages.
  */
 .pragma library
 
@@ -66,6 +71,64 @@ var _startupReported = false;
 var _settleQueued = false;
 var _MAX_MARKS = 200;
 
+// ── What is logged ──────────────────────────────────────────────────────────
+// The areas of the widget and the component names that belong to each. The ids are
+// what `debugFiltersOff` holds; ConfigDebugTab.qml shows one switch for each.
+// Two more ids switch off a kind of line in every area: "network" (requests,
+// answers, request reuse) and "wheel" (mouse wheel and touchpad events).
+var AREAS = {
+    startup: ["Startup", "Popup", "Stall"],
+    refresh: ["Refresh", "Cache", "Connectivity", "Shared", "Refusals"],
+    weather: ["WeatherService", "Weather", "Hourly", "Yesterday", "Open-Meteo", "Open-Meteo History", "Open-Meteo Yesterday", "met.no", "BBC Weather", "OpenWeather", "WeatherAPI", "Pirate Weather", "Visual Crossing", "Tomorrow.io", "StormGlass", "Weatherbit", "QWeather", "AEMET"],
+    environment: ["Air quality", "Space Weather"],
+    alerts: ["Alerts", "Alerts/FOSS", "Alerts/LibreWXR", "Notifications", "Alert sound"],
+    location: ["Location", "Location search", "Config/Location", "Config/Map"],
+    radar: ["Radar", "Radar/WebEngine", "Radar/WebEngine page console", "Radar/LibreWXR 1.8.x", "Weather Map", "Weather Map page console", "Weather Map page error"],
+    interface: ["Forecast", "History", "Chart", "Simple view", "Icons", "Config/General"]
+};
+
+var _areaByName = {};
+for (var _area in AREAS)
+    for (var _n = 0; _n < AREAS[_area].length; _n++)
+        _areaByName[AREAS[_area][_n]] = _area;
+
+var _off = {};                  // id -> true for what is switched off
+var _offText = "";
+
+function areaOf(component) {
+    return _areaByName.hasOwnProperty(component) ? _areaByName[component] : "";
+}
+
+/** False when the area of this component is switched off. */
+function shows(component) {
+    return _off[areaOf(component)] !== true;
+}
+
+/** `text`: the ";" separated ids that are switched off (config key `debugFiltersOff`). */
+function setFilters(text) {
+    text = String(text || "");
+    if (text === _offText)
+        return;
+    _offText = text;
+    _off = {};
+    var ids = text.split(";");
+    for (var i = 0; i < ids.length; i++)
+        if (ids[i].trim() !== "")
+            _off[ids[i].trim()] = true;
+    log("Debug", "Log filter changed: " + _filterSummary());
+}
+
+function _filterSummary() {
+    var ids = Object.keys(_off);
+    return ids.length > 0 ? "switched off: " + ids.join(", ") : "everything is logged";
+}
+
+/** Takes both debug settings from `cfg` (filters first, so switching on already obeys them). */
+function configure(cfg, source) {
+    setFilters(cfg.debugFiltersOff);
+    setEnabled(cfg.debugMode === true, source);
+}
+
 // ── Basics ──────────────────────────────────────────────────────────────────
 
 function setEnabled(on, source) {
@@ -81,11 +144,15 @@ function setEnabled(on, source) {
     log("Debug", "Debug mode ENABLED" + (source ? " (" + source + ")" : "")
         + " - widget has been running for " + now() + " ms. Lines look like: ["
         + TAG + " - <Component>] (+ms since widget start) message");
+    log("Debug", "Log filter: " + _filterSummary());
     // Milestones that happened before debug was switched on are not lost
-    if (_marks.length > 0) {
-        log("Debug", "Timeline so far (" + _marks.length + " milestone(s) recorded before debug mode was on):");
-        for (var i = 0; i < _marks.length; i++) {
-            var m = _marks[i];
+    var earlier = _marks.filter(function (rec) {
+        return shows(rec.component);
+    });
+    if (earlier.length > 0) {
+        log("Debug", "Timeline so far (" + earlier.length + " milestone(s) recorded before debug mode was on):");
+        for (var i = 0; i < earlier.length; i++) {
+            var m = earlier[i];
             log(m.component, "⏱ " + m.name + " - at +" + m.atMs + " ms (Δ " + m.deltaMs + " ms)"
                 + (m.detail ? " - " + m.detail : ""));
         }
@@ -141,14 +208,26 @@ function firstLineAfter(atMs) {
     return "";
 }
 
+function _print(component, parts) {
+    parts.unshift(prefix(component));
+    console.log.apply(console, parts);
+}
+
 /** Debug-only message. log(component, ...parts) */
 function log(component) {
     if (!_enabled)
         return;
     var a = _args(arguments, 1);
+    // remembered even when filtered out: a stall report names what ran just before it
     _remember(component, a[0]);
-    a.unshift(prefix(component));
-    console.log.apply(console, a);
+    if (shows(component))
+        _print(component, a);
+}
+
+/** A debug line about network traffic: hidden too when "network" is switched off. */
+function net(component) {
+    if (_off.network !== true)
+        log.apply(null, arguments);
 }
 
 /** Always-on warning. warn(component, ...parts) */
@@ -334,7 +413,7 @@ function _modifiersText(m) {
  * than 120 ms are only counted and reported as "(+N events skipped)" on the next printed line.
  */
 function wheel(component, where, ev, note, isWheel) {
-    if (!_enabled || !ev)
+    if (!_enabled || !ev || _off.wheel === true || !shows(component))
         return;
     try {
         if (!_wheelEnvLogged) {
@@ -408,6 +487,8 @@ function timeline(component) {
     log(component || "Startup", "──── Timeline (" + _marks.length + " milestones) ────");
     for (var i = 0; i < _marks.length; i++) {
         var m = _marks[i];
+        if (!shows(m.component))
+            continue;
         log(component || "Startup", "  +" + _pad(m.atMs, 6) + " ms  (Δ " + _pad(m.deltaMs, 5) + " ms)  [" + m.component + "] " + m.name + (m.detail ? " - " + m.detail : ""));
     }
 }
@@ -438,7 +519,8 @@ function environment(component, extra) {
     if (extra)
         for (var k in extra)
             parts.push(k + "=" + extra[k]);
-    log(component, "Environment: " + parts.join(", "));
+    // printed whatever is filtered: a bug report needs it
+    _print(component, ["Environment: " + parts.join(", ")]);
 }
 
 /**
@@ -467,7 +549,7 @@ function dumpConfig(component, cfg, keys) {
             out.push(k + "=" + (typeof v === "string" ? "\"" + snippet(v, 60) + "\"" : v));
         }
     }
-    log(component, "Configuration: " + out.join(", "));
+    _print(component, ["Configuration: " + out.join(", ")]);
 }
 
 // ── HTTP request tracing ────────────────────────────────────────────────────
@@ -556,7 +638,7 @@ function _instrument(x, component, label) {
                 return userHandler.apply(x, arguments);
         };
         var n = _pendingCount();
-        log(component, "→ #" + rec.id + " " + rec.method + " " + rec.host + " [" + label + "] " + rec.url + (body ? "  (body " + bytesText(String(body).length) + ")" : "")
+        net(component, "→ #" + rec.id + " " + rec.method + " " + rec.host + " [" + label + "] " + rec.url + (body ? "  (body " + bytesText(String(body).length) + ")" : "")
             + (rec.headerNames.length > 0 ? "  headers: {" + rec.headerNames.join("; ") + "}" : "")
             + "  (in flight: " + n + ")");
         return origSend.apply(x, arguments);
@@ -566,7 +648,7 @@ function _instrument(x, component, label) {
         if (!rec.done) {
             rec.done = true;
             delete _pending[rec.id];
-            log(component, "✖ #" + rec.id + " " + rec.host + " [" + label + "] aborted after " + (Date.now() - rec.t0) + " ms");
+            net(component, "✖ #" + rec.id + " " + rec.host + " [" + label + "] aborted after " + (Date.now() - rec.t0) + " ms");
             _queueSettleCheck();
         }
         return origAbort.apply(x, arguments);
@@ -616,7 +698,7 @@ function _finish(x, rec) {
 
     var line = (ok ? "← #" : "✖ #") + rec.id + " " + rec.host + " [" + rec.label + "] HTTP " + status + (statusText ? " " + statusText : "") + " in " + ms + " ms, " + bytesText(text.length) + (ctype ? ", " + ctype.split(";")[0] : "");
     if (ok) {
-        log(rec.component, line);
+        net(rec.component, line);
     } else {
         // A failing request is worth seeing even without debug mode's other output,
         // but only requests created while debug mode was on get here at all.
@@ -625,7 +707,8 @@ function _finish(x, rec) {
             warn(rec.component, "  #" + rec.id + " response body: " + snippet(text, 400));
     }
 
-    if (_enabled) {
+    // (not worked out at all when the lines would not be printed: parsing a large body costs)
+    if (_enabled && _off.network !== true && shows(rec.component)) {
         // Headers that matter when diagnosing limits / caching / redirects
         try {
             var hv = [];

@@ -44,10 +44,10 @@ KCM.AbstractKCM {
     function saveConfig() { bridge.save() }
     Kirigami.ColumnView.fillWidth: true
 
-    // Debug mode (Settings -> Misc -> Debug). This dialog runs in its own QML
+    // Debug mode (Settings -> General -> Debug). This dialog runs in its own QML
     // engine, so js/core/debug.js has to be told separately from the applet itself.
     QtObject {
-        Component.onCompleted: Dbg.setEnabled(Cfg.of(Plasmoid.id).debugMode === true, "settings dialog")
+        Component.onCompleted: Dbg.configure(Cfg.of(Plasmoid.id), "settings dialog")
     }
 
     // ── Config properties ─────────────────────────────────────────────────
@@ -97,6 +97,12 @@ KCM.AbstractKCM {
     property string st_alertsLanguageByLocation: "{}"
     property bool st_autoRefresh: true
     property int st_refreshIntervalMinutes: 15
+    // Debug tab - applied live, so this dialog's own traces follow at once.
+    // (filters first: the bridge loads the values in this order)
+    property string st_debugFiltersOff: ""
+    property bool st_debugMode: false
+    onSt_debugFiltersOffChanged: Dbg.setFilters(st_debugFiltersOff)
+    onSt_debugModeChanged: Dbg.setEnabled(st_debugMode, "toggled in this dialog")
 
 
     // ── Derived state ─────────────────────────────────────────────────────
@@ -505,7 +511,7 @@ KCM.AbstractKCM {
     }
 
     // ══════════════════════════════════════════════════════════════════════
-    // TAB BAR - 4 tabs: Provider, Radar, Weather Alerts, Backup
+    // TAB BAR - 5 tabs: Provider, Radar, Weather Alerts, Backup, Debug
     // ══════════════════════════════════════════════════════════════════════
     header: PlasmaComponents3.TabBar {
         id: tabBar
@@ -526,6 +532,10 @@ KCM.AbstractKCM {
         PlasmaComponents3.TabButton {
             icon.name: "document-save"
             text: i18n("Backup")
+        }
+        PlasmaComponents3.TabButton {
+            icon.name: "tools-report-bug"
+            text: i18n("Debug")
         }
     }
 
@@ -579,6 +589,12 @@ KCM.AbstractKCM {
             // TAB 3 - BACKUP, RESTORE AND DELETE
             ConfigBackupTab {
                 visible: tabBar.currentIndex === 3
+                configRoot: root
+            }
+
+            // TAB 4 - DEBUG MODE
+            ConfigDebugTab {
+                visible: tabBar.currentIndex === 4
                 configRoot: root
             }
         }

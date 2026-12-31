@@ -85,7 +85,7 @@ function invalidate(part) {
         }
     });
     if (n > 0)
-        Dbg.log("Shared", "manual refresh → forgot " + n + " saved answer(s) from " + part);
+        Dbg.net("Shared", "manual refresh → forgot " + n + " saved answer(s) from " + part);
     return n;
 }
 
@@ -129,7 +129,7 @@ function xhr(component, label, opts) {
             _prune();
             var e = _entries[key];
             if (e && e.done) {
-                Dbg.log(component, label + ": an identical request was answered " + _ago(Date.now() - e.t)
+                Dbg.net(component, label + ": an identical request was answered " + _ago(Date.now() - e.t)
                         + " ago → reusing that answer, request skipped");
                 Dbg.hold();
                 Qt.callLater(function () {
@@ -138,13 +138,13 @@ function xhr(component, label, opts) {
                 return;
             }
             if (e) {
-                Dbg.log(component, label + ": an identical request is already in flight → waiting for it, no second request");
+                Dbg.net(component, label + ": an identical request is already in flight → waiting for it, no second request");
                 e.waiters.push(_finish);
                 return;
             }
             var v = revalidate ? _validators[key] : null;
             if (v && v.expiresMs > Date.now()) {
-                Dbg.log(component, label + ": the server says this answer is valid until " + _clock(v.expiresMs)
+                Dbg.net(component, label + ": the server says this answer is valid until " + _clock(v.expiresMs)
                         + " (Expires header) → reusing it, request skipped");
                 Dbg.hold();
                 Qt.callLater(function () {
@@ -174,7 +174,7 @@ function xhr(component, label, opts) {
                         if (!isNaN(ex))
                             v.expiresMs = ex;
                         v.t = Date.now();
-                        Dbg.log(component, label + ": 304 Not Modified → using the previous answer");
+                        Dbg.net(component, label + ": 304 Not Modified → using the previous answer");
                         e.status = 200;
                         e.text = v.text;
                     } else if (real.status === 200) {

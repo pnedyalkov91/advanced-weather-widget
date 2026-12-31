@@ -72,6 +72,8 @@ ColumnLayout {
             return i18n("Map view and layers");
         case "general.alerts":
             return i18n("Weather alerts");
+        case "general.debug":
+            return i18n("Debug");
         case "appearance":
             return i18n("Appearance");
         case "appearance.panel":

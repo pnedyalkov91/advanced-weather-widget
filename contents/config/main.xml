@@ -623,6 +623,13 @@
 
 
      
+        <!-- Keep this one above debugMode: the store loads in this order, so the filters
+             are in place when debug mode is switched on. -->
+        <entry name="debugFiltersOff" type="String">
+            <label>What debug mode leaves out of the log (";" separated ids, see js/core/debug.js)</label>
+            <default></default>
+        </entry>
+
         <entry name="debugMode" type="Bool">
             <label>Verbose debug logging</label>
             <default>false</default>

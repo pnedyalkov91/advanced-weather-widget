@@ -69,7 +69,7 @@ function active(provider, key) {
 
 /** Debug line for a request that was not sent because of an active refusal. */
 function logSkip(component, what, r) {
-    Dbg.log(component, what + ": not sent - HTTP " + r.status + " was the answer " + Math.round((Date.now() - r.t) / 60000)
+    Dbg.net(component, what + ": not sent - HTTP " + r.status + " was the answer " + Math.round((Date.now() - r.t) / 60000)
             + " min ago, " + (r.expired ? "the key has expired" : "next try in " + Math.max(1, Math.round((r.until - Date.now()) / 60000)) + " min") + " (manual refresh: at once)");
 }
 

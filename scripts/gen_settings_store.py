@@ -53,7 +53,7 @@ STATE = {
     "notificationUvLastDate", "notificationUvLastValue",
     "notificationSpaceWeatherLastDate", "notificationSpaceWeatherLastKp",
     "notificationSentKeys", "alertNotificationState",
-    "detailsExpandedCards",
+    "detailsExpandedCards", "detailsCardPages",
     "widgetPopupSizeSimple", "widgetPopupSizeAdvanced",
     "historyPeriod", "historyStartDate", "historyEndDate",
     "weatherMapPanelFolded", "librewxrOptionsExpanded",
@@ -71,7 +71,7 @@ SECRET = {
 }
 # Declared in main.xml for the storage layer itself. They stay in the Plasma
 # configuration and are not part of the store.
-BOOTSTRAP = {"instanceUid", "storageMode", "settingsRevision"}
+BOOTSTRAP = {"instanceUid", "storageMode", "settingsRevision", "settingsPageRequest"}
 
 TYPES = {"Bool": "B", "Int": "I", "Double": "D", "String": "S"}
 

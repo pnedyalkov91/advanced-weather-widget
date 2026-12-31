@@ -283,8 +283,8 @@ QtObject {
     property var aqiExpandedItems: "pm2_5,pm10,no2,o3,so2,co"
     property var pollenExpandedItems: "alder,birch,grass,mugwort,olive,ragweed"
     property var spaceWeatherExpandedItems: "gscale,kp,solarwind,aurora,bz,xray"
-    property var detailsHiddenParts: ""
     property var detailsPastDays: 5
+    property var detailsHiddenParts: ""
     property var widgetIconTheme: "symbolic"
     property var conditionIconTheme: "kde"
     property var widgetConditionCustomIcons: ""
@@ -415,6 +415,7 @@ QtObject {
     property var notificationSpaceWeatherLastKp: -1.0
     property var notificationSentKeys: "{}"
     property var alertNotificationState: "{}"
+    property var debugFiltersOff: ""
     property var debugMode: false
 
     onAutoDetectLocationChanged: _changed("autoDetectLocation")
@@ -621,8 +622,8 @@ QtObject {
     onAqiExpandedItemsChanged: _changed("aqiExpandedItems")
     onPollenExpandedItemsChanged: _changed("pollenExpandedItems")
     onSpaceWeatherExpandedItemsChanged: _changed("spaceWeatherExpandedItems")
-    onDetailsHiddenPartsChanged: _changed("detailsHiddenParts")
     onDetailsPastDaysChanged: _changed("detailsPastDays")
+    onDetailsHiddenPartsChanged: _changed("detailsHiddenParts")
     onWidgetIconThemeChanged: _changed("widgetIconTheme")
     onConditionIconThemeChanged: _changed("conditionIconTheme")
     onWidgetConditionCustomIconsChanged: _changed("widgetConditionCustomIcons")
@@ -753,5 +754,6 @@ QtObject {
     onNotificationSpaceWeatherLastKpChanged: _changed("notificationSpaceWeatherLastKp")
     onNotificationSentKeysChanged: _changed("notificationSentKeys")
     onAlertNotificationStateChanged: _changed("alertNotificationState")
+    onDebugFiltersOffChanged: _changed("debugFiltersOff")
     onDebugModeChanged: _changed("debugMode")
 }

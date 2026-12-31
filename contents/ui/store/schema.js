@@ -209,8 +209,8 @@ var ENTRIES = {
     aqiExpandedItems: { t: "S", d: "pm2_5,pm10,no2,o3,so2,co", k: "setting" },
     pollenExpandedItems: { t: "S", d: "alder,birch,grass,mugwort,olive,ragweed", k: "setting" },
     spaceWeatherExpandedItems: { t: "S", d: "gscale,kp,solarwind,aurora,bz,xray", k: "setting" },
-    detailsHiddenParts: { t: "S", d: "", k: "setting" },
     detailsPastDays: { t: "I", d: 5, min: 2, max: 7, k: "setting" },
+    detailsHiddenParts: { t: "S", d: "", k: "setting" },
     widgetIconTheme: { t: "S", d: "symbolic", k: "setting" },
     conditionIconTheme: { t: "S", d: "kde", k: "setting" },
     widgetConditionCustomIcons: { t: "S", d: "", k: "setting" },
@@ -341,6 +341,7 @@ var ENTRIES = {
     notificationSpaceWeatherLastKp: { t: "D", d: -1.0, k: "state" },
     notificationSentKeys: { t: "S", d: "{}", k: "state" },
     alertNotificationState: { t: "S", d: "{}", k: "state" },
+    debugFiltersOff: { t: "S", d: "", k: "setting" },
     debugMode: { t: "B", d: false, k: "setting" }
 };
 

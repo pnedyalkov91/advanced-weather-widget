@@ -44,7 +44,7 @@ KCM.SimpleKCM {
     // Debug mode (Settings -> Misc -> Debug). This dialog runs in its own QML
     // engine, so js/core/debug.js has to be told separately from the applet itself.
     QtObject {
-        Component.onCompleted: Dbg.setEnabled(Cfg.of(Plasmoid.id).debugMode === true, "settings dialog")
+        Component.onCompleted: Dbg.configure(Cfg.of(Plasmoid.id), "settings dialog")
     }
 
     // Probed at startup - true only when the QtPositioning package is installed.
