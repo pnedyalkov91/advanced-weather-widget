@@ -616,10 +616,27 @@ Item {
         return out;
     }
 
+    // Asks the page for a value. The answer comes back as a console message and
+    // not through runJavaScript's own callback: Qt crashes when that one is
+    // answered while the view is being taken down (tab changed, popup closed).
+    property int _askId: 0
+    property var _asked: ({})
+    function ask(js, answer) {
+        var id = ++_askId;
+        _asked[id] = answer;
+        webView.runJavaScript("(function () { var r; try { r = " + js + "; } catch (e) {} console.info('[answer] " + id + " ' + JSON.stringify(r === undefined ? null : r)); })()");
+    }
+    function _answered(text) {
+        var cut = text.indexOf(" "), id = text.slice(0, cut), answer = _asked[id];
+        delete _asked[id];
+        if (answer)
+            answer(JSON.parse(text.slice(cut + 1)));
+    }
+
     // The page switches and says where it stands: the last reading may be a
     // tenth of a second old.
     function toggle() {
-        webView.runJavaScript("window.animToggle()", function (playing) {
+        ask("window.animToggle()", function (playing) {
             if (radarRoot.animState)
                 radarRoot.animState = Object.assign({}, radarRoot.animState, { playing: playing });
         });
@@ -1128,7 +1145,7 @@ Item {
     property var radarOptions: ({})
     property var radarSchemes: []
     function readRadar() {
-        webView.runJavaScript("JSON.stringify({ o: window.animRadarOptions(), s: window.animRadarSchemes() })", function (s) {
+        ask("JSON.stringify({ o: window.animRadarOptions(), s: window.animRadarSchemes() })", function (s) {
             if (!s)
                 return;
             var r = JSON.parse(s);
@@ -1569,7 +1586,8 @@ Item {
             var layers = {};
             radarRoot.animLayerIds.forEach(function (id) { layers[id] = !!radarRoot.layersSaved[id] && radarRoot.layerEnabled(id); });
             var gen = radarRoot._pageGen;
-            webView.runJavaScript(radarRoot._layerChoices() + "window.animStart ? window.animStart(" + radarRoot.pastH + ", " + radarRoot.futureH + ", " + JSON.stringify(layers) + ") : false", function (ok) {
+            webView.runJavaScript(radarRoot._layerChoices());
+            radarRoot.ask("window.animStart ? window.animStart(" + radarRoot.pastH + ", " + radarRoot.futureH + ", " + JSON.stringify(layers) + ") : false", function (ok) {
                 // An answer from a page that has been replaced since.
                 if (gen !== radarRoot._pageGen)
                     return;
@@ -1640,7 +1658,7 @@ Item {
         interval: 100
         repeat: true
         running: radarRoot.started && radarRoot.shown
-        onTriggered: webView.runJavaScript("JSON.stringify(window.animState())", function (s) {
+        onTriggered: radarRoot.ask("JSON.stringify(window.animState())", function (s) {
             if (!s)
                 return;
             // Paused with everything loaded the text stays the same, also
@@ -1782,7 +1800,7 @@ Item {
                 return;
             }
             var last = ++tries >= 15;
-            webView.runJavaScript("JSON.stringify(window.animState())", function (s) {
+            radarRoot.ask("JSON.stringify(window.animState())", function (s) {
                 if (!wakeRollTimer.running)
                     return;
                 var st = null;
@@ -1969,7 +1987,9 @@ Item {
                     Component.onCompleted: pageLoadTimer.restart()
 
                     onJavaScriptConsoleMessage: function (level, message, lineNumber, sourceID) {
-                        if (message === "[keys] escape") {
+                        if (message.indexOf("[answer] ") === 0) {
+                            radarRoot._answered(message.slice(9));
+                        } else if (message === "[keys] escape") {
                             if (helpPanel.opened)
                                 helpPanel.close();
                             else if (radarRoot.fullScreen)
@@ -2018,6 +2038,7 @@ Item {
                             startTimer.stop();
                             startTimer.waits = 0;
                             radarRoot._pageGen++;
+                            radarRoot._asked = {};
                             radarRoot.styleStalled = false;
                             radarRoot.started = false;
                             radarRoot.startFailed = false;
