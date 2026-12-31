@@ -37,6 +37,7 @@ import "../js/core/configUtils.js" as ConfigUtils
 import "../js/core/debug.js" as Dbg
 import "mapProfile.js" as MapProfile
 import "controls"
+import "pick"
 import "../store"
 
 Item {
@@ -712,6 +713,19 @@ Item {
         call("setMapCities", on);
     }
     function setMapSearch(on) { Cfg.of(Plasmoid.id).librewxrMapSearch = on; }
+    // A click on the map shows the weather there (off unless chosen).
+    readonly property bool clickWeatherOn: pickController.active
+    function setClickWeather(on) { Cfg.of(Plasmoid.id).weatherMapClickWeather = on; }
+    PickController {
+        id: pickController
+        view: radarRoot
+        weatherRoot: radarRoot.weatherRoot
+    }
+    /** Whether the widget shows a tab (the settings' list, as FullView reads it). */
+    function tabShown(id) {
+        var v = Cfg.of(Plasmoid.id).widgetVisibleTabs || "both";
+        return v === "both" || v.split(";").map(function (t) { return t.trim(); }).indexOf(id) >= 0;
+    }
     function setMapScale(on) { Cfg.of(Plasmoid.id).librewxrMapScale = on; }
     // Their width, a factor on the one drawn by default (0.5 to 3).
     property real mapLinesWidth: Cfg.of(Plasmoid.id).librewxrMapLinesWidth > 0 ? Cfg.of(Plasmoid.id).librewxrMapLinesWidth : 1
@@ -1400,6 +1414,7 @@ Item {
         code.push(jsCall("animSetRadar", !!layersSaved.radar), jsCall("animSetSatellite", !!layersSaved.satellite && layerEnabled("satellite")));
         code.push(jsCall("animSetPreload", preloadIds));
         js(code.join(""));
+        pickController.inject();
     }
 
     // ── Page URL ─────────────────────────────────────────────────────────
@@ -1867,7 +1882,7 @@ Item {
     anchors.fill: parent
 
     Shortcut { sequence: "F11"; enabled: radarRoot.started && radarRoot.visible; onActivated: radarRoot.setFullScreen(!radarRoot.fullScreen) }
-    Shortcut { sequence: "Escape"; enabled: radarRoot.fullScreen && !helpPanel.opened && !radarRoot.camViewer && !radarRoot.searchTyping; onActivated: radarRoot.setFullScreen(false) }
+    Shortcut { sequence: "Escape"; enabled: radarRoot.fullScreen && !helpPanel.opened && !pickController.open && !radarRoot.camViewer && !radarRoot.searchTyping; onActivated: radarRoot.setFullScreen(false) }
     Shortcut { sequence: "Escape"; enabled: radarRoot.camKeysOn && !helpPanel.opened; onActivated: radarRoot.camAct("close") }
     Shortcut { sequence: "Space"; enabled: radarRoot.camKeysOn; onActivated: radarRoot.camAct("play") }
     Shortcut { sequence: "Left"; enabled: radarRoot.camKeysOn; onActivated: radarRoot.camAct("step", -1) }
@@ -1882,6 +1897,7 @@ Item {
     Shortcut { sequence: "Home"; enabled: radarRoot.keysOn; onActivated: radarRoot.call("animToEnd", -1) }
     Shortcut { sequence: "End"; enabled: radarRoot.keysOn; onActivated: radarRoot.call("animToEnd", 1) }
     Shortcut { sequence: "Escape"; enabled: helpPanel.opened; onActivated: helpPanel.close() }
+    Shortcut { sequence: "Escape"; enabled: pickController.open && radarRoot.shown && !helpPanel.opened && !radarRoot.camViewer && !radarRoot.searchTyping; onActivated: pickController.close() }
     Instantiator {
         model: Object.keys(radarRoot.layerKeys)
         delegate: Shortcut {
@@ -1992,11 +2008,15 @@ Item {
                         } else if (message === "[keys] escape") {
                             if (helpPanel.opened)
                                 helpPanel.close();
+                            else if (pickController.open)
+                                pickController.close();
                             else if (radarRoot.fullScreen)
                                 radarRoot.setFullScreen(false);
                         } else if (message.indexOf("[keys] ") === 0) {
                             // The shortcuts above, while the page has the keyboard.
                             radarRoot.pageKey(message.slice(7));
+                        } else if (message.indexOf("[pick] ") === 0) {
+                            pickController.message(message.slice(7));
                         } else if (message.indexOf("[ui] ") === 0) {
                             radarRoot.testUi(message.slice(5));
                         } else if (message.indexOf("[search] typing:") === 0) {
@@ -2042,6 +2062,7 @@ Item {
                             radarRoot.styleStalled = false;
                             radarRoot.started = false;
                             radarRoot.startFailed = false;
+                            pickController.reset();
                             radarRoot.classicNoteClosed = false;
                             radarRoot.animState = null;
                             radarRoot._stateText = "";
@@ -2434,6 +2455,23 @@ Item {
                 anchors.bottom: parent.bottom
                 height: implicitHeight
                 z: 1
+            }
+
+            // The weather at the clicked place, beside its pin and clear of
+            // the column and the time bar.
+            PickCard {
+                id: pickCard
+                picker: pickController
+                detailsShown: radarRoot.tabShown("details")
+                forecastShown: radarRoot.tabShown("forecast")
+                area: {
+                    var margin = 8 + radarRoot.edgeX;
+                    var right = mapStage.width - (layerPanel.visible ? layerPanel.width : 0) - margin;
+                    var bottom = mapStage.height - (timeBar.visible ? timeBar.height : 0) - 8;
+                    var top = 8 + radarRoot.edgeTop;
+                    return Qt.rect(margin, top, Math.max(0, right - margin), Math.max(0, bottom - top));
+                }
+                z: 2
             }
         }
     }

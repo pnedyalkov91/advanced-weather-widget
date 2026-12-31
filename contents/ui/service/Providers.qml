@@ -73,6 +73,10 @@ QtObject {
         "qWeather":       { m: QWeatherJS,       w: true }
     })
 
+    /** The providers "adaptive" tries, in turn. AEMET is left out on purpose: it has a per-key rate
+     *  limit and is only used when chosen by name. */
+    readonly property var adaptiveChain: ["openMeteo", "bbc", "metno", "pirateWeather", "visualCrossing", "tomorrowIo", "stormGlass", "weatherbit", "qWeather", "openWeather", "weatherApi"]
+
     /** The table row of provider `p`, or null (own properties only, so "constructor" is no provider). */
     function _row(p) {
         return Object.prototype.hasOwnProperty.call(_table, p) ? _table[p] : null;

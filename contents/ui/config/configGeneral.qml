@@ -35,13 +35,18 @@ KCM.AbstractKCM {
     // Plasmoid.configuration, so this page keeps them in st_<key> properties (the
     // dialog only handles cfg_<key>) and lets the bridge load them, report that
     // there is something to Apply, and save them. See store/SettingsBridge.qml.
-    signal configurationChanged()
-    SettingsBridge { id: bridge; page: root }
+    signal configurationChanged
+    SettingsBridge {
+        id: bridge
+        page: root
+    }
     SettingsJump {
         page: root
         settings: bridge
     }
-    function saveConfig() { bridge.save() }
+    function saveConfig() {
+        bridge.save();
+    }
     Kirigami.ColumnView.fillWidth: true
 
     // Debug mode (Settings -> General -> Debug). This dialog runs in its own QML
@@ -91,6 +96,7 @@ KCM.AbstractKCM {
     property int st_weatherMapCacheMB: 1024
     property int st_weatherMapCacheAutoClearDays: 0
     property bool st_weatherMapNoDiskCache: false
+    property bool st_weatherMapClickWeather: false
     property string st_alertsProvider: "foss"
     property string st_fossAlertUrl: "https://alerts.kde.org"
     property bool st_alertsLanguageNative: true
@@ -103,7 +109,6 @@ KCM.AbstractKCM {
     property bool st_debugMode: false
     onSt_debugFiltersOffChanged: Dbg.setFilters(st_debugFiltersOff)
     onSt_debugModeChanged: Dbg.setEnabled(st_debugMode, "toggled in this dialog")
-
 
     // ── Derived state ─────────────────────────────────────────────────────
     readonly property bool isAdaptive: st_weatherProvider === "adaptive"

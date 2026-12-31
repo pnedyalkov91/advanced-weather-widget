@@ -148,6 +148,7 @@ var TREE = [
                             "weatherMapPanelOpacity",
                             "weatherMapPanelBlur",
                             "weatherMapLoadBox",
+                            "weatherMapClickWeather",
                             "weatherMapFps",
                             "weatherMapResolution",
                             "weatherMapPastHours",
@@ -171,10 +172,6 @@ var TREE = [
             {
                 id: "general.alerts",
                 keys: ["alertsProvider", "fossAlertUrl", "alertsLanguageNative", "alertsLanguageByLocation"],
-            },
-            {
-                id: "general.debug",
-                keys: ["debugMode", "debugFiltersOff"],
             },
         ],
     },
@@ -400,6 +397,7 @@ var TREE = [
                     "aqiShowUs",
                     "aqiShowEu",
                     "aqiShowCa",
+                    "debugMode",
                 ],
             },
         ],

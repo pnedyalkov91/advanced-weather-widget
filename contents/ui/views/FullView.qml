@@ -386,6 +386,16 @@ Rectangle {
         }
     }
 
+    // The map's popup asks for a tab ("More details", "Forecast").
+    Connections {
+        target: weatherRoot
+        ignoreUnknownSignals: true
+        function onOpenTabRequested(tab) {
+            if ((tab === 0 && fullView.showDetailsTab) || (tab === 1 && fullView.showForecastTab))
+                fullView.activeTab = tab;
+        }
+    }
+
     // ── Restore default (starred) location on startup ─────────────────────
     // Runs once after the widget initialises. If the currently active location
     // differs from the starred entry in savedLocations, it switches back.
@@ -504,6 +514,46 @@ Rectangle {
         }
         spacing: 0
         visible: weatherRoot && weatherRoot.hasSelectedTown
+
+        // ── A place picked on the map: the way back ──────────────────────
+        Rectangle {
+            id: mapBackBar
+            readonly property var back: weatherRoot ? weatherRoot.mapReturn : null
+            visible: !!back
+            Layout.fillWidth: true
+            Layout.preferredHeight: backRow.implicitHeight + Kirigami.Units.smallSpacing * 2
+            Layout.bottomMargin: Kirigami.Units.smallSpacing * 2
+            radius: Kirigami.Units.smallSpacing * 2
+            color: Qt.alpha(Kirigami.Theme.highlightColor, 0.16)
+            border.width: 1
+            border.color: Qt.alpha(Kirigami.Theme.highlightColor, 0.45)
+
+            RowLayout {
+                id: backRow
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    verticalCenter: parent.verticalCenter
+                    leftMargin: Kirigami.Units.largeSpacing
+                    rightMargin: Kirigami.Units.smallSpacing
+                }
+                Kirigami.Icon {
+                    source: "mark-location"
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.small
+                    Layout.preferredHeight: Kirigami.Units.iconSizes.small
+                }
+                PlasmaComponents3.Label {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    text: i18n("Showing a place picked on the map")
+                }
+                PlasmaComponents3.Button {
+                    icon.name: "go-previous"
+                    text: mapBackBar.back && mapBackBar.back.name ? i18n("Back to %1", mapBackBar.back.name) : i18n("Back")
+                    onClicked: weatherRoot.returnFromMapLocation()
+                }
+            }
+        }
 
         // ── Header: location pin + name + switcher + detect + refresh ────────────
         // Every element can be switched off in Widget > General > Header.

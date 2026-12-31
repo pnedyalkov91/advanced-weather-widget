@@ -235,6 +235,8 @@ QtObject {
     property var weatherMapPanelOpacity: 40
     property var weatherMapPanelBlur: 18
     property var weatherMapLoadBox: true
+    property var weatherMapClickWeather: false
+    property var mapReturnLocation: ""
     property var weatherMapControlStyle: "plasma"
     property var weatherMapIconTheme: "weathermap"
     property var weatherMapFps: 8
@@ -285,6 +287,7 @@ QtObject {
     property var spaceWeatherExpandedItems: "gscale,kp,solarwind,aurora,bz,xray"
     property var detailsPastDays: 5
     property var detailsHiddenParts: ""
+    property var detailsPastDays: 5
     property var widgetIconTheme: "symbolic"
     property var conditionIconTheme: "kde"
     property var widgetConditionCustomIcons: ""
@@ -574,6 +577,8 @@ QtObject {
     onWeatherMapPanelOpacityChanged: _changed("weatherMapPanelOpacity")
     onWeatherMapPanelBlurChanged: _changed("weatherMapPanelBlur")
     onWeatherMapLoadBoxChanged: _changed("weatherMapLoadBox")
+    onWeatherMapClickWeatherChanged: _changed("weatherMapClickWeather")
+    onMapReturnLocationChanged: _changed("mapReturnLocation")
     onWeatherMapControlStyleChanged: _changed("weatherMapControlStyle")
     onWeatherMapIconThemeChanged: _changed("weatherMapIconTheme")
     onWeatherMapFpsChanged: _changed("weatherMapFps")
@@ -622,8 +627,8 @@ QtObject {
     onAqiExpandedItemsChanged: _changed("aqiExpandedItems")
     onPollenExpandedItemsChanged: _changed("pollenExpandedItems")
     onSpaceWeatherExpandedItemsChanged: _changed("spaceWeatherExpandedItems")
-    onDetailsPastDaysChanged: _changed("detailsPastDays")
     onDetailsHiddenPartsChanged: _changed("detailsHiddenParts")
+    onDetailsPastDaysChanged: _changed("detailsPastDays")
     onWidgetIconThemeChanged: _changed("widgetIconTheme")
     onConditionIconThemeChanged: _changed("conditionIconTheme")
     onWidgetConditionCustomIconsChanged: _changed("widgetConditionCustomIcons")
@@ -754,6 +759,5 @@ QtObject {
     onNotificationSpaceWeatherLastKpChanged: _changed("notificationSpaceWeatherLastKp")
     onNotificationSentKeysChanged: _changed("notificationSentKeys")
     onAlertNotificationStateChanged: _changed("alertNotificationState")
-    onDebugFiltersOffChanged: _changed("debugFiltersOff")
     onDebugModeChanged: _changed("debugMode")
 }

@@ -700,10 +700,11 @@ PlasmoidItem {
         Cfg.of(Plasmoid.id).longitude = loc.lon || 0;
         if (loc.altitude !== undefined)
             Cfg.of(Plasmoid.id).altitude = loc.altitude;
-        if (loc.timezone)
-            Cfg.of(Plasmoid.id).timezone = loc.timezone;
-        if (loc.countryCode)
-            Cfg.of(Plasmoid.id).countryCode = loc.countryCode;
+        // (exact: the values of the place before must not stay when this one has none)
+        if (loc.timezone || loc.exact)
+            Cfg.of(Plasmoid.id).timezone = loc.timezone || "";
+        if (loc.countryCode || loc.exact)
+            Cfg.of(Plasmoid.id).countryCode = loc.countryCode || "";
         _batchingLocation = false;
         _pendingFullRefresh = true;
         refreshDebounce.restart();
@@ -725,6 +726,61 @@ PlasmoidItem {
         // KConfig persist fires 800ms later via _locPersistTimer
         _pendingLoc = loc;
         _locPersistTimer.restart();
+    }
+
+    // ── A place picked on the Weather Map ────────────────────────────────
+    // "More details" / "Forecast" of the map's popup move the widget there, the
+    // only way those tabs can show it. The location before is kept until the
+    // user goes back (FullView's bar) or chooses another one.
+    signal openTabRequested(int tab)
+
+    readonly property var mapReturn: {
+        try {
+            var r = JSON.parse(Cfg.of(Plasmoid.id).mapReturnLocation || "null");
+            if (r && r.prev && r.to && Math.abs(r.to.lat - Cfg.of(Plasmoid.id).latitude) < 0.001 && Math.abs(r.to.lon - Cfg.of(Plasmoid.id).longitude) < 0.001)
+                return r.prev;
+        } catch (e) {}
+        return null;
+    }
+
+    function showLocationFromMap(loc) {
+        var c = Cfg.of(Plasmoid.id);
+        // A second jump keeps the first location as the way back.
+        var prev = mapReturn || {
+            name: c.locationName || "",
+            lat: c.latitude,
+            lon: c.longitude,
+            altitude: c.altitude,
+            timezone: c.timezone || "",
+            countryCode: c.countryCode || "",
+            autoDetect: c.autoDetectLocation === true
+        };
+        c.mapReturnLocation = JSON.stringify({
+            prev: prev,
+            to: {
+                lat: loc.lat,
+                lon: loc.lon
+            }
+        });
+        loc.exact = true;
+        applyLocation(loc);
+    }
+
+    function returnFromMapLocation() {
+        var prev = mapReturn;
+        if (!prev)
+            return;
+        Cfg.of(Plasmoid.id).mapReturnLocation = "";
+        _locPersistTimer.stop();
+        activeLocStaged = prev;
+        _pendingLoc = Object.assign({
+            exact: true
+        }, prev);
+        _applyPendingLocFields();
+        if (prev.autoDetect) {
+            Cfg.of(Plasmoid.id).autoDetectLocation = true;
+            autoLocation._startAutoDetect();
+        }
     }
 
     /** Refresh current weather + forecast (called by button, timers, config changes).
@@ -978,7 +1034,6 @@ PlasmoidItem {
         return textHelpers._hourSampleEpoch(dateStr, hhmm);
     }
 
-
     // Weather code -> text / icon / glyph, day or night, today's date, the moon: service/ConditionHelpers.qml.
     // Called on weatherRoot from the views, the panel and the icon resolver, so each stays here as a one-line forwarder.
     ConditionHelpers {
@@ -1092,13 +1147,11 @@ PlasmoidItem {
     }
     readonly property var panelItems: panelItemsImpl
 
-
     /** Maps a WMO code + night flag to a condition custom icon key.
      *  Delegates to ConfigUtils.resolveConditionKey() - single source of truth. */
     function _resolveConditionKey(code, night) {
         return ConfigUtils.resolveConditionKey(code, night);
     }
-
 
     // ══════════════════════════════════════════════════════════════════════
     // Font helper - sub-views call weatherRoot.wf(px, bold)
@@ -1212,8 +1265,7 @@ PlasmoidItem {
         interval: 600
         repeat: false
         onTriggered: {
-            var aqOnly = root._pendingAqiOnlyRefresh && !root._pendingFullRefresh
-                && Cfg.of(Plasmoid.id).weatherProvider === "pirateWeather";
+            var aqOnly = root._pendingAqiOnlyRefresh && !root._pendingFullRefresh && Cfg.of(Plasmoid.id).weatherProvider === "pirateWeather";
             root._pendingAqiOnlyRefresh = false;
             root._pendingFullRefresh = false;
             if (aqOnly) {

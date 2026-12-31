@@ -565,6 +565,17 @@ ColumnLayout {
             visible: radarTab.newMapSettings
         }
 
+        // A left click on the map: a pin and a popup with the weather there.
+        WrappingSwitch {
+            objectName: "weatherMapClickWeatherSwitch"
+            Layout.columnSpan: radarTab.columns
+            Layout.fillWidth: true
+            visible: radarTab.newMapSettings
+            text: i18n("Show the weather where you click the map")
+            checked: radarTab.configRoot.st_weatherMapClickWeather
+            onToggled: radarTab.configRoot.st_weatherMapClickWeather = checked
+        }
+
         // How the Weather Maps' buttons, sliders and choices are drawn.
         QQC2.Label {
             text: i18n("Map controls:")

@@ -440,12 +440,8 @@ QtObject {
         var provider = Cfg.of(Plasmoid.id).weatherProvider || "adaptive";
         var chain;
         if (provider === "adaptive") {
-            // AEMET is intentionally not part of adaptive mode - it's the one
-            // provider here with a real per-key rate limit, and it should only
-            // ever be in play when someone has explicitly chosen it, not
-            // silently engaged for Spain locations under a mode whose whole
-            // point is "just make it work without me thinking about it".
-            chain = ["openMeteo", "bbc", "metno", "pirateWeather", "visualCrossing", "tomorrowIo", "stormGlass", "weatherbit", "qWeather", "openWeather", "weatherApi"];
+            var _pChain = _providers();
+            chain = _pChain ? _pChain.adaptiveChain.slice() : ["openMeteo"];
         } else {
             // Explicitly selecting a single provider (including "aemet") means
             // exactly that provider, with no fallback - a failure shows

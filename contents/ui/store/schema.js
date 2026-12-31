@@ -161,6 +161,8 @@ var ENTRIES = {
     weatherMapPanelOpacity: { t: "I", d: 40, min: 0, max: 100, k: "setting" },
     weatherMapPanelBlur: { t: "I", d: 18, min: 0, max: 40, k: "setting" },
     weatherMapLoadBox: { t: "B", d: true, k: "setting" },
+    weatherMapClickWeather: { t: "B", d: false, k: "setting" },
+    mapReturnLocation: { t: "S", d: "", k: "state" },
     weatherMapControlStyle: { t: "S", d: "plasma", k: "setting" },
     weatherMapIconTheme: { t: "S", d: "weathermap", k: "setting" },
     weatherMapFps: { t: "I", d: 8, min: 4, max: 15, k: "setting" },
@@ -209,8 +211,8 @@ var ENTRIES = {
     aqiExpandedItems: { t: "S", d: "pm2_5,pm10,no2,o3,so2,co", k: "setting" },
     pollenExpandedItems: { t: "S", d: "alder,birch,grass,mugwort,olive,ragweed", k: "setting" },
     spaceWeatherExpandedItems: { t: "S", d: "gscale,kp,solarwind,aurora,bz,xray", k: "setting" },
-    detailsPastDays: { t: "I", d: 5, min: 2, max: 7, k: "setting" },
     detailsHiddenParts: { t: "S", d: "", k: "setting" },
+    detailsPastDays: { t: "I", d: 5, min: 2, max: 7, k: "setting" },
     widgetIconTheme: { t: "S", d: "symbolic", k: "setting" },
     conditionIconTheme: { t: "S", d: "kde", k: "setting" },
     widgetConditionCustomIcons: { t: "S", d: "", k: "setting" },
@@ -341,7 +343,6 @@ var ENTRIES = {
     notificationSpaceWeatherLastKp: { t: "D", d: -1.0, k: "state" },
     notificationSentKeys: { t: "S", d: "{}", k: "state" },
     alertNotificationState: { t: "S", d: "{}", k: "state" },
-    debugFiltersOff: { t: "S", d: "", k: "setting" },
     debugMode: { t: "B", d: false, k: "setting" }
 };
 

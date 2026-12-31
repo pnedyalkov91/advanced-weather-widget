@@ -638,6 +638,15 @@ Rectangle {
                             spacing: 24
                             MapSwitch {
                                 own: panel.map.ownControls
+                                text: i18n("Weather on click")
+                                checked: panel.map.clickWeatherOn
+                                onToggled: {
+                                    panel.map.setClickWeather(checked);
+                                    checked = Qt.binding(function () { return panel.map.clickWeatherOn; });
+                                }
+                            }
+                            MapSwitch {
+                                own: panel.map.ownControls
                                 text: i18n("Place search")
                                 checked: panel.map.mapSearchOn
                                 onToggled: {
