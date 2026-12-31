@@ -1044,7 +1044,7 @@ PlasmoidItem {
             onTriggered: refreshWeather(true)
         },
         PlasmaCore.Action {
-            text: root._isSimpleMode ? i18n("Switch to advanced view") : i18n("Switch to simple view")
+            text: root._isSimpleMode ? i18n("Switch to simple view") : i18n("Switch to advanced view")
             icon.name: root._isSimpleMode ? "view-list-details-symbolic" : "view-list-icons-symbolic"
             priority: PlasmaCore.Action.HighPriority
             visible: Plasmoid.configuration.headerShowLayoutButton !== false
