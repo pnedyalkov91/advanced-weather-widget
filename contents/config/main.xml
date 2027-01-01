@@ -297,7 +297,7 @@
     <!-- Weather Map: the box of the layers still loading, at the bottom left -->
     <entry name="weatherMapLoadBox"     type="Bool"><default>true</default></entry>
     <!-- Weather Map: a left click drops a pin and shows the weather of that place -->
-    <entry name="weatherMapClickWeather" type="Bool"><default>false</default></entry>
+    <entry name="weatherMapClickWeather" type="Bool"><default>true</default></entry>
     <!-- Set while the widget shows a place picked on the map, to offer the way back:
          {"prev": {the location before}, "to": {"lat", "lon"}} -->
     <entry name="mapReturnLocation"      type="String"><default></default></entry>
