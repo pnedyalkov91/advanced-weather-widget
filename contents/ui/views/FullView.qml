@@ -142,9 +142,14 @@ Rectangle {
                 out.push(all[j]);
         return out;
     }
+    // While a place of the map is looked at only its Details and Forecast are
+    // offered: the map and History belong to the own place, and going to the
+    // map (the bar above) goes back there.
+    readonly property bool _visiting: !!weatherRoot && !!weatherRoot.mapReturn
+
     // The visible tabs, in that order: [{label, logicalIdx}]
     readonly property var _tabBarModel: {
-        var shown = [showDetailsTab, showForecastTab, showRadarTab, showHistoryTab];
+        var shown = [showDetailsTab, showForecastTab, showRadarTab && !_visiting, showHistoryTab && !_visiting];
         // LibreWXR's map plays the weather's layers: the Weather Map.
         var mapLabel = (Cfg.of(Plasmoid.id).radarProvider || "rainviewer") === "librewxr" ? i18n("Weather Maps") : i18n("Radar");
         var labels = [i18n("Details"), i18n("Forecast"), mapLabel, i18n("History")];
@@ -167,7 +172,7 @@ Rectangle {
     // Resolve the default tab, falling back if the preferred tab is hidden.
     // Returns 0 = Details, 1 = Forecast, 2 = Radar, 3 = History
     function _resolvedDefaultTab() {
-        var shown = [fullView.showDetailsTab, fullView.showForecastTab, fullView.showRadarTab, fullView.showHistoryTab];
+        var shown = [fullView.showDetailsTab, fullView.showForecastTab, fullView.showRadarTab && !fullView._visiting, fullView.showHistoryTab && !fullView._visiting];
         var want = 0;
         var pref = Cfg.of(Plasmoid.id).widgetDefaultTab || "details";
         if (pref === "forecast")
@@ -289,7 +294,7 @@ Rectangle {
     // Details or Forecast was opened from the map's popup: a way back to the
     // map, until it is shown again.
     property bool _cameFromMap: false
-    readonly property bool _hdrShowBackToMap: _cameFromMap && !isSimpleMode && showRadarTab && activeTab !== 2
+    readonly property bool _hdrShowBackToMap: (_cameFromMap || _visiting) && !isSimpleMode && showRadarTab && activeTab !== 2
     readonly property bool _headerHasContent: _hdrShowForecastLayouts || _hdrShowLocation || _hdrShowDateTime || _hdrShowSwitcher || _hdrShowToggleAll || _hdrShowEditDetails || _hdrShowPin || _hdrShowDetect || _hdrShowRefresh || _hdrShowLayout || _hdrShowUpdating
 
     // Whether not-currently-shown tabs stay instantiated. True while the
@@ -355,8 +360,11 @@ Rectangle {
     onActiveTabChanged: {
         var dir = _tabPos(activeTab) >= _tabPos(_prevTab) ? 1 : -1;
         _prevTab = activeTab;
-        if (activeTab === 2)
+        if (activeTab === 2) {
             _cameFromMap = false;
+            if (_visiting)
+                weatherRoot.returnFromMapLocation();
+        }
         Qt.callLater(function () {
             fullView._playTab(fullView.activeTab, dir);
         });
@@ -532,7 +540,9 @@ Rectangle {
         Rectangle {
             id: mapBackBar
             readonly property var back: weatherRoot ? weatherRoot.mapReturn : null
-            visible: !!back || fullView._hdrShowBackToMap
+            // (no map tab in the Simple layout: the button names the place then)
+            readonly property bool toMap: fullView._hdrShowBackToMap
+            visible: !!back || toMap
             Layout.fillWidth: true
             Layout.preferredHeight: backRow.implicitHeight + Kirigami.Units.smallSpacing * 2
             Layout.bottomMargin: Kirigami.Units.smallSpacing * 2
@@ -550,14 +560,6 @@ Rectangle {
                     leftMargin: Kirigami.Units.largeSpacing
                     rightMargin: Kirigami.Units.smallSpacing
                 }
-                // To the map, after "More details" or "Forecast".
-                PlasmaComponents3.Button {
-                    visible: fullView._hdrShowBackToMap
-                    enabled: !fullView._detailsEditing
-                    icon.name: "go-previous"
-                    text: i18n("Weather Maps")
-                    onClicked: fullView.activeTab = 2
-                }
                 Kirigami.Icon {
                     visible: !!mapBackBar.back
                     source: "mark-location"
@@ -569,11 +571,17 @@ Rectangle {
                     elide: Text.ElideRight
                     text: mapBackBar.back ? i18n("Showing a place picked on the map") : ""
                 }
+                // To the map, and with it back to the own place
                 PlasmaComponents3.Button {
-                    visible: !!mapBackBar.back
+                    enabled: !fullView._detailsEditing
                     icon.name: "go-previous"
-                    text: mapBackBar.back && mapBackBar.back.name ? i18n("Back to %1", mapBackBar.back.name) : i18n("Back")
-                    onClicked: weatherRoot.returnFromMapLocation()
+                    text: mapBackBar.toMap ? i18n("Weather Maps") : mapBackBar.back && mapBackBar.back.name ? i18n("Back to %1", mapBackBar.back.name) : i18n("Back")
+                    onClicked: {
+                        if (mapBackBar.toMap)
+                            fullView.activeTab = 2;
+                        else
+                            weatherRoot.returnFromMapLocation();
+                    }
                 }
             }
         }
@@ -1248,7 +1256,7 @@ Rectangle {
                     onItemChanged: Qt.callLater(function () {
                         historyLoader._loaded = historyLoader.item !== null;
                     })
-                    active: historyTab.StackLayout.isCurrentItem || (fullView._preloadPopup && fullView.showHistoryTab) || (_loaded && fullView._keepHiddenTabs)
+                    active: !fullView._visiting && (historyTab.StackLayout.isCurrentItem || (fullView._preloadPopup && fullView.showHistoryTab) || (_loaded && fullView._keepHiddenTabs))
                     sourceComponent: HistoryView {
                         weatherRoot: fullView.weatherRoot
                         resolveConditionIconFn: fullView.resolveConditionIcon
