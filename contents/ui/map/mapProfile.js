@@ -29,7 +29,16 @@ function get(url, cacheBytes) {
         var component = Qt.createComponent(url);
         if (component.status !== 1) // Component.Ready
             return null;
-        _prototype = component.createObject(null, {
+        // The parent must not be null. instance() returns the profile, which
+        // takes the prototype's parent: without one the JavaScript engine
+        // owns it, while the prototype owns it too (a scoped pointer). When
+        // the engine is destroyed (plasmashell quitting or restarting) and
+        // the profile happens to go first, the prototype deletes it a second
+        // time: segfault in ~QQuickWebEngineProfilePrototype.
+        // Qt.application lives as long as the engine and deletes its
+        // children in the order they were added: the prototype, and with it
+        // the profile, once.
+        _prototype = component.createObject(Qt.application, {
             httpCacheMaximumSize: cacheBytes
         });
     }
