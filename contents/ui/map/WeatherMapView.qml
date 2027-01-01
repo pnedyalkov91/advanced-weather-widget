@@ -348,7 +348,12 @@ Item {
         if (camStream && !camStreamInPopup && camStream.page !== camPage)
             dropStream();
     }
-    onCamPageChanged: dropUnseenStream()
+    onCamPageChanged: {
+        dropUnseenStream();
+        // The webcam page covers the map: the clicked place's card closes.
+        if (camPage !== "" && pickController.open)
+            pickController.close();
+    }
     Component.onDestruction: dropStream()
     Plasma5Support.DataSource {
         id: relayStopper
@@ -2186,10 +2191,14 @@ Item {
             if (w && w.screen)
                 fsWindow.screen = w.screen;
             fullScreen = true;
+            if (weatherRoot)
+                weatherRoot.mapFullScreen = true;
             fsWindow.showFullScreen();
             fsWindow.requestActivate();
         } else {
             fullScreen = false;
+            if (weatherRoot)
+                weatherRoot.mapFullScreen = false;
             fsWindow.hide();
             // The popup closed when the window took the focus: open it again.
             if (weatherRoot && weatherRoot.expanded === false)
@@ -2835,6 +2844,8 @@ Item {
             PickCard {
                 id: pickCard
                 picker: pickController
+                map: radarRoot
+                stage: mapArea
                 detailsShown: radarRoot.tabShown("details")
                 forecastShown: radarRoot.tabShown("forecast")
                 area: {

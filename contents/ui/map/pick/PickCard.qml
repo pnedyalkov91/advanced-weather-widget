@@ -11,6 +11,10 @@
  * PickCard.qml - the popup over the Weather Map with the weather of the clicked
  * place. It follows the pin: above it where there is room, else below or beside
  * it, and always inside `area`, the map left free by the column and the time bar.
+ *
+ * Its background is the one of the map's menus, so it follows "Panel opacity"
+ * and "Blur under panels". Its icons follow the widget's own settings: the
+ * condition as "Weather icon theme", the rest as the Details "Icon theme".
  */
 import QtQuick
 import QtQuick.Layouts
@@ -19,17 +23,22 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 
 import "../../components"
+import "../controls"
 import "../../js/core/weather.js" as W
 import "../../js/core/configUtils.js" as ConfigUtils
 import "../../js/core/iconResolver.js" as IconResolver
 import "../../js/astronomy/sunpath.js" as SunPath
 import "../../store"
 
-Kirigami.ShadowedRectangle {
+Item {
     id: card
 
     /** PickController.qml */
     required property var picker
+    /** WeatherMapView: panelBlur, panelAlpha, ownControls */
+    property var map
+    /** The item under the card that is blurred: the map without its panels. */
+    property Item stage
     /** Which of the tabs the widget shows. */
     property bool detailsShown: true
     property bool forecastShown: true
@@ -75,13 +84,13 @@ Kirigami.ShadowedRectangle {
 
     Kirigami.Theme.colorSet: Kirigami.Theme.Window
     Kirigami.Theme.inherit: false
-    color: Kirigami.Theme.backgroundColor
-    radius: Kirigami.Units.smallSpacing * 2
-    border.width: 1
-    border.color: Qt.alpha(Kirigami.Theme.textColor, 0.18)
-    shadow.size: Kirigami.Units.gridUnit
-    shadow.color: Qt.rgba(0, 0, 0, 0.45)
-    shadow.yOffset: 3
+
+    MenuBackdrop {
+        anchors.fill: parent
+        map: card.map
+        stage: card.stage
+        popup: card
+    }
 
     // ── What is shown ────────────────────────────────────────────────────
     readonly property int offsetMins: wx && wx.locationUtcOffsetMins !== undefined ? wx.locationUtcOffsetMins : 0
@@ -95,14 +104,43 @@ Kirigami.ShadowedRectangle {
         }
         return wx.isDay === 0;
     }
-    readonly property string iconTheme: {
-        var t = config.conditionIconTheme || "kde";
+    readonly property string iconsBase: Qt.resolvedUrl("../../../icons/")
+    function _theme(value, fallback) {
+        var t = value || fallback;
         return t === "wi-font" ? "symbolic" : t;
     }
+    // Details "Icon theme", with its custom icons, as on the Details tab.
+    readonly property string iconTheme: _theme(config.widgetIconTheme, "symbolic")
+    readonly property var customIcons: ConfigUtils.parseConfigMap(config.widgetDetailsCustomIcons || "")
+    function itemIcon(id) {
+        return IconResolver.resolveWithCustom(customIcons, id, 22, iconsBase, iconTheme);
+    }
+    // "Weather icon theme", as the widget's large condition icon.
     readonly property var conditionIcon: wx && wx.weatherCode >= 0
-        ? ConfigUtils.resolveCustomConditionIcon(wx.weatherCode, night, 64, Qt.resolvedUrl("../../../icons/"), iconTheme,
-            config.widgetConditionCustomIcons || "", W.weatherCodeToIcon, IconResolver.resolveCondition)
+        ? ConfigUtils.resolveCustomConditionIcon(wx.weatherCode, night, 64, iconsBase, _theme(config.conditionIconTheme, "kde"),
+              config.widgetConditionCustomIcons || "", W.weatherCodeToIcon, IconResolver.resolveCondition)
         : null
+
+    // ── The two clocks ───────────────────────────────────────────────────
+    property date now: new Date()
+    Timer {
+        interval: 1000
+        repeat: true
+        triggeredOnStart: true
+        running: card.visible
+        onTriggered: card.now = new Date()
+    }
+    // This computer's offset from UTC, in minutes.
+    readonly property int ownOffsetMins: -now.getTimezoneOffset()
+    /** Date and time, as the widget writes them, at an offset from UTC. */
+    function clockText(offsetMins) {
+        var wall = new Date(now.getTime() + (offsetMins - ownOffsetMins) * 60000);
+        return picker.weatherRoot ? picker.weatherRoot.formatDateTimeObj(wall, true) : "";
+    }
+    function utcText(offsetMins) {
+        var m = Math.abs(offsetMins) % 60;
+        return "UTC" + (offsetMins < 0 ? "\u2212" : "+") + Math.floor(Math.abs(offsetMins) / 60) + (m ? ":" + (m < 10 ? "0" : "") + m : "");
+    }
 
     function sunText(text) {
         return text && text !== "--" && weatherRoot ? weatherRoot.formatTimeForDisplay(text) : "--";
@@ -135,30 +173,6 @@ Kirigami.ShadowedRectangle {
     function degrees(value, positive, negative) {
         return Math.abs(value).toFixed(4) + "° " + (value >= 0 ? positive : negative);
     }
-    // "3 minutes ago", looked at again while the card stands.
-    property int _tick: 0
-    Timer {
-        interval: 30000
-        repeat: true
-        running: card.visible
-        onTriggered: card._tick++
-    }
-    readonly property string sourceText: {
-        void (_tick);
-        if (!wx || !weatherRoot)
-            return "";
-        var parts = [];
-        if (picker.dataProvider)
-            parts.push(weatherRoot.providerLabel(picker.dataProvider));
-        if (picker.dataStamp > 0) {
-            var mins = Math.max(0, Math.floor((Date.now() - picker.dataStamp) / 60000));
-            parts.push(mins < 1 ? i18n("Updated just now")
-                : mins < 60 ? i18np("Updated %1 minute ago", "Updated %1 minutes ago", mins)
-                : i18np("Updated %1 hour ago", "Updated %1 hours ago", Math.floor(mins / 60)));
-        }
-        return parts.join(" · ");
-    }
-
     // Clicks and the wheel stay on the card, off the map under it.
     MouseArea {
         anchors.fill: parent
@@ -168,19 +182,17 @@ Kirigami.ShadowedRectangle {
     }
 
     component Fact: RowLayout {
-        property string icon
+        property var icon
         property string label
         property string value
         spacing: Kirigami.Units.smallSpacing
         Layout.fillWidth: true
         Layout.preferredWidth: 1
-        Kirigami.Icon {
-            source: parent.icon
-            isMask: true
-            color: Kirigami.Theme.textColor
-            opacity: 0.65
-            Layout.preferredWidth: Kirigami.Units.iconSizes.small
-            Layout.preferredHeight: Kirigami.Units.iconSizes.small
+        WeatherIcon {
+            iconInfo: parent.icon
+            iconSize: Kirigami.Units.iconSizes.smallMedium
+            Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+            Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
         }
         ColumnLayout {
             spacing: 0
@@ -200,6 +212,60 @@ Kirigami.ShadowedRectangle {
         }
     }
 
+    // A theme button with a bundled icon: its own icon.source would not tint
+    // the monochrome drawings.
+    component PickButton: PlasmaComponents3.Button {
+        id: button
+        property var bundled
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        contentItem: RowLayout {
+            spacing: Kirigami.Units.smallSpacing
+            Item { Layout.fillWidth: true }
+            WeatherIcon {
+                iconInfo: button.bundled
+                iconSize: Kirigami.Units.iconSizes.smallMedium
+                Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
+            }
+            PlasmaComponents3.Label {
+                text: button.text
+                elide: Text.ElideRight
+            }
+            Item { Layout.fillWidth: true }
+        }
+    }
+
+    component Clock: ColumnLayout {
+        id: clock
+        property string label
+        property string value
+        property string zone
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        Layout.alignment: Qt.AlignTop
+        spacing: 0
+        PlasmaComponents3.Label {
+            Layout.fillWidth: true
+            text: clock.label
+            opacity: 0.65
+            font: Kirigami.Theme.smallFont
+            elide: Text.ElideRight
+        }
+        PlasmaComponents3.Label {
+            Layout.fillWidth: true
+            text: clock.value
+            elide: Text.ElideRight
+        }
+        PlasmaComponents3.Label {
+            Layout.fillWidth: true
+            text: clock.zone
+            opacity: 0.65
+            font: Kirigami.Theme.smallFont
+            elide: Text.ElideRight
+        }
+    }
+
     ColumnLayout {
         id: content
         anchors {
@@ -213,8 +279,9 @@ Kirigami.ShadowedRectangle {
         RowLayout {
             Layout.fillWidth: true
             spacing: Kirigami.Units.smallSpacing
-            Kirigami.Icon {
-                source: card.picker.isHome ? "go-home" : "mark-location"
+            WeatherIcon {
+                iconInfo: card.itemIcon("location")
+                iconSize: Kirigami.Units.iconSizes.smallMedium
                 Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
                 Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
             }
@@ -237,9 +304,26 @@ Kirigami.ShadowedRectangle {
                 }
             }
             PlasmaComponents3.ToolButton {
-                icon.name: "window-close"
                 display: PlasmaComponents3.ToolButton.IconOnly
                 text: i18n("Close")
+                contentItem: Item {
+                    implicitWidth: Kirigami.Units.iconSizes.small
+                    implicitHeight: Kirigami.Units.iconSizes.small
+                    // (the system theme has its own close icon, the bundled ones use the map's)
+                    Kirigami.Icon {
+                        anchors.fill: parent
+                        visible: card.iconTheme === "kde"
+                        source: "window-close"
+                    }
+                    WmIcon {
+                        visible: card.iconTheme !== "kde"
+                        anchors.centerIn: parent
+                        width: Kirigami.Units.iconSizes.small
+                        height: Kirigami.Units.iconSizes.small
+                        name: "close-glyph"
+                        mask: true
+                    }
+                }
                 Layout.alignment: Qt.AlignTop
                 onClicked: card.picker.close()
             }
@@ -269,7 +353,6 @@ Kirigami.ShadowedRectangle {
                 }
                 PlasmaComponents3.Button {
                     Layout.alignment: Qt.AlignHCenter
-                    icon.name: "view-refresh"
                     text: i18n("Retry")
                     onClicked: card.picker.retry()
                 }
@@ -308,10 +391,10 @@ Kirigami.ShadowedRectangle {
             columns: 2
             columnSpacing: Kirigami.Units.largeSpacing
             rowSpacing: Kirigami.Units.smallSpacing
-            Fact { icon: "flag"; label: i18n("Wind"); value: card.windText() }
-            Fact { icon: "speedometer"; label: i18n("Pressure"); value: card.pressureText() }
-            Fact { icon: "go-up"; label: i18n("Sunrise"); value: card.wx ? card.sunText(card.wx.sunriseTimeText) : "--" }
-            Fact { icon: "go-down"; label: i18n("Sunset"); value: card.wx ? card.sunText(card.wx.sunsetTimeText) : "--" }
+            Fact { icon: card.itemIcon("wind"); label: i18n("Wind"); value: card.windText() }
+            Fact { icon: card.itemIcon("pressure"); label: i18n("Pressure"); value: card.pressureText() }
+            Fact { icon: card.itemIcon("sunrise"); label: i18n("Sunrise"); value: card.wx ? card.sunText(card.wx.sunriseTimeText) : "--" }
+            Fact { icon: card.itemIcon("sunset"); label: i18n("Sunset"); value: card.wx ? card.sunText(card.wx.sunsetTimeText) : "--" }
         }
 
         Kirigami.Separator { Layout.fillWidth: true }
@@ -345,13 +428,29 @@ Kirigami.ShadowedRectangle {
             }
         }
 
-        PlasmaComponents3.Label {
-            visible: text.length > 0
-            text: card.sourceText
-            font: Kirigami.Theme.smallFont
-            opacity: 0.55
-            elide: Text.ElideRight
+        // ── Date and time there and here ─────────────────────────────────
+        RowLayout {
             Layout.fillWidth: true
+            spacing: Kirigami.Units.largeSpacing
+            Clock {
+                visible: !isNaN(card.picker.offsetMins)
+                label: i18n("Local time")
+                value: visible ? card.clockText(card.picker.offsetMins) : ""
+                zone: visible ? (card.picker.timezone ? card.picker.timezone + " · " : "") + card.utcText(card.picker.offsetMins) : ""
+            }
+            Clock {
+                label: i18n("Your time")
+                value: card.clockText(card.ownOffsetMins)
+                zone: card.utcText(card.ownOffsetMins)
+            }
+        }
+
+        PickButton {
+            Layout.fillWidth: true
+            enabled: card.picker.canOpen && !card.picker.saved
+            bundled: card.itemIcon("location")
+            text: card.picker.saved ? i18n("In your locations") : i18n("Add to locations")
+            onClicked: card.picker.addToLocations()
         }
 
         RowLayout {
@@ -359,21 +458,17 @@ Kirigami.ShadowedRectangle {
             Layout.fillWidth: true
             Layout.topMargin: Kirigami.Units.smallSpacing
             spacing: Kirigami.Units.smallSpacing
-            PlasmaComponents3.Button {
+            PickButton {
                 visible: card.detailsShown
                 enabled: card.picker.canOpen
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                icon.name: "view-list-details"
+                bundled: card.itemIcon("temperature")
                 text: i18n("More details")
                 onClicked: card.picker.openTab(0)
             }
-            PlasmaComponents3.Button {
+            PickButton {
                 visible: card.forecastShown
                 enabled: card.picker.canOpen
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                icon.name: "view-calendar"
+                bundled: card.itemIcon("condition")
                 text: i18n("Forecast")
                 onClicked: card.picker.openTab(1)
             }

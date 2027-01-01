@@ -1379,6 +1379,9 @@ Item {
     }
 
     function _evaluateNotifications() {
+        // A place of the map is only being looked at
+        if (weatherRoot.notificationsPaused)
+            return;
         var now = new Date();
         _safeNotificationStep("alerts", _processAlertNotifications, now);
         _safeNotificationStep("today", _processTodayNotification, now);
@@ -1398,6 +1401,8 @@ Item {
             _notificationHourlyWindow = [];
             return;
         }
+        if (weatherRoot.notificationsPaused)
+            return;
         var nowMs = Date.now();
         var pollMs = Math.max(5, Cfg.of(Plasmoid.id).refreshIntervalMinutes || 15) * 60000;
         if (!force && (nowMs - _notificationHourlyLastFetchMs) < pollMs)

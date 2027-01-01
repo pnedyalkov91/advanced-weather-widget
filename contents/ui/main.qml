@@ -684,7 +684,6 @@ PlasmoidItem {
         var loc = _pendingLoc;
         if (!loc)
             return;
-        _pendingLoc = null;
         _batchingLocation = true;
         Cfg.of(Plasmoid.id).autoDetectLocation = false;
         Cfg.of(Plasmoid.id).activeLocation = JSON.stringify({
@@ -706,12 +705,19 @@ PlasmoidItem {
         if (loc.countryCode || loc.exact)
             Cfg.of(Plasmoid.id).countryCode = loc.countryCode || "";
         _batchingLocation = false;
+        _pendingLoc = null;
         _pendingFullRefresh = true;
         refreshDebounce.restart();
     }
 
     /** Write all location fields as a single JSON config entry - one signal, one binding cascade. */
     function applyLocation(loc) {
+        if (mapReturn)
+            _mapDataShown = true;
+        switchingLocation = true;
+        // Any other choice of location ends the visit to a place of the map.
+        if (!loc.exact && Cfg.of(Plasmoid.id).mapReturnLocation)
+            Cfg.of(Plasmoid.id).mapReturnLocation = "";
         // Stage both the in-memory update and the KConfig persist - both deferred
         // so the click handler returns in <1ms and the popup closes without a hang.
         activeLocStaged = {
@@ -734,13 +740,49 @@ PlasmoidItem {
     // user goes back (FullView's bar) or chooses another one.
     signal openTabRequested(int tab)
 
+    // Set by the map while it is full screen: that closes the popup, which is
+    // then no reason to leave the place.
+    property bool mapFullScreen: false
+
+    // Closing the popup goes back to the location chosen before the map's.
+    onExpandedChanged: {
+        if (expanded || Plasmoid.formFactor === 0)
+            return;
+        Qt.callLater(function () {
+            if (!root.expanded && !root.mapFullScreen)
+                root.returnFromMapLocation();
+        });
+    }
+
     readonly property var mapReturn: {
         try {
             var r = JSON.parse(Cfg.of(Plasmoid.id).mapReturnLocation || "null");
-            if (r && r.prev && r.to && Math.abs(r.to.lat - Cfg.of(Plasmoid.id).latitude) < 0.001 && Math.abs(r.to.lon - Cfg.of(Plasmoid.id).longitude) < 0.001)
+            // The settings follow a choice 800 ms later: until then it is the pending one
+            var lat = _pendingLoc ? _pendingLoc.lat : Cfg.of(Plasmoid.id).latitude;
+            var lon = _pendingLoc ? _pendingLoc.lon : Cfg.of(Plasmoid.id).longitude;
+            if (r && r.prev && r.to && Math.abs(r.to.lat - lat) < 0.001 && Math.abs(r.to.lon - lon) < 0.001)
                 return r.prev;
         } catch (e) {}
         return null;
+    }
+
+    // Another place was chosen and its data has not arrived yet: the new name is
+    // over the old values until then (FullView's hero shows a spinner).
+    property bool switchingLocation: false
+    // The data on hand is (still) that of a place of the map.
+    property bool _mapDataShown: false
+    // A place of the map is only looked at: no notifications about it, and none
+    // on the way back until the data of the own place is here again.
+    readonly property bool notificationsPaused: mapReturn !== null || _mapDataShown
+    onMapReturnChanged: {
+        if (mapReturn)
+            _mapDataShown = true;
+    }
+    // (in case no refresh follows a choice)
+    Timer {
+        interval: 45000
+        running: root.switchingLocation
+        onTriggered: root.switchingLocation = false
     }
 
     function showLocationFromMap(loc) {
@@ -770,6 +812,8 @@ PlasmoidItem {
         var prev = mapReturn;
         if (!prev)
             return;
+        _mapDataShown = true;
+        switchingLocation = true;
         Cfg.of(Plasmoid.id).mapReturnLocation = "";
         _locPersistTimer.stop();
         activeLocStaged = prev;
@@ -1100,9 +1144,19 @@ PlasmoidItem {
             var _manualRefresh = _manualRefreshPending;
             _manualRefreshPending = false;
             var _provChanged = notifier._notificationHourlyProvUsed !== _effectiveHourlyProvider();
+            // The data of a newly chosen place is here (not that of a refresh before it)
+            var _resumed = false;
+            if (!_pendingLoc && !refreshDebounce.running) {
+                switchingLocation = false;
+                if (_mapDataShown && mapReturn === null) {
+                    _mapDataShown = false;
+                    _resumed = true;
+                    notifier._notificationHourlyWindow = [];
+                }
+            }
             if ((_manualRefresh || _provChanged) && hasSelectedTown && (notifier._notificationTypeEnabled("rain") || notifier._notificationTypeEnabled("snow") || notifier._notificationTypeEnabled("tomorrow")))
                 Dbg.log("Hourly", "refresh finished → re-fetching the notification hours now (" + (_manualRefresh ? "manual refresh" : "provider is now '" + _effectiveHourlyProvider() + "'") + ")");
-            notifier._refreshNotificationRainWindowIfNeeded(_manualRefresh || _provChanged);
+            notifier._refreshNotificationRainWindowIfNeeded(_manualRefresh || _provChanged || _resumed);
             notifier._evaluateNotifications();
         }
     }

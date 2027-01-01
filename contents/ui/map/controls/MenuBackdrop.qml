@@ -19,7 +19,8 @@ import org.kde.ksvg as KSvg
 // under them, then the theme's frame (or the clean look's tint) at the same
 // opacity. Menus mostly stand over the column, which the page cannot blur
 // (it is QML): so the menu blurs a copy of the map's stage (map, column,
-// bar), cut to its own rectangle, and only while it is shown.
+// bar), cut to its own rectangle, and only while it is shown. The popup of
+// a clicked place uses it too, over the map alone (stage), maybe scaled down.
 Item {
     id: bd
     property var map                  // WeatherMapView: menuStage, panelBlur, panelAlpha, ownControls
@@ -27,7 +28,7 @@ Item {
     property int borders: KSvg.FrameSvg.AllBorders
     readonly property alias margins: frame.margins
 
-    readonly property Item stage: map ? map.menuStage : null
+    property Item stage: map ? map.menuStage : null
     readonly property bool shown: !!popup && popup.visible && !!stage
     readonly property real blurPx: map ? map.panelBlur : 0
     readonly property real alpha: map ? map.panelAlpha / 100 : 1
@@ -40,17 +41,21 @@ Item {
     // Where the menu stands over the stage. Read on every frame while it is
     // shown: it slides in, and its parent (the column) folds under it.
     property rect area: Qt.rect(0, 0, 0, 0)
+    // How large the menu is drawn on the stage (1: unscaled).
+    property real zoom: 1
     function place() {
         if (!shown)
             return;
-        var p = mapToItem(stage, 0, 0);
+        var p = mapToItem(stage, 0, 0), q = mapToItem(stage, width, height);
+        var k = width > 0 && q.x > p.x ? (q.x - p.x) / width : 1;
         var x0 = Math.max(0, Math.floor(p.x - pad)), y0 = Math.max(0, Math.floor(p.y - pad));
-        var x1 = Math.min(stage.width, Math.ceil(p.x + width + pad)), y1 = Math.min(stage.height, Math.ceil(p.y + height + pad));
+        var x1 = Math.min(stage.width, Math.ceil(q.x + pad)), y1 = Math.min(stage.height, Math.ceil(q.y + pad));
         var r = Qt.rect(x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0));
-        if (r !== area) {
+        if (r !== area || k !== zoom) {
             area = r;
-            copy.x = x0 - p.x;
-            copy.y = y0 - p.y;
+            zoom = k;
+            copy.x = (x0 - p.x) / k;
+            copy.y = (y0 - p.y) / k;
         }
     }
     FrameAnimation {
@@ -78,8 +83,8 @@ Item {
             // Nothing referenced while the menu is closed.
             sourceItem: bd.shown ? bd.stage : null
             sourceRect: bd.area
-            width: bd.area.width
-            height: bd.area.height
+            width: bd.area.width / bd.zoom
+            height: bd.area.height / bd.zoom
             live: true
             visible: false
         }

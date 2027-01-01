@@ -271,6 +271,10 @@ Rectangle {
         }
     }
 
+    // The hero while data is on its way: a spinner over the condition icon. After
+    // another place was chosen the values shown are still the old one's (dimmed).
+    readonly property bool _heroStale: !!weatherRoot && weatherRoot.switchingLocation === true
+    readonly property bool _heroBusy: _heroStale || (!!weatherRoot && weatherRoot.loading === true)
     readonly property bool _hdrShowUpdating: !inSystemTray && !!weatherRoot && weatherRoot.loading === true
     // Expand / collapse all cards: only on the Details tab of the Advanced layout,
     // and only while the (lazily-built) Details view has expandable cards.
@@ -282,6 +286,10 @@ Rectangle {
     readonly property bool _hdrShowEditDetails: !isSimpleMode && showDetailsTab && activeTab === 0 && !!_detailsView && (_detailsEditing || (Cfg.of(Plasmoid.id).headerShowEditDetailsButton !== false && _detailsView.hasData === true))
     // Simple mode: the forecast layout button (a menu with List / Cards / Strip / Graphs), while the forecast is shown
     readonly property bool _hdrShowForecastLayouts: isSimpleMode && Cfg.of(Plasmoid.id).simpleShowForecast !== false
+    // Details or Forecast was opened from the map's popup: a way back to the
+    // map, until it is shown again.
+    property bool _cameFromMap: false
+    readonly property bool _hdrShowBackToMap: _cameFromMap && !isSimpleMode && showRadarTab && activeTab !== 2
     readonly property bool _headerHasContent: _hdrShowForecastLayouts || _hdrShowLocation || _hdrShowDateTime || _hdrShowSwitcher || _hdrShowToggleAll || _hdrShowEditDetails || _hdrShowPin || _hdrShowDetect || _hdrShowRefresh || _hdrShowLayout || _hdrShowUpdating
 
     // Whether not-currently-shown tabs stay instantiated. True while the
@@ -347,6 +355,8 @@ Rectangle {
     onActiveTabChanged: {
         var dir = _tabPos(activeTab) >= _tabPos(_prevTab) ? 1 : -1;
         _prevTab = activeTab;
+        if (activeTab === 2)
+            _cameFromMap = false;
         Qt.callLater(function () {
             fullView._playTab(fullView.activeTab, dir);
         });
@@ -359,6 +369,7 @@ Rectangle {
         target: weatherRoot
         function onExpandedChanged() {
             if (weatherRoot.expanded) {
+                fullView._cameFromMap = false;
                 var _before = fullView.activeTab;
                 fullView.activeTab = fullView._resolvedDefaultTab();
                 // (a change of tab plays its own entrance; opening on the same one plays it here.
@@ -391,8 +402,10 @@ Rectangle {
         target: weatherRoot
         ignoreUnknownSignals: true
         function onOpenTabRequested(tab) {
-            if ((tab === 0 && fullView.showDetailsTab) || (tab === 1 && fullView.showForecastTab))
+            if ((tab === 0 && fullView.showDetailsTab) || (tab === 1 && fullView.showForecastTab)) {
                 fullView.activeTab = tab;
+                fullView._cameFromMap = true;
+            }
         }
     }
 
@@ -515,11 +528,11 @@ Rectangle {
         spacing: 0
         visible: weatherRoot && weatherRoot.hasSelectedTown
 
-        // ── A place picked on the map: the way back ──────────────────────
+        // ── A place picked on the map: the ways back ─────────────────────
         Rectangle {
             id: mapBackBar
             readonly property var back: weatherRoot ? weatherRoot.mapReturn : null
-            visible: !!back
+            visible: !!back || fullView._hdrShowBackToMap
             Layout.fillWidth: true
             Layout.preferredHeight: backRow.implicitHeight + Kirigami.Units.smallSpacing * 2
             Layout.bottomMargin: Kirigami.Units.smallSpacing * 2
@@ -537,7 +550,16 @@ Rectangle {
                     leftMargin: Kirigami.Units.largeSpacing
                     rightMargin: Kirigami.Units.smallSpacing
                 }
+                // To the map, after "More details" or "Forecast".
+                PlasmaComponents3.Button {
+                    visible: fullView._hdrShowBackToMap
+                    enabled: !fullView._detailsEditing
+                    icon.name: "go-previous"
+                    text: i18n("Weather Maps")
+                    onClicked: fullView.activeTab = 2
+                }
                 Kirigami.Icon {
+                    visible: !!mapBackBar.back
                     source: "mark-location"
                     Layout.preferredWidth: Kirigami.Units.iconSizes.small
                     Layout.preferredHeight: Kirigami.Units.iconSizes.small
@@ -545,9 +567,10 @@ Rectangle {
                 PlasmaComponents3.Label {
                     Layout.fillWidth: true
                     elide: Text.ElideRight
-                    text: i18n("Showing a place picked on the map")
+                    text: mapBackBar.back ? i18n("Showing a place picked on the map") : ""
                 }
                 PlasmaComponents3.Button {
+                    visible: !!mapBackBar.back
                     icon.name: "go-previous"
                     text: mapBackBar.back && mapBackBar.back.name ? i18n("Back to %1", mapBackBar.back.name) : i18n("Back")
                     onClicked: weatherRoot.returnFromMapLocation()
@@ -825,6 +848,12 @@ Rectangle {
                 }
                 spacing: 1
                 width: 130
+                opacity: fullView._heroStale ? 0.3 : 1
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 200
+                    }
+                }
 
                 PlasmaComponents3.Label {
                     text: fullView._fvTemp
@@ -857,6 +886,19 @@ Rectangle {
                 anchors.centerIn: parent
                 iconInfo: fullView._fvCondIcon
                 iconSize: 120
+                opacity: fullView._heroBusy ? 0.2 : 1
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 200
+                    }
+                }
+            }
+            PlasmaComponents3.BusyIndicator {
+                anchors.centerIn: parent
+                width: Kirigami.Units.iconSizes.huge
+                height: width
+                running: fullView._heroBusy
+                visible: running
             }
 
             // RIGHT - today's High / Low (#7)
@@ -866,6 +908,12 @@ Rectangle {
                     verticalCenter: parent.verticalCenter
                 }
                 spacing: 8
+                opacity: fullView._heroStale ? 0.3 : 1
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 200
+                    }
+                }
 
                 // High
                 ColumnLayout {

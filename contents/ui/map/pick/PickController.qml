@@ -66,6 +66,46 @@ Item {
     // The widget can move to the place once its time zone is known.
     readonly property bool canOpen: isHome || (!!place && !!meta && !!meta.timezone)
 
+    // Its time zone and offset from UTC (NaN while unknown).
+    readonly property string timezone: isHome ? (config.timezone || "") : (meta ? meta.timezone : "")
+    readonly property real offsetMins: isHome
+        ? (homeData ? weatherRoot.locationUtcOffsetMins : NaN)
+        : (meta ? meta.offsetMins : NaN)
+
+    // ── The saved locations ──────────────────────────────────────────────
+    function _savedList() {
+        try {
+            var list = JSON.parse(config.savedLocations || "[]");
+            return Array.isArray(list) ? list : [];
+        } catch (e) {
+            return [];
+        }
+    }
+    // The same place as in the location settings: within 0.01 degree.
+    readonly property bool saved: {
+        var a = isHome ? config.latitude : lat, o = isHome ? config.longitude : lon;
+        return _savedList().some(function (l) {
+            return Math.abs(l.lat - a) < 0.01 && Math.abs(l.lon - o) < 0.01;
+        });
+    }
+
+    /** Adds the place shown to the saved locations. It does not switch to it. */
+    function addToLocations() {
+        if (!canOpen || saved)
+            return;
+        var country = !isHome && place.country && place.country !== name ? ", " + place.country : "";
+        var list = _savedList();
+        list.push({
+            name: name + country,
+            lat: isHome ? config.latitude : lat,
+            lon: isHome ? config.longitude : lon,
+            altitude: isNaN(altitude) ? 0 : altitude,
+            timezone: timezone,
+            countryCode: isHome ? (config.countryCode || "") : place.countryCode
+        });
+        config.savedLocations = JSON.stringify(list);
+    }
+
     // Counts the clicks: an answer for an earlier one is only kept in the cache.
     property int _generation: 0
 
@@ -221,7 +261,7 @@ Item {
             area.push(admin);
         if (country && country !== name)
             area.push(country);
-        return { name: name, area: area.join(", "), countryCode: (code || "").toUpperCase() };
+        return { name: name, area: area.join(", "), country: country || "", countryCode: (code || "").toUpperCase() };
     }
 
     /** Reverse geocoding: Photon, then Nominatim if Photon has nothing. */
