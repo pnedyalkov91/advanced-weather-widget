@@ -43,6 +43,7 @@ import "js/barometerGauge.js" as BarometerGauge
 import "js/aqiGauge.js" as AqiGauge
 import "js/pollenGauge.js" as PollenGauge
 import "js/alertGauge.js" as AlertGauge
+import "js/linkify.js" as Links
 import "js/spaceWeatherGauge.js" as SwGauge
 import "js/suncalc.js" as SC
 import "js/iconResolver.js" as IconResolver
@@ -2704,23 +2705,23 @@ Item {
                                     function alertTooltipSub(a) {
                                         var lines = [];
                                         if (a.headline)
-                                            lines.push("<b>" + i18n("Headline") + ":</b> " + a.headline);
+                                            lines.push("<b>" + i18n("Headline") + ":</b> " + Links.linkify(a.headline));
                                         if (a.description) {
                                             if (a.source === "NWS")
-                                                lines.push("<b>" + i18n("Description") + ":</b><br>" + _formatNwsDescription(a.description));
+                                                lines.push("<b>" + i18n("Description") + ":</b><br>" + _formatNwsDescription(Links.linkify(a.description)));
                                             else
-                                                lines.push("<b>" + i18n("Description") + ":</b><br>" + a.description);
+                                                lines.push("<b>" + i18n("Description") + ":</b><br>" + Links.linkify(a.description));
                                         }
                                         if (a.effective)
                                             lines.push("<b>" + i18n("Effective") + ":</b> " + formatAlertDateTime(a.effective));
                                         if (a.expires)
                                             lines.push("<b>" + i18n("Expires") + ":</b> " + formatAlertDateTime(a.expires));
                                         if (a.instruction)
-                                            lines.push("<b>" + i18n("Instruction") + ":</b><br>" + a.instruction);
+                                            lines.push("<b>" + i18n("Instruction") + ":</b><br>" + Links.linkify(a.instruction));
                                         if (a.source || a.senderName)
                                             lines.push("<b>" + i18n("Provider") + ":</b> " + alertProviderLink(a.source));
                                         if (a.web)
-                                            lines.push("<b>" + i18n("Website") + ":</b> <a href='" + a.web + "'>" + a.web + "</a>");
+                                            lines.push("<b>" + i18n("Website") + ":</b> " + Links.linkify(a.web));
                                         return lines.join("<br>");
                                     }
 
@@ -2824,23 +2825,14 @@ Item {
                                             Layout.preferredHeight: 26
                                             Layout.alignment: Qt.AlignVCenter
                                             active: true
-                                            mainItem: ColumnLayout {
-                                                width: 380
-                                                spacing: 6
-                                                Label {
-                                                    text: alertsCard.alerts.length > 0 ? alertsCard.alertTooltipTitle(alertsCard.alerts[0]) : ""
-                                                    font.bold: true
-                                                    wrapMode: Text.Wrap
-                                                    width: parent.width
-                                                    Layout.fillWidth: true
-                                                }
-                                                Label {
-                                                    text: alertsCard.alerts.length > 0 ? alertsCard.alertTooltipSub(alertsCard.alerts[0]) : ""
-                                                    textFormat: Text.RichText
-                                                    wrapMode: Text.Wrap
-                                                    width: parent.width
-                                                    Layout.fillWidth: true
-                                                }
+                                            interactive: true
+                                            // next to the button, also in a panel: the pointer has to reach the tooltip
+                                            location: PlasmaCore.Types.Desktop
+                                            mainItem: InfoToolTipContent {
+                                                title: alertsCard.alerts.length > 0 ? alertsCard.alertTooltipTitle(alertsCard.alerts[0]) : ""
+                                                text: alertsCard.alerts.length > 0 ? alertsCard.alertTooltipSub(alertsCard.alerts[0]) : ""
+                                                textFont: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
+                                                copyable: true
                                             }
                                             Kirigami.Icon {
                                                 anchors.centerIn: parent
@@ -2973,32 +2965,17 @@ Item {
                                             Layout.preferredHeight: 26
                                             Layout.alignment: Qt.AlignVCenter
                                             active: true
-                                            mainItem: ColumnLayout {
-                                                width: 380
-                                                spacing: 6
-                                                Label {
-                                                    text: {
-                                                        var a = alertsCard.todayAlerts[alertsCard.safeIndex];
-                                                        return alertsCard.alertTooltipTitle(a);
-                                                    }
-                                                    font: weatherRoot ? weatherRoot.wf(12, true) : Qt.font({
-                                                        bold: true
-                                                    })
-                                                    wrapMode: Text.Wrap
-                                                    width: parent.width
-                                                    Layout.fillWidth: true
+                                            interactive: true
+                                            // next to the button, also in a panel: the pointer has to reach the tooltip
+                                            location: PlasmaCore.Types.Desktop
+                                            mainItem: InfoToolTipContent {
+                                                title: alertsCard.alertTooltipTitle(alertsCard.todayAlerts[alertsCard.safeIndex])
+                                                text: {
+                                                    var a = alertsCard.todayAlerts[alertsCard.safeIndex];
+                                                    return a ? alertsCard.alertTooltipSub(a) : "";
                                                 }
-                                                Label {
-                                                    text: {
-                                                        var a = alertsCard.todayAlerts[alertsCard.safeIndex];
-                                                        return a ? alertsCard.alertTooltipSub(a) : "";
-                                                    }
-                                                    font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
-                                                    textFormat: Text.RichText
-                                                    wrapMode: Text.Wrap
-                                                    width: parent.width
-                                                    Layout.fillWidth: true
-                                                }
+                                                textFont: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
+                                                copyable: true
                                             }
                                             Kirigami.Icon {
                                                 anchors.centerIn: parent
@@ -3080,7 +3057,8 @@ Item {
                                         }
                                         infoTitle: alertsCard.cur ? alertsCard.alertTooltipTitle(alertsCard.cur) : ""
                                         infoText: alertsCard.cur ? alertsCard.alertTooltipSub(alertsCard.cur) : ""
-                                        infoWidth: 380
+                                        infoWidth: 600
+                                        infoCopyable: true
                                         paintKey: alertsCard.clear + "|" + alertsCard.safePage + "|" + alertsCard.pages.length + "|" + alertsCard.curColor + "|" + (alertsCard.cur ? (alertsCard.cur.awarenessType || 0) : 0) + "|" + root.isDark + "|" + root.themeTextColor
                                         onDraw: function (ctx, w, h) {
                                             AlertGauge.draw(ctx, w, h, {

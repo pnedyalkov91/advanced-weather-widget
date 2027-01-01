@@ -85,6 +85,8 @@ Item {
     property string infoTitle: ""
     property string infoText: ""
     property int infoWidth: 380
+    /** true: the tooltip has a Copy button. */
+    property bool infoCopyable: false
     /** true: the info icon sits right after the value text (the title) instead of the top-left corner. */
     property bool infoNextToValue: false
 
@@ -259,26 +261,15 @@ Item {
         height: 24
         z: 2
         active: visible
-        mainItem: ColumnLayout {
-            width: gauge.infoWidth
-            spacing: 6
-            Label {
-                visible: gauge.infoTitle.length > 0
-                text: gauge.infoTitle
-                font: gauge.weatherRoot ? gauge.weatherRoot.wf(12, true) : Qt.font({
-                    bold: true
-                })
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
-            }
-            Label {
-                visible: gauge.infoText.length > 0
-                text: gauge.infoText
-                font: gauge.weatherRoot ? gauge.weatherRoot.wf(11, false) : Qt.font({})
-                textFormat: Text.RichText
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
-            }
+        interactive: true
+        // next to the button, also in a panel: the pointer has to reach the tooltip
+        location: PlasmaCore.Types.Desktop
+        mainItem: InfoToolTipContent {
+            title: gauge.infoTitle
+            text: gauge.infoText
+            textFont: gauge.weatherRoot ? gauge.weatherRoot.wf(11, false) : Qt.font({})
+            preferredWidth: gauge.infoWidth
+            copyable: gauge.infoCopyable
         }
         Kirigami.Icon {
             anchors.centerIn: parent

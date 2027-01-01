@@ -9,3 +9,4 @@ LocationMapPickerView 1.0 LocationMapPickerView.qml
 HistoryDatePicker 1.0 HistoryDatePicker.qml
 MapBackgroundChoicesLegacy 1.0 MapBackgroundChoicesLegacy.qml
 RadarWebEngineViewLibreWXR 1.0 RadarWebEngineViewLibreWXR.qml
+InfoToolTipContent 1.0 InfoToolTipContent.qml
