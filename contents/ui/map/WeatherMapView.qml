@@ -33,6 +33,10 @@ import org.kde.plasma.components as PlasmaComponents
 import QtWebEngine
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
+import org.kde.plasma.plasma5support as Plasma5Support
+import "../js/core/camOps.js" as CamOps
+import "../js/core/camPlaces.js" as CamPlaces
+import "../js/core/streamAnswer.js" as StreamAnswer
 import "../js/core/configUtils.js" as ConfigUtils
 import "../js/core/debug.js" as Dbg
 import "mapProfile.js" as MapProfile
@@ -82,8 +86,190 @@ Item {
     readonly property string webcamSourcesOff: Cfg.of(Plasmoid.id).librewxrWebcamSourcesOff || ""
     // Photo webcams, video ones, or both (""), from the halves of the webcam button.
     readonly property string webcamKinds: Cfg.of(Plasmoid.id).librewxrWebcamKinds || ""
-    // The user's own webcams (right click on the map, or the settings).
-    readonly property string userWebcams: Cfg.of(Plasmoid.id).librewxrUserWebcams || "[]"
+    // The user's own webcams (right click on the map, or the settings), as
+    // JSON: kept in a file of theirs (my-webcams.sh), read again each time
+    // the map shows. The setting librewxrUserWebcams only brings a list
+    // saved in the settings (or one from before the file): it goes into
+    // the file, and the setting is emptied.
+    property string userWebcams: "[]"
+    readonly property string myCamsTool: decodeURIComponent(String(Qt.resolvedUrl("../../scripts/my-webcams.sh")).replace(/^file:\/\//, ""))
+    readonly property string myCamsGiven: Cfg.of(Plasmoid.id).librewxrUserWebcams || ""
+    // Nothing is run before the item is complete.
+    property bool camsReady: false
+    onMyCamsGivenChanged: if (camsReady) takeMyCams()
+    function camList(text) {
+        try {
+            var l = JSON.parse(text);
+            return Array.isArray(l) ? l : null;
+        } catch (e) {
+            return null;
+        }
+    }
+    function readMyCams() {
+        myCamsTool_.connectSource("sh " + shellQuote(myCamsTool) + " read");
+    }
+    // The map's list after a camera was added, changed or removed: only
+    // the change goes to the file (camOps.js), the whole list being too
+    // long for a command once there are thousands of cameras.
+    function saveMyCams(list) {
+        var ops = CamOps.camOps(camList(userWebcams) || [], list);
+        userWebcams = JSON.stringify(list);
+        if (ops.length === 0)
+            return;
+        var text = JSON.stringify(ops);
+        if (text.length > 100000) {
+            // Not a change made by hand: the file is read again instead.
+            console.warn("[webcams] too many changes at once, my-webcams.json left as it is");
+            readMyCams();
+            return;
+        }
+        myCamsTool_.connectSource("sh " + shellQuote(myCamsTool) + " ops " + shellQuote(text));
+    }
+    // The cameras of the setting (older versions, a backup restored), at
+    // most 200: added to the file, but for those already in it. The setting
+    // is emptied once they are saved there.
+    property string takeCommand: ""
+    function takeMyCams() {
+        var l = myCamsGiven !== "" ? camList(myCamsGiven) : null;
+        if (!l)
+            return false;
+        takeCommand = "sh " + shellQuote(myCamsTool) + " ops " + shellQuote(JSON.stringify(l.map(function (c) {
+            return {
+                op: "new",
+                cam: c
+            };
+        })));
+        myCamsTool_.connectSource(takeCommand);
+        return true;
+    }
+    function shellQuote(s) {
+        return "'" + String(s).replace(/'/g, "'\\''") + "'";
+    }
+    Plasma5Support.DataSource {
+        id: myCamsTool_
+        engine: "executable"
+        connectedSources: []
+        onNewData: (sourceName, data) => {
+            disconnectSource(sourceName);
+            var out = String(data["stdout"] || "");
+            var change = radarRoot.listChanges[sourceName];
+            if (change) {
+                delete radarRoot.listChanges[sourceName];
+                radarRoot.listChanged(change, out.indexOf("FILE\n") === 0 ? radarRoot.camList(out.slice(5)) : null);
+                return;
+            }
+            if (sourceName === radarRoot.takeCommand) {
+                radarRoot.takeCommand = "";
+                if (out.indexOf("FILE\n") !== 0) {
+                    // Not saved: shown from the setting, which keeps them.
+                    radarRoot.userWebcams = radarRoot.myCamsGiven;
+                    return;
+                }
+                Cfg.of(Plasmoid.id).librewxrUserWebcams = "";
+            }
+            if (out.indexOf("FILE\n") !== 0) {
+                // Changes that no longer fit the file (changed in the
+                // settings meanwhile): the map takes the file as it is.
+                if (sourceName.indexOf(" ops ") >= 0)
+                    radarRoot.readMyCams();
+                return;
+            }
+            var l = radarRoot.camList(out.slice(5));
+            if (l && sourceName.indexOf(" ops ") >= 0)
+                radarRoot.showMine(l);
+            if (l && JSON.stringify(l) !== radarRoot.userWebcams)
+                radarRoot.userWebcams = JSON.stringify(l);
+        }
+    }
+    // ---- The lists of My webcams, changed from the map ----
+    function configLists() {
+        try {
+            var l = JSON.parse(Cfg.of(Plasmoid.id).librewxrWebcamLists || "[]");
+            return Array.isArray(l) ? l : [];
+        } catch (e) {
+            return [];
+        }
+    }
+    // Those a camera can be added to: local files, not compressed.
+    function isTarget(l) {
+        return l && l.my === true && /^file:\/\/\//.test(l.url) && !/\.(gz|tgz)$/i.test(l.url.split(/[?#]/)[0]);
+    }
+    readonly property string webcamTargets: JSON.stringify(configLists().filter(isTarget).map(function (l) {
+        var url = l.url.split(/[?#]/)[0];
+        return {
+            url: url,
+            name: decodeURIComponent(url.split("/").pop()),
+            on: l.on !== false,
+            part: Array.isArray(l.off) && l.off.length > 0
+        };
+    }))
+    // The changes under way, by command: { list, show, cam }.
+    property var listChanges: ({})
+    function changeList(change) {
+        var known = change && configLists().some(function (l) {
+            return isTarget(l) && l.url.split(/[?#]/)[0] === change.list;
+        });
+        if (!known || ["add", "set", "del"].indexOf(change.op) < 0) {
+            call("webcamSaved", false);
+            return;
+        }
+        var op = {
+            op: change.op,
+            i: change.i,
+            url: change.url,
+            cam: change.cam
+        };
+        var cmd = "sh " + shellQuote(myCamsTool) + " ops " + shellQuote(JSON.stringify([op])) + " " + shellQuote(decodeURIComponent(change.list.replace(/^file:\/\//, "")));
+        listChanges[cmd] = change;
+        myCamsTool_.connectSource(cmd);
+    }
+    // cams: the list as it now is, null when it could not be changed. Its
+    // new rev has the map read it again, as it is, either way.
+    function listChanged(change, cams) {
+        call("webcamSaved", cams !== null);
+        var next = configLists();
+        next.forEach(function (l, i) {
+            if (!isTarget(l) || l.url.split(/[?#]/)[0] !== change.list)
+                return;
+            var to = Object.assign({}, l, {
+                rev: Date.now()
+            });
+            if (cams && change.show && change.cam)
+                Object.assign(to, shownIn(l, cams, change.cam.url));
+            next[i] = to;
+        });
+        Cfg.of(Plasmoid.id).librewxrWebcamLists = JSON.stringify(next);
+    }
+    // A list's { on, off } with its last camera at that address showing.
+    function shownIn(l, cams, url) {
+        var st = {
+            on: l.on !== false,
+            off: Array.isArray(l.off) ? l.off : []
+        };
+        var cam = cams.filter(function (c) {
+            return c && c.url === url;
+        }).pop();
+        return cam ? CamPlaces.showCam(st, cam, CamPlaces.infoOf(cams.map(CamPlaces.placeOf))) : st;
+    }
+    // The address of a camera just added to the user's own, to be shown.
+    property string showUrl: ""
+    function showMine(cams) {
+        if (showUrl === "")
+            return;
+        var st = {};
+        try {
+            st = JSON.parse(myWebcamsState) || {};
+        } catch (e) {}
+        var to = shownIn(st, cams, showUrl), out = {};
+        showUrl = "";
+        if (!to.on)
+            out.on = false;
+        if (to.off.length)
+            out.off = to.off;
+        Cfg.of(Plasmoid.id).librewxrMyWebcamsState = JSON.stringify(out);
+    }
+    // Which of the user's own webcams the settings hide (JSON {on, off}).
+    readonly property string myWebcamsState: Cfg.of(Plasmoid.id).librewxrMyWebcamsState || "{}"
     // The addresses of the user's webcam lists that are on, as JSON.
     readonly property string webcamLists: {
         var lists = [];
@@ -94,19 +280,104 @@ Item {
         }
         if (!Array.isArray(lists))
             return "[]";
-        // A list with places turned off in it goes with them ({ url, off }).
+        // A list with places turned off in it goes with them ({ url, off });
+        // one of My webcams says so, and whether the stream script plays it.
         return JSON.stringify(lists.filter(function (l) {
             return l && l.on !== false && typeof l.url === "string";
         }).map(function (l) {
-            return Array.isArray(l.off) && l.off.length ? {
+            var off = Array.isArray(l.off) ? l.off : [];
+            // rev: a camera of it was changed in the settings, the map
+            // then sees another address and reads the file again.
+            if (l.my === true)
+                return {
+                    url: l.url + (l.rev ? "#" + l.rev : ""),
+                    off: off,
+                    my: true,
+                    script: l.script === true
+                };
+            return off.length ? {
                 url: l.url,
-                off: l.off
+                off: off
             } : l.url;
         }));
     }
     // A webcam's picture shown in large over the whole map: the time bar, the
     // layer column and the badges step aside, the picture takes the tab.
     property bool camViewer: false
+    // The page of an embedded webcam, shown over the map (WebcamPage.qml).
+    property string camPage: ""
+    // Its video's own controls shown (YouTube): the camera says so.
+    property bool camControls: true
+    // It goes through the user's stream script, and its name, shown with the time.
+    property bool camScript: false
+    property string camTitle: ""
+    // The user's stream script (settings), run for the cameras marked for it
+    // (stream-from-script.sh).
+    readonly property string streamScript: Cfg.of(Plasmoid.id).librewxrStreamScript || ""
+    readonly property string streamRunner: decodeURIComponent(String(Qt.resolvedUrl("../../scripts/stream-from-script.sh")).replace(/^file:\/\//, ""))
+    // The camera going through the script now: { page, url, time, error, group,
+    // done }, group being the processes still serving it, stopped with the
+    // camera and with the widget, done: the script has answered. The popup asks for it ("[cam-stream] " page; an empty
+    // page: it is closed), or the large view, which plays the popup's.
+    property var camStream: null
+    property bool camStreamInPopup: false
+    function askStream(page) {
+        dropStream();
+        if (streamScript === "" || !/^https?:\/\//i.test(page))
+            return;
+        camStream = {
+            page: page,
+            url: "",
+            time: "",
+            error: "",
+            group: 0
+        };
+        streamRun.connectSource("sh " + shellQuote(streamRunner) + " " + shellQuote(streamScript) + " " + shellQuote(page) + " cors");
+    }
+    function dropStream() {
+        if (camStream)
+            stopGroup(camStream.group);
+        camStream = null;
+    }
+    function stopGroup(group) {
+        if (group > 1)
+            relayStopper.connectSource("kill -- -" + group);
+    }
+    // Neither the popup nor the large view shows it any more.
+    function dropUnseenStream() {
+        if (camStream && !camStreamInPopup && camStream.page !== camPage)
+            dropStream();
+    }
+    onCamPageChanged: dropUnseenStream()
+    Component.onDestruction: dropStream()
+    Plasma5Support.DataSource {
+        id: relayStopper
+        engine: "executable"
+        connectedSources: []
+        onNewData: sourceName => disconnectSource(sourceName)
+    }
+    Plasma5Support.DataSource {
+        id: streamRun
+        engine: "executable"
+        connectedSources: []
+        onNewData: (sourceName, data) => {
+            disconnectSource(sourceName);
+            var got = StreamAnswer.read(String(data["stdout"] || ""));
+            var s = radarRoot.camStream;
+            // Closed, or another camera asked meanwhile: its script stopped.
+            if (!s || !sourceName.endsWith(" " + radarRoot.shellQuote(s.page) + " cors")) {
+                radarRoot.stopGroup(got.group);
+                return;
+            }
+            got.page = s.page;
+            got.done = true;
+            radarRoot.camStream = got;
+            radarRoot.call("webcamStream", got.page, got.url, got.time, got.error);
+            // The large view waits for the same answer.
+            if (camPageLoader.item && camPageLoader.item.waiting && radarRoot.camPage === got.page)
+                camPageLoader.item.take(got);
+        }
+    }
     // Its past pictures, told by the page ("[camhist] "): { has, loading,
     // n, at, playing, range, time }; the time bar goes through them.
     property var camHist: null
@@ -314,9 +585,12 @@ Item {
     onShownChanged: {
         // Live webcam pictures and streams stop while the map is not seen.
         call("setMapShown", shown);
-        if (shown)
+        if (shown) {
+            readMyCams();
             return;
+        }
         helpPanel.close();
+        camPage = "";
         call("closeCredits");
     }
 
@@ -357,6 +631,9 @@ Item {
         Dbg.log("Weather Map", "component completed; lat=", lat, "lon=", lon, "zoom=", initialZoom, "theme=", mapTheme, "server=", serverUrl, "qt=", Qt.version, "platform=", Qt.platform.os);
         _applyMapProfile();
         themeGuardTimer.restart();
+        camsReady = true;
+        if (!takeMyCams())
+            readMyCams();
     }
 
     // Hands the map's profile (its own storage, see mapProfile.js) to the
@@ -1447,6 +1724,46 @@ Item {
             "webcamName": i18nc("@info:placeholder", "Name"),
             "webcamUrl": i18nc("@info:placeholder", "Picture, stream or page address"),
             "webcamAddBtn": i18nc("@action:button adds the webcam", "Add"),
+            "webcamScript": i18nc("@option:check", "Use the stream script"),
+            "webcamPreviewScript": i18nc("@info", "Played by your stream script: no preview"),
+            "webcamControls": i18nc("@option:check", "Show the YouTube controls"),
+            "webcamEdit": i18n("Edit this webcam"),
+            "webcamEditBtn": i18nc("@action:button changes the user's webcam", "Edit"),
+            "webcamSaveBtn": i18nc("@action:button saves the changes to a webcam", "Save"),
+            "webcamPreview": i18nc("@info in place of a webcam's picture, before its address is given", "Preview"),
+            "webcamPreviewNone": i18nc("@info", "No picture at this address"),
+            "webcamPreviewPage": i18nc("@info the webcam's address is a web page", "A page: no preview"),
+            "webcamCat": i18nc("@label of a webcam", "Category:"),
+            "webcamCatNone": i18nc("@item no webcam category", "None"),
+            "webcamCatMore": i18nc("@item adds a webcam category to those chosen", "Add another…"),
+            "webcamList": i18nc("@label the file a webcam is saved in", "List:"),
+            "webcamListOff": i18nc("@info", "This list is hidden in the settings."),
+            "webcamListPart": i18nc("@info", "Some places of this list are hidden in the settings."),
+            "webcamListFailed": i18nc("@info", "This list could not be changed"),
+            "webcamOnlyVideo": i18nc("@info", "The map only shows video webcams."),
+            "webcamOnlyPhoto": i18nc("@info", "The map only shows photo webcams."),
+            "webcamShowIt": i18nc("@option:check", "Show this webcam"),
+            // As ConfigRadarTab's catNames.
+            "webcamCats": [
+                ["landscape", i18nc("webcam category", "Landscapes")],
+                ["beach", i18nc("webcam category", "Beaches")],
+                ["city", i18nc("webcam category", "Cities")],
+                ["harbour", i18nc("webcam category", "Harbours")],
+                ["lake", i18nc("webcam category", "Lakes")],
+                ["ski", i18nc("webcam category", "Ski slopes")],
+                ["mountain", i18nc("webcam category", "Mountains")],
+                ["volcano", i18nc("webcam category", "Volcanoes")],
+                ["unesco", i18nc("webcam category", "UNESCO sites")],
+                ["animals", i18nc("webcam category", "Animals")],
+                ["christmas", i18nc("webcam category", "Christmas")],
+                ["traffic", i18nc("webcam category", "Traffic")],
+                ["top", i18nc("webcam category", "Top webcams")],
+                ["new", i18nc("webcam category", "New webcams")],
+                ["web", i18nc("webcam category", "From the web")]
+            ],
+            "webcamType": i18nc("@label what a webcam gives", "Type:"),
+            "webcamPicture": i18nc("@item a webcam giving pictures", "Picture"),
+            "webcamVideoType": i18nc("@item a webcam giving a video", "Video"),
             "webcamBadUrl": i18nc("@info", "The address must start with http:// or https://"),
             "webcamVideoLoading": i18nc("@info over the photo of a webcam, until its video starts", "Loading the video…"),
             "webcamPlay": i18nc("@info:tooltip button over a webcam's video", "Play"),
@@ -1505,7 +1822,7 @@ Item {
         var params = [
             ["lat", lat], ["lon", lon], ["zoom", initialZoom], ["layer", "radar"], ["color", colorScheme], ["arrows", arrowsOn ? 1 : 0],
             ["wind", 0], ["windlevel", windLevel], ["windfps", windRate[0]], ["windmaxfps", windRate[1]], ["windwidth", windLineWidth],
-            ["proj", projection], ["night", dayNight ? 1 : 0], ["webcams", webcamsOn ? 1 : 0], ["mycams", userWebcams], ["camsoff", webcamSourcesOff], ["camkinds", webcamKinds], ["camlists", webcamLists], ["glow", glow], ["nightdepth", nightDepth], ["prepare", prepareMode],
+            ["proj", projection], ["night", dayNight ? 1 : 0], ["webcams", webcamsOn ? 1 : 0], ["myoff", myWebcamsState], ["camsoff", webcamSourcesOff], ["camkinds", webcamKinds], ["camlists", webcamLists], ["camtargets", webcamTargets], ["camscript", streamScript !== "" ? 1 : 0], ["glow", glow], ["nightdepth", nightDepth], ["prepare", prepareMode],
             ["windpalette", windPalette], ["winddensity", windDensity], ["temp", 0], ["temppalette", tempPalette],
             ["tempopacity", tempOpacity], ["tempstep", tempStep], ["tempunit", tempUnit], ["lines", mapLinesOn ? 1 : 0], ["lineswidth", mapLinesWidth], ["cities", mapCitiesOn ? 1 : 0], ["search", mapSearchOn ? 1 : 0], ["scale", mapScale], ["sky", globeSkyOn ? 1 : 0], ["lights", nightLights], ["lightsdensity", nightLightsDensity], ["rim", rimGlow], ["moondist", moonCustom ? moonDistance : moonDrawnDistance], ["moonsize", moonCustom ? moonSize : moonDrawnSize],
             ["windunit", windUnit], ["cells", activeCells], ["alerts", alertsOn ? 1 : 0], ["smooth", smoothOn ? 1 : 0],
@@ -1722,9 +2039,9 @@ Item {
     // (or Ctrl and an arrow) go to the previous or next picture from the
     // forecast file. Only while the map can be seen: the shortcuts belong
     // to the whole popup.
-    readonly property bool keysOn: started && shown && !camViewer
+    readonly property bool keysOn: started && shown && !camViewer && camPage === ""
     // The same keys go through a webcam's past pictures while it is shown in large.
-    readonly property bool camKeysOn: started && shown && camViewer
+    readonly property bool camKeysOn: started && shown && camViewer && camPage === ""
     // The same keys from the page (window.animKeyFor): "play", "step:1",
     // "file:-1", "layer:wind", "loop", "now", "speed:1", "zoom:-1".
     function pageKey(k) {
@@ -1894,7 +2211,8 @@ Item {
     anchors.fill: parent
 
     Shortcut { sequence: "F11"; enabled: radarRoot.started && radarRoot.visible; onActivated: radarRoot.setFullScreen(!radarRoot.fullScreen) }
-    Shortcut { sequence: "Escape"; enabled: radarRoot.fullScreen && !helpPanel.opened && !pickController.open && !radarRoot.camViewer && !radarRoot.searchTyping; onActivated: radarRoot.setFullScreen(false) }
+    Shortcut { sequence: "Escape"; enabled: radarRoot.fullScreen && !helpPanel.opened && !pickController.open && !radarRoot.camViewer && radarRoot.camPage === "" && !radarRoot.searchTyping; onActivated: radarRoot.setFullScreen(false) }
+    Shortcut { sequence: "Escape"; enabled: radarRoot.camPage !== "" && !helpPanel.opened; onActivated: radarRoot.camPage = "" }
     Shortcut { sequence: "Escape"; enabled: radarRoot.camKeysOn && !helpPanel.opened; onActivated: radarRoot.camAct("close") }
     Shortcut { sequence: "Space"; enabled: radarRoot.camKeysOn; onActivated: radarRoot.camAct("play") }
     Shortcut { sequence: "Left"; enabled: radarRoot.camKeysOn; onActivated: radarRoot.camAct("step", -1) }
@@ -2046,9 +2364,38 @@ Item {
                             }
                         } else if (message.indexOf("[webcam-page] ") === 0) {
                             radarRoot.readWebcamPage(message.slice(14));
+                        } else if (message.indexOf("[cam-page] ") === 0) {
+                            // { page, controls, script, name }
+                            try {
+                                var camAt = JSON.parse(message.slice(11));
+                                if (/^https?:\/\//i.test(camAt.page)) {
+                                    radarRoot.camControls = camAt.controls !== false;
+                                    radarRoot.camScript = camAt.script === true;
+                                    radarRoot.camTitle = String(camAt.name || "");
+                                    radarRoot.camPage = camAt.page;
+                                }
+                            } catch (e) {}
+                        } else if (message.indexOf("[cam-stream] ") === 0) {
+                            var streamPage = message.slice(13);
+                            radarRoot.camStreamInPopup = streamPage !== "";
+                            if (streamPage !== "")
+                                radarRoot.askStream(streamPage);
+                            else
+                                radarRoot.dropUnseenStream();
+                        } else if (message.indexOf("[camop] ") === 0) {
+                            // A camera of a list of My webcams added, changed or removed.
+                            try {
+                                radarRoot.changeList(JSON.parse(message.slice(8)));
+                            } catch (e) {
+                                radarRoot.call("webcamSaved", false);
+                            }
+                        } else if (message.indexOf("[camshow] ") === 0) {
+                            radarRoot.showUrl = message.slice(10);
                         } else if (message.indexOf("[webcams] ") === 0) {
                             // The user's webcams, after one was added or removed on the map.
-                            Cfg.of(Plasmoid.id).librewxrUserWebcams = message.slice(10);
+                            var mine = radarRoot.camList(message.slice(10));
+                            if (mine)
+                                radarRoot.saveMyCams(mine);
                         } else if (message.indexOf("[credits] ") === 0) {
                             var cr = message.slice(10).split(" ").map(Number);
                             radarRoot.creditsRect = cr.length === 5 ? cr.slice(1) : null;
@@ -2094,6 +2441,8 @@ Item {
                             // setTheme calls land on a page that does not exist yet and are
                             // lost; re-assert it here. No-op when they already match.
                             radarRoot.call("setTheme", radarRoot.mapTheme);
+                            // Read from the file while the page was loading (too long for its address).
+                            radarRoot.call("setUserWebcams", radarRoot.userWebcams);
                             startTimer.tries = 0;
                             if (!radarRoot.classicPage)
                                 startTimer.restart();
@@ -2244,6 +2593,12 @@ Item {
                         }
                         function onUserWebcamsChanged() {
                             radarRoot.call("setUserWebcams", radarRoot.userWebcams);
+                        }
+                        function onMyWebcamsStateChanged() {
+                            radarRoot.call("setMyWebcamsOff", radarRoot.myWebcamsState);
+                        }
+                        function onWebcamTargetsChanged() {
+                            radarRoot.call("setWebcamTargets", radarRoot.webcamTargets);
                         }
                         function onWebcamListsChanged() {
                             radarRoot.call("setWebcamLists", radarRoot.webcamLists);
@@ -2490,6 +2845,40 @@ Item {
                     return Qt.rect(margin, top, Math.max(0, right - margin), Math.max(0, bottom - top));
                 }
                 z: 2
+            }
+
+            Loader {
+                id: camPageLoader
+                anchors.fill: parent
+                z: 2
+                active: radarRoot.camPage !== ""
+                source: active ? "controls/WebcamPage.qml" : ""
+                onLoaded: {
+                    item.controls = radarRoot.camControls;
+                    item.title = radarRoot.camTitle;
+                    if (radarRoot.camScript) {
+                        item.useScript = true;
+                        // The popup may already play it: the same stream, no second run.
+                        if (!radarRoot.camStream || radarRoot.camStream.page !== radarRoot.camPage)
+                            radarRoot.askStream(radarRoot.camPage);
+                        var s = radarRoot.camStream;
+                        if (s && s.done)
+                            item.given = s;
+                        else
+                            item.waiting = s !== null;
+                    }
+                    item.address = radarRoot.camPage;
+                }
+                Connections {
+                    target: camPageLoader.item
+                    ignoreUnknownSignals: true
+                    function onClosed() {
+                        radarRoot.camPage = "";
+                    }
+                    function onPictureFound(picture) {
+                        radarRoot.call("webcamPicture", radarRoot.camPage, picture);
+                    }
+                }
             }
         }
     }

@@ -388,18 +388,19 @@ Rectangle {
         }
     }
 
-    // The full screen and the close of a webcam shown in large, at the top
+    // The full screen and the close of a webcam shown in large, or of an
+    // embedded webcam's page (map.camPage, WebcamPage.qml), at the top
     // right of the map, in a small frame of the bar's look.
     Item {
         parent: bar.parent
-        visible: bar.cam
+        visible: bar.cam || bar.map.camPage !== ""
         anchors.top: parent ? parent.top : undefined
         anchors.right: parent ? parent.right : undefined
         anchors.topMargin: 6
         anchors.rightMargin: 8
         width: camTools.width + 8
         height: camTools.height + 8
-        z: 2
+        z: 3 // over WebcamPage
         Rectangle {
             visible: bar.map.ownControls
             anchors.fill: parent
@@ -422,6 +423,18 @@ Rectangle {
             anchors.centerIn: parent
             spacing: 2
             BarIcon {
+                visible: bar.map.camPage !== ""
+                width: own ? 30 : implicitWidth
+                height: own ? 28 : implicitHeight
+                iconName: "globe-glyph"
+                tip: i18n("Open in the browser")
+                onClicked: {
+                    Qt.openUrlExternally(bar.map.camPage);
+                    bar.map.camPage = "";
+                    bar.map.setFullScreen(false);
+                }
+            }
+            BarIcon {
                 width: own ? 30 : implicitWidth
                 height: own ? 28 : implicitHeight
                 iconName: bar.map.fullScreen ? "fullscreen-exit" : "fullscreen-enter"
@@ -434,7 +447,12 @@ Rectangle {
                 height: own ? 28 : implicitHeight
                 iconName: "close-glyph"
                 tip: i18nc("@info:tooltip closes the large webcam picture", "Close") + " (Esc)"
-                onClicked: bar.map.camAct("close")
+                onClicked: {
+                    if (bar.map.camPage !== "")
+                        bar.map.camPage = "";
+                    else
+                        bar.map.camAct("close");
+                }
             }
         }
     }

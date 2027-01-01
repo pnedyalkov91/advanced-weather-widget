@@ -91,6 +91,8 @@ var TREE = [
                             "librewxrUserWebcams",
                             "librewxrWebcamSourcesOff",
                             "librewxrWebcamLists",
+                            "librewxrMyWebcamsState",
+                            "librewxrStreamScript",
                             "librewxrGlow",
                             "librewxrNightDepth",
                             "librewxrWindPalettes",

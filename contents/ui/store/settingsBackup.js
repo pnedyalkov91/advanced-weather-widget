@@ -57,8 +57,11 @@
 var FORMAT = "advanced-weather-widget-backup";
 var FORMAT_VERSION = 2;
 
-// The settings and the place of the widget the backup is made in
+// The settings and the place of the widget the backup is made in. The webcams' stream
+// script is left out: the widget runs it, so a file from someone else must not set it.
 function isBackedUp(key) {
+    if (key === "librewxrStreamScript")
+        return false;
     var kind = Schema.kindOf(key);
     return kind === "setting" || kind === "place";
 }
