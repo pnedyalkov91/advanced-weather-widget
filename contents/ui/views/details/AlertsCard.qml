@@ -30,6 +30,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import "../../js/gauges/alertGauge.js" as AlertGauge
+import "../../js/core/linkify.js" as Links
 import "../../components"
 import "../../store"
 
@@ -214,21 +215,21 @@ Item {
     function alertTooltipSub(a) {
         var lines = [];
         if (a.headline)
-            lines.push("<b>" + i18n("Headline") + ":</b> " + a.headline);
+            lines.push("<b>" + i18n("Headline") + ":</b> " + Links.linkify(a.headline));
         if (a.description && view.partShown("alerts", "description"))
-            lines.push("<b>" + i18n("Description") + ":</b><br>" + a.description);
+            lines.push("<b>" + i18n("Description") + ":</b><br>" + Links.linkify(a.description));
         var times = view.partShown("alerts", "time");
         if (a.effective && times)
             lines.push("<b>" + i18n("Effective") + ":</b> " + formatAlertDateTime(a.effective));
         if (a.expires && times)
             lines.push("<b>" + i18n("Expires") + ":</b> " + formatAlertDateTime(a.expires));
         if (a.instruction && view.partShown("alerts", "instruction"))
-            lines.push("<b>" + i18n("Instruction") + ":</b><br>" + a.instruction);
+            lines.push("<b>" + i18n("Instruction") + ":</b><br>" + Links.linkify(a.instruction));
         var source = view.partShown("alerts", "source");
         if ((a.source || a.senderName) && source)
             lines.push("<b>" + i18n("Provider") + ":</b> " + alertProviderLink(a.source || a.senderName));
         if (a.web && source)
-            lines.push("<b>" + i18n("Website") + ":</b> <a href='" + a.web + "'>" + a.web + "</a>");
+            lines.push("<b>" + i18n("Website") + ":</b> " + Links.linkify(a.web));
         return lines.join("<br>");
     }
 
@@ -332,23 +333,14 @@ Item {
             Layout.preferredHeight: 26
             Layout.alignment: Qt.AlignVCenter
             active: true
-            mainItem: ColumnLayout {
-                width: 380
-                spacing: 6
-                PlasmaComponents3.Label {
-                    text: alertsCard.alerts.length > 0 ? alertsCard.alertTooltipTitle(alertsCard.alerts[0]) : ""
-                    font.bold: true
-                    wrapMode: Text.Wrap
-                    width: parent.width
-                    Layout.fillWidth: true
-                }
-                PlasmaComponents3.Label {
-                    text: alertsCard.alerts.length > 0 ? alertsCard.alertTooltipSub(alertsCard.alerts[0]) : ""
-                    textFormat: Text.RichText
-                    wrapMode: Text.Wrap
-                    width: parent.width
-                    Layout.fillWidth: true
-                }
+            interactive: true
+            // next to the button, also in a panel: the pointer has to reach the tooltip
+            location: PlasmaCore.Types.Desktop
+            mainItem: InfoToolTipContent {
+                title: alertsCard.alerts.length > 0 ? alertsCard.alertTooltipTitle(alertsCard.alerts[0]) : ""
+                text: alertsCard.alerts.length > 0 ? alertsCard.alertTooltipSub(alertsCard.alerts[0]) : ""
+                textFont: view.weatherRoot ? view.weatherRoot.wf(11, false) : Qt.font({})
+                copyable: true
             }
             Kirigami.Icon {
                 anchors.centerIn: parent
@@ -481,32 +473,17 @@ Item {
             Layout.preferredHeight: 26
             Layout.alignment: Qt.AlignVCenter
             active: true
-            mainItem: ColumnLayout {
-                width: 380
-                spacing: 6
-                PlasmaComponents3.Label {
-                    text: {
-                        var a = alertsCard.todayAlerts[alertsCard.safeIndex];
-                        return alertsCard.alertTooltipTitle(a);
-                    }
-                    font: view.weatherRoot ? view.weatherRoot.wf(12, true) : Qt.font({
-                        bold: true
-                    })
-                    wrapMode: Text.Wrap
-                    width: parent.width
-                    Layout.fillWidth: true
+            interactive: true
+            // next to the button, also in a panel: the pointer has to reach the tooltip
+            location: PlasmaCore.Types.Desktop
+            mainItem: InfoToolTipContent {
+                title: alertsCard.alertTooltipTitle(alertsCard.todayAlerts[alertsCard.safeIndex])
+                text: {
+                    var a = alertsCard.todayAlerts[alertsCard.safeIndex];
+                    return a ? alertsCard.alertTooltipSub(a) : "";
                 }
-                PlasmaComponents3.Label {
-                    text: {
-                        var a = alertsCard.todayAlerts[alertsCard.safeIndex];
-                        return a ? alertsCard.alertTooltipSub(a) : "";
-                    }
-                    font: view.weatherRoot ? view.weatherRoot.wf(11, false) : Qt.font({})
-                    textFormat: Text.RichText
-                    wrapMode: Text.Wrap
-                    width: parent.width
-                    Layout.fillWidth: true
-                }
+                textFont: view.weatherRoot ? view.weatherRoot.wf(11, false) : Qt.font({})
+                copyable: true
             }
             Kirigami.Icon {
                 anchors.centerIn: parent
@@ -576,7 +553,8 @@ Item {
         }
         infoTitle: alertsCard.cur ? alertsCard.alertTooltipTitle(alertsCard.cur) : ""
         infoText: alertsCard.cur ? alertsCard.alertTooltipSub(alertsCard.cur) : ""
-        infoWidth: 380
+        infoWidth: 600
+        infoCopyable: true
         paintKey: alertsCard.clear + "|" + alertsCard.safePage + "|" + alertsCard.pages.length + "|" + alertsCard.curColor + "|" + (alertsCard.cur ? (alertsCard.cur.awarenessType || 0) : 0) + "|" + view.isDark + "|" + view.themeTextColor
         onDraw: function (ctx, w, h) {
             AlertGauge.draw(ctx, w, h, {

@@ -36,6 +36,7 @@ import "../js/gauges/windCompass.js" as WindCompass
 import "../components"
 import "../js/core/debug.js" as Dbg
 import "../js/core/wheel.js" as Wheel
+import "../js/core/linkify.js" as Links
 import "../store"
 import "forecast"
 import "simple"
@@ -190,29 +191,28 @@ ColumnLayout {
     function _alertTooltipSub(a) {
         var lines = [];
         if (a.headline)
-            lines.push("<b>" + i18n("Headline") + ":</b> " + a.headline);
+            lines.push("<b>" + i18n("Headline") + ":</b> " + Links.linkify(a.headline));
         if (a.description)
-            lines.push("<b>" + i18n("Description") + ":</b><br>" + a.description);
+            lines.push("<b>" + i18n("Description") + ":</b><br>" + Links.linkify(a.description));
         if (a.effective)
             lines.push("<b>" + i18n("Effective") + ":</b> " + _alertDateTime(a.effective));
         if (a.expires)
             lines.push("<b>" + i18n("Expires") + ":</b> " + _alertDateTime(a.expires));
         if (a.instruction)
-            lines.push("<b>" + i18n("Instruction") + ":</b><br>" + a.instruction);
+            lines.push("<b>" + i18n("Instruction") + ":</b><br>" + Links.linkify(a.instruction));
         if (a.source || a.senderName)
             lines.push("<b>" + i18n("Provider") + ":</b> " + _alertProviderLink(a.source || a.senderName));
         if (a.web)
-            lines.push("<b>" + i18n("Website") + ":</b> <a href='" + a.web + "'>" + a.web + "</a>");
+            lines.push("<b>" + i18n("Website") + ":</b> " + Links.linkify(a.web));
         return lines.join("<br>");
     }
     // The whole tooltip as one rich text: each alert is its heading and its fields, a rule between
     // alerts. One alert shows exactly what the Details tab's tooltip shows; with several, each
-    // also gets its name (in the color of its level). A few only: a long list would not fit.
+    // also gets its name (in the color of its level). All of them: the tooltip scrolls.
     readonly property string _alertTooltipHtml: {
         var list = simpleView._alertList;
-        var shown = Math.min(list.length, 3);
         var parts = [];
-        for (var i = 0; i < shown; ++i) {
+        for (var i = 0; i < list.length; ++i) {
             var a = list[i];
             var head = "";
             if (list.length > 1) {
@@ -225,10 +225,7 @@ ColumnLayout {
                 head += "<b>" + title + "</b><br>";
             parts.push(head + simpleView._alertTooltipSub(a));
         }
-        var html = parts.join("<hr>");
-        if (list.length > shown)
-            html += "<hr><i>" + i18np("and %1 more alert", "and %1 more alerts", list.length - shown) + "</i>";
-        return html;
+        return parts.join("<hr>");
     }
 
     // ── Pages: the daily forecast, and the hourly forecast of one day ─────────────
@@ -691,17 +688,13 @@ ColumnLayout {
                     height: 32
                     visible: simpleView._alertList.length > 0
                     active: true
-                    mainItem: ColumnLayout {
-                        width: 380
-                        spacing: 6
-                        PlasmaComponents3.Label {
-                            text: simpleView._alertTooltipHtml
-                            font: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
-                            textFormat: Text.RichText
-                            wrapMode: Text.Wrap
-                            width: parent.width
-                            Layout.fillWidth: true
-                        }
+                    interactive: true
+                    // next to the button, also in a panel: the pointer has to reach the tooltip
+                    location: PlasmaCore.Types.Desktop
+                    mainItem: InfoToolTipContent {
+                        text: simpleView._alertTooltipHtml
+                        textFont: weatherRoot ? weatherRoot.wf(11, false) : Qt.font({})
+                        copyable: true
                     }
                     Kirigami.Icon {
                         anchors.centerIn: parent
