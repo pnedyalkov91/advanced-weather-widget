@@ -2,13 +2,14 @@
 # This file is distributed under the same license as the Advanced Weather Widget package.
 #
 # SPDX-FileCopyrightText: 2026 l3monic <translate@ajnulo.ovh>
+# SPDX-FileCopyrightText: 2026 Antoni Obrzut <antoni.obrzut@proton.me>
 msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Weather Widget\n"
 "Report-Msgid-Bugs-To: https://github.com/pnedyalkov91/advanced-weather-widget/issues\n"
 "POT-Creation-Date: 2026-12-18 15:21+0200\n"
-"PO-Revision-Date: 2026-11-22 17:03+0100\n"
-"Last-Translator: l3monic <translate@ajnulo.ovh>\n"
+"PO-Revision-Date: 2026-12-31 22:10+0100\n"
+"Last-Translator: Antoni Obrzut <antoni.obrzut@proton.me>\n"
 "Language-Team: Polish <kde-i18n-doc@kde.org>\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
@@ -6056,11 +6057,11 @@ msgstr "Zmień lokalizację"
 
 #: contents/ui/FullView.qml:622 contents/ui/main.qml:1047
 msgid "Switch to advanced view"
-msgstr ""
+msgstr "Przełącz na widok zaawansowany"
 
-#: contents/ui/FullView.qml:622 contents/ui/main.qml:1047
 msgid "Switch to simple view"
-msgstr ""
+msgstr "Przełącz na widok prosty"
+
 
 #: contents/ui/config/configAppearance.qml:268
 #: contents/ui/config/tabs/ConfigPanelTab.qml:411
