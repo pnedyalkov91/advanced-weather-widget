@@ -18,6 +18,7 @@
 import QtQuick
 import org.kde.plasma.plasmoid
 import "schema.js" as Schema
+import "settingsCompare.js" as Compare
 
 // Joins a settings page to the database.
 //
@@ -27,13 +28,23 @@ import "schema.js" as Schema
 // this item does what the dialog did:
 //
 //   - puts the stored value of each `st_<key>` into the page when the page is made,
-//   - tells the dialog there is something to Apply when one of them is changed,
+//   - tells the dialog whether there is something to Apply, also when a value is
+//     changed back to the stored one,
 //   - on Apply (the page's saveConfig()) writes the ones that changed to the store.
 //
-// Use it once in a page, which declares `signal configurationChanged` and
+// Use it once in a page:
 //
+//     property bool unsavedChanges: false
+//     signal cfg_storagePreferenceChanged
 //     SettingsBridge { id: bridge; page: root }
 //     function saveConfig() { bridge.save() }
+//
+// Do not declare `signal configurationChanged`: the dialog remembers that one, and
+// Apply then stays enabled until it is pressed, whatever the values are. The
+// dialog reads `unsavedChanges` instead (Plasma 6.4 and newer). It reads it when
+// that property changes, and when a `cfg_<key>Changed` signal of a key it knows is
+// emitted: storagePreference is such a key (main.xml). The signal is also all that
+// an older Plasma listens to.
 //
 // A `st_` property needs no declaration here: every property of the page named
 // st_<key> where <key> is a setting is taken. Other st_ names are left alone.
@@ -95,8 +106,15 @@ QtObject {
     function _staged() {
         if (_restaging || !store)
             return;
-        if (changes().length > 0 && typeof page.configurationChanged === "function")
-            page.configurationChanged();
+        _update();
+        // Each time, not only when unsavedChanges turns true: a value staged while
+        // the page was being made did that before the dialog was listening
+        if (page.unsavedChanges)
+            page.cfg_storagePreferenceChanged();
+    }
+
+    function _update() {
+        page.unsavedChanges = changes().length > 0;
     }
 
     // The keys whose staged value differs from the stored one
@@ -106,7 +124,7 @@ QtObject {
             return out;
         for (var i = 0; i < _names.length; ++i) {
             var n = _names[i];
-            if (Schema.normalize(n, page["st_" + n]) !== store[n])
+            if (!Compare.same(n, Schema.normalize(n, page["st_" + n]), store[n]))
                 out.push(n);
         }
         return out;
@@ -123,6 +141,7 @@ QtObject {
         if (list.length > 0)
             store.setMany(changed);
         Cfg.flush(Plasmoid.id);
+        _update();
     }
 
     // The store changed under the page (a restore, a reset): show what it holds now,
@@ -134,5 +153,6 @@ QtObject {
         for (var i = 0; i < _names.length; ++i)
             page["st_" + _names[i]] = store[_names[i]];
         _restaging = false;
+        _update();
     }
 }

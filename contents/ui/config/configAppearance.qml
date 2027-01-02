@@ -37,8 +37,9 @@ KCM.AbstractKCM {
     // Settings store (2.0.0). The settings are in the widget's database, not in
     // Plasmoid.configuration, so this page keeps them in st_<key> properties (the
     // dialog only handles cfg_<key>) and lets the bridge load them, report that
-    // there is something to Apply, and save them. See store/SettingsBridge.qml.
-    signal configurationChanged()
+    // whether there is something to Apply, and save them. See store/SettingsBridge.qml.
+    property bool unsavedChanges: false
+    signal cfg_storagePreferenceChanged
     SettingsBridge { id: bridge; page: root }
     function saveConfig() { bridge.save() }
     Kirigami.ColumnView.fillWidth: true
