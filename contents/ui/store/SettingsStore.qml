@@ -176,6 +176,10 @@ QtObject {
     property var historyPeriod: "last30"
     property var historyStartDate: ""
     property var historyEndDate: ""
+    property var historyMode: "period"
+    property var historyCompareMetric: "temperature"
+    property var historyComparePeriod: "summer"
+    property var historyCompareYears: ""
     property var widgetLayoutMode: "advanced"
     property var widgetSimpleDetailsOrder: "humidity;pressure;preciprate;precipsum"
     property var widgetSimpleDetailsItemIcons: "humidity=1;pressure=1;preciprate=1;precipsum=1"
@@ -520,6 +524,10 @@ QtObject {
     onHistoryPeriodChanged: _changed("historyPeriod")
     onHistoryStartDateChanged: _changed("historyStartDate")
     onHistoryEndDateChanged: _changed("historyEndDate")
+    onHistoryModeChanged: _changed("historyMode")
+    onHistoryCompareMetricChanged: _changed("historyCompareMetric")
+    onHistoryComparePeriodChanged: _changed("historyComparePeriod")
+    onHistoryCompareYearsChanged: _changed("historyCompareYears")
     onWidgetLayoutModeChanged: _changed("widgetLayoutMode")
     onWidgetSimpleDetailsOrderChanged: _changed("widgetSimpleDetailsOrder")
     onWidgetSimpleDetailsItemIconsChanged: _changed("widgetSimpleDetailsItemIcons")

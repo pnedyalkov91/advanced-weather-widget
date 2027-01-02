@@ -36,7 +36,9 @@ HistoryChartBase {
     id: root
 
     function _lineWidth(i) {
-        return i < seriesDefs.length && seriesDefs[i].key === "meanC" ? 2 : 3;
+        if (i >= seriesDefs.length)
+            return 3;
+        return seriesDefs[i].width || (seriesDefs[i].key === "meanC" ? 2 : 3);
     }
 
     function rebuild() {

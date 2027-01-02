@@ -1116,7 +1116,7 @@ ColumnLayout {
                         border.width: 1
                         border.color: Qt.alpha(modelData.color, 0.6)
                         x: pinned.badgesRight ? pinned.cursorX + pinned.badgeGap : pinned.cursorX - pinned.badgeGap - width
-                        y: pinned.badgeYs[index]
+                        y: pinned.badgeYs[index] || 0
                         // the value (the wind arrow is drawn on the graph itself, not in the badge)
                         PlasmaComponents3.Label {
                             id: badgeText

@@ -162,7 +162,7 @@ HistoryChartBase {
             Charts.LineChart {
                 anchors.fill: parent
                 interpolate: false
-                lineWidth: holder.modelData.key === "meanC" ? 2.5 : 3
+                lineWidth: holder.modelData.width || (holder.modelData.key === "meanC" ? 2.5 : 3)
                 fillOpacity: 0
                 yRange {
                     from: root.tempScale.lo

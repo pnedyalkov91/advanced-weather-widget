@@ -183,6 +183,13 @@
     <entry name="historyPeriod"    type="String"><default>last30</default></entry>
     <entry name="historyStartDate" type="String"><default></default></entry>
     <entry name="historyEndDate"   type="String"><default></default></entry>
+    <!-- History tab, Compare mode. historyMode: period|compare. historyCompareMetric:
+         temperature|rain|wind|sun. historyComparePeriod: year|spring|summer|autumn|winter|m1..m12.
+         historyCompareYears: comma-separated, empty = the latest three. -->
+    <entry name="historyMode"          type="String"><default>period</default></entry>
+    <entry name="historyCompareMetric" type="String"><default>temperature</default></entry>
+    <entry name="historyComparePeriod" type="String"><default>summer</default></entry>
+    <entry name="historyCompareYears"  type="String"><default></default></entry>
     <entry name="widgetLayoutMode"      type="String"><default>advanced</default></entry>
     <entry name="widgetSimpleDetailsOrder" type="String"><default>humidity;pressure;preciprate;precipsum</default></entry>
     <entry name="widgetSimpleDetailsItemIcons" type="String"><default>humidity=1;pressure=1;preciprate=1;precipsum=1</default></entry>

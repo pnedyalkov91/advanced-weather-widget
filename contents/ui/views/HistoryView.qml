@@ -25,6 +25,8 @@
  *   • Summary tiles, a temperature + precipitation chart (hover for the day's
  *     values; zoom buttons make it scroll sideways) and an expandable
  *     newest-first daily list.
+ *   • Period | Compare switch: Compare is HistoryCompareView.qml, the same
+ *     season / month / year in up to three years side by side.
  *
  * All requests/parsing live in providers/openMeteoHistory.js; unit
  * conversion and fonts go through weatherRoot like every other tab, so the
@@ -68,6 +70,9 @@ Item {
     property string preset: "last30"
     property string customStart: ""
     property string customEnd: ""
+    // "period" (everything below) or "compare" (HistoryCompareView.qml).
+    property string mode: "period"
+    readonly property bool compareMode: mode === "compare"
 
     // Newest selectable day; refreshed on every load so a popup left open
     // across midnight does not keep requesting the old range.
@@ -412,8 +417,19 @@ Item {
         }
     ]
 
+    function _setMode(value) {
+        if (mode === value)
+            return;
+        mode = value;
+        Cfg.of(Plasmoid.id).historyMode = value;
+        // (nothing is loaded for the period view while Compare is shown)
+        if (!compareMode)
+            _reloadTimer.restart();
+    }
+
     // ── Persistence ───────────────────────────────────────────────────────
     function _restoreConfig() {
+        mode = Cfg.of(Plasmoid.id).historyMode === "compare" ? "compare" : "period";
         var p = Cfg.of(Plasmoid.id).historyPeriod || "last30";
         var known = false;
         for (var i = 0; i < _presetModel.length; ++i)
@@ -517,6 +533,8 @@ Item {
 
     function load(force) {
         _latest = H.latestAvailable();
+        if (compareMode)
+            return;
         if (!_hasLocation) {
             _abortPending();
             _gen++;
@@ -577,10 +595,20 @@ Item {
 
     /** Refresh button / retry. */
     function reload() {
+        if (compareMode) {
+            if (compareLoader.item)
+                compareLoader.item.reload();
+            return;
+        }
         load(true);
     }
     /** Called when the tab is shown again: refetch if the range, place or day changed, or data is old. */
     function reloadIfStale() {
+        if (compareMode) {
+            if (compareLoader.item)
+                compareLoader.item.reloadIfStale();
+            return;
+        }
         if (status === "loading")
             return;
         if (status !== "ok" || Date.now() - _loadedAt > 30 * 60 * 1000)
@@ -616,6 +644,32 @@ Item {
     property bool _graphsOk: true
     property bool _kqcOk: true
     readonly property string _chartSource: _graphsOk ? "../components/history/HistoryChartGraphs.qml" : (_kqcOk ? "../components/history/HistoryChartKQC.qml" : "")
+    /** A chart Loader reported an error: fall back to the next implementation. */
+    function _chartFailed() {
+        // Switching the source from inside its own status change would be a
+        // binding loop, so do it a moment later.
+        if (_graphsOk) {
+            Dbg.warn("History", "Qt Graphs chart unavailable, using KDE Quick Charts");
+            Qt.callLater(function () {
+                root._graphsOk = false;
+            });
+        } else if (_kqcOk) {
+            Dbg.warn("History", "KDE Quick Charts (org.kde.quickcharts) unavailable, no chart");
+            Qt.callLater(function () {
+                root._kqcOk = false;
+            });
+        }
+    }
+
+    function _errorMessage(httpStatus, text) {
+        if (httpStatus === 0)
+            return i18n("Could not reach Open-Meteo. Check your connection and try again.");
+        if (httpStatus === 429)
+            return i18n("Open-Meteo is rate limiting requests. Please try again in a little while.");
+        if (text.length > 0)
+            return text;
+        return i18n("Weather history is unavailable (HTTP %1).", httpStatus);
+    }
 
     // ══════════════════════════════════════════════════════════════════════
     // UI
@@ -624,11 +678,47 @@ Item {
         anchors.fill: parent
         spacing: 8
 
+        // ── Period | Compare ──
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            spacing: 2
+
+            PlasmaComponents3.Button {
+                text: i18nc("@option:radio history view", "Period")
+                font: root._f(11, false)
+                checkable: true
+                autoExclusive: true
+                checked: !root.compareMode
+                onClicked: root._setMode("period")
+            }
+            PlasmaComponents3.Button {
+                text: i18nc("@option:radio history view", "Compare")
+                font: root._f(11, false)
+                checkable: true
+                autoExclusive: true
+                checked: root.compareMode
+                onClicked: root._setMode("compare")
+            }
+        }
+
+        Loader {
+            id: compareLoader
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: root.compareMode
+            active: root.compareMode
+            sourceComponent: HistoryCompareView {
+                weatherRoot: root.weatherRoot
+                hview: root
+            }
+        }
+
         // ── Period controls:  <  ……  [ preset ▾ ] [ date ] [ date ]  ……  > ──
         // The arrows sit at the two ends of the widget; the preset box and,
         // for "single day" / "custom range", the date buttons are centred.
         RowLayout {
             Layout.fillWidth: true
+            visible: !root.compareMode
             spacing: 6
 
             PlasmaComponents3.ToolButton {
@@ -718,7 +808,7 @@ Item {
         // ── Location name · selected date / period, centred ───────────
         ColumnLayout {
             Layout.fillWidth: true
-            visible: root._hasLocation
+            visible: root._hasLocation && !root.compareMode
             spacing: 0
 
             PlasmaComponents3.Label {
@@ -763,6 +853,7 @@ Item {
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
+            visible: !root.compareMode
 
             // No location
             Kirigami.PlaceholderMessage {
@@ -786,15 +877,7 @@ Item {
                 width: parent.width - Kirigami.Units.gridUnit * 2
                 visible: root._hasLocation && root.status === "error"
                 icon.name: "dialog-warning"
-                text: {
-                    if (root.errorStatus === 0)
-                        return i18n("Could not reach Open-Meteo. Check your connection and try again.");
-                    if (root.errorStatus === 429)
-                        return i18n("Open-Meteo is rate limiting requests. Please try again in a little while.");
-                    if (root.errorText.length > 0)
-                        return root.errorText;
-                    return i18n("Weather history is unavailable (HTTP %1).", root.errorStatus);
-                }
+                text: root._errorMessage(root.errorStatus, root.errorText)
                 helpfulAction: Kirigami.Action {
                     icon.name: "view-refresh"
                     text: i18n("Try again")
@@ -1092,21 +1175,8 @@ Item {
                                         });
                                     }
                                     onStatusChanged: {
-                                        // Switching the source from inside its own status change
-                                        // would be a binding loop, so do it a moment later.
-                                        if (status !== Loader.Error)
-                                            return;
-                                        if (root._graphsOk) {
-                                            Dbg.warn("History", "Qt Graphs chart unavailable, using KDE Quick Charts");
-                                            Qt.callLater(function () {
-                                                root._graphsOk = false;
-                                            });
-                                        } else if (root._kqcOk) {
-                                            Dbg.warn("History", "KDE Quick Charts (org.kde.quickcharts) unavailable, no chart");
-                                            Qt.callLater(function () {
-                                                root._kqcOk = false;
-                                            });
-                                        }
+                                        if (status === Loader.Error)
+                                            root._chartFailed();
                                     }
                                 }
                             }

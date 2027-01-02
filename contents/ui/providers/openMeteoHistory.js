@@ -387,7 +387,8 @@ function _remember(key, result) {
 }
 
 /**
- * Fetches daily history for opts = { latitude, longitude, timezone, start, end[, force] }.
+ * Fetches daily history for opts = { latitude, longitude, timezone, start, end[, force][, vars] }.
+ * vars: the daily variables to ask for (default: everything the Period view shows).
  * callback(err, result):
  *   err    null, or { status, message } (status 0 = network failure/aborted)
  *   result { days: [...], summary: {...}, missingDays, elevation, utcOffsetSeconds }
@@ -397,7 +398,8 @@ function _remember(key, result) {
 function fetchHistory(opts, callback) {
     // Reuse a recent identical answer (the popup recreates the tab on every
     // open, and this module-level cache outlives the view). opts.force skips it.
-    var cacheKey = _buildUrl(opts, DAILY_CORE.concat(DAILY_EXTRA));
+    var wanted = opts.vars || DAILY_CORE.concat(DAILY_EXTRA);
+    var cacheKey = _buildUrl(opts, wanted);
     if (!opts.force) {
         var hit = _cache[cacheKey];
         if (_isFresh(hit)) {
@@ -450,7 +452,7 @@ function fetchHistory(opts, callback) {
             }
             // The wider variable set was rejected - retry once with the core
             // set so the tab still works (humidity/pressure/cloud just read "--").
-            if (req.status === 400 && canFallBack && !handle.aborted) {
+            if (req.status === 400 && canFallBack && !opts.vars && !handle.aborted) {
                 attempt(DAILY_CORE, false);
                 return;
             }
@@ -459,7 +461,7 @@ function fetchHistory(opts, callback) {
         req.send();
     }
 
-    attempt(DAILY_CORE.concat(DAILY_EXTRA), true);
+    attempt(wanted, true);
     return handle;
 }
 
