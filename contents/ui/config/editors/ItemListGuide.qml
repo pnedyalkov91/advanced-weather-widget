@@ -16,7 +16,8 @@
  */
 
 /**
- * ItemListGuide - the legend of the buttons on each line of ItemListEditor.qml.
+ * ItemListGuide - the legend of the buttons on each card of a ReorderList.qml. The defaults are
+ * those of ItemListEditor.qml.
  * The controls drawn here are pictures of those: they do nothing.
  */
 import QtQuick
@@ -31,6 +32,12 @@ ColumnLayout {
 
     /** false: the lines have no icon controls (ItemListEditor.iconControls) */
     property bool iconControls: true
+    /** What the switch of a card does ("" = the cards have no switch) */
+    property string toggleText: i18n("Show / hide item")
+    /** false: no card has options of its own */
+    property bool optionsEntry: true
+    /** The other buttons of a card: [{ icon, text }] */
+    property var actions: []
 
     // the pictures are the controls of a line, drawn small
     readonly property int pictureSize: Kirigami.Units.iconSizes.small
@@ -75,7 +82,8 @@ ColumnLayout {
             }
         }
         Entry {
-            text: i18n("Show / hide item")
+            visible: guide.toggleText.length > 0
+            text: guide.toggleText
             pictureWidth: toggle.width * toggle.scale
             PlasmaComponents3.Switch {
                 id: toggle
@@ -114,10 +122,23 @@ ColumnLayout {
             }
         }
         Entry {
+            visible: guide.optionsEntry
             text: i18n("What it shows")
             Kirigami.Icon {
                 anchors.fill: parent
                 source: "configure"
+            }
+        }
+        Repeater {
+            model: guide.actions
+            delegate: Entry {
+                id: action
+                required property var modelData
+                text: action.modelData.text
+                Kirigami.Icon {
+                    anchors.fill: parent
+                    source: action.modelData.icon
+                }
             }
         }
     }

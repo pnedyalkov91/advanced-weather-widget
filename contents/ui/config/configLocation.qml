@@ -25,6 +25,7 @@ import "../js/core/debug.js" as Dbg
 import "../js/core/configUtils.js" as ConfigUtils
 import "../store"
 import "shared"
+import "editors"
 
 KCM.SimpleKCM {
     id: root
@@ -81,7 +82,6 @@ KCM.SimpleKCM {
 
         if (!st_locationName || st_locationName.trim().length === 0)
             st_autoDetectLocation = true;
-        _rebuildSavedLocModel();
     }
 
     // Called when user clicks KCM Apply button.
@@ -199,19 +199,9 @@ KCM.SimpleKCM {
     // config UI so the user can review the detected place before it is saved.
     property bool _forceConfirmAutoDetect: false
 
-    // ── Saved-locations ListModel (drives the drag-and-drop ListView) ───
+    // ── Saved locations, as the cards of the list show them ─────────────
     // `st_savedLocations` (JSON string) remains the source of truth.
-    // We mirror it into `savedLocWorkingModel` so `Kirigami.ListItemDragHandle`
-    // can use `.move()` on a ListModel for live visual reordering.
-    ListModel {
-        id: savedLocWorkingModel
-    }
-    property bool _savedLocApplying: false
-
-    function _rebuildSavedLocModel() {
-        if (_savedLocApplying)
-            return;
-        savedLocWorkingModel.clear();
+    readonly property var savedLocRows: {
         var locs;
         try {
             locs = JSON.parse(st_savedLocations || "[]");
@@ -220,9 +210,9 @@ KCM.SimpleKCM {
         } catch (e) {
             locs = [];
         }
-        for (var i = 0; i < locs.length; ++i) {
-            var it = locs[i] || {};
-            savedLocWorkingModel.append({
+        return locs.map(function (loc) {
+            var it = loc || {};
+            return {
                 name: it.name || "",
                 lat: Number(it.lat) || 0,
                 lon: Number(it.lon) || 0,
@@ -230,13 +220,12 @@ KCM.SimpleKCM {
                 timezone: it.timezone || "",
                 countryCode: it.countryCode || "",
                 starred: !!it.starred
-            });
-        }
+            };
+        });
     }
-    function _applySavedLocModel() {
-        var locs = [];
-        for (var i = 0; i < savedLocWorkingModel.count; ++i) {
-            var it = savedLocWorkingModel.get(i);
+    // Save the locations in the order of the cards
+    function _applySavedLocOrder(rows) {
+        st_savedLocations = JSON.stringify(rows.map(function (it) {
             var entry = {
                 name: it.name,
                 lat: it.lat,
@@ -250,16 +239,9 @@ KCM.SimpleKCM {
                 entry.countryCode = it.countryCode;
             if (it.starred)
                 entry.starred = true;
-            locs.push(entry);
-        }
-        _savedLocApplying = true;
-        st_savedLocations = JSON.stringify(locs);
-        _savedLocApplying = false;
+            return entry;
+        }));
     }
-    onSt_savedLocationsChanged: _rebuildSavedLocModel()
-    // Note: the initial rebuild happens from the single Component.onCompleted
-    // at the top of the file (declaring it a second time here would raise
-    // "Property value set multiple times").
 
     // ── Open the manual-entry sub-page in "edit" mode for a saved entry ──
     function openManualPageForEdit(entry, index) {
@@ -1116,7 +1098,7 @@ KCM.SimpleKCM {
                 spacing: Kirigami.Units.largeSpacing
                 Kirigami.Icon {
                     Layout.alignment: Qt.AlignHCenter
-                    source: "starred-symbolic"
+                    source: "rating"
                     Layout.preferredWidth: Kirigami.Units.iconSizes.huge
                     Layout.preferredHeight: Kirigami.Units.iconSizes.huge
                 }
@@ -1168,7 +1150,7 @@ KCM.SimpleKCM {
                             // Write Cfg.of(Plasmoid.id) first, then st_ to the same
                             // value. When KCM evaluates dirty (st_ vs Cfg.of(Plasmoid.id)),
                             // they are already equal → Apply button stays inactive.
-                            // Writing st_ also refreshes savedLocWorkingModel immediately.
+                            // Writing st_ also refreshes the cards immediately.
                             Cfg.of(Plasmoid.id).savedLocations = newJson;
                             root.st_savedLocations = newJson;
                             // Do NOT re-write latitude, longitude, locationName, etc. here.
@@ -1209,7 +1191,7 @@ KCM.SimpleKCM {
                             var newJson = JSON.stringify(locs);
                             // Same pattern as Yes: Cfg.of(Plasmoid.id) first, then st_
                             // to the same value so KCM sees them equal (not dirty) and
-                            // savedLocWorkingModel updates immediately.
+                            // the cards update immediately.
                             Cfg.of(Plasmoid.id).savedLocations = newJson;
                             root.st_savedLocations = newJson;
                             setDefaultDialog.close();
@@ -1518,40 +1500,47 @@ KCM.SimpleKCM {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         opacity: 0.7
-                        visible: savedLocWorkingModel.count === 0
+                        visible: root.savedLocRows.length === 0
                         text: i18n("No saved locations. Save the current location to quickly switch between places.")
                     }
 
-                    // Drag-and-drop list of saved locations, reordered
-                    // via Kirigami.ListItemDragHandle.
-                    ListView {
+                    ItemListGuide {
+                        Layout.fillWidth: true
+                        visible: root.savedLocRows.length > 0
+                        toggleText: ""
+                        iconControls: false
+                        optionsEntry: false
+                        actions: [
+                            {
+                                icon: "rating-unrated",
+                                text: i18n("Set as default location")
+                            },
+                            {
+                                icon: "edit-rename",
+                                text: i18n("Rename location")
+                            },
+                            {
+                                icon: "configure",
+                                text: i18n("Edit location details")
+                            },
+                            {
+                                icon: "edit-delete",
+                                text: i18n("Remove saved location")
+                            }
+                        ]
+                    }
+
+                    // The saved locations as cards (the same design as the Details items): drag
+                    // them into order, click one to use it.
+                    ReorderList {
                         id: savedLocList
                         Layout.fillWidth: true
-                        Layout.preferredHeight: contentHeight
-                        interactive: false
-                        reuseItems: false
-                        spacing: 2
-                        clip: false
-                        model: savedLocWorkingModel
+                        source: root.savedLocRows
+                        onReordered: root._applySavedLocOrder(itemsInOrder())
 
-                        moveDisplaced: Transition {
-                            NumberAnimation {
-                                properties: "y"
-                                duration: 120
-                                easing.type: Easing.OutQuad
-                            }
-                        }
-                        displaced: Transition {
-                            NumberAnimation {
-                                properties: "y"
-                                duration: 120
-                                easing.type: Easing.OutQuad
-                            }
-                        }
+                        delegate: ReorderCard {
+                            id: locCard
 
-                        delegate: Item {
-                            id: savedLocDelegateRoot
-                            required property int index
                             required property string name
                             required property real lat
                             required property real lon
@@ -1559,9 +1548,6 @@ KCM.SimpleKCM {
                             required property string timezone
                             required property string countryCode
                             required property bool starred
-
-                            width: savedLocList.width
-                            implicitHeight: savedLocDelegate.implicitHeight
 
                             property bool _renaming: false
                             readonly property bool _isActive: Math.abs(root.st_latitude - lat) < 0.01 && Math.abs(root.st_longitude - lon) < 0.01
@@ -1591,223 +1577,178 @@ KCM.SimpleKCM {
                                 _renaming = false;
                             }
 
-                            QQC2.ItemDelegate {
-                                id: savedLocDelegate
-                                width: parent.width
-                                implicitHeight: savedLocContent.implicitHeight + 12
-                                hoverEnabled: true
-                                down: false
+                            reorder: savedLocList
+                            draggable: !_renaming
+                            highlighted: _isActive
+                            clickable: !_renaming
+                            // A click on the card uses this location
+                            onClicked: {
+                                if (locCard._renaming)
+                                    return;
+                                root.st_autoDetectLocation = false;
+                                root.st_locationName = locCard.name;
+                                root.st_latitude = locCard.lat;
+                                root.st_longitude = locCard.lon;
+                                if (locCard.altitude !== 0)
+                                    root.st_altitude = locCard.altitude;
+                                if (locCard.timezone && locCard.timezone.length > 0)
+                                    root.st_timezone = locCard.timezone;
+                                if (locCard.countryCode && locCard.countryCode.length > 0)
+                                    root.st_countryCode = locCard.countryCode;
+                            }
 
-                                background: Rectangle {
-                                    radius: 4
-                                    color: savedLocDelegateRoot._isActive ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.20) : (savedLocDelegate.hovered && !savedLocDelegateRoot._renaming ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.10) : "transparent")
-                                    border.color: savedLocDelegateRoot._isActive ? Kirigami.Theme.highlightColor : "transparent"
-                                    border.width: savedLocDelegateRoot._isActive ? 1 : 0
+                            Kirigami.Icon {
+                                source: "mark-location"
+                                Layout.preferredWidth: Kirigami.Units.iconSizes.small
+                                Layout.preferredHeight: Kirigami.Units.iconSizes.small
+                            }
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                // Let the text column shrink so the row never gets
+                                // wider than the window (which pushed the buttons
+                                // on the right out of view).
+                                Layout.minimumWidth: 0
+                                spacing: 0
+
+                                QQC2.Label {
+                                    Layout.fillWidth: true
+                                    Layout.minimumWidth: 0
+                                    visible: !locCard._renaming
+                                    text: locCard.name.length > 0 ? locCard.name : i18n("Unknown")
+                                    wrapMode: Text.Wrap
+                                    font.bold: locCard._isActive
+                                    color: locCard._isActive ? Kirigami.Theme.highlightColor : Kirigami.Theme.textColor
                                 }
+                                QQC2.TextField {
+                                    id: renameField
+                                    Layout.fillWidth: true
+                                    Layout.minimumWidth: 0
+                                    visible: locCard._renaming
+                                    onVisibleChanged: {
+                                        if (visible) {
+                                            text = locCard.name;
+                                            selectAll();
+                                            forceActiveFocus();
+                                        }
+                                    }
+                                    Keys.onReturnPressed: locCard._commitRename()
+                                    Keys.onEscapePressed: locCard._renaming = false
+                                }
+                                QQC2.Label {
+                                    Layout.fillWidth: true
+                                    Layout.minimumWidth: 0
+                                    wrapMode: Text.Wrap
+                                    text: {
+                                        var parts = [locCard.lat.toFixed(4) + "°, " + locCard.lon.toFixed(4) + "°"];
+                                        if (locCard.altitude !== 0)
+                                            parts.push(i18n("Alt: %1 m", locCard.altitude));
+                                        if (locCard.timezone && locCard.timezone.length > 0)
+                                            parts.push(locCard.timezone);
+                                        return parts.join("  ·  ");
+                                    }
+                                    opacity: 0.6
+                                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                                }
+                            }
 
-                                // Row click activates this location (unless renaming
-                                // or the user clicks a child button which consumes
-                                // the event first).
+                            // ── Star button (marks default; does NOT reorder) ──
+                            // "rating" is the star both Breeze and Oxygen have
+                            QQC2.ToolButton {
+                                icon.name: locCard.starred ? "rating" : "rating-unrated"
+                                display: QQC2.AbstractButton.IconOnly
+                                visible: !locCard._renaming
+                                Accessible.name: QQC2.ToolTip.text
+                                QQC2.ToolTip.visible: hovered
+                                QQC2.ToolTip.text: locCard.starred ? i18n("Default location (click to unset)") : i18n("Set as default location")
                                 onClicked: {
-                                    if (savedLocDelegateRoot._renaming)
-                                        return;
-                                    root.st_autoDetectLocation = false;
-                                    root.st_locationName = savedLocDelegateRoot.name;
-                                    root.st_latitude = savedLocDelegateRoot.lat;
-                                    root.st_longitude = savedLocDelegateRoot.lon;
-                                    if (savedLocDelegateRoot.altitude !== 0)
-                                        root.st_altitude = savedLocDelegateRoot.altitude;
-                                    if (savedLocDelegateRoot.timezone && savedLocDelegateRoot.timezone.length > 0)
-                                        root.st_timezone = savedLocDelegateRoot.timezone;
-                                    if (savedLocDelegateRoot.countryCode && savedLocDelegateRoot.countryCode.length > 0)
-                                        root.st_countryCode = savedLocDelegateRoot.countryCode;
+                                    var locs;
+                                    try {
+                                        locs = JSON.parse(root.st_savedLocations || "[]");
+                                        if (!Array.isArray(locs))
+                                            locs = [];
+                                    } catch (e) {
+                                        locs = [];
+                                    }
+                                    var wasStarred = !!(locs[locCard.index] && locs[locCard.index].starred);
+                                    for (var i = 0; i < locs.length; i++)
+                                        delete locs[i].starred;
+                                    if (!wasStarred && locCard.index >= 0 && locCard.index < locs.length)
+                                        locs[locCard.index].starred = true;
+                                    root.st_savedLocations = JSON.stringify(locs);
                                 }
+                            }
 
-                                contentItem: RowLayout {
-                                    id: savedLocContent
-                                    spacing: Kirigami.Units.smallSpacing
+                            // Rename buttons
+                            QQC2.ToolButton {
+                                icon.name: "dialog-ok-apply"
+                                display: QQC2.AbstractButton.IconOnly
+                                visible: locCard._renaming
+                                QQC2.ToolTip.visible: hovered
+                                QQC2.ToolTip.text: i18n("Confirm rename")
+                                onClicked: locCard._commitRename()
+                            }
+                            QQC2.ToolButton {
+                                icon.name: "dialog-cancel"
+                                display: QQC2.AbstractButton.IconOnly
+                                visible: locCard._renaming
+                                QQC2.ToolTip.visible: hovered
+                                QQC2.ToolTip.text: i18n("Cancel rename")
+                                onClicked: locCard._renaming = false
+                            }
 
-                                    // ── Drag handle ─────
-                                    Kirigami.ListItemDragHandle {
-                                        id: dragHandle
-                                        listItem: savedLocDelegate
-                                        listView: savedLocList
-                                        enabled: !savedLocDelegateRoot._renaming
-                                        opacity: enabled ? 1.0 : 0.0
-                                        onMoveRequested: function (oldIndex, newIndex) {
-                                            if (oldIndex !== newIndex)
-                                                savedLocWorkingModel.move(oldIndex, newIndex, 1);
-                                        }
-                                        onDropped: root._applySavedLocModel()
+                            QQC2.ToolButton {
+                                icon.name: "edit-rename"
+                                display: QQC2.AbstractButton.IconOnly
+                                visible: !locCard._renaming
+                                QQC2.ToolTip.visible: hovered
+                                QQC2.ToolTip.text: i18n("Rename location")
+                                onClicked: locCard._renaming = true
+                            }
+
+                            // ── Settings: opens the Manual-entry sub-page
+                            // pre-populated with this entry's values. The
+                            // user edits name / lat / lon / altitude /
+                            // timezone and commits via KCM Apply.
+                            QQC2.ToolButton {
+                                icon.name: "configure"
+                                display: QQC2.AbstractButton.IconOnly
+                                visible: !locCard._renaming
+                                QQC2.ToolTip.visible: hovered
+                                QQC2.ToolTip.text: i18n("Edit location details")
+                                onClicked: {
+                                    root.openManualPageForEdit({
+                                        name: locCard.name,
+                                        lat: locCard.lat,
+                                        lon: locCard.lon,
+                                        altitude: locCard.altitude,
+                                        timezone: locCard.timezone,
+                                        countryCode: locCard.countryCode
+                                    }, locCard.index);
+                                }
+                            }
+
+                            QQC2.ToolButton {
+                                icon.name: "edit-delete"
+                                display: QQC2.AbstractButton.IconOnly
+                                visible: !locCard._renaming
+                                QQC2.ToolTip.visible: hovered
+                                QQC2.ToolTip.text: i18n("Remove saved location")
+                                onClicked: {
+                                    var locs;
+                                    try {
+                                        locs = JSON.parse(root.st_savedLocations || "[]");
+                                        if (!Array.isArray(locs))
+                                            locs = [];
+                                    } catch (e) {
+                                        locs = [];
                                     }
-
-                                    Kirigami.Icon {
-                                        source: "mark-location"
-                                        Layout.preferredWidth: Kirigami.Units.iconSizes.small
-                                        Layout.preferredHeight: Kirigami.Units.iconSizes.small
-                                    }
-
-                                    ColumnLayout {
-                                        Layout.fillWidth: true
-                                        // Let the text column shrink so the row never gets
-                                        // wider than the window (which pushed the buttons
-                                        // on the right out of view).
-                                        Layout.minimumWidth: 0
-                                        spacing: 0
-
-                                        QQC2.Label {
-                                            Layout.fillWidth: true
-                                            Layout.minimumWidth: 0
-                                            visible: !savedLocDelegateRoot._renaming
-                                            text: savedLocDelegateRoot.name.length > 0 ? savedLocDelegateRoot.name : i18n("Unknown")
-                                            wrapMode: Text.Wrap
-                                            font.bold: savedLocDelegateRoot._isActive
-                                            color: savedLocDelegateRoot._isActive ? Kirigami.Theme.highlightColor : Kirigami.Theme.textColor
-                                        }
-                                        QQC2.TextField {
-                                            id: renameField
-                                            Layout.fillWidth: true
-                                            Layout.minimumWidth: 0
-                                            visible: savedLocDelegateRoot._renaming
-                                            onVisibleChanged: {
-                                                if (visible) {
-                                                    text = savedLocDelegateRoot.name;
-                                                    selectAll();
-                                                    forceActiveFocus();
-                                                }
-                                            }
-                                            Keys.onReturnPressed: savedLocDelegateRoot._commitRename()
-                                            Keys.onEscapePressed: savedLocDelegateRoot._renaming = false
-                                        }
-                                        QQC2.Label {
-                                            Layout.fillWidth: true
-                                            Layout.minimumWidth: 0
-                                            wrapMode: Text.Wrap
-                                            text: {
-                                                var parts = [savedLocDelegateRoot.lat.toFixed(4) + "°, " + savedLocDelegateRoot.lon.toFixed(4) + "°"];
-                                                if (savedLocDelegateRoot.altitude !== 0)
-                                                    parts.push(i18n("Alt: %1 m", savedLocDelegateRoot.altitude));
-                                                if (savedLocDelegateRoot.timezone && savedLocDelegateRoot.timezone.length > 0)
-                                                    parts.push(savedLocDelegateRoot.timezone);
-                                                return parts.join("  ·  ");
-                                            }
-                                            opacity: 0.6
-                                            font.pointSize: Kirigami.Theme.smallFont.pointSize
-                                        }
-                                    }
-
-                                    // ── Star button (marks default; does NOT reorder) ──
-                                    QQC2.ToolButton {
-                                        id: starButton
-                                        Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
-                                        Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
-                                        display: QQC2.AbstractButton.IconOnly
-                                        visible: !savedLocDelegateRoot._renaming
-                                        flat: true
-
-                                        contentItem: Kirigami.Icon {
-                                            source: savedLocDelegateRoot.starred ? "starred-symbolic" : "non-starred-symbolic"
-                                            implicitWidth: Kirigami.Units.iconSizes.small
-                                            implicitHeight: Kirigami.Units.iconSizes.small
-                                            isMask: true
-                                            color: savedLocDelegateRoot.starred ? "#f5c518" : Kirigami.Theme.textColor
-                                        }
-                                        background: Rectangle {
-                                            radius: 3
-                                            color: starButton.pressed ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.3) : (starButton.hovered ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.15) : "transparent")
-                                        }
-                                        QQC2.ToolTip.visible: hovered
-                                        QQC2.ToolTip.text: savedLocDelegateRoot.starred ? i18n("Default location (click to unset)") : i18n("Set as default location")
-                                        onClicked: {
-                                            var locs;
-                                            try {
-                                                locs = JSON.parse(root.st_savedLocations || "[]");
-                                                if (!Array.isArray(locs))
-                                                    locs = [];
-                                            } catch (e) {
-                                                locs = [];
-                                            }
-                                            var wasStarred = !!(locs[savedLocDelegateRoot.index] && locs[savedLocDelegateRoot.index].starred);
-                                            for (var i = 0; i < locs.length; i++)
-                                                delete locs[i].starred;
-                                            if (!wasStarred && savedLocDelegateRoot.index >= 0 && savedLocDelegateRoot.index < locs.length)
-                                                locs[savedLocDelegateRoot.index].starred = true;
-                                            root.st_savedLocations = JSON.stringify(locs);
-                                        }
-                                    }
-
-                                    // Rename buttons
-                                    QQC2.ToolButton {
-                                        icon.name: "dialog-ok-apply"
-                                        display: QQC2.AbstractButton.IconOnly
-                                        visible: savedLocDelegateRoot._renaming
-                                        QQC2.ToolTip.visible: hovered
-                                        QQC2.ToolTip.text: i18n("Confirm rename")
-                                        onClicked: savedLocDelegateRoot._commitRename()
-                                    }
-                                    QQC2.ToolButton {
-                                        icon.name: "dialog-cancel"
-                                        display: QQC2.AbstractButton.IconOnly
-                                        visible: savedLocDelegateRoot._renaming
-                                        QQC2.ToolTip.visible: hovered
-                                        QQC2.ToolTip.text: i18n("Cancel rename")
-                                        onClicked: savedLocDelegateRoot._renaming = false
-                                    }
-
-                                    QQC2.ToolButton {
-                                        icon.name: "edit-rename"
-                                        display: QQC2.AbstractButton.IconOnly
-                                        visible: !savedLocDelegateRoot._renaming
-                                        QQC2.ToolTip.visible: hovered
-                                        QQC2.ToolTip.text: i18n("Rename location")
-                                        onClicked: savedLocDelegateRoot._renaming = true
-                                    }
-
-                                    // ── Settings: opens the Manual-entry sub-page
-                                    // pre-populated with this entry's values. The
-                                    // user edits name / lat / lon / altitude /
-                                    // timezone and commits via KCM Apply.
-                                    QQC2.ToolButton {
-                                        icon.name: "configure"
-                                        display: QQC2.AbstractButton.IconOnly
-                                        visible: !savedLocDelegateRoot._renaming
-                                        QQC2.ToolTip.visible: hovered
-                                        QQC2.ToolTip.text: i18n("Edit location details")
-                                        onClicked: {
-                                            root.openManualPageForEdit({
-                                                name: savedLocDelegateRoot.name,
-                                                lat: savedLocDelegateRoot.lat,
-                                                lon: savedLocDelegateRoot.lon,
-                                                altitude: savedLocDelegateRoot.altitude,
-                                                timezone: savedLocDelegateRoot.timezone,
-                                                countryCode: savedLocDelegateRoot.countryCode
-                                            }, savedLocDelegateRoot.index);
-                                        }
-                                    }
-
-                                    QQC2.ToolButton {
-                                        icon.name: "edit-delete"
-                                        display: QQC2.AbstractButton.IconOnly
-                                        visible: !savedLocDelegateRoot._renaming
-                                        QQC2.ToolTip.visible: hovered
-                                        QQC2.ToolTip.text: i18n("Remove saved location")
-                                        onClicked: {
-                                            var locs;
-                                            try {
-                                                locs = JSON.parse(root.st_savedLocations || "[]");
-                                                if (!Array.isArray(locs))
-                                                    locs = [];
-                                            } catch (e) {
-                                                locs = [];
-                                            }
-                                            if (locs.length === 1) {
-                                                root._deleteLocIndex = savedLocDelegateRoot.index;
-                                                deleteLastLocDialog.open();
-                                            } else {
-                                                locs.splice(savedLocDelegateRoot.index, 1);
-                                                root.st_savedLocations = JSON.stringify(locs);
-                                            }
-                                        }
+                                    if (locs.length === 1) {
+                                        root._deleteLocIndex = locCard.index;
+                                        deleteLastLocDialog.open();
+                                    } else {
+                                        locs.splice(locCard.index, 1);
+                                        root.st_savedLocations = JSON.stringify(locs);
                                     }
                                 }
                             }

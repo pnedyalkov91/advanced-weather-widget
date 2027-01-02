@@ -715,7 +715,7 @@ Rectangle {
                                 return dLat < 0.01 && dLon < 0.01;
                             }
                             text: modelData.name || i18n("Unknown")
-                            icon.name: modelData.starred ? "starred-symbolic" : (isActive ? "dialog-ok-apply" : "go-next")
+                            icon.name: modelData.starred ? "rating" : (isActive ? "dialog-ok-apply" : "go-next")
                             font.bold: isActive
                             onTriggered: {
                                 if (weatherRoot)

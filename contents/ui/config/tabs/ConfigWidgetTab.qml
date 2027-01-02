@@ -105,8 +105,8 @@ ColumnLayout {
     }
 
     // The forecast detail switches on ONE line (they wrap only when the page is too narrow).
-    // GraphOrderList (below) works on the same switches: it lists the graphs that are switched
-    // on - for the "Graphs" layout - so they can be dragged into order and given their colors.
+    // With the "Graphs" layout GraphOrderList (below) takes their place: it has the same switches,
+    // on cards that can be dragged into order and give the graphs their colors.
     component StatSwitches: ColumnLayout {
         id: ss
         /** The KCM root that owns the st_* properties */
@@ -127,6 +127,8 @@ ColumnLayout {
         property string colorsProp: ""
         /** True while the "Graphs" layout is chosen */
         property bool reorderable: false
+        /** True while GraphOrderList shows these switches instead */
+        readonly property bool listed: ss.reorderable && ss.orderProp.length > 0
         spacing: Kirigami.Units.smallSpacing
 
         // the saved order, completed with any detail that is missing from it
@@ -185,18 +187,6 @@ ColumnLayout {
             }
             return "";
         }
-        // the switched-on details, in the saved order
-        readonly property var _enabled: {
-            var full = ss._fullOrder();
-            var out = [];
-            for (var i = 0; i < full.length; ++i) {
-                var d = ss._def(full[i]);
-                if (d && ss.cfgRoot[d.cfg] === true)
-                    out.push(d);
-            }
-            return out;
-        }
-
         Flow {
             Layout.fillWidth: true
             spacing: Kirigami.Units.smallSpacing
@@ -213,30 +203,36 @@ ColumnLayout {
             }
         }
 
-        QQC2.Label {
-            visible: {
-                var d = ss._def("kp");
-                return d !== null && ss.cfgRoot[d.cfg] === true;
-            }
-            Layout.fillWidth: true
-            text: i18n("The geomagnetic (Kp/G) forecast is only available up to 3 days ahead")
-            wrapMode: Text.WordWrap
-            opacity: 0.7
+        KpNote {
+            stats: ss
         }
     }
 
-    // Drag-and-drop list of the graphs of a StatSwitches: the order they are stacked in, and
-    // (edit button) the colors of each graph. A working
-    // ListModel is moved live while dragging, and the order is written back to st_ once the
-    // item is dropped. A graph with more than one line (the temperature graph) is ONE row with a
-    // swatch per color; its edit button opens a small dialog where each color is chosen on its own.
-    // It hides itself unless the "Graphs" layout is chosen and at least one graph is on.
+    // Said under the switches (or the graph cards) while the Kp forecast is on
+    component KpNote: QQC2.Label {
+        id: kpNote
+        required property var stats
+        visible: {
+            var d = kpNote.stats._def("kp");
+            return d !== null && kpNote.stats.cfgRoot[d.cfg] === true;
+        }
+        Layout.fillWidth: true
+        text: i18n("The geomagnetic (Kp/G) forecast is only available up to 3 days ahead")
+        wrapMode: Text.WordWrap
+        opacity: 0.7
+    }
+
+    // The graphs of a StatSwitches as cards (the same design as the Details items): switch each on
+    // or off, drag them into the order they are stacked in, and (color button) choose the colors of
+    // each graph. The order is written back to st_ once a card is dropped. A graph with more than one
+    // line (the temperature graph) is ONE card with a swatch per color; its color button opens a small
+    // dialog where each color is chosen on its own.
+    // It is only shown with the "Graphs" layout (StatSwitches.listed).
     component GraphOrderList: ColumnLayout {
         id: gl
-        /** The StatSwitches whose switched-on graphs are listed */
+        /** The StatSwitches whose graphs are listed */
         required property var stats
-        visible: gl.stats.visible && gl.stats.reorderable && gl.stats.orderProp.length > 0 && gl._enabled.length > 0
-        spacing: 0
+        spacing: Kirigami.Units.smallSpacing
 
         // the colors that were chosen: {slotKey: "#rrggbb"}
         readonly property var _colors: {
@@ -251,9 +247,6 @@ ColumnLayout {
         }
         // the key of the color that is being edited
         property string _editKey: ""
-        // True while WE write the order, so the model is not rebuilt under the user's hands.
-        property bool _applyingOrder: false
-        readonly property var _enabled: gl.stats._enabled
         // The most colors a row can have: every row gets room for that many swatches, so the rows line up.
         readonly property int _maxSlots: {
             var n = 1;
@@ -262,19 +255,16 @@ ColumnLayout {
             return n;
         }
 
-        ListModel {
-            id: orderModel
-        }
+        // The cards: every graph that can be put in order, whether it is on or off
+        readonly property var _rows: gl.stats._fullOrder().map(function (k) {
+            var d = gl.stats._def(k);
+            return {
+                key: d.key,
+                name: d.label,
+                shown: gl.stats.cfgRoot[d.cfg] === true
+            };
+        })
 
-        function _rebuildOrderModel() {
-            orderModel.clear();
-            var en = gl.stats._enabled;
-            for (var i = 0; i < en.length; ++i)
-                orderModel.append({
-                    itemKey: en[i].key,
-                    itemLabel: en[i].label
-                });
-        }
         // The colors of a row that are in use. A color that has its own switch (the chance of
         // precipitation in the hourly graph) is only listed while that switch is on.
         function _slotsOf(key) {
@@ -304,34 +294,6 @@ ColumnLayout {
                     return true;
             return false;
         }
-        // The switched-on graphs changed from outside (a switch was toggled, the config was reset...)
-        on_EnabledChanged: {
-            if (!gl._applyingOrder)
-                gl._rebuildOrderModel();
-        }
-        Component.onCompleted: gl._rebuildOrderModel()
-
-        // Writes the order shown in the list back to the config. Graphs that are switched
-        // off keep their place in the saved order; the switched-on ones are refilled in the
-        // order of the list.
-        function _applyOrder() {
-            var keys = [];
-            for (var i = 0; i < orderModel.count; ++i)
-                keys.push(orderModel.get(i).itemKey);
-            var full = gl.stats._fullOrder();
-            var out = [];
-            var n = 0;
-            for (var j = 0; j < full.length; ++j) {
-                if (keys.indexOf(full[j]) >= 0)
-                    out.push(keys[n++]);
-                else
-                    out.push(full[j]);
-            }
-            gl._applyingOrder = true;
-            gl.stats.cfgRoot[gl.stats.orderProp] = out.join(";");
-            gl._applyingOrder = false;
-        }
-
         // Saves colors, written in one go: `changes` is {slotKey: "#rrggbb"}; an empty color (or the
         // built-in one) removes the entry.
         function _setColors(changes) {
@@ -461,118 +423,132 @@ ColumnLayout {
         QQC2.Label {
             text: i18n("Drag to reorder the graphs, or use the edit button to change a color")
             Layout.fillWidth: true
+            // (its own width must not widen the page)
+            Layout.preferredWidth: 1
             wrapMode: Text.WordWrap
-            font: Kirigami.Theme.smallFont
-            opacity: 0.7
+            opacity: 0.75
         }
 
-        ListView {
-            id: orderList
+        ItemListGuide {
             Layout.fillWidth: true
-            Layout.topMargin: Kirigami.Units.smallSpacing
-            // the page around it scrolls, so this list just shows all of its rows
-            Layout.preferredHeight: contentHeight
-            interactive: false
-            spacing: 0
-            model: orderModel
-            displaced: Transition {
-                YAnimator {
-                    duration: Kirigami.Units.longDuration
+            iconControls: false
+            optionsEntry: false
+            actions: [
+                {
+                    icon: "edit-undo",
+                    text: i18n("Use the built-in color")
+                },
+                {
+                    icon: "color-picker",
+                    text: i18n("Change the color")
                 }
-            }
-            delegate: Item {
-                id: orderDelegateRoot
-                width: orderList.width
-                implicitHeight: orderDelegateCol.implicitHeight
-                ColumnLayout {
-                    id: orderDelegateCol
-                    spacing: 0
-                    width: parent.width
-                    QQC2.ItemDelegate {
-                        id: orderRowDelegate
-                        Layout.fillWidth: true
-                        hoverEnabled: true
-                        down: false
-                        contentItem: RowLayout {
-                            spacing: Kirigami.Units.smallSpacing
-                            Kirigami.ListItemDragHandle {
-                                listItem: orderRowDelegate
-                                listView: orderList
-                                onMoveRequested: function (oldIndex, newIndex) {
-                                    if (newIndex !== oldIndex)
-                                        orderModel.move(oldIndex, newIndex, 1);
-                                }
-                                onDropped: gl._applyOrder()
+            ]
+        }
+
+        ReorderList {
+            id: graphList
+            Layout.fillWidth: true
+            source: gl._rows
+            onReordered: gl.stats.cfgRoot[gl.stats.orderProp] = graphList.itemsInOrder().map(function (r) {
+                return r.key;
+            }).join(";")
+
+            delegate: ReorderCard {
+                id: graphCard
+
+                required property string key
+                required property string name
+                required property bool shown
+
+                readonly property var def: gl.stats._def(key)
+
+                reorder: graphList
+
+                PlasmaComponents3.Switch {
+                    checked: graphCard.shown
+                    Accessible.name: graphCard.name
+                    onToggled: gl.stats.cfgRoot[graphCard.def.cfg] = checked
+                }
+
+                // the colors of the graph: a swatch for each of its lines
+                Row {
+                    id: swatchRow
+                    readonly property var slots: gl._slotsOf(graphCard.key)
+                    Layout.alignment: Qt.AlignVCenter
+                    Layout.preferredWidth: gl._maxSlots * Kirigami.Units.gridUnit + (gl._maxSlots - 1) * swatchRow.spacing
+                    spacing: Kirigami.Units.smallSpacing
+                    opacity: graphCard.shown ? 1.0 : 0.4
+                    Repeater {
+                        model: swatchRow.slots
+                        delegate: Rectangle {
+                            id: swatch
+                            required property var modelData
+                            implicitWidth: Kirigami.Units.gridUnit
+                            implicitHeight: Kirigami.Units.gridUnit
+                            radius: width / 2
+                            color: gl._shownColor(swatch.modelData)
+                            border.width: 1
+                            border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.35)
+                            // which line a swatch is, when the card has more than one
+                            HoverHandler {
+                                id: swatchHover
                             }
-                            // the colors of the graph: a swatch for each of its lines
-                            Row {
-                                id: swatchRow
-                                readonly property var slots: gl._slotsOf(model.itemKey)
-                                Layout.alignment: Qt.AlignVCenter
-                                Layout.preferredWidth: gl._maxSlots * Kirigami.Units.gridUnit + (gl._maxSlots - 1) * swatchRow.spacing
-                                spacing: Kirigami.Units.smallSpacing
-                                Repeater {
-                                    model: swatchRow.slots
-                                    delegate: Rectangle {
-                                        id: swatch
-                                        required property var modelData
-                                        implicitWidth: Kirigami.Units.gridUnit
-                                        implicitHeight: Kirigami.Units.gridUnit
-                                        radius: width / 2
-                                        color: gl._shownColor(swatch.modelData)
-                                        border.width: 1
-                                        border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.35)
-                                        // which line a swatch is, when the row has more than one
-                                        HoverHandler {
-                                            id: swatchHover
-                                        }
-                                        QQC2.ToolTip.text: swatch.modelData.label
-                                        QQC2.ToolTip.visible: swatchHover.hovered && swatchRow.slots.length > 1
-                                        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-                                    }
-                                }
-                            }
-                            QQC2.Label {
-                                text: (model.index + 1) + "."
-                                opacity: 0.6
-                                Layout.preferredWidth: Kirigami.Units.gridUnit * 1.2
-                            }
-                            QQC2.Label {
-                                text: model.itemLabel
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
-                            }
-                            // back to the built-in colors (only when a color of the row was changed)
-                            QQC2.ToolButton {
-                                readonly property bool custom: gl._anyCustom(model.itemKey)
-                                implicitWidth: Kirigami.Units.iconSizes.medium
-                                implicitHeight: Kirigami.Units.iconSizes.medium
-                                icon.name: "edit-undo"
-                                enabled: custom
-                                opacity: custom ? 1.0 : 0.0
-                                onClicked: gl._resetRow(model.itemKey)
-                                QQC2.ToolTip.text: swatchRow.slots.length > 1 ? i18n("Use the built-in colors") : i18n("Use the built-in color")
-                                QQC2.ToolTip.visible: hovered
-                                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-                            }
-                            // edit: choose the color (a row with several colors opens a small dialog)
-                            QQC2.ToolButton {
-                                implicitWidth: Kirigami.Units.iconSizes.medium
-                                implicitHeight: Kirigami.Units.iconSizes.medium
-                                icon.name: "document-edit"
-                                onClicked: gl._editRow(model.itemKey)
-                                QQC2.ToolTip.text: swatchRow.slots.length > 1 ? i18n("Change the colors") : (model.itemKey === "kp" ? i18n("Change the color (replaces the colors of the G scale)") : i18n("Change the color"))
-                                QQC2.ToolTip.visible: hovered
-                                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-                            }
+                            QQC2.ToolTip.text: swatch.modelData.label
+                            QQC2.ToolTip.visible: swatchHover.hovered && swatchRow.slots.length > 1
+                            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                         }
                     }
-                    Kirigami.Separator {
-                        Layout.fillWidth: true
-                        opacity: 0.4
+                }
+
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 0
+                    text: graphCard.name
+                    elide: Text.ElideRight
+                    opacity: graphCard.shown ? 1.0 : 0.6
+                }
+
+                // a line with its own switch, drawn with this graph (the chance of precipitation)
+                Repeater {
+                    model: gl.stats._slots(graphCard.def).filter(function (s) {
+                        return s.cfg !== undefined;
+                    })
+                    delegate: QQC2.CheckBox {
+                        id: extraLine
+                        required property var modelData
+                        text: extraLine.modelData.label
+                        checked: gl.stats.cfgRoot[extraLine.modelData.cfg] === true
+                        onToggled: gl.stats.cfgRoot[extraLine.modelData.cfg] = checked
                     }
                 }
+
+                // back to the built-in colors (only when a color of the card was changed)
+                QQC2.ToolButton {
+                    readonly property bool custom: gl._anyCustom(graphCard.key)
+                    icon.name: "edit-undo"
+                    enabled: graphCard.shown && custom
+                    opacity: custom ? 1.0 : 0.0
+                    onClicked: gl._resetRow(graphCard.key)
+                    Accessible.name: QQC2.ToolTip.text
+                    QQC2.ToolTip.text: swatchRow.slots.length > 1 ? i18n("Use the built-in colors") : i18n("Use the built-in color")
+                    QQC2.ToolTip.visible: hovered
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                }
+                // choose the color (a card with several colors opens a small dialog)
+                QQC2.ToolButton {
+                    enabled: graphCard.shown
+                    icon.name: "color-picker"
+                    onClicked: gl._editRow(graphCard.key)
+                    Accessible.name: QQC2.ToolTip.text
+                    QQC2.ToolTip.text: swatchRow.slots.length > 1 ? i18n("Change the colors") : (graphCard.key === "kp" ? i18n("Change the color (replaces the colors of the G scale)") : i18n("Change the color"))
+                    QQC2.ToolTip.visible: hovered
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                }
             }
+        }
+
+        KpNote {
+            stats: gl.stats
         }
     }
 
@@ -1064,39 +1040,6 @@ ColumnLayout {
                 }
             }
             QQC2.Label {
-                text: i18n("Visible tabs:")
-                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
-                wrapMode: Text.Wrap
-                Layout.maximumWidth: Kirigami.Units.gridUnit * 14
-                Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-                Layout.topMargin: _form1.columns === 1 ? Kirigami.Units.smallSpacing * 2 : 0
-            }
-            Flow {
-                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
-                Layout.fillWidth: true
-                spacing: Kirigami.Units.largeSpacing
-                PlasmaComponents3.Switch {
-                    text: i18n("Details")
-                    checked: widgetTab.isTabVisible("details")
-                    onToggled: widgetTab.setTabVisible("details", checked)
-                }
-                PlasmaComponents3.Switch {
-                    text: i18n("Forecast")
-                    checked: widgetTab.isTabVisible("forecast")
-                    onToggled: widgetTab.setTabVisible("forecast", checked)
-                }
-                PlasmaComponents3.Switch {
-                    text: i18n("Weather Maps / Radar")
-                    checked: widgetTab.isTabVisible("radar")
-                    onToggled: widgetTab.setTabVisible("radar", checked)
-                }
-                PlasmaComponents3.Switch {
-                    text: i18n("History")
-                    checked: widgetTab.isTabVisible("history")
-                    onToggled: widgetTab.setTabVisible("history", checked)
-                }
-            }
-            QQC2.Label {
                 text: i18n("Tabs position:")
                 visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 wrapMode: Text.Wrap
@@ -1134,119 +1077,63 @@ ColumnLayout {
                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                 Layout.topMargin: _form1.columns === 1 ? Kirigami.Units.smallSpacing * 2 : Kirigami.Units.smallSpacing
             }
-            // Drag-and-drop list of the tabs. Same approach as GraphOrderList above: a working
-            // ListModel is moved live while dragging, and the order is written back to st_
-            // once the item is dropped.
+            // The tabs as cards (the same design as the Details items): switch each on or off and
+            // drag them into order. A tab that is switched off keeps its place.
             ColumnLayout {
-                id: tabOrderBox
                 visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
                 Layout.fillWidth: true
-                Layout.maximumWidth: Kirigami.Units.gridUnit * 20
-                spacing: 0
-
-                // True while WE write the order, so the model is not rebuilt under the user's hands.
-                property bool _applyingOrder: false
-                // The saved order; changes from outside (config loaded, reset...) rebuild the list.
-                readonly property string _saved: widgetTab.configRoot.st_widgetTabOrder
-
-                ListModel {
-                    id: tabOrderModel
-                }
-
-                function _rebuildModel() {
-                    tabOrderModel.clear();
-                    var order = widgetTab.tabOrderList();
-                    for (var i = 0; i < order.length; ++i)
-                        tabOrderModel.append({
-                            tabId: order[i],
-                            tabText: widgetTab.tabLabel(order[i])
-                        });
-                }
-                // Writes the order shown in the list back to the config.
-                function _applyOrder() {
-                    var ids = [];
-                    for (var i = 0; i < tabOrderModel.count; ++i)
-                        ids.push(tabOrderModel.get(i).tabId);
-                    tabOrderBox._applyingOrder = true;
-                    widgetTab.configRoot.st_widgetTabOrder = ids.join(";");
-                    tabOrderBox._applyingOrder = false;
-                }
-                on_SavedChanged: {
-                    if (!tabOrderBox._applyingOrder)
-                        tabOrderBox._rebuildModel();
-                }
-                Component.onCompleted: tabOrderBox._rebuildModel()
+                spacing: Kirigami.Units.smallSpacing
 
                 QQC2.Label {
                     text: i18n("Drag to change the order of the tabs")
                     Layout.fillWidth: true
+                    // (its own width must not widen the page)
+                    Layout.preferredWidth: 1
                     wrapMode: Text.WordWrap
-                    font: Kirigami.Theme.smallFont
-                    opacity: 0.7
+                    opacity: 0.75
                 }
 
-                ListView {
-                    id: tabOrderList
+                ItemListGuide {
                     Layout.fillWidth: true
-                    Layout.topMargin: Kirigami.Units.smallSpacing
-                    // the page around it scrolls, so this list just shows all of its rows
-                    Layout.preferredHeight: contentHeight
-                    interactive: false
-                    spacing: 0
-                    model: tabOrderModel
-                    displaced: Transition {
-                        YAnimator {
-                            duration: Kirigami.Units.longDuration
+                    iconControls: false
+                    optionsEntry: false
+                }
+
+                ReorderList {
+                    id: tabList
+                    Layout.fillWidth: true
+                    source: widgetTab.tabOrderList().map(function (id) {
+                        return {
+                            key: id,
+                            name: widgetTab.tabLabel(id),
+                            shown: widgetTab.isTabVisible(id)
+                        };
+                    })
+                    onReordered: widgetTab.configRoot.st_widgetTabOrder = tabList.itemsInOrder().map(function (r) {
+                        return r.key;
+                    }).join(";")
+
+                    delegate: ReorderCard {
+                        id: tabCard
+
+                        required property string key
+                        required property string name
+                        required property bool shown
+
+                        reorder: tabList
+
+                        PlasmaComponents3.Switch {
+                            checked: tabCard.shown
+                            Accessible.name: tabCard.name
+                            onToggled: widgetTab.setTabVisible(tabCard.key, checked)
                         }
-                    }
-                    delegate: Item {
-                        id: tabOrderDelegateRoot
-                        width: tabOrderList.width
-                        implicitHeight: tabOrderDelegateCol.implicitHeight
-                        ColumnLayout {
-                            id: tabOrderDelegateCol
-                            spacing: 0
-                            width: parent.width
-                            QQC2.ItemDelegate {
-                                id: tabOrderRowDelegate
-                                Layout.fillWidth: true
-                                hoverEnabled: true
-                                down: false
-                                contentItem: RowLayout {
-                                    spacing: Kirigami.Units.smallSpacing
-                                    Kirigami.ListItemDragHandle {
-                                        listItem: tabOrderRowDelegate
-                                        listView: tabOrderList
-                                        onMoveRequested: function (oldIndex, newIndex) {
-                                            if (newIndex !== oldIndex)
-                                                tabOrderModel.move(oldIndex, newIndex, 1);
-                                        }
-                                        onDropped: tabOrderBox._applyOrder()
-                                    }
-                                    QQC2.Label {
-                                        text: (model.index + 1) + "."
-                                        opacity: 0.6
-                                        Layout.preferredWidth: Kirigami.Units.gridUnit * 1.2
-                                    }
-                                    QQC2.Label {
-                                        text: model.tabText
-                                        Layout.fillWidth: true
-                                        elide: Text.ElideRight
-                                        // a tab that is switched off keeps its place in the order
-                                        opacity: widgetTab.isTabVisible(model.tabId) ? 1.0 : 0.5
-                                    }
-                                    QQC2.Label {
-                                        visible: !widgetTab.isTabVisible(model.tabId)
-                                        text: i18n("Hidden")
-                                        font: Kirigami.Theme.smallFont
-                                        opacity: 0.6
-                                    }
-                                }
-                            }
-                            Kirigami.Separator {
-                                Layout.fillWidth: true
-                                opacity: 0.4
-                            }
+
+                        QQC2.Label {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 0
+                            text: tabCard.name
+                            elide: Text.ElideRight
+                            opacity: tabCard.shown ? 1.0 : 0.6
                         }
                     }
                 }
@@ -2060,7 +1947,7 @@ ItemListGuide {
             }
             QQC2.Label {
                 text: i18n("Show in daily forecast:")
-                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple" && !dailyStats.listed
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
@@ -2068,9 +1955,8 @@ ItemListGuide {
             }
             StatSwitches {
                 id: dailyStats
-                // Advanced mode only. GraphOrderList hides itself with its StatSwitches, so the
-                // "Daily graph order" title and list disappear in Simple mode too.
-                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
+                // Advanced mode only; with the "Graphs" layout the cards below take its place
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple" && !listed
                 // in the second column, next to the title (the switches wrap only when the page is too narrow)
                 Layout.fillWidth: true
                 cfgRoot: widgetTab.configRoot
@@ -2136,7 +2022,7 @@ ItemListGuide {
                     }
                 ]
             }
-            // title + drag-and-drop list (only with the "Graphs" layout and at least one graph switched on)
+            // title + graph cards (only with the "Graphs" layout)
             QQC2.Label {
                 text: i18n("Daily graph order:")
                 visible: dailyOrder.visible
@@ -2147,6 +2033,7 @@ ItemListGuide {
             }
             GraphOrderList {
                 id: dailyOrder
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple" && dailyStats.listed
                 stats: dailyStats
                 Layout.fillWidth: true
             }
@@ -2268,7 +2155,7 @@ ItemListGuide {
 
             QQC2.Label {
                 text: i18n("Show in hourly forecast:")
-                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple" && !hourlyStats.listed
                 wrapMode: Text.Wrap
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
@@ -2277,7 +2164,7 @@ ItemListGuide {
             StatSwitches {
                 id: hourlyStats
                 // in the second column, next to the title (the switches wrap only when the page is too narrow)
-                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple"
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple" && !listed
                 Layout.fillWidth: true
                 cfgRoot: widgetTab.configRoot
                 orderProp: "st_forecastHourlyGraphOrder"
@@ -2351,7 +2238,7 @@ ItemListGuide {
                     }
                 ]
             }
-            // title + drag-and-drop list (only with the "Graphs" layout and at least one graph switched on)
+            // title + graph cards (only with the "Graphs" layout)
             QQC2.Label {
                 text: i18n("Hourly graph order:")
                 visible: hourlyOrder.visible
@@ -2362,6 +2249,7 @@ ItemListGuide {
             }
             GraphOrderList {
                 id: hourlyOrder
+                visible: widgetTab.configRoot.st_widgetLayoutMode !== "simple" && hourlyStats.listed
                 stats: hourlyStats
                 Layout.fillWidth: true
             }
