@@ -60,6 +60,8 @@ ColumnLayout {
     property var pendingRestore: null
 
     readonly property bool inDatabase: storage.mode === "database"
+    // The storage asked for and not yet there ("" when nothing is asked)
+    property string awaitedStorage: ""
 
     // The database file, found by asking the shell (see locateDatabase)
     property string dbFileName: ""
@@ -90,6 +92,49 @@ ColumnLayout {
         return i18n("%1 KB", Math.max(1, Math.round(bytes / 1024)));
     }
 
+    // The question before the settings are moved. target: "database" or "config"
+    function askStorage(target) {
+        var toConfig = target === "config";
+        var rows = [{kind: "ok", label: i18n("Settings, location and saved locations"), note: toConfig ? i18n("copied to the configuration file") : i18n("moved to the database")}];
+        if (toConfig) {
+            rows.push({kind: "warn", label: i18n("API keys"), note: i18n("written to appletsrc as plain text")});
+            rows.push({kind: "off", label: i18n("Other widgets"), note: i18n("not changed")});
+        } else if (storage.databaseShared === true) {
+            rows.push({kind: "warn", label: i18n("Settings that all widgets share"), note: i18n("replaced by the ones of this widget")});
+        }
+        rows.push({kind: "warn", label: i18n("Changes here that are not applied yet"), note: i18n("dropped")});
+        confirm.ask({
+            title: i18n("Change storage"),
+            icon: "document-save",
+            text: toConfig ? i18n("Keep the settings of this widget in the <b>Plasma configuration file</b>?") : i18n("Keep the settings of this widget in the <b>database</b>?"),
+            rows: rows,
+            hint: i18n("You can change this again at any time."),
+            okText: i18n("Change storage"),
+            okIcon: "dialog-ok-apply",
+            action: function () {
+                backupTab.requestStorage(target);
+            }
+        });
+    }
+
+    // Only ask: the widget moves the data and then changes storageMode
+    function requestStorage(target) {
+        Cfg.flush(appletId);
+        awaitedStorage = target;
+        switchWait.restart();
+        Plasmoid.configuration.storagePreference = target;
+    }
+
+    function applyStorageSwitch() {
+        Cfg.followStorage(appletId);
+        if (awaitedStorage !== "" && Plasmoid.configuration.storageMode === awaitedStorage) {
+            showMessage(Kirigami.MessageType.Positive, awaitedStorage === "database" ? i18n("The settings are now kept in the database.") : i18n("The settings are now kept in the Plasma configuration."), "storage");
+            awaitedStorage = "";
+            switchWait.stop();
+        }
+        refresh();
+    }
+
     // How the migration message looks: done, not finished, or nothing to do
     function migrationType() {
         var m = storage.migration || ({});
@@ -101,6 +146,8 @@ ColumnLayout {
     }
 
     function migrationText() {
+        if (storage.chosen === true)
+            return i18n("The settings are in the Plasma configuration, as you chose.");
         var m = storage.migration || ({});
         if (m.state === "moved") {
             var t = i18n("Moved from the Plasma configuration (version 1.9.2 or older) to the database on %1: %2 settings.", formatTime(m.at), m.count);
@@ -187,6 +234,24 @@ ColumnLayout {
             var i = backupTab.dbPath.lastIndexOf("/");
             backupTab.dbFolder = i > 0 ? backupTab.dbPath.substring(0, i) : "";
             backupTab.dbLocated = true;
+        }
+    }
+
+    Connections {
+        target: Plasmoid.configuration
+        function onStorageModeChanged() {
+            Qt.callLater(backupTab.applyStorageSwitch);
+        }
+    }
+
+    // No answer from the widget (it could not move the data)
+    Timer {
+        id: switchWait
+        interval: 4000
+        onTriggered: {
+            backupTab.awaitedStorage = "";
+            backupTab.showMessage(Kirigami.MessageType.Error, i18n("The storage could not be changed. The settings stay where they are."), "storage");
+            backupTab.refresh();
         }
     }
 
@@ -315,7 +380,7 @@ ColumnLayout {
     // ── Storage ─────────────────────────────────────────────────────────
     Kirigami.InlineMessage {
         Layout.fillWidth: true
-        visible: !backupTab.inDatabase
+        visible: !backupTab.inDatabase && backupTab.storage.chosen !== true
         type: Kirigami.MessageType.Warning
         showCloseButton: false
         text: backupTab.storage.databaseAvailable === false ? i18n("The settings database is not available, so the widget keeps its settings in Plasma's configuration file, as before. Install the QtQuick LocalStorage module of Qt 6 (on Debian and Ubuntu: qml6-module-qtquick-localstorage), then restart Plasma. Backup, restore and reset still work.") : i18n("The settings database could not be used (%1), so the widget keeps its settings in Plasma's configuration file. Backup, restore and reset still work.", backupTab.storage.error || i18n("unknown error"))
@@ -323,6 +388,32 @@ ColumnLayout {
 
     SectionHeader {
         title: i18n("Storage")
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        QQC2.Label {
+            text: i18n("Keep settings in:")
+        }
+        QQC2.ComboBox {
+            id: storageChoice
+            readonly property int current: backupTab.inDatabase ? 0 : 1
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 18
+            // Without the database module there is nothing to choose
+            enabled: backupTab.storage.databaseAvailable === true && backupTab.awaitedStorage === ""
+            model: [i18n("SQLite database (recommended)"), i18n("Plasma configuration file")]
+            currentIndex: current
+            onActivated: index => {
+                // Show what is in use until the change is made
+                currentIndex = Qt.binding(() => storageChoice.current);
+                if (index !== current)
+                    backupTab.askStorage(index === 0 ? "database" : "config");
+            }
+        }
+    }
+    InfoMessage {
+        text: i18n("SQLite database: the widget keeps its settings in its own database file, widgets can share them, and Plasma's configuration file stays small.\nPlasma configuration file: the settings are kept in plasma-org.kde.plasma.desktop-appletsrc, as in version 1.9. Each widget has its own settings there.\nThis choice is for this widget only. API keys are plain text in both.")
     }
     InfoMessage {
         text: backupTab.inDatabase ? (backupTab.storage.shared === true ? i18n("The settings are kept in a database, not in plasma-org.kde.plasma.desktop-appletsrc.\nThe provider, API keys, appearance, notification settings and the list of saved places are the same in every widget. The place each widget shows is its own, so a panel and the desktop can show different places; a new widget starts with the place of another one. The popup size, open cards, notifications already sent and the weather data are also kept for each widget.") : i18n("The settings are kept in a database, not in plasma-org.kde.plasma.desktop-appletsrc.\nEach widget has its own settings. A widget that has none yet starts as a copy of the shared ones.")) : i18n("The settings are kept in plasma-org.kde.plasma.desktop-appletsrc.")
@@ -472,7 +563,7 @@ ColumnLayout {
         }
         QQC2.Label {
             Layout.alignment: Qt.AlignRight
-            text: backupTab.inDatabase ? "3" : "0"
+            text: backupTab.storage.bootstrap || 0
         }
     }
     InfoMessage {

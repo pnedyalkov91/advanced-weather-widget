@@ -2661,6 +2661,47 @@ ColumnLayout {
             }
         }
 
+        QQC2.Label {
+            text: i18n("Cache folder:")
+            visible: radarTab.diskCacheShown
+            wrapMode: Text.Wrap
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+            Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+            Layout.topMargin: radarTab.columns === 2 ? Kirigami.Units.smallSpacing : 0
+        }
+        ColumnLayout {
+            visible: radarTab.diskCacheShown
+            Layout.fillWidth: true
+            spacing: Kirigami.Units.smallSpacing
+            // The size read finds 0 bytes when there is no folder yet
+            readonly property bool folderExists: radarTab.configRoot.mapCacheUsedBytes > 0
+            RowLayout {
+                Layout.fillWidth: true
+                QQC2.TextField {
+                    objectName: "weatherMapCacheFolderField"
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    readOnly: true
+                    selectByMouse: true
+                    text: radarTab.configRoot.mapCachePath
+                }
+                QQC2.Button {
+                    objectName: "weatherMapCacheFolderButton"
+                    icon.name: "folder-open"
+                    text: i18n("Open Folder")
+                    enabled: parent.parent.folderExists
+                    onClicked: Qt.openUrlExternally("file://" + encodeURI(radarTab.configRoot.mapCachePath).replace(/#/g, "%23").replace(/\?/g, "%3F"))
+                }
+            }
+            QQC2.Label {
+                Layout.fillWidth: true
+                visible: radarTab.configRoot.mapCacheUsedBytes === 0
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+                text: i18n("The folder is made the first time the map opens.")
+            }
+        }
+
         Kirigami.InlineMessage {
             Layout.columnSpan: radarTab.columns
             Layout.fillWidth: true

@@ -68,6 +68,14 @@ PlasmoidItem {
         function onSettingsRevisionChanged() {
             Cfg.reload(root._settingsId);
         }
+        // General > Backup: move the settings to the other storage. Later, so that
+        // the dialog's own write is over first.
+        function onStoragePreferenceChanged() {
+            Qt.callLater(root._switchStorage);
+        }
+    }
+    function _switchStorage() {
+        Cfg.switchStorage(root._settingsId);
     }
 
     // In the system tray, do NOT set sizing / switch / preferredRepresentation

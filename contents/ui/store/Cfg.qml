@@ -44,12 +44,15 @@ import "settingsGroups.js" as Groups
 // of an existing one (Sql.seedPlace). The Backup tab has a switch that gives each
 // widget its own settings again (Sql.resolveProfile).
 //
-// Two ways to store, chosen when the widget starts and published in
-// Plasmoid.configuration.storageMode so that the dialog does the same:
-//   "database"  SQLite through QtQuick.LocalStorage (SettingsDb.qml)
-//   "config"    the Plasma configuration, exactly as 1.9.2 did. Used when the
-//               database cannot be opened, so a missing QtQuick.LocalStorage
-//               package never takes the widget down.
+// Two ways to store, published in Plasmoid.configuration.storageMode so that the
+// dialog does the same:
+//   "database"  SQLite through QtQuick.LocalStorage (SettingsDb.qml), the default
+//   "config"    the Plasma configuration, exactly as 1.9.2 did. Used when the user
+//               chooses it, and when the database cannot be opened, so a missing
+//               QtQuick.LocalStorage package never takes the widget down.
+// The user's choice is Plasmoid.configuration.storagePreference (one widget's own):
+// the dialog writes it, the widget moves its data (switchStorage) and changes
+// storageMode, and the dialog follows (followStorage).
 //
 // Moving from 1.9.2: main.xml still declares every old entry. On its first start
 // the widget copies the values it finds there to the database, checks that they
@@ -178,10 +181,119 @@ QtObject {
         var e = _s.entries[id];
         if (!e)
             return;
+        if (e.role === "dialog")
+            _followMode(e);
         _flushEntry(e);
         _load(e, false);
         if (e.role === "widget")
             _reloadPeers(id);
+    }
+
+    // ── Changing the storage (General > Backup) ───────────────────────
+
+    // Widget: do what storagePreference asks for. Returns false when it could not
+    // be done; the settings then stay where they were.
+    function switchStorage(id) {
+        var e = _s.entries[id];
+        if (!e || e.role !== "widget")
+            return false;
+        var wanted = String(e.config.storagePreference || "");
+        var ok = true;
+        if (wanted === "config" && e.mode === "database")
+            ok = _toConfig(e);
+        else if (wanted === "database" && e.mode === "config")
+            ok = _toDatabase(e);
+        // "database" is a request, not a state: clear it. A return that failed
+        // stays a choice of the configuration, unless the database had failed
+        var settled = e.mode === "config" && (wanted === "config" || (!ok && e.migration.error === "")) ? "config" : "";
+        if (String(e.config.storagePreference || "") !== settled)
+            e.config.storagePreference = settled;
+        return ok;
+    }
+
+    // Dialog: the widget changed the storage, read from the new one
+    function followStorage(id) {
+        var e = _s.entries[id];
+        if (!e)
+            return;
+        reload(id);
+        restaged(id);
+    }
+
+    function _followMode(e) {
+        var mode = e.config.storageMode === "database" ? "database" : "config";
+        if (mode === e.mode)
+            return;
+        if (mode === "database") {
+            var uid = String(e.config.instanceUid || "");
+            if (uid === "" || !_db())
+                return;
+            e.uid = uid;
+            e.mode = "database";
+            e.profile = _resolve(e) || uid;
+        } else {
+            // Not written yet: it goes where the settings are now
+            for (var p in e.pending)
+                e.config[p] = e.pending[p];
+            e.mode = "config";
+        }
+        e.pending = {};
+    }
+
+    // Everything the widgets still have to save, before data is moved
+    function _flushAll() {
+        for (var id in _s.entries)
+            _flushEntry(_s.entries[id]);
+    }
+
+    // Copy this widget's settings, state and cache into the Plasma configuration.
+    // The database keeps its rows: other widgets use the shared ones.
+    function _toConfig(e) {
+        _flushAll();
+        if (e.mode !== "database")
+            return true; // the database failed while saving: already there
+        _load(e, false);
+        var i, key;
+        for (i = 0; i < Schema.NAMES.length; ++i) {
+            key = Schema.NAMES[i];
+            if (e.config[key] !== undefined)
+                e.config[key] = e.store[key];
+        }
+        for (i = 0; i < Schema.NAMES.length; ++i) {
+            key = Schema.NAMES[i];
+            if (e.config[key] === undefined || Schema.normalize(key, e.config[key]) === Schema.normalize(key, e.store[key]))
+                continue;
+            console.warn("AdvancedWeatherWidget: the setting", key, "did not reach the Plasma configuration; the database stays in use");
+            // A half-made copy must not override the database at the next start
+            for (var k = 0; k < Schema.NAMES.length; ++k) {
+                if (e.config[Schema.NAMES[k]] !== undefined)
+                    e.config[Schema.NAMES[k]] = Schema.defaultOf(Schema.NAMES[k]);
+            }
+            return false;
+        }
+        e.mode = "config";
+        e.pending = {};
+        e.migration = {
+            count: 0,
+            kept: 0,
+            error: ""
+        };
+        e.config.storageMode = "config";
+        return true;
+    }
+
+    // Back from the Plasma configuration: what the widget has now is what it keeps
+    function _toDatabase(e) {
+        var db = _db();
+        if (!db)
+            return false;
+        _flushAll();
+        if (!_widgetDatabase(e, db, true))
+            return false;
+        e.config.storageMode = "database";
+        // The shared settings may be this widget's now
+        _reloadPeers(e.id);
+        return true;
     }
 
     // The other widgets of this engine read their settings again (the settings
@@ -271,20 +383,38 @@ QtObject {
     // ── Choosing the storage ───────────────────────────────────────────
 
     function _startWidget(e) {
+        var wanted = String(e.config.storagePreference || "");
+        // The user's choice, and the settings are already there
+        if (wanted === "config" && e.config.storageMode !== "database") {
+            _useConfig(e, "");
+            return;
+        }
+        // Asked to move back, and not done before Plasma stopped
+        var returning = wanted === "database" && e.config.storageMode === "config";
         var db = _db();
-        if (db && _widgetDatabase(e, db)) {
+        if (db && _widgetDatabase(e, db, returning)) {
             e.mode = "database";
             if (e.config.storageMode !== "database")
                 e.config.storageMode = "database";
+            // The same for a move to the configuration
+            if (wanted === "config")
+                _toConfig(e);
+            else if (wanted !== "")
+                e.config.storagePreference = "";
             return;
         }
         // No database: the settings stay where they were
+        _useConfig(e, _s.db ? _s.db.error : (_s.dbError || "the database could not be opened"));
+    }
+
+    function _useConfig(e, error) {
         e.mode = "config";
+        // The uid stays in the configuration for a later return to the database
         e.uid = "";
         e.migration = {
             count: 0,
             kept: 0,
-            error: _s.db ? _s.db.error : (_s.dbError || "the database could not be opened")
+            error: error
         };
         if (e.config.storageMode !== "config")
             e.config.storageMode = "config";
@@ -309,7 +439,10 @@ QtObject {
     // The widget's start with a database: find or make its uid, move what an older
     // version left in the configuration over, load. Returns false when anything
     // went wrong; nothing was removed from the configuration then.
-    function _widgetDatabase(e, db) {
+    // returning: the user moves back from the configuration, which is then the
+    // whole truth: older rows of the widget go, and its settings become the
+    // shared ones while sharing is on.
+    function _widgetDatabase(e, db, returning) {
         var cfg = e.config;
         var uid = String(cfg.instanceUid || "");
         var now = _now();
@@ -348,6 +481,10 @@ QtObject {
                 if (copyFrom !== "")
                     Sql.copyInstance(tx, copyFrom, uid, now);
             }
+            // A setting put back to its default in the configuration has no row
+            // in `rows`: without this the old database value would come back
+            if (returning)
+                Sql.deleteSettings(tx, uid, ["setting", "place", "state", "cache"]);
             // A value still in the configuration is newer than the database's: it
             // was written after the last move (a downgrade and a new upgrade) or
             // the move did not finish. Where they are equal it changes nothing.
@@ -356,9 +493,20 @@ QtObject {
             Sql.saveSettings(tx, uid, rows, now);
             // A widget that has no place yet starts with the place of another one
             Sql.seedPlace(tx, uid, now);
-            var profile = Sql.resolveProfile(tx, uid, now);
+            var profile;
+            if (!returning) {
+                profile = Sql.resolveProfile(tx, uid, now);
+            } else if (Sql.isShared(tx)) {
+                Sql.deleteSettings(tx, Sql.SHARED, Sql.PROFILE_KINDS);
+                Sql.copyKinds(tx, uid, Sql.SHARED, Sql.PROFILE_KINDS, now);
+                Sql.setMeta(tx, "shared_seeded", "1");
+                profile = Sql.SHARED;
+            } else {
+                profile = uid;
+            }
             var all = Sql.loadProfile(tx, uid, profile, null);
-            Sql.saveInstance(tx, uid, e.id, reg.widgetVersion, all.locationName || "", now, rows.length);
+            // (a return is not a move from an older version: 0 settings moved)
+            Sql.saveInstance(tx, uid, e.id, reg.widgetVersion, all.locationName || "", now, returning ? 0 : rows.length);
             if (e.place !== "")
                 Sql.setPlace(tx, uid, e.place);
             // Widgets that were removed and not seen for 90 days leave nothing behind
@@ -395,8 +543,8 @@ QtObject {
         e.profile = result.profile;
         e.mode = "database";
         e.migration = {
-            count: legacy.length,
-            kept: result.profile !== result.uid && legacy.length > 0 ? legacy.length : 0,
+            count: returning ? 0 : legacy.length,
+            kept: !returning && result.profile !== result.uid && legacy.length > 0 ? legacy.length : 0,
             error: ""
         };
         if (cfg.instanceUid !== result.uid)
@@ -407,7 +555,7 @@ QtObject {
         if (legacy.length > 0)
             console.log("AdvancedWeatherWidget: moved " + legacy.length + " settings from the Plasma configuration to the database" + (result.cloned ? " (copy of a cloned widget)" : "") + (e.migration.kept > 0 ? "; the widget uses the settings that all widgets share, its own are kept in its record" : ""));
 
-        _applyValues(e, check.used, null);
+        _applyValues(e, check.used, returning ? ["setting", "place", "state", "cache"] : null);
         return true;
     }
 
@@ -629,6 +777,12 @@ QtObject {
             name: databaseName(),
             place: e ? e.place : "",
             shared: false,
+            // The configuration is used because the user chose it
+            chosen: false,
+            // Sharing in the database, also while this widget does not use it
+            databaseShared: false,
+            // Entries of the configuration that find and select the storage
+            bootstrap: 0,
             version: widgetVersion,
             settings: 0,
             state: 0,
@@ -647,10 +801,22 @@ QtObject {
         };
         if (!e)
             return info;
+        var bootstrap = ["instanceUid", "storageMode", "storagePreference", "settingsRevision"];
+        for (var b = 0; b < bootstrap.length; ++b) {
+            if (e.config[bootstrap[b]])
+                info.bootstrap++;
+        }
         if (e.mode !== "database") {
-            info.migration.state = "failed";
-            info.migration.error = e.migration.error;
-            info.migration.count = info.legacy.keys.length;
+            var other = _db();
+            info.databaseShared = other ? other.read(function (tx) {
+                return Sql.isShared(tx);
+            }) === true : false;
+            info.chosen = e.config.storagePreference === "config";
+            if (!info.chosen) {
+                info.migration.state = "failed";
+                info.migration.error = e.migration.error;
+                info.migration.count = info.legacy.keys.length;
+            }
             return info;
         }
         flush(id);

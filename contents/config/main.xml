@@ -655,7 +655,7 @@
 
     <!-- ══ Storage (2.0.0) ═══════════════════════════════════════════════════
          From 2.0.0 the settings and the other data of the widget are kept in a
-         SQLite database (see contents/ui/store/). Only the three entries below
+         SQLite database (see contents/ui/store/). Only the entries below
          stay in the Plasma configuration, because the widget and its settings
          dialog have to find the database through them.
 
@@ -677,6 +677,11 @@
     <!-- "database" | "config". Written by the widget so that the settings dialog
          uses the same storage. "" = decided at the next start. -->
     <entry name="storageMode" type="String"><default></default></entry>
+
+    <!-- The user's choice in General > Backup. "" = the database. "config" = keep
+         this widget's settings in the Plasma configuration. "database" = asked to
+         move back to the database (the widget clears it when that is done). -->
+    <entry name="storagePreference" type="String"><default></default></entry>
 
     <!-- Counts the saves made in the settings dialog. The dialog runs in its own
          QML engine; changing this tells the widget to read the database again. -->
