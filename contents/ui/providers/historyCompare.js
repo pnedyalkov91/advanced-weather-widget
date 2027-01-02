@@ -17,7 +17,8 @@
 
 /**
  * historyCompare.js - the maths behind History > Compare: the same period (a
- * season, a month or the whole year) in up to three years, side by side.
+ * season, a month or the whole year) in up to five years, side by side, and
+ * the years × months grid of History > Months.
  *
  * Pragma library: no access to Plasmoid/i18n/Qt. Requests go through
  * openMeteoHistory.fetchHistory (same cache, same error handling).
@@ -30,8 +31,15 @@
 .pragma library
 .import "openMeteoHistory.js" as H
 
-/** The chart has three series slots. */
-var MAX_YEARS = 3;
+/** The chart has five series slots. */
+var MAX_YEARS = 5;
+/** How many years History > Months shows. */
+var GRID_YEARS = 5;
+
+/** One colour per year, newest first. Checked for colour-blind readers in this order. */
+function yearColors(dark) {
+    return dark ? ["#e76624", "#338ced", "#00a888", "#d28e05", "#e24d8b"] : ["#d95f27", "#2a78d6", "#138a63", "#a87400", "#c2457a"];
+}
 
 /** One request per year holds everything all four metrics need. */
 var VARS = [
@@ -112,6 +120,15 @@ function defaultYears(periodId, southern, latestIso) {
     if (H.daysBetween(r.start, end) + 1 < MIN_DAYS_FOR_DEFAULT)
         top--;
     return [top, top - 1, top - 2];
+}
+
+/** The years of History > Months, newest first. A year that has only just begun
+ *  is left out, as in the default years of Compare. */
+function gridYears(southern, latestIso) {
+    var top = defaultYears("year", southern, latestIso)[0];
+    return availableYears("year", southern, latestIso).filter(function (y) {
+        return y <= top;
+    }).slice(0, GRID_YEARS);
 }
 
 /** The stored "2026,2025" as a list, newest first; the default years when it
@@ -335,6 +352,99 @@ function difference(values) {
             n++;
         }
     return _isNum(values[0]) && n > 0 ? values[0] - sum / n : NaN;
+}
+
+/** Days as one number: how = "sum" | "avg" | "max"; NaN without data. */
+function aggregate(days, field, how) {
+    var sum = 0, n = 0, max = NaN;
+    for (var i = 0; i < days.length; ++i) {
+        var v = _value(days[i], field);
+        if (!_isNum(v))
+            continue;
+        sum += v;
+        n++;
+        max = _isNum(max) ? Math.max(max, v) : v;
+    }
+    if (n === 0)
+        return NaN;
+    return how === "sum" ? sum : (how === "max" ? max : sum / n);
+}
+
+function _monthOf(iso) {
+    return parseInt(iso.substring(5, 7), 10);
+}
+function _dayOf(iso) {
+    return parseInt(iso.substring(8, 10), 10);
+}
+function _daysInMonth(year, month) {
+    return new Date(year, month, 0).getDate();
+}
+function _monthDays(list, month, throughDay) {
+    return (list || []).filter(function (d) {
+        return d.hasData && _monthOf(d.dateStr) === month && (!throughDay || _dayOf(d.dateStr) <= throughDay);
+    });
+}
+
+/** The last day with data of `year`, or "" when that year is complete. */
+function unfinishedUntil(year, list, latestIso) {
+    var last = "";
+    for (var i = 0; list && i < list.length; ++i)
+        if (list[i].hasData && list[i].dateStr > last)
+            last = list[i].dateStr;
+    var end = year + "-12-31";
+    if (last === "" || last >= end)
+        return "";
+    return end > latestIso || H.daysBetween(last, latestIso) <= 10 ? last : "";
+}
+
+/**
+ * Years × months. days[i] belongs to years[i] (newest first), whole calendar years.
+ * Returns { rows: [{ year, values[12], partial[12], total, totalPartial }],
+ *           min, max (over the month cells), until }
+ */
+function monthGrid(years, days, field, how, latestIso) {
+    var until = unfinishedUntil(years[0], days[0], latestIso);
+    var rows = [], min = NaN, max = NaN;
+    for (var y = 0; y < years.length; ++y) {
+        var values = [], partial = [];
+        for (var m = 1; m <= 12; ++m) {
+            var v = aggregate(_monthDays(days[y], m), field, how);
+            values.push(v);
+            partial.push(y === 0 && until !== "" && _monthOf(until) === m && _dayOf(until) < _daysInMonth(years[0], m));
+            if (_isNum(v)) {
+                min = _isNum(min) ? Math.min(min, v) : v;
+                max = _isNum(max) ? Math.max(max, v) : v;
+            }
+        }
+        rows.push({
+            year: years[y],
+            values: values,
+            partial: partial,
+            total: aggregate((days[y] || []).filter(function (d) { return d.hasData; }), field, how),
+            totalPartial: y === 0 && until !== ""
+        });
+    }
+    return { rows: rows, min: min, max: max, until: until };
+}
+
+/**
+ * One month (1-12) across the years. A month the newest year has not finished
+ * is cut at the same day in every year.
+ * Returns { values: [per year], until, difference, average }
+ */
+function monthAcross(years, days, month, field, how, latestIso) {
+    var until = unfinishedUntil(years[0], days[0], latestIso);
+    var cut = until !== "" && _monthOf(until) === month && _dayOf(until) < _daysInMonth(years[0], month);
+    var values = [];
+    for (var y = 0; y < years.length; ++y)
+        values.push(aggregate(_monthDays(days[y], month, cut ? _dayOf(until) : 0), field, how));
+    var diff = difference(values);
+    return {
+        values: values,
+        until: cut ? until : "",
+        difference: diff,
+        average: _isNum(diff) ? values[0] - diff : NaN
+    };
 }
 
 /**

@@ -17,8 +17,9 @@
 
 /**
  * LayoutGlyph.qml - the little pictogram of a forecast layout (rows / cards / strip / graphs)
+ * or of a History metric (temp / rain / wind / sun)
  *
- * Drawn from plain rectangles in one colour, so it matches the text next to it in
+ * Drawn from plain shapes in one colour, so it matches the text next to it in
  * every colour scheme and does not depend on an icon theme having a fitting icon.
  */
 import QtQuick
@@ -26,7 +27,7 @@ import QtQuick
 Item {
     id: glyph
 
-    // "rows" | "cards" | "strip" | "graphs"
+    // "rows" | "cards" | "strip" | "graphs" | "temp" | "rain" | "wind" | "sun"
     property string kind: "rows"
     property color color: "white"
 
@@ -109,5 +110,71 @@ Item {
         height: 1.5
         radius: 0.75
         color: glyph.color
+    }
+
+    // ── the History metrics: curves, so drawn on a canvas (overlapping
+    // rectangles would darken where they meet once the tab is faded) ────
+    Loader {
+        anchors.fill: parent
+        active: ["temp", "rain", "wind", "sun"].indexOf(glyph.kind) >= 0
+        sourceComponent: Canvas {
+            id: ink
+            property color color: glyph.color
+            onColorChanged: requestPaint()
+            onPaint: {
+                var c = getContext("2d");
+                c.reset();
+                c.strokeStyle = ink.color;
+                c.fillStyle = ink.color;
+                c.lineWidth = 1.4;
+                c.lineCap = "round";
+                c.lineJoin = "round";
+                c.beginPath();
+                if (glyph.kind === "temp") {
+                    // tube and bulb outline, then the mercury
+                    c.moveTo(5, 8);
+                    c.lineTo(5, 2.8);
+                    c.arc(7, 2.8, 2, Math.PI, 0, false);
+                    c.lineTo(9, 8);
+                    c.arc(7, 10.3, 3, -0.85, Math.PI + 0.85, false);
+                    c.closePath();
+                    c.stroke();
+                    c.beginPath();
+                    c.arc(7, 10.3, 1.5, 0, 2 * Math.PI, false);
+                    c.fill();
+                    c.beginPath();
+                    c.moveTo(7, 10);
+                    c.lineTo(7, 5);
+                    c.stroke();
+                } else if (glyph.kind === "rain") {
+                    c.moveTo(7, 0.8);
+                    c.bezierCurveTo(9.5, 4.2, 11.8, 6.6, 11.8, 8.8);
+                    c.arc(7, 8.8, 4.8, 0, Math.PI, false);
+                    c.bezierCurveTo(2.2, 6.6, 4.5, 4.2, 7, 0.8);
+                    c.fill();
+                } else if (glyph.kind === "wind") {
+                    c.moveTo(0.8, 4.5);
+                    c.lineTo(7, 4.5);
+                    c.arc(7, 2.7, 1.8, Math.PI / 2, -Math.PI, true);
+                    c.moveTo(0.8, 7.5);
+                    c.lineTo(11, 7.5);
+                    c.arc(11, 5.7, 1.8, Math.PI / 2, -Math.PI, true);
+                    c.moveTo(0.8, 10.5);
+                    c.lineTo(8, 10.5);
+                    c.arc(8, 12.1, 1.6, -Math.PI / 2, Math.PI, false);
+                    c.stroke();
+                } else {
+                    c.arc(7, 7, 2.8, 0, 2 * Math.PI, false);
+                    c.fill();
+                    c.beginPath();
+                    for (var i = 0; i < 8; ++i) {
+                        var a = i * Math.PI / 4;
+                        c.moveTo(7 + Math.cos(a) * 4.7, 7 + Math.sin(a) * 4.7);
+                        c.lineTo(7 + Math.cos(a) * 6.3, 7 + Math.sin(a) * 6.3);
+                    }
+                    c.stroke();
+                }
+            }
+        }
     }
 }

@@ -55,7 +55,7 @@
  *   plotScroller  read-only: the Flickable (contentX)
  *   view          provides _temp(c) / _precip(v) / _day(key, long, entry) / _date(key, entry)
  *   days          array of entries: { dateStr, <series keys>, precipMm, ... }
- *   seriesDefs    the lines: [{ key, color, label }] (up to 3); default High / Mean / Low
+ *   seriesDefs    the lines: [{ key, color, label }] (up to 5); default High / Mean / Low
  *   precipLegend  legend text of the bars; precipPercent: bars are 0-100 %
  *   showIcons / iconAt(i) / iconSize   an icon above every entry (iconAt returns an iconInfo)
  *   markers       [{ pos, label, iconInfo }] vertical marks (sunrise / sunset), pos = entry index
@@ -122,7 +122,7 @@ ColumnLayout {
             label: i18nc("@label chart legend", "Low")
         }
     ]
-    readonly property int nSeries: Math.min(3, seriesDefs.length)
+    readonly property int nSeries: Math.min(5, seriesDefs.length)
     property string precipLegend: i18nc("@label chart legend", "Precipitation")
     property bool precipPercent: false
     property bool showIcons: false

@@ -17,7 +17,7 @@
 
 /**
  * HistoryCompareView.qml - History > Compare: the same season, month or whole
- * year in up to three years side by side.
+ * year in up to five years side by side.
  *
  *   • Metric: temperature, precipitation, wind or sunshine.
  *   • Temperature and wind are lines (7-day average, so that the years can be
@@ -57,21 +57,19 @@ Item {
     property bool runningTotal: false
 
     // ── Data ──────────────────────────────────────────────────────────────
-    property string status: "idle"            // idle | loading | ok | error
-    property int errorStatus: 0
-    property string errorText: ""
-    /** What is on screen: { key, periodId, southern, years, days, latest }.
-     *  Replaced as a whole, so the chart and the table never mix two answers. */
-    property var shown: null
-    property double _loadedAt: 0
-    property int _gen: 0
-    property var _handle: null
-    property string _latest: H.latestAvailable()
+    readonly property alias status: archive.status
+    readonly property alias shown: archive.shown
+    readonly property bool _hasLocation: archive.hasLocation
+    readonly property bool _southern: archive.southern
+    readonly property var years: C.resolveYears(yearsText, periodId, _southern, archive.latest)
 
-    readonly property bool _hasLocation: !!weatherRoot && weatherRoot.hasSelectedTown === true
-    readonly property string _locKey: _hasLocation ? (weatherRoot._locLat() + "," + weatherRoot._locLon()) : ""
-    readonly property bool _southern: _hasLocation && Number(weatherRoot._locLat()) < 0
-    readonly property var years: C.resolveYears(yearsText, periodId, _southern, _latest)
+    HistoryYearsLoader {
+        id: archive
+        weatherRoot: cmp.weatherRoot
+        periodId: cmp.periodId
+        years: cmp.years
+        onReplaced: cmp._replay()
+    }
 
     /** Everything derived from `shown`, worked out in one go so that the chart,
      *  the table and the labels can never disagree about the years. */
@@ -98,7 +96,7 @@ Item {
 
     // ── Colours: by position, the newest year first ───────────────────────
     readonly property bool _dark: Kirigami.Theme.backgroundColor.hslLightness < 0.5
-    readonly property var _colors: _dark ? ["#ff8a65", "#4fc3f7", "#b39ddb"] : ["#d84315", "#0277bd", "#7b1fa2"]
+    readonly property var _colors: C.yearColors(_dark)
     readonly property color _warm: _colors[0]
     readonly property color _cool: _colors[1]
 
@@ -162,25 +160,6 @@ Item {
     }
 
     // ── Lists ─────────────────────────────────────────────────────────────
-    readonly property var _metrics: [
-        {
-            value: "temperature",
-            label: i18n("Temperature")
-        },
-        {
-            value: "rain",
-            label: i18n("Precipitation")
-        },
-        {
-            value: "wind",
-            label: i18n("Wind")
-        },
-        {
-            value: "sun",
-            label: i18n("Sunshine")
-        }
-    ]
-
     readonly property var _periodModel: {
         var seasons = {
             spring: i18n("Spring"),
@@ -212,7 +191,7 @@ Item {
         return out;
     }
 
-    readonly property var _addableYears: C.availableYears(periodId, _southern, _latest).filter(function (y) {
+    readonly property var _addableYears: C.availableYears(periodId, _southern, archive.latest).filter(function (y) {
         return cmp.years.indexOf(y) < 0;
     })
 
@@ -408,88 +387,29 @@ Item {
         return out;
     }
 
-    readonly property string _note: {
-        if (!result)
-            return "";
-        var labels = result.labels;
-        var notes = [];
-        if (result.partial)
-            notes.push(i18n("%1 is not over yet: every year is compared up to %2.", labels[0], _shortDate(result.until)));
-        for (var i = 0; i < result.stats.length; ++i)
-            if (result.stats[i].count === 0)
-                notes.push(i18n("No data for %1 yet.", labels[i]));
-        if (labels.length > 2)
-            notes.push(i18n("\"vs others\" is %1 against the average of the other years.", labels[0]));
+    // What the info button tells.
+    readonly property string _info: {
+        var notes = [i18n("The same period in up to %1 years, side by side. The table compares the newest year with the others.", C.MAX_YEARS)];
+        if (result) {
+            var labels = result.labels;
+            if (labels.length > 2)
+                notes.push(i18n("\"vs others\" is %1 against the average of the other years.", labels[0]));
+            if (result.partial)
+                notes.push(i18n("%1 is not over yet: every year is compared up to %2.", labels[0], _shortDate(result.until)));
+            for (var i = 0; i < result.stats.length; ++i)
+                if (result.stats[i].count === 0)
+                    notes.push(i18n("No data for %1 yet.", labels[i]));
+        }
         notes.push(i18n("Historical values are reanalysis data on a roughly 10 km grid, so they can differ from nearby station readings."));
-        return notes.join(" ");
+        return notes.join("\n\n");
     }
 
     // ── Loading ───────────────────────────────────────────────────────────
-    function _abortPending() {
-        if (_handle) {
-            _handle.abort();
-            _handle = null;
-        }
-    }
-
-    function load(force) {
-        _latest = H.latestAvailable();
-        if (!_hasLocation) {
-            _abortPending();
-            _gen++;
-            shown = null;
-            status = "idle";
-            return;
-        }
-        var lat = weatherRoot._locLat();
-        var lon = weatherRoot._locLon();
-        var wanted = years, id = periodId, southern = _southern, latest = _latest;
-        var key = [lat, lon, id, wanted.join(","), latest].join("|");
-        if (!force && shown && key === shown.key && status === "ok")
-            return;
-
-        _abortPending();
-        var my = ++_gen;
-        status = "loading";
-        _handle = C.fetchYears({
-            latitude: lat,
-            longitude: lon,
-            timezone: weatherRoot._activeLocTz || "",
-            force: force === true
-        }, id, southern, wanted, latest, function (err, days) {
-            if (my !== cmp._gen)
-                return;
-            cmp._handle = null;
-            if (err || !days) {
-                cmp.errorStatus = err ? err.status : 0;
-                cmp.errorText = err ? err.message : "";
-                cmp.shown = null;
-                cmp.status = "error";
-                return;
-            }
-            var other = !cmp.shown || cmp.shown.key !== key;
-            cmp.shown = {
-                key: key,
-                periodId: id,
-                southern: southern,
-                years: wanted,
-                days: days,
-                latest: latest
-            };
-            cmp._loadedAt = Date.now();
-            cmp.status = "ok";
-            if (other)
-                cmp._replay();
-        });
-    }
-
     function reload() {
-        load(true);
+        archive.reload();
     }
     function reloadIfStale() {
-        if (status === "loading")
-            return;
-        load(status !== "ok" || Date.now() - _loadedAt > 30 * 60 * 1000);
+        archive.reloadIfStale();
     }
 
     // ── Entrance: the chart is drawn in, the table rises ──────────────────
@@ -503,14 +423,6 @@ Item {
     }
     onMetricChanged: _replay()
 
-    Timer {
-        id: reloadTimer
-        interval: 250
-        onTriggered: cmp.load(false)
-    }
-    onYearsChanged: reloadTimer.restart()
-    on_LocKeyChanged: reloadTimer.restart()
-
     Component.onCompleted: {
         var store = Cfg.of(Plasmoid.id);
         var m = store.historyCompareMetric;
@@ -519,11 +431,7 @@ Item {
         if (C.isPeriodId(store.historyComparePeriod))
             periodId = store.historyComparePeriod;
         yearsText = store.historyCompareYears || "";
-        load(false);
-    }
-    Component.onDestruction: {
-        _gen++;
-        _abortPending();
+        archive.load(false);
     }
 
     function _setMetric(value) {
@@ -533,7 +441,6 @@ Item {
     function _setPeriod(value) {
         periodId = value;
         Cfg.of(Plasmoid.id).historyComparePeriod = value;
-        reloadTimer.restart();
     }
     function _setYears(list) {
         yearsText = list.join(",");
@@ -590,38 +497,22 @@ Item {
             width: Math.max(0, flick.width - 24)
             spacing: 8
 
-            RowLayout {
-                Layout.alignment: Qt.AlignHCenter
+            HistoryMetricTabs {
                 Layout.fillWidth: true
-                Layout.maximumWidth: implicitWidth
-                spacing: 4
-                Repeater {
-                    model: cmp._metrics
-                    delegate: PlasmaComponents3.Button {
-                        required property var modelData
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: 0
-                        text: modelData.label
-                        font: cmp.hview._f(11, false)
-                        checkable: true
-                        autoExclusive: true
-                        checked: cmp.metric === modelData.value
-                        onClicked: cmp._setMetric(modelData.value)
-                    }
+                hview: cmp.hview
+                currentKey: cmp.metric
+                info: cmp._info
+                onActivated: function (key) {
+                    cmp._setMetric(key);
                 }
             }
 
-            // The period and the years: side by side, or one above the other
-            // when the popup is too narrow for that.
-            GridLayout {
+            RowLayout {
                 Layout.alignment: Qt.AlignHCenter
-                columns: column.width >= 166 + yearRow.implicitWidth ? 2 : 1
-                columnSpacing: 6
-                rowSpacing: 6
+                spacing: 6
 
                 PlasmaComponents3.ComboBox {
                     Layout.preferredWidth: 160
-                    Layout.alignment: Qt.AlignHCenter
                     model: cmp._periodModel
                     textRole: "label"
                     font: cmp.hview._f(11, false)
@@ -636,68 +527,78 @@ Item {
                     }
                 }
 
-                RowLayout {
-                    id: yearRow
-                    Layout.alignment: Qt.AlignHCenter
-                    spacing: 6
-
-                    Repeater {
-                        model: cmp.years
-                        delegate: Rectangle {
-                            id: chip
-                            required property int index
-                            required property var modelData
-                            readonly property string label: C.yearLabel(cmp.periodId, modelData, cmp._southern)
-                            implicitWidth: chipRow.implicitWidth + 12
-                            implicitHeight: Math.max(chipRow.implicitHeight + 4, Kirigami.Units.gridUnit * 1.6)
-                            radius: 6
-                            color: Qt.alpha(Kirigami.Theme.textColor, 0.08)
-
-                            RowLayout {
-                                id: chipRow
-                                anchors.centerIn: parent
-                                spacing: 4
-                                Rectangle {
-                                    Layout.preferredWidth: 9
-                                    Layout.preferredHeight: 9
-                                    radius: 5
-                                    color: cmp._colors[chip.index]
-                                }
-                                PlasmaComponents3.Label {
-                                    text: chip.label
-                                    font: cmp.hview._f(11, false)
-                                }
-                                PlasmaComponents3.ToolButton {
-                                    visible: cmp.years.length > 1
-                                    Layout.preferredWidth: Kirigami.Units.gridUnit
-                                    Layout.preferredHeight: Kirigami.Units.gridUnit
-                                    icon.name: "window-close"
-                                    icon.width: Kirigami.Units.iconSizes.small * 0.75
-                                    icon.height: Kirigami.Units.iconSizes.small * 0.75
-                                    padding: 0
-                                    display: PlasmaComponents3.AbstractButton.IconOnly
-                                    Accessible.name: i18n("Remove %1", chip.label)
-                                    onClicked: cmp._setYears(cmp.years.filter(function (y) {
-                                        return y !== chip.modelData;
-                                    }))
-                                }
-                            }
-                        }
+                PlasmaComponents3.ComboBox {
+                    Layout.preferredWidth: 110
+                    enabled: cmp.years.length < C.MAX_YEARS
+                    model: cmp._addableYears.map(function (y) {
+                        return C.yearLabel(cmp.periodId, y, cmp._southern);
+                    })
+                    currentIndex: -1
+                    displayText: i18n("Add year")
+                    font: cmp.hview._f(11, false)
+                    onActivated: function (idx) {
+                        var y = cmp._addableYears[idx];
+                        currentIndex = -1;
+                        cmp._setYears(cmp.years.concat([y]));
                     }
+                }
+            }
 
-                    PlasmaComponents3.ComboBox {
-                        Layout.preferredWidth: 110
-                        visible: cmp.years.length < C.MAX_YEARS
-                        model: cmp._addableYears.map(function (y) {
-                            return C.yearLabel(cmp.periodId, y, cmp._southern);
-                        })
-                        currentIndex: -1
-                        displayText: i18n("Add year")
-                        font: cmp.hview._f(11, false)
-                        onActivated: function (idx) {
-                            var y = cmp._addableYears[idx];
-                            currentIndex = -1;
-                            cmp._setYears(cmp.years.concat([y]));
+            // The years, on as many lines as the width needs.
+            GridLayout {
+                id: yearGrid
+                Layout.alignment: Qt.AlignHCenter
+                columnSpacing: 6
+                rowSpacing: 6
+                // (a chip: its name, the dot, the remove button and paddings)
+                readonly property real chipWidth: chipMetrics.advanceWidth(C.yearLabel(cmp.periodId, cmp.years[0], cmp._southern)) + Kirigami.Units.gridUnit + 29
+                columns: Math.max(1, Math.floor((column.width + columnSpacing) / (chipWidth + columnSpacing)))
+
+                FontMetrics {
+                    id: chipMetrics
+                    font: cmp.hview._f(11, false)
+                }
+
+                Repeater {
+                    model: cmp.years
+                    delegate: Rectangle {
+                        id: chip
+                        required property int index
+                        required property var modelData
+                        readonly property string label: C.yearLabel(cmp.periodId, modelData, cmp._southern)
+                        implicitWidth: chipRow.implicitWidth + 12
+                        implicitHeight: Math.max(chipRow.implicitHeight + 4, Kirigami.Units.gridUnit * 1.6)
+                        radius: 6
+                        color: Qt.alpha(Kirigami.Theme.textColor, 0.08)
+
+                        RowLayout {
+                            id: chipRow
+                            anchors.centerIn: parent
+                            spacing: 4
+                            Rectangle {
+                                Layout.preferredWidth: 9
+                                Layout.preferredHeight: 9
+                                radius: 5
+                                color: cmp._colors[chip.index]
+                            }
+                            PlasmaComponents3.Label {
+                                text: chip.label
+                                font: cmp.hview._f(11, false)
+                            }
+                            PlasmaComponents3.ToolButton {
+                                visible: cmp.years.length > 1
+                                Layout.preferredWidth: Kirigami.Units.gridUnit
+                                Layout.preferredHeight: Kirigami.Units.gridUnit
+                                icon.name: "window-close"
+                                icon.width: Kirigami.Units.iconSizes.small * 0.75
+                                icon.height: Kirigami.Units.iconSizes.small * 0.75
+                                padding: 0
+                                display: PlasmaComponents3.AbstractButton.IconOnly
+                                Accessible.name: i18n("Remove %1", chip.label)
+                                onClicked: cmp._setYears(cmp.years.filter(function (y) {
+                                    return y !== chip.modelData;
+                                }))
+                            }
                         }
                     }
                 }
@@ -713,7 +614,7 @@ Item {
                 Layout.fillWidth: true
                 visible: cmp.status === "error"
                 icon.name: "dialog-warning"
-                text: cmp.hview._errorMessage(cmp.errorStatus, cmp.errorText)
+                text: cmp.hview._errorMessage(archive.errorStatus, archive.errorText)
                 helpfulAction: Kirigami.Action {
                     icon.name: "view-refresh"
                     text: i18n("Try again")
@@ -886,7 +787,7 @@ Item {
                         margins: 8
                     }
                     columns: cmp._shownLabels.length > 1 ? cmp._shownLabels.length + 2 : 2
-                    columnSpacing: 8
+                    columnSpacing: cmp._shownLabels.length > 3 ? 5 : 8
                     rowSpacing: 5
 
                     Repeater {
@@ -894,7 +795,7 @@ Item {
                         delegate: PlasmaComponents3.Label {
                             required property var modelData
                             Layout.fillWidth: true
-                            Layout.preferredWidth: modelData.first ? 150 : 80
+                            Layout.preferredWidth: modelData.first ? 150 : (cmp._shownLabels.length > 3 ? 62 : 80)
                             horizontalAlignment: modelData.first ? Text.AlignLeft : Text.AlignRight
                             text: modelData.text
                             color: modelData.color
@@ -907,16 +808,6 @@ Item {
                 }
             }
 
-            PlasmaComponents3.Label {
-                Layout.fillWidth: true
-                Layout.bottomMargin: 4
-                visible: cmp._hasData
-                wrapMode: Text.WordWrap
-                horizontalAlignment: Text.AlignHCenter
-                text: cmp._note
-                opacity: 0.7
-                font: cmp.hview._f(8, false)
-            }
         }
     }
 }

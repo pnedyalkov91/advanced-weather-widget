@@ -25,8 +25,9 @@
  *   • Summary tiles, a temperature + precipitation chart (hover for the day's
  *     values; zoom buttons make it scroll sideways) and an expandable
  *     newest-first daily list.
- *   • Period | Compare switch: Compare is HistoryCompareView.qml, the same
- *     season / month / year in up to three years side by side.
+ *   • Period | Compare | Months tabs: Compare is HistoryCompareView.qml, the same
+ *     season / month / year in up to five years side by side. Months is
+ *     HistoryMonthsView.qml, a years × months grid.
  *
  * All requests/parsing live in providers/openMeteoHistory.js; unit
  * conversion and fonts go through weatherRoot like every other tab, so the
@@ -70,9 +71,11 @@ Item {
     property string preset: "last30"
     property string customStart: ""
     property string customEnd: ""
-    // "period" (everything below) or "compare" (HistoryCompareView.qml).
+    // "period" (everything below), "compare" (HistoryCompareView.qml) or
+    // "months" (HistoryMonthsView.qml).
+    readonly property var _modes: ["period", "compare", "months"]
     property string mode: "period"
-    readonly property bool compareMode: mode === "compare"
+    readonly property bool yearsMode: mode !== "period"
 
     // Newest selectable day; refreshed on every load so a popup left open
     // across midnight does not keep requesting the old range.
@@ -422,14 +425,15 @@ Item {
             return;
         mode = value;
         Cfg.of(Plasmoid.id).historyMode = value;
-        // (nothing is loaded for the period view while Compare is shown)
-        if (!compareMode)
+        // (nothing is loaded for the period view while Compare or Months is shown)
+        if (!yearsMode)
             _reloadTimer.restart();
     }
 
     // ── Persistence ───────────────────────────────────────────────────────
     function _restoreConfig() {
-        mode = Cfg.of(Plasmoid.id).historyMode === "compare" ? "compare" : "period";
+        var stored = Cfg.of(Plasmoid.id).historyMode;
+        mode = _modes.indexOf(stored) >= 0 ? stored : "period";
         var p = Cfg.of(Plasmoid.id).historyPeriod || "last30";
         var known = false;
         for (var i = 0; i < _presetModel.length; ++i)
@@ -533,7 +537,7 @@ Item {
 
     function load(force) {
         _latest = H.latestAvailable();
-        if (compareMode)
+        if (yearsMode)
             return;
         if (!_hasLocation) {
             _abortPending();
@@ -595,18 +599,18 @@ Item {
 
     /** Refresh button / retry. */
     function reload() {
-        if (compareMode) {
-            if (compareLoader.item)
-                compareLoader.item.reload();
+        if (yearsMode) {
+            if (yearsLoader.item)
+                yearsLoader.item.reload();
             return;
         }
         load(true);
     }
     /** Called when the tab is shown again: refetch if the range, place or day changed, or data is old. */
     function reloadIfStale() {
-        if (compareMode) {
-            if (compareLoader.item)
-                compareLoader.item.reloadIfStale();
+        if (yearsMode) {
+            if (yearsLoader.item)
+                yearsLoader.item.reloadIfStale();
             return;
         }
         if (status === "loading")
@@ -678,36 +682,47 @@ Item {
         anchors.fill: parent
         spacing: 8
 
-        // ── Period | Compare ──
-        RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: 2
+        // ── Period | Compare | Months ──
+        PlasmaComponents3.TabBar {
+            id: modeBar
+            Layout.fillWidth: true
+            currentIndex: Math.max(0, root._modes.indexOf(root.mode))
+            // The user picks a tab. Not while the bar is being built: it may report
+            // its first tab before the saved one is applied.
+            property bool ready: false
+            Component.onCompleted: ready = true
+            onCurrentIndexChanged: if (ready && currentIndex >= 0)
+                root._setMode(root._modes[currentIndex])
 
-            PlasmaComponents3.Button {
-                text: i18nc("@option:radio history view", "Period")
-                font: root._f(11, false)
-                checkable: true
-                autoExclusive: true
-                checked: !root.compareMode
-                onClicked: root._setMode("period")
+            PlasmaComponents3.TabButton {
+                text: i18nc("@title:tab history view", "Period")
             }
-            PlasmaComponents3.Button {
-                text: i18nc("@option:radio history view", "Compare")
-                font: root._f(11, false)
-                checkable: true
-                autoExclusive: true
-                checked: root.compareMode
-                onClicked: root._setMode("compare")
+            PlasmaComponents3.TabButton {
+                text: i18nc("@title:tab history view", "Compare")
+            }
+            PlasmaComponents3.TabButton {
+                text: i18nc("@title:tab history view", "Months")
             }
         }
 
         Loader {
-            id: compareLoader
+            id: yearsLoader
             Layout.fillWidth: true
             Layout.fillHeight: true
-            visible: root.compareMode
-            active: root.compareMode
-            sourceComponent: HistoryCompareView {
+            visible: root.yearsMode
+            active: root.yearsMode
+            sourceComponent: root.mode === "months" ? monthsComponent : compareComponent
+        }
+        Component {
+            id: compareComponent
+            HistoryCompareView {
+                weatherRoot: root.weatherRoot
+                hview: root
+            }
+        }
+        Component {
+            id: monthsComponent
+            HistoryMonthsView {
                 weatherRoot: root.weatherRoot
                 hview: root
             }
@@ -718,7 +733,7 @@ Item {
         // for "single day" / "custom range", the date buttons are centred.
         RowLayout {
             Layout.fillWidth: true
-            visible: !root.compareMode
+            visible: !root.yearsMode
             spacing: 6
 
             PlasmaComponents3.ToolButton {
@@ -808,7 +823,7 @@ Item {
         // ── Location name · selected date / period, centred ───────────
         ColumnLayout {
             Layout.fillWidth: true
-            visible: root._hasLocation && !root.compareMode
+            visible: root._hasLocation && !root.yearsMode
             spacing: 0
 
             PlasmaComponents3.Label {
@@ -853,7 +868,7 @@ Item {
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            visible: !root.compareMode
+            visible: !root.yearsMode
 
             // No location
             Kirigami.PlaceholderMessage {

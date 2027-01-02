@@ -42,7 +42,7 @@ HistoryChartBase {
     }
 
     function rebuild() {
-        var slots = [series0, series1, series2];
+        var slots = [series0, series1, series2, series3, series4];
         for (var a = 0; a < slots.length; ++a) {
             slots[a].clear();
             if (a >= root.seriesDefs.length)
@@ -121,7 +121,7 @@ HistoryChartBase {
             max: root.tempScale.hi + _pad
         }
 
-        // Three slots; the ones beyond root.seriesDefs stay empty and hidden. The points are
+        // Five slots; the ones beyond root.seriesDefs stay empty and hidden. The points are
         // the smoothed curve (root.plotArea.rebuild), so these are plain lines.
         Graphs.LineSeries {
             id: series0
@@ -140,6 +140,18 @@ HistoryChartBase {
             visible: root.style === "line" && root.nSeries > 2
             color: root.nSeries > 2 ? root.seriesDefs[2].color : "transparent"
             width: root._lineWidth(2)
+        }
+        Graphs.LineSeries {
+            id: series3
+            visible: root.style === "line" && root.nSeries > 3
+            color: root.nSeries > 3 ? root.seriesDefs[3].color : "transparent"
+            width: root._lineWidth(3)
+        }
+        Graphs.LineSeries {
+            id: series4
+            visible: root.style === "line" && root.nSeries > 4
+            color: root.nSeries > 4 ? root.seriesDefs[4].color : "transparent"
+            width: root._lineWidth(4)
         }
     }
 

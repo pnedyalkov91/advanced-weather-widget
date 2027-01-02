@@ -183,9 +183,9 @@
     <entry name="historyPeriod"    type="String"><default>last30</default></entry>
     <entry name="historyStartDate" type="String"><default></default></entry>
     <entry name="historyEndDate"   type="String"><default></default></entry>
-    <!-- History tab, Compare mode. historyMode: period|compare. historyCompareMetric:
+    <!-- History tab, Compare and Months. historyMode: period|compare|months. historyCompareMetric:
          temperature|rain|wind|sun. historyComparePeriod: year|spring|summer|autumn|winter|m1..m12.
-         historyCompareYears: comma-separated, empty = the latest three. -->
+         historyCompareYears: comma-separated (up to five), empty = the latest three. -->
     <entry name="historyMode"          type="String"><default>period</default></entry>
     <entry name="historyCompareMetric" type="String"><default>temperature</default></entry>
     <entry name="historyComparePeriod" type="String"><default>summer</default></entry>

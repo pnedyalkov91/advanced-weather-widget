@@ -124,14 +124,14 @@ HistoryChartBase {
         opacity: 0.08
     }
 
-    // ── KQuickCharts: the three temperature lines ──────────
+    // ── KQuickCharts: the lines ──────────
     // One LineChart per series, holding only the days of the
     // window (root.winFirst … winLast) that the series covers. The
     // chart is the same size whatever the scroll position; its
     // holder Item slides, so point i sits exactly at root.plotArea.xOf(i)
     // and the y range is the plot's scale.
     Repeater {
-        model: root.dayCount > 1 && root.style === "line" ? root.seriesDefs.slice(0, 3) : []
+        model: root.dayCount > 1 && root.style === "line" ? root.seriesDefs.slice(0, 5) : []
         delegate: Item {
             id: holder
             required property var modelData
