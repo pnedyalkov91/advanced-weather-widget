@@ -18,8 +18,8 @@
  * HistoryMonthsView.qml - History > Months: the latest five years as a grid of
  * years × months, and one month compared across them.
  *
- * A cell is a month's average temperature, precipitation total, wind or
- * sunshine hours; a click on a month shows it year by year underneath. The
+ * A cell is a month's temperature, precipitation or snow total, wind, sunshine
+ * hours, humidity, pressure or cloud cover; a click on a month shows it year by year underneath. The
  * maths is providers/historyCompare.js, the data the same whole-year requests
  * as History > Compare (so the two share the cache).
  */
@@ -42,8 +42,8 @@ Item {
     /** The HistoryView this sits in. */
     property var hview
 
-    property string metric: "temperature"     // temperature | rain | wind | sun
-    property string tempField: "meanC"        // meanC | maxC | minC
+    property string metric: "temperature"     // see C.METRICS
+    property string tempField: "meanC"        // meanC | maxC | minC | apparentMaxC
     property string windField: "windKmh"      // windKmh | gustKmh
     property int selectedMonth: 0             // 1-12; 0 until data is there
 
@@ -63,9 +63,40 @@ Item {
         }
     }
 
-    readonly property string _field: metric === "temperature" ? tempField : (metric === "wind" ? windField : (metric === "rain" ? "precipMm" : "sunshineSec"))
+    readonly property string _field: {
+        switch (metric) {
+        case "temperature":
+            return tempField;
+        case "rain":
+            return "precipMm";
+        case "snow":
+            return "snowCm";
+        case "wind":
+            return windField;
+        case "sun":
+            return "sunshineSec";
+        case "humidity":
+            return "humidity";
+        case "pressure":
+            return "pressureHpa";
+        }
+        return "cloudPercent";
+    }
+    readonly property string _valueKind: ({
+            temperature: "temp",
+            rain: "precip",
+            snow: "snow",
+            wind: "wind",
+            sun: "hours",
+            humidity: "percent",
+            pressure: "pressure",
+            cloud: "percent"
+        })[metric]
+    readonly property bool _isTotal: metric === "rain" || metric === "snow" || metric === "sun"
+    // No zero to start a bar at: these are dots between the lowest and the highest.
+    readonly property bool _dots: metric === "temperature" || metric === "pressure"
     // How the days of a month become one number.
-    readonly property string _how: metric === "rain" || metric === "sun" ? "sum" : (metric === "wind" && windField === "gustKmh" ? "max" : "avg")
+    readonly property string _how: _isTotal ? "sum" : (metric === "wind" && windField === "gustKmh" ? "max" : "avg")
 
     readonly property var grid: shown ? C.monthGrid(shown.years, shown.days, _field, _how, shown.latest) : null
     readonly property var across: shown && selectedMonth > 0 ? C.monthAcross(shown.years, shown.days, selectedMonth, _field, _how, shown.latest) : null
@@ -76,7 +107,7 @@ Item {
         var d = archive.shown;
         var until = C.unfinishedUntil(d.years[0], d.days[0], d.latest);
         var month = until !== "" ? parseInt(until.substring(5, 7), 10) : 12;
-        if (until !== "" && month > 1 && parseInt(until.substring(8, 10), 10) < new Date(d.years[0], month, 0).getDate())
+        if (until !== "" && month > 1 && parseInt(until.substring(8, 10), 10) < C.daysInMonth(d.years[0], month))
             month--;
         selectedMonth = month;
     }
@@ -95,57 +126,50 @@ Item {
         var t = span > 0 ? (v - grid.min) / span : 0.5;
         if (metric === "temperature")
             return Qt.alpha(t < 0.5 ? _yearColors[1] : _yearColors[0], 0.08 + Math.abs(t - 0.5) * 0.9);
-        var hue = metric === "rain" ? _yearColors[1] : (metric === "sun" ? _yearColors[3] : _yearColors[2]);
-        return Qt.alpha(hue, 0.08 + t * 0.48);
+        var hue = _yearColors[2];
+        if (metric === "rain" || metric === "snow")
+            hue = _yearColors[1];
+        else if (metric === "sun")
+            hue = _yearColors[3];
+        else if (metric === "pressure")
+            hue = _yearColors[4];
+        else if (metric === "cloud")
+            hue = Kirigami.Theme.textColor;
+        return Qt.alpha(hue, 0.08 + t * (metric === "cloud" ? 0.28 : 0.48));
     }
 
     // ── Texts ─────────────────────────────────────────────────────────────
     function _valueText(v) {
-        if (!isFinite(v))
-            return "--";
-        if (metric === "temperature")
-            return hview._temp(v);
-        if (metric === "rain")
-            return hview._precip(v);
-        if (metric === "wind")
-            return hview._wind(v);
-        return hview._hours(v);
+        return hview._quantity(v, _valueKind);
     }
 
     /** A number for a cell: the unit is in the heading. */
     function _cellText(v) {
-        if (!isFinite(v))
-            return "–";
-        if (metric === "temperature")
-            return Math.round(weatherRoot._tempUnit() === "F" ? v * 1.8 + 32 : v) + "°";
-        if (metric === "rain")
-            return weatherRoot._isImperial() ? (v / 25.4).toFixed(1) : String(Math.round(v));
-        if (metric === "wind") {
-            var text = hview._wind(v);
-            var space = text.lastIndexOf(" ");
-            return space > 0 ? text.substring(0, space) : text;
-        }
-        return String(Math.round(v));
+        return hview._quantityShort(v, _valueKind);
     }
 
-    readonly property string _unit: {
-        if (metric === "rain")
-            return weatherRoot && weatherRoot._isImperial() ? i18n("in") : i18n("mm");
-        if (metric === "wind" && weatherRoot) {
-            var text = hview._wind(10);
-            return text.substring(text.lastIndexOf(" ") + 1);
-        }
-        return metric === "sun" ? i18n("h") : "";
-    }
+    readonly property string _unit: hview ? hview._unitOf(_valueKind) : ""
 
     readonly property string _title: {
-        if (metric === "temperature")
+        switch (metric) {
+        case "temperature":
+            if (tempField === "apparentMaxC")
+                return i18n("Average feels-like high per month");
             return tempField === "meanC" ? i18n("Average temperature per month") : (tempField === "maxC" ? i18n("Average daily high per month") : i18n("Average daily low per month"));
-        if (metric === "rain")
+        case "rain":
             return i18n("Precipitation per month · %1", _unit);
-        if (metric === "wind")
+        case "snow":
+            return i18n("Snowfall per month · %1", _unit);
+        case "wind":
             return windField === "windKmh" ? i18n("Daily strongest wind, monthly average · %1", _unit) : i18n("Strongest gust of the month · %1", _unit);
-        return i18n("Sunshine per month · %1", _unit);
+        case "sun":
+            return i18n("Sunshine per month · %1", _unit);
+        case "humidity":
+            return i18n("Average humidity per month");
+        case "pressure":
+            return i18n("Average pressure per month · %1", _unit);
+        }
+        return i18n("Average cloud cover per month");
     }
 
     // The switch beside the heading (temperature and wind only).
@@ -166,6 +190,11 @@ Item {
                     label: i18n("Low"),
                     on: tempField === "minC",
                     key: "minC"
+                },
+                {
+                    label: i18n("Feels like"),
+                    on: tempField === "apparentMaxC",
+                    key: "apparentMaxC"
                 }
             ];
         if (metric === "wind")
@@ -207,27 +236,27 @@ Item {
             return "";
         var span = list[list.length - 1] + "–" + list[1];
         var average = _valueText(across.average);
-        var size = Math.abs(across.difference);
-        var amount, same;
-        if (metric === "temperature") {
-            // A difference, not a temperature: no 32° offset in Fahrenheit.
-            var t = (weatherRoot._tempUnit() === "F" ? size * 1.8 : size).toFixed(1);
-            same = Number(t) === 0;
-            amount = t + "°";
-        } else {
-            amount = _valueText(size);
-            same = size < 0.05 || amount === _valueText(0);
-        }
-        if (same)
+        var amount = hview._gap(across.difference, _valueKind);
+        if (amount === "")
             return i18n("%1 was about the same as %2 (average %3).", year, span, average);
         var more = across.difference > 0;
-        if (metric === "temperature")
+        switch (metric) {
+        case "temperature":
             return more ? i18n("%1 was %2 warmer than %3 (average %4).", year, amount, span, average) : i18n("%1 was %2 colder than %3 (average %4).", year, amount, span, average);
-        if (metric === "rain")
+        case "rain":
             return more ? i18n("%1 was %2 wetter than %3 (average %4).", year, amount, span, average) : i18n("%1 was %2 drier than %3 (average %4).", year, amount, span, average);
-        if (metric === "wind")
+        case "snow":
+            return more ? i18n("%1 had %2 more snow than %3 (average %4).", year, amount, span, average) : i18n("%1 had %2 less snow than %3 (average %4).", year, amount, span, average);
+        case "wind":
             return more ? i18n("%1 was %2 windier than %3 (average %4).", year, amount, span, average) : i18n("%1 was %2 calmer than %3 (average %4).", year, amount, span, average);
-        return more ? i18n("%1 had %2 more sunshine than %3 (average %4).", year, amount, span, average) : i18n("%1 had %2 less sunshine than %3 (average %4).", year, amount, span, average);
+        case "sun":
+            return more ? i18n("%1 had %2 more sunshine than %3 (average %4).", year, amount, span, average) : i18n("%1 had %2 less sunshine than %3 (average %4).", year, amount, span, average);
+        case "humidity":
+            return more ? i18n("%1 was %2 more humid than %3 (average %4).", year, amount, span, average) : i18n("%1 was %2 less humid than %3 (average %4).", year, amount, span, average);
+        case "pressure":
+            return more ? i18n("%1 had %2 higher pressure than %3 (average %4).", year, amount, span, average) : i18n("%1 had %2 lower pressure than %3 (average %4).", year, amount, span, average);
+        }
+        return more ? i18n("%1 was %2 cloudier than %3 (average %4).", year, amount, span, average) : i18n("%1 was %2 clearer than %3 (average %4).", year, amount, span, average);
     }
 
     // What the info button tells.
@@ -257,7 +286,7 @@ Item {
             });
         out.push({
             type: "head",
-            text: metric === "rain" || metric === "sun" ? i18nc("@title:column sum of the year", "Total") : i18nc("@title:column the whole year", "Year")
+            text: _isTotal ? i18nc("@title:column sum of the year", "Total") : i18nc("@title:column the whole year", "Year")
         });
         for (var r = 0; r < grid.rows.length; ++r) {
             var row = grid.rows[r];
@@ -317,7 +346,7 @@ Item {
     // (the metric is the one Compare uses, so switching between the two keeps it)
     Component.onCompleted: {
         var m = Cfg.of(Plasmoid.id).historyCompareMetric;
-        if (m === "rain" || m === "wind" || m === "sun")
+        if (C.METRICS.indexOf(m) >= 0)
             metric = m;
         archive.load(false);
     }
@@ -558,14 +587,14 @@ Item {
                                 readonly property real _lo: _finite.length ? Math.min.apply(null, _finite) : 0
 
                                 Rectangle {
-                                    visible: months.metric !== "temperature" && isFinite(line.v) && line.v > 0
+                                    visible: !months._dots && isFinite(line.v) && line.v > 0
                                     height: parent.height
                                     width: track._hi > 0 && isFinite(line.v) ? Math.max(2, parent.width * line.v / track._hi * months._grow) : 0
                                     radius: 3
                                     color: line.index === 0 ? months._accent : months._muted
                                 }
                                 Rectangle {
-                                    visible: months.metric === "temperature"
+                                    visible: months._dots
                                     y: parent.height / 2
                                     width: parent.width
                                     height: 1
@@ -573,7 +602,7 @@ Item {
                                     opacity: 0.18
                                 }
                                 Rectangle {
-                                    visible: months.metric === "temperature" && isFinite(line.v)
+                                    visible: months._dots && isFinite(line.v)
                                     width: 11
                                     height: 11
                                     radius: 6

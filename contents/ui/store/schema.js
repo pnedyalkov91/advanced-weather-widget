@@ -168,7 +168,7 @@ var ENTRIES = {
     weatherMapPanelOpacity: { t: "I", d: 40, min: 0, max: 100, k: "setting" },
     weatherMapPanelBlur: { t: "I", d: 18, min: 0, max: 40, k: "setting" },
     weatherMapLoadBox: { t: "B", d: true, k: "setting" },
-    weatherMapClickWeather: { t: "B", d: false, k: "setting" },
+    weatherMapClickWeather: { t: "B", d: true, k: "setting" },
     mapReturnLocation: { t: "S", d: "", k: "setting" },
     weatherMapControlStyle: { t: "S", d: "plasma", k: "setting" },
     weatherMapIconTheme: { t: "S", d: "weathermap", k: "setting" },

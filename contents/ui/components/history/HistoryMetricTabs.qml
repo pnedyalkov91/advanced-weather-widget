@@ -15,8 +15,9 @@
  * along with this program.  If not, see <https://gnu.org>.
 
 /**
- * HistoryMetricTabs.qml - Temperature | Precipitation | Wind | Sunshine (the
- * same tabs as the forecast layouts) and the info button beside them.
+ * HistoryMetricTabs.qml - what History > Compare and Months show (the same tabs
+ * as the forecast layouts; with this many, only the chosen one is named) and
+ * the info button beside them.
  */
 import QtQuick
 import QtQuick.Layouts
@@ -36,52 +37,59 @@ RowLayout {
 
     signal activated(string key)
 
-    readonly property var _model: [
-        {
-            key: "temperature",
-            glyph: "temp",
-            label: i18n("Temperature")
-        },
-        {
-            key: "rain",
-            glyph: "rain",
-            label: i18n("Precipitation")
-        },
-        {
-            key: "wind",
-            glyph: "wind",
-            label: i18n("Wind")
-        },
-        {
-            key: "sun",
-            glyph: "sun",
-            label: i18n("Sunshine")
-        }
-    ]
-    // Room the tabs need with their names (LayoutTabs: 14 px pictogram, 6 px
-    // gap and 22 px padding per tab); without it only the pictograms show.
-    readonly property real _namedWidth: _model.reduce(function (sum, tab) {
-        return sum + metrics.advanceWidth(tab.label) + 42;
-    }, 6)
-
     spacing: 4
-
-    FontMetrics {
-        id: metrics
-        font: tabs.labelFont
-    }
 
     Item {
         Layout.fillWidth: true
     }
     LayoutTabs {
-        id: tabs
-        model: bar._model
+        model: [
+            {
+                key: "temperature",
+                glyph: "temp",
+                label: i18n("Temperature")
+            },
+            {
+                key: "rain",
+                glyph: "rain",
+                label: i18n("Precipitation")
+            },
+            {
+                key: "snow",
+                glyph: "snow",
+                label: i18n("Snow")
+            },
+            {
+                key: "wind",
+                glyph: "wind",
+                label: i18n("Wind")
+            },
+            {
+                key: "sun",
+                glyph: "sun",
+                label: i18n("Sunshine")
+            },
+            {
+                key: "humidity",
+                glyph: "humidity",
+                label: i18n("Humidity")
+            },
+            {
+                key: "pressure",
+                glyph: "pressure",
+                label: i18n("Pressure")
+            },
+            {
+                key: "cloud",
+                glyph: "cloud",
+                label: i18n("Cloud cover")
+            }
+        ]
         currentKey: bar.currentKey
         textColor: Kirigami.Theme.textColor
         labelFont: bar.hview._f(11, false)
         animate: bar.hview.animationsEnabled
-        showLabels: bar.width >= bar._namedWidth + infoButton.implicitWidth + bar.spacing * 3
+        labelCurrentOnly: true
         accessibleName: i18n("What to compare")
         onActivated: function (key) {
             bar.activated(key);

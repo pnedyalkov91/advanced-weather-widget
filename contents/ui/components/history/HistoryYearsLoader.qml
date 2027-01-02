@@ -38,7 +38,7 @@ Item {
     property string status: "idle"            // idle | loading | ok | error
     property int errorStatus: 0
     property string errorText: ""
-    /** { key, periodId, southern, years, days, latest } or null. */
+    /** { key, periodId, southern, years, days, hours (a day period), latest } or null. */
     property var shown: null
     property string latest: H.latestAvailable()
 
@@ -85,7 +85,7 @@ Item {
             longitude: lon,
             timezone: weatherRoot._activeLocTz || "",
             force: force === true
-        }, id, south, wanted, until, function (err, days) {
+        }, id, south, wanted, until, function (err, days, hours) {
             if (my !== loader._gen)
                 return;
             loader._handle = null;
@@ -103,6 +103,7 @@ Item {
                 southern: south,
                 years: wanted,
                 days: days,
+                hours: hours,
                 latest: until
             };
             loader._loadedAt = Date.now();

@@ -160,6 +160,88 @@ Item {
     function _hours(h) {
         return _isNum(h) ? h.toFixed(1) + " " + i18n("h") : "--";
     }
+    // ── Values by kind, for Compare and Months ───────────────────────────
+    // kind: temp | precip | snow | wind | hours | percent | pressure | count
+    function _quantity(v, kind) {
+        if (!_isNum(v))
+            return "--";
+        switch (kind) {
+        case "temp":
+            return _temp(v);
+        case "precip":
+            return _precip(v);
+        case "snow":
+            return _snow(v);
+        case "wind":
+            return _wind(v);
+        case "hours":
+            return _hours(v);
+        case "percent":
+            return _percent(v);
+        case "pressure":
+            return _pressure(v);
+        }
+        return String(Math.round(v * 10) / 10);
+    }
+    /** The same for a narrow place (a bar, a cell) whose heading names the unit. */
+    function _quantityShort(v, kind) {
+        if (!_isNum(v))
+            return "–";
+        var few = function (x) {
+            return x > 0 && x < 10 ? x.toFixed(1) : String(Math.round(x));
+        };
+        var imperial = !!weatherRoot && weatherRoot._isImperial();
+        switch (kind) {
+        case "temp":
+            return Math.round(weatherRoot._tempUnit() === "F" ? v * 1.8 + 32 : v) + "°";
+        case "precip":
+            return imperial ? (v / 25.4).toFixed(1) : few(v);
+        case "snow":
+            return imperial ? (v / 2.54).toFixed(1) : few(v);
+        case "hours":
+            return few(v);
+        case "percent":
+            return Math.round(v) + "%";
+        case "wind":
+        case "pressure":
+            var text = _quantity(v, kind);
+            var space = text.lastIndexOf(" ");
+            return space > 0 ? text.substring(0, space) : text;
+        }
+        return String(Math.round(v));
+    }
+    function _unitOf(kind) {
+        if (!weatherRoot)
+            return "";
+        if (kind === "precip")
+            return weatherRoot._isImperial() ? i18n("in") : i18n("mm");
+        if (kind === "snow")
+            return weatherRoot._isImperial() ? i18n("in") : i18n("cm");
+        if (kind === "hours")
+            return i18n("h");
+        if (kind === "wind" || kind === "pressure") {
+            var text = _quantity(kind === "wind" ? 10 : 1000, kind);
+            return text.substring(text.lastIndexOf(" ") + 1);
+        }
+        return "";
+    }
+    /** The size of a difference, written out; "" when it rounds to nothing. */
+    function _gap(d, kind) {
+        if (!_isNum(d))
+            return "";
+        var size = Math.abs(d);
+        if (kind === "temp") {
+            // A difference, not a temperature: no 32° offset in Fahrenheit.
+            var t = (weatherRoot._tempUnit() === "F" ? size * 1.8 : size).toFixed(1);
+            return Number(t) === 0 ? "" : t + "°";
+        }
+        if (kind === "count")
+            return Math.round(size * 10) === 0 ? "" : _quantity(size, kind);
+        var text = _quantity(size, kind);
+        // "0 km/h more" says nothing: what rounds away to zero is equal.
+        return size < 0.05 || text === _quantity(0, kind) ? "" : text;
+    }
+
     // ── Dates and times: Appearance → Misc → Date and Time ────────────────
     // Same effective values as ConfigMiscTab: the display* keys are empty
     // until chosen, and the older header-only keys are the fallback, so an

@@ -91,11 +91,12 @@ Item {
 
     // 42 cells (6 weeks) for the visible month: { iso, day, inMonth }
     readonly property var _cells: {
-        var first = new Date(viewYear, viewMonth, 1);
+        // (noon: a midnight that summer time skips would count as the day before)
+        var first = new Date(viewYear, viewMonth, 1, 12);
         var offset = (first.getDay() - _firstDow + 7) % 7;
         var out = [];
         for (var i = 0; i < 42; ++i) {
-            var d = new Date(viewYear, viewMonth, 1 - offset + i);
+            var d = new Date(viewYear, viewMonth, 1 - offset + i, 12);
             out.push({
                 iso: H.toIso(d),
                 day: d.getDate(),

@@ -41,22 +41,40 @@ function yearColors(dark) {
     return dark ? ["#e76624", "#338ced", "#00a888", "#d28e05", "#e24d8b"] : ["#d95f27", "#2a78d6", "#138a63", "#a87400", "#c2457a"];
 }
 
-/** One request per year holds everything all four metrics need. */
+/** One request per year holds everything every metric needs. */
 var VARS = [
     "temperature_2m_max", "temperature_2m_min", "temperature_2m_mean",
-    "precipitation_sum", "wind_speed_10m_max", "wind_gusts_10m_max",
-    "sunshine_duration"
+    "apparent_temperature_max", "apparent_temperature_min",
+    "precipitation_sum", "snowfall_sum", "wind_speed_10m_max", "wind_gusts_10m_max",
+    "sunshine_duration", "relative_humidity_2m_mean", "pressure_msl_mean", "cloud_cover_mean"
 ];
+
+var METRICS = ["temperature", "rain", "snow", "wind", "sun", "humidity", "pressure", "cloud"];
 
 var HOT_C = 30;
 var FROST_C = 0;
+/** Daily mean cloud cover of a clear and of an overcast day (%). */
+var CLEAR_PERCENT = 20;
+var OVERCAST_PERCENT = 80;
 /** A period that has only just begun is not offered as a default year. */
 var MIN_DAYS_FOR_DEFAULT = 14;
 
 var SEASONS = ["spring", "summer", "autumn", "winter"];
 
 function isPeriodId(id) {
-    return id === "year" || SEASONS.indexOf(id) >= 0 || /^m([1-9]|1[0-2])$/.test(String(id));
+    return id === "year" || SEASONS.indexOf(id) >= 0 || /^m([1-9]|1[0-2])$/.test(String(id))
+        || /^[wd](0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(String(id));
+}
+
+/** "week" or "day" for a period that starts on a picked date, else "". */
+function anchorKind(periodId) {
+    var id = String(periodId);
+    return /^w\d/.test(id) ? "week" : (/^d\d/.test(id) ? "day" : "");
+}
+
+/** The week or day starting on the month and day of `iso`. */
+function anchorId(kind, iso) {
+    return (kind === "week" ? "w" : "d") + String(iso).substring(5);
 }
 
 function _isNum(v) {
@@ -68,6 +86,8 @@ function _pad(n) {
 
 /** First month (1-12) of the period, and how many months it has. */
 function months(periodId, southern) {
+    if (anchorKind(periodId) !== "")
+        return { first: parseInt(String(periodId).substring(1, 3), 10), count: 1 };
     if (periodId === "year")
         return { first: 1, count: 12 };
     var north = { spring: 3, summer: 6, autumn: 9, winter: 12 };
@@ -81,15 +101,24 @@ function months(periodId, southern) {
 /** True when the period starts in one calendar year and ends in the next. */
 function crossesYear(periodId, southern) {
     var m = months(periodId, southern);
+    if (anchorKind(periodId) === "week")
+        return m.first === 12 && parseInt(String(periodId).substring(4), 10) + 6 > 31;
     return m.first + m.count - 1 > 12;
 }
 
 function range(periodId, year, southern) {
     var m = months(periodId, southern);
     var startYear = crossesYear(periodId, southern) ? year - 1 : year;
+    var kind = anchorKind(periodId);
+    if (kind !== "") {
+        // (29 February is the 28th in other years)
+        var day = Math.min(parseInt(String(periodId).substring(4), 10), daysInMonth(startYear, m.first));
+        var start = H.isoOf(startYear, m.first - 1, day);
+        return { start: start, end: kind === "week" ? H.addDays(start, 6) : start };
+    }
     return {
-        start: H.toIso(new Date(startYear, m.first - 1, 1)),
-        end: H.toIso(new Date(startYear, m.first - 1 + m.count, 0))
+        start: H.isoOf(startYear, m.first - 1, 1),
+        end: H.isoOf(startYear, m.first - 1 + m.count, 0)
     };
 }
 
@@ -117,7 +146,8 @@ function defaultYears(periodId, southern, latestIso) {
     var top = latestYear(periodId, southern, latestIso);
     var r = range(periodId, top, southern);
     var end = r.end < latestIso ? r.end : latestIso;
-    if (H.daysBetween(r.start, end) + 1 < MIN_DAYS_FOR_DEFAULT)
+    // (a week or a day that has begun is what was asked for)
+    if (anchorKind(periodId) === "" && H.daysBetween(r.start, end) + 1 < MIN_DAYS_FOR_DEFAULT)
         top--;
     return [top, top - 1, top - 2];
 }
@@ -157,7 +187,7 @@ function _order(iso, firstMonth) {
 }
 
 /**
- * Lines the years up by month and day.
+ * Lines the years up by month and day (a week or a day: by its position).
  * days: one array of openMeteoHistory day objects per year, in the order of
  * `years` (newest first).
  * Returns { slots: [{ order, month, dateStr, days: [day|null per year] }],
@@ -167,6 +197,7 @@ function _order(iso, firstMonth) {
  */
 function align(periodId, southern, years, days, latestIso) {
     var first = months(periodId, southern).first;
+    var anchored = anchorKind(periodId) !== "";
     var byOrder = {};
     var lastData = "";
     for (var y = 0; y < years.length; ++y) {
@@ -179,8 +210,11 @@ function align(periodId, southern, years, days, latestIso) {
                 lastData = list[i].dateStr;
         }
         // Walk the whole period, fetched or not, so the slots are complete.
-        for (var iso = r.start; iso <= r.end; iso = H.addDays(iso, 1)) {
-            var o = _order(iso, first);
+        // (counted: a loop over dates must not depend on the next one being later)
+        var length = H.daysBetween(r.start, r.end) + 1;
+        for (var n = 0; n < length; ++n) {
+            var iso = H.addDays(r.start, n);
+            var o = anchored ? n : _order(iso, first);
             var slot = byOrder[o];
             if (!slot) {
                 slot = byOrder[o] = { order: o, month: parseInt(iso.substring(5, 7), 10), dateStr: iso, days: [] };
@@ -203,7 +237,7 @@ function align(periodId, southern, years, days, latestIso) {
     // (a finished period with a hole at its very end is not "unfinished")
     var unfinished = newest.end > latestIso || (lastData !== "" && lastData < newest.end && H.daysBetween(lastData, latestIso) <= 10);
     if (unfinished && lastData !== "") {
-        var cut = _order(lastData, first);
+        var cut = anchored ? H.daysBetween(newest.start, lastData) : _order(lastData, first);
         slots = slots.filter(function (s) { return s.order <= cut; });
         partial = true;
         until = lastData;
@@ -220,30 +254,52 @@ function _yearDays(slots, y) {
 }
 
 /** The table's numbers, one object per year. */
+function _first(day, key, fallback) {
+    return _isNum(day[key]) ? day[key] : day[fallback];
+}
+/** Largest (dir 1) or smallest (dir -1) number of `list`; NaN for none. */
+function _best(list, dir) {
+    var best = NaN;
+    for (var i = 0; i < list.length; ++i)
+        if (_isNum(list[i]) && (!_isNum(best) || (dir > 0 ? list[i] > best : list[i] < best)))
+            best = list[i];
+    return best;
+}
+function _average(list) {
+    var sum = 0, n = 0;
+    for (var i = 0; i < list.length; ++i)
+        if (_isNum(list[i])) {
+            sum += list[i];
+            n++;
+        }
+    return n > 0 ? sum / n : NaN;
+}
+function _count(list, test) {
+    var n = 0, any = false;
+    for (var i = 0; i < list.length; ++i)
+        if (_isNum(list[i])) {
+            any = true;
+            if (test(list[i]))
+                n++;
+        }
+    return any ? n : NaN;
+}
+
 function stats(slots, nYears) {
     var out = [];
     for (var y = 0; y < nYears; ++y) {
         var days = _yearDays(slots, y);
         var s = H.summarize(days);
-        var hot = 0, frost = 0, windSum = 0, windN = 0, hasMax = false, hasMin = false;
-        for (var i = 0; i < days.length; ++i) {
-            var d = days[i];
-            if (_isNum(d.maxC)) {
-                hasMax = true;
-                if (d.maxC >= HOT_C)
-                    hot++;
-            }
-            if (_isNum(d.minC)) {
-                hasMin = true;
-                if (d.minC < FROST_C)
-                    frost++;
-            }
-            if (_isNum(d.windKmh)) {
-                windSum += d.windKmh;
-                windN++;
-            }
-        }
+        // (a day of hours knows its own extremes; other days only their daily value)
+        var pick = function (key, fallback) {
+            return days.map(function (d) {
+                return fallback ? _first(d, key, fallback) : d[key];
+            });
+        };
+        var maxC = pick("maxC"), minC = pick("minC"), wind = pick("windKmh");
+        var snow = pick("snowCm"), cloud = pick("cloudPercent");
         var hasRain = _isNum(s.totalPrecipMm);
+        var hasSnow = _isNum(s.totalSnowCm);
         out.push({
             count: s.count,
             avgMeanC: s.avgMeanC,
@@ -251,16 +307,34 @@ function stats(slots, nYears) {
             avgMinC: s.avgMinC,
             warmestC: s.hottest ? s.hottest.v : NaN,
             coldestC: s.coldest ? s.coldest.v : NaN,
-            hotDays: hasMax ? hot : NaN,
-            frostDays: hasMin ? frost : NaN,
+            hotDays: _count(maxC, function (v) { return v >= HOT_C; }),
+            frostDays: _count(minC, function (v) { return v < FROST_C; }),
+            feelsHighC: _average(pick("apparentMaxC")),
+            feelsLowC: _average(pick("apparentMinC")),
+            feelsMaxC: _best(pick("apparentMaxC"), 1),
+            feelsMinC: _best(pick("apparentMinC"), -1),
             totalPrecipMm: s.totalPrecipMm,
             wetDays: hasRain ? s.wetDays : NaN,
             wettestMm: s.wettest ? s.wettest.v : NaN,
-            avgWindKmh: windN > 0 ? windSum / windN : NaN,
-            maxWindKmh: s.maxWind ? s.maxWind.v : NaN,
-            maxGustKmh: s.maxGust ? s.maxGust.v : NaN,
+            wetHours: _average(pick("wetHours")),
+            wettestHourMm: _best(pick("wettestHourMm"), 1),
+            totalSnowCm: s.totalSnowCm,
+            snowDays: hasSnow ? s.snowDays : NaN,
+            snowiestCm: _best(snow, 1),
+            avgWindKmh: _average(pick("avgWindKmh", "windKmh")),
+            maxWindKmh: _best(wind, 1),
+            maxGustKmh: _best(pick("gustKmh"), 1),
             sunHours: s.totalSunshineHours,
-            sunPerDay: _isNum(s.totalSunshineHours) && s.count > 0 ? s.totalSunshineHours / s.count : NaN
+            sunPerDay: _isNum(s.totalSunshineHours) && s.count > 0 ? s.totalSunshineHours / s.count : NaN,
+            avgHumidity: s.avgHumidity,
+            maxHumidity: _best(pick("maxHumidity", "humidity"), 1),
+            minHumidity: _best(pick("minHumidity", "humidity"), -1),
+            avgPressureHpa: s.avgPressureHpa,
+            maxPressureHpa: _best(pick("maxPressureHpa", "pressureHpa"), 1),
+            minPressureHpa: _best(pick("minPressureHpa", "pressureHpa"), -1),
+            avgCloudPercent: s.avgCloudPercent,
+            clearDays: _count(cloud, function (v) { return v < CLEAR_PERCENT; }),
+            overcastDays: _count(cloud, function (v) { return v > OVERCAST_PERCENT; })
         });
     }
     return out;
@@ -343,6 +417,71 @@ function monthlyTotals(slots, nYears, field) {
     return out;
 }
 
+/** Totals per day of a week: [{ dateStr, values: [per year] }]. */
+function dayTotals(slots, nYears, field) {
+    return slots.map(function (s) {
+        var values = [];
+        for (var y = 0; y < nYears; ++y)
+            values.push(_value(s.days[y], field));
+        return { dateStr: s.dateStr, values: values };
+    });
+}
+
+/** One day object out of its hours, with the fields of the daily data. */
+function dayFromHours(dateStr, hours) {
+    var pick = function (key) {
+        return hours.map(function (h) { return h[key]; });
+    };
+    var total = function (key) {
+        var mean = _average(pick(key));
+        return _isNum(mean) ? mean * pick(key).filter(_isNum).length : NaN;
+    };
+    var temp = pick("tempC"), feels = pick("apparentC");
+    return {
+        dateStr: dateStr,
+        hasData: temp.some(_isNum),
+        maxC: _best(temp, 1),
+        minC: _best(temp, -1),
+        meanC: _average(temp),
+        apparentMaxC: _best(feels, 1),
+        apparentMinC: _best(feels, -1),
+        precipMm: total("precipMm"),
+        wetHours: _count(pick("precipMm"), function (v) { return v >= 0.1; }),
+        wettestHourMm: _best(pick("precipMm"), 1),
+        snowCm: total("snowCm"),
+        windKmh: _best(pick("windKmh"), 1),
+        avgWindKmh: _average(pick("windKmh")),
+        gustKmh: _best(pick("gustKmh"), 1),
+        sunshineSec: total("sunshineSec"),
+        humidity: _average(pick("humidity")),
+        maxHumidity: _best(pick("humidity"), 1),
+        minHumidity: _best(pick("humidity"), -1),
+        pressureHpa: _average(pick("pressureHpa")),
+        maxPressureHpa: _best(pick("pressureHpa"), 1),
+        minPressureHpa: _best(pick("pressureHpa"), -1),
+        cloudPercent: _average(pick("cloudPercent"))
+    };
+}
+
+/** Lines the hours of the years up by the time of day:
+ *  [{ dateStr: "…T14:00" (of the newest year), days: [hour|null per year] }] */
+function hourSlots(hours) {
+    var byTime = {};
+    for (var y = 0; y < hours.length; ++y)
+        for (var i = 0; hours[y] && i < hours[y].length; ++i) {
+            var time = hours[y][i].dateStr.substring(11, 16);
+            var slot = byTime[time];
+            if (!slot) {
+                slot = byTime[time] = { time: time, dateStr: hours[y][i].dateStr, days: [] };
+                for (var k = 0; k < hours.length; ++k)
+                    slot.days.push(null);
+            }
+            if (hours[y][i].hasData)
+                slot.days[y] = hours[y][i];
+        }
+    return Object.keys(byTime).sort().map(function (t) { return byTime[t]; });
+}
+
 /** values[0] minus the average of the others; NaN when there is nothing to compare. */
 function difference(values) {
     var sum = 0, n = 0;
@@ -376,8 +515,8 @@ function _monthOf(iso) {
 function _dayOf(iso) {
     return parseInt(iso.substring(8, 10), 10);
 }
-function _daysInMonth(year, month) {
-    return new Date(year, month, 0).getDate();
+function daysInMonth(year, month) {
+    return parseInt(H.isoOf(year, month, 0).substring(8, 10), 10);
 }
 function _monthDays(list, month, throughDay) {
     return (list || []).filter(function (d) {
@@ -410,7 +549,7 @@ function monthGrid(years, days, field, how, latestIso) {
         for (var m = 1; m <= 12; ++m) {
             var v = aggregate(_monthDays(days[y], m), field, how);
             values.push(v);
-            partial.push(y === 0 && until !== "" && _monthOf(until) === m && _dayOf(until) < _daysInMonth(years[0], m));
+            partial.push(y === 0 && until !== "" && _monthOf(until) === m && _dayOf(until) < daysInMonth(years[0], m));
             if (_isNum(v)) {
                 min = _isNum(min) ? Math.min(min, v) : v;
                 max = _isNum(max) ? Math.max(max, v) : v;
@@ -434,7 +573,7 @@ function monthGrid(years, days, field, how, latestIso) {
  */
 function monthAcross(years, days, month, field, how, latestIso) {
     var until = unfinishedUntil(years[0], days[0], latestIso);
-    var cut = until !== "" && _monthOf(until) === month && _dayOf(until) < _daysInMonth(years[0], month);
+    var cut = until !== "" && _monthOf(until) === month && _dayOf(until) < daysInMonth(years[0], month);
     var values = [];
     for (var y = 0; y < years.length; ++y)
         values.push(aggregate(_monthDays(days[y], month, cut ? _dayOf(until) : 0), field, how));
@@ -449,7 +588,8 @@ function monthAcross(years, days, month, field, how, latestIso) {
 
 /**
  * Loads every year (opts = { latitude, longitude, timezone, force }).
- * callback(err, days) once: days[i] belongs to years[i].
+ * callback(err, days, hours) once: days[i] belongs to years[i]. A day period
+ * is loaded hour by hour (hours[i]); its days[i] are worked out from the hours.
  * Returns a handle with abort(); an aborted load never calls back.
  */
 function fetchYears(opts, periodId, southern, years, latestIso, callback) {
@@ -462,11 +602,14 @@ function fetchYears(opts, periodId, southern, years, latestIso, callback) {
                 this._parts[i].abort();
         }
     };
-    var result = [], pending = years.length, failed = false;
+    var result = [], hours = [], pending = years.length, failed = false;
+    var byHour = anchorKind(periodId) === "day";
 
     years.forEach(function (year, index) {
         var r = range(periodId, year, southern);
-        var part = H.fetchHistory({
+        var request = byHour ? H.fetchDayHours : H.fetchHistory;
+        var part = request({
+            date: r.start,
             latitude: opts.latitude,
             longitude: opts.longitude,
             timezone: opts.timezone,
@@ -481,12 +624,17 @@ function fetchYears(opts, periodId, southern, years, latestIso, callback) {
                 failed = true;
                 var error = err || { status: 0, message: "" };
                 handle.abort();
-                callback(error, null);
+                callback(error, null, null);
                 return;
             }
-            result[index] = res.days;
+            if (byHour) {
+                hours[index] = res.hours;
+                result[index] = [dayFromHours(r.start, res.hours)];
+            } else {
+                result[index] = res.days;
+            }
             if (--pending === 0)
-                callback(null, result);
+                callback(null, result, byHour ? hours : null);
         });
         handle._parts.push(part);
     });

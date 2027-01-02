@@ -61,14 +61,29 @@ var DAILY_EXTRA = [
 function _pad(n) {
     return (n < 10 ? "0" : "") + n;
 }
+// Calendar arithmetic is done in UTC. In some time zones summer time starts at
+// midnight (Europe/Sofia in 1991–1996, Cuba to this day): that local midnight
+// does not exist and Qt's Date answers with the evening before, so "one day
+// later" stayed on the same day and a loop over the days never ended.
+/** "YYYY-MM-DD" of a year, month (0-11) and day; month and day may overflow. */
+function isoOf(year, month0, day) {
+    var d = new Date(Date.UTC(year, month0, day));
+    return d.getUTCFullYear() + "-" + _pad(d.getUTCMonth() + 1) + "-" + _pad(d.getUTCDate());
+}
+function _utcMs(iso) {
+    var p = String(iso).split("-");
+    return Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+}
+/** The local calendar day of a Date. */
 function toIso(d) {
     return d.getFullYear() + "-" + _pad(d.getMonth() + 1) + "-" + _pad(d.getDate());
 }
-/** Parses "YYYY-MM-DD" to a local-midnight Date (never via Date.parse, which
- *  treats date-only strings as UTC and shifts the day in western timezones). */
+/** Parses "YYYY-MM-DD" to a local Date at noon, which exists on every day (never
+ *  via Date.parse, which treats date-only strings as UTC and shifts the day in
+ *  western timezones). */
 function parseIso(s) {
     var p = String(s).split("-");
-    return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+    return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10), 12);
 }
 function isIso(s) {
     if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s))
@@ -76,12 +91,11 @@ function isIso(s) {
     return toIso(parseIso(s)) === s;
 }
 function addDays(iso, n) {
-    var d = parseIso(iso);
-    d.setDate(d.getDate() + n);
-    return toIso(d);
+    var p = String(iso).split("-");
+    return isoOf(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10) + n);
 }
 function daysBetween(a, b) {
-    return Math.round((parseIso(b).getTime() - parseIso(a).getTime()) / 86400000);
+    return Math.round((_utcMs(b) - _utcMs(a)) / 86400000);
 }
 function todayIso() {
     return toIso(new Date());
@@ -134,18 +148,18 @@ function resolvePeriod(preset, startIso, endIso, latestIso, offset) {
         start = addDays(end, -89);
         break;
     case "thisMonth":
-        start = toIso(new Date(y, m - off, 1));
+        start = isoOf(y, m - off, 1);
         if (off > 0)
-            end = toIso(new Date(y, m - off + 1, 0));
+            end = isoOf(y, m - off + 1, 0);
         break;
     case "lastMonth":
-        start = toIso(new Date(y, m - 1 - off, 1));
-        end = toIso(new Date(y, m - off, 0));
+        start = isoOf(y, m - 1 - off, 1);
+        end = isoOf(y, m - off, 0);
         break;
     case "thisYear":
-        start = toIso(new Date(y - off, 0, 1));
+        start = isoOf(y - off, 0, 1);
         if (off > 0)
-            end = toIso(new Date(y - off, 11, 31));
+            end = isoOf(y - off, 11, 31);
         break;
     case "single":
         start = isIso(startIso) ? startIso : latest;
@@ -462,6 +476,90 @@ function fetchHistory(opts, callback) {
     }
 
     attempt(wanted, true);
+    return handle;
+}
+
+// ── One day, hour by hour (History > Compare) ────────────────────────────
+var DAY_HOURLY_VARS = [
+    "temperature_2m", "apparent_temperature", "precipitation", "snowfall",
+    "wind_speed_10m", "wind_gusts_10m", "sunshine_duration",
+    "relative_humidity_2m", "pressure_msl", "cloud_cover"
+];
+
+function parseHourly(d) {
+    var hours = [];
+    var t = d && d.hourly ? d.hourly.time : null;
+    if (!t)
+        return hours;
+    var q = d.hourly;
+    for (var i = 0; i < t.length; ++i) {
+        var tempC = _at(q.temperature_2m, i);
+        hours.push({
+            dateStr: t[i],
+            hasData: _isNum(tempC),
+            tempC: tempC,
+            apparentC: _at(q.apparent_temperature, i),
+            precipMm: _at(q.precipitation, i),
+            snowCm: _at(q.snowfall, i),
+            windKmh: _at(q.wind_speed_10m, i),
+            gustKmh: _at(q.wind_gusts_10m, i),
+            sunshineSec: _at(q.sunshine_duration, i),
+            humidity: _at(q.relative_humidity_2m, i),
+            pressureHpa: _at(q.pressure_msl, i),
+            cloudPercent: _at(q.cloud_cover, i)
+        });
+    }
+    return hours;
+}
+
+/**
+ * One day's hours for opts = { latitude, longitude, timezone, date[, force] }.
+ * callback(err, { hours, missingDays }); same cache, errors and handle as fetchHistory.
+ */
+function fetchDayHours(opts, callback) {
+    var url = _buildUrl({
+        latitude: opts.latitude,
+        longitude: opts.longitude,
+        timezone: opts.timezone,
+        start: opts.date,
+        end: opts.date
+    }, []).replace("&daily=", "&hourly=" + DAY_HOURLY_VARS.join(","));
+    var hit = _cache[url];
+    if (!opts.force && _isFresh(hit)) {
+        callback(null, hit.result);
+        return { aborted: false, abort: function () {} };
+    }
+    var req = Dbg.xhr("Open-Meteo History", "day hours");
+    var handle = {
+        aborted: false,
+        abort: function () {
+            this.aborted = true;
+            req.abort();
+        }
+    };
+    req.open("GET", url);
+    req.onreadystatechange = function () {
+        if (req.readyState !== XMLHttpRequest.DONE)
+            return;
+        if (req.status !== 200) {
+            callback(_errorFrom(req), null);
+            return;
+        }
+        var result;
+        try {
+            var hours = parseHourly(JSON.parse(req.responseText));
+            result = {
+                hours: hours,
+                missingDays: hours.some(function (h) { return h.hasData; }) ? 0 : 1
+            };
+        } catch (e) {
+            callback({ status: 200, message: "Unreadable response" }, null);
+            return;
+        }
+        _remember(url, result);
+        callback(null, result);
+    };
+    req.send();
     return handle;
 }
 

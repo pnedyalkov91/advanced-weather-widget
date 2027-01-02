@@ -22,14 +22,15 @@
  * highlight is one pill that glides from tab to tab (position with a slight spring,
  * width with a softer curve, so it "stretches" on its way) while the labels fade.
  *
- * Only plain QtQuick: colours and fonts come in as properties, so the bar costs no
- * Kirigami.Theme attachments (see the note at the top of ForecastView.qml).
+ * Plain QtQuick but for the tooltip of a tab without a name: colours and fonts come
+ * in as properties, so the bar costs no Kirigami.Theme attachments (see the note at the top of ForecastView.qml).
  *
  *   model        [{ key: "cards", label: "Cards", glyph: "cards" }, ...]
  *   currentKey   the key of the selected tab
  *   activated    emitted with the key of the tab the user picked
  */
 import QtQuick
+import org.kde.plasma.components as PlasmaComponents3
 
 Item {
     id: tabs
@@ -42,6 +43,9 @@ Item {
     property bool animate: true
     // false: pictograms only (a narrow popup)
     property bool showLabels: true
+    // true: only the chosen tab shows its name, the others say it in a tooltip
+    // (for a bar with more tabs than there is room for)
+    property bool labelCurrentOnly: false
     // short text shown by a screen reader / as tooltip-less hint for the whole bar
     property string accessibleName: ""
 
@@ -131,8 +135,9 @@ Item {
 
                 readonly property bool current: tabs.currentKey === modelData.key
                 readonly property bool pressed: tap.pressed
+                readonly property bool named: tabs.showLabels && (!tabs.labelCurrentOnly || current)
                 height: strip.height
-                width: content.implicitWidth + (tabs.showLabels ? 22 : 18)
+                width: content.implicitWidth + (named ? 22 : (tabs.labelCurrentOnly ? 14 : 18))
 
                 onCurrentChanged: if (current)
                     tabs._currentItem = tab
@@ -171,7 +176,7 @@ Item {
                         color: tabs.textColor
                     }
                     Text {
-                        visible: tabs.showLabels
+                        visible: tab.named
                         anchors.verticalCenter: parent.verticalCenter
                         text: tab.modelData.label
                         color: tabs.textColor
@@ -183,6 +188,15 @@ Item {
                 HoverHandler {
                     id: hover
                     cursorShape: Qt.PointingHandCursor
+                }
+                Loader {
+                    anchors.fill: parent
+                    active: tabs.labelCurrentOnly && !tab.named && hover.hovered
+                    sourceComponent: Item {
+                        PlasmaComponents3.ToolTip.visible: true
+                        PlasmaComponents3.ToolTip.delay: 300
+                        PlasmaComponents3.ToolTip.text: tab.modelData.label
+                    }
                 }
                 TapHandler {
                     id: tap

@@ -16,13 +16,13 @@
  */
 
 /**
- * HistoryCompareView.qml - History > Compare: the same season, month or whole
- * year in up to five years side by side.
+ * HistoryCompareView.qml - History > Compare: the same day, week, month, season
+ * or whole year in up to five years side by side.
  *
- *   • Metric: temperature, precipitation, wind or sunshine.
- *   • Temperature and wind are lines (7-day average, so that the years can be
- *     told apart); precipitation and sunshine are monthly bars or a running
- *     total.
+ *   • Metric: temperature, precipitation, snow, wind, sunshine, humidity,
+ *     pressure or cloud cover.
+ *   • Lines (7-day average over longer periods, so that the years can be told
+ *     apart; a single day hour by hour); totals as bars or a running total.
  *   • A table below: the newest year against the others.
  *
  * The maths is providers/historyCompare.js. The line chart is the History
@@ -30,6 +30,7 @@
  * and the error texts come from HistoryView (`hview`).
  */
 import QtQuick
+import QtQuick.Controls as QQC2
 import org.kde.plasma.components as PlasmaComponents3
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
@@ -49,10 +50,10 @@ Item {
     property var hview
 
     // ── Choices (the first three are remembered) ──────────────────────────
-    property string metric: "temperature"     // temperature | rain | wind | sun
+    property string metric: "temperature"     // see C.METRICS
     property string periodId: "summer"        // see historyCompare.js
     property string yearsText: ""             // "2026,2025"; empty = the latest three
-    property string tempField: "maxC"         // maxC | minC
+    property string tempField: "maxC"         // maxC | minC | apparentMaxC
     property string windField: "windKmh"      // windKmh | gustKmh
     property bool runningTotal: false
 
@@ -80,6 +81,8 @@ Item {
         var stats = C.stats(aligned.slots, shown.years.length);
         return {
             slots: aligned.slots,
+            // (a single day: what the chart draws)
+            hours: shown.hours ? C.hourSlots(shown.hours) : null,
             partial: aligned.partial,
             until: aligned.until,
             stats: stats,
@@ -101,17 +104,61 @@ Item {
     readonly property color _cool: _colors[1]
 
     // ── What the chart draws ──────────────────────────────────────────────
-    readonly property bool _bars: (metric === "rain" || metric === "sun") && !runningTotal
-    readonly property string _field: metric === "temperature" ? tempField : (metric === "wind" ? windField : (metric === "rain" ? "precipMm" : "sunshineSec"))
-    readonly property bool _lineMetric: metric === "temperature" || metric === "wind"
+    // "week", "day" or "" - of what is on screen, and of what is picked.
+    readonly property string _kind: C.anchorKind(shown ? shown.periodId : periodId)
+    readonly property string _picked: C.anchorKind(periodId)
+    readonly property bool _byHour: !!result && !!result.hours
+    readonly property bool _isTotal: metric === "rain" || metric === "snow" || metric === "sun"
+    readonly property bool _feels: tempField === "apparentMaxC"
+    readonly property bool _bars: _isTotal && !runningTotal
+    readonly property string _field: {
+        switch (metric) {
+        case "temperature":
+            return _byHour ? (_feels ? "apparentC" : "tempC") : tempField;
+        case "rain":
+            return "precipMm";
+        case "snow":
+            return "snowCm";
+        case "wind":
+            return windField;
+        case "sun":
+            return "sunshineSec";
+        case "humidity":
+            return "humidity";
+        case "pressure":
+            return "pressureHpa";
+        }
+        return "cloudPercent";
+    }
+    readonly property string _valueKind: ({
+            temperature: "temp",
+            rain: "precip",
+            snow: "snow",
+            wind: "wind",
+            sun: "hours",
+            humidity: "percent",
+            pressure: "pressure",
+            cloud: "percent"
+        })[metric]
     // A 7-day average of a few days says little: short periods show each day.
-    readonly property bool _smoothed: _lineMetric && !!result && result.slots.length >= 21
+    readonly property bool _smoothed: !_isTotal && !_byHour && !!result && result.slots.length >= 21
+    // Nothing fell, in any of the years.
+    readonly property bool _dry: {
+        if (!_hasData || (metric !== "rain" && metric !== "snow"))
+            return false;
+        var key = metric === "rain" ? "totalPrecipMm" : "totalSnowCm";
+        return result.stats.every(function (s) {
+            return !(s[key] > 0);
+        });
+    }
 
     readonly property var _lineDays: {
         if (!result || _bars)
             return [];
+        // (from `result` itself: _byHour can still hold the previous answer)
+        var slots = result.hours || result.slots;
         var n = result.labels.length;
-        return _lineMetric ? C.lineEntries(result.slots, n, _field, _smoothed ? 7 : 1) : C.totalEntries(result.slots, n, _field);
+        return _isTotal ? C.totalEntries(slots, n, _field) : C.lineEntries(slots, n, _field, _smoothed ? 7 : 1);
     }
     // Oldest first: the chart draws in this order, so the newest year ends up on top.
     readonly property var _seriesDefs: {
@@ -125,9 +172,17 @@ Item {
             });
         return out;
     }
+    // Bars by month; a week by day, and a day as one group.
     readonly property var _barGroups: {
         if (!result || !_bars)
             return [];
+        if (_kind !== "")
+            return C.dayTotals(result.slots, result.labels.length, _field).map(function (g) {
+                return {
+                    label: _shortDate(g.dateStr),
+                    values: g.values
+                };
+            });
         return C.monthlyTotals(result.slots, result.labels.length, _field).map(function (g) {
             return {
                 label: Qt.locale().standaloneMonthName(g.month - 1, Locale.ShortFormat),
@@ -136,27 +191,30 @@ Item {
         });
     }
     readonly property var _valueFormat: {
-        var m = metric;
+        var kind = _valueKind;
         return function (v) {
-            if (m === "temperature")
-                return cmp.hview._temp(v);
-            if (m === "rain")
-                return cmp.hview._precip(v);
-            if (m === "wind")
-                return cmp.hview._wind(v);
-            return cmp.hview._hours(v);
+            return cmp.hview._quantity(v, kind);
         };
     }
 
     // Number written on a bar: the unit is in the heading.
     function _barText(v) {
-        if (metric === "rain" && weatherRoot && weatherRoot._isImperial())
-            return (v / 25.4).toFixed(1);
-        return String(Math.round(v));
+        return hview._quantityShort(v, _valueKind);
     }
 
     function _shortDate(iso) {
         return H.isIso(iso) ? H.parseIso(iso).toLocaleDateString(Qt.locale(), "d MMM") : "--";
+    }
+
+    // "12 – 18 Jul" or "12 Jul": the picked week or day, without its year.
+    readonly property string _dateText: {
+        if (_picked === "" || years.length === 0)
+            return "";
+        var r = C.range(periodId, years[0], _southern);
+        if (_picked === "day")
+            return _shortDate(r.start);
+        var first = r.start.substring(5, 7) === r.end.substring(5, 7) ? String(parseInt(r.start.substring(8), 10)) : _shortDate(r.start);
+        return first + " – " + _shortDate(r.end);
     }
 
     // ── Lists ─────────────────────────────────────────────────────────────
@@ -169,8 +227,19 @@ Item {
         };
         var out = [
             {
+                value: "day",
+                label: i18n("Day"),
+                name: i18n("Day")
+            },
+            {
+                value: "week",
+                label: i18n("Week"),
+                name: i18n("Week")
+            },
+            {
                 value: "year",
-                label: i18n("Whole year")
+                label: i18n("Whole year"),
+                name: i18n("Whole year")
             }
         ];
         for (var s = 0; s < C.SEASONS.length; ++s) {
@@ -180,61 +249,46 @@ Item {
             var b = Qt.locale().standaloneMonthName((m.first + 1) % 12, Locale.ShortFormat);
             out.push({
                 value: id,
-                label: i18nc("season (first month – last month)", "%1 (%2 – %3)", seasons[id], a, b)
+                label: i18nc("season (first month – last month)", "%1 (%2 – %3)", seasons[id], a, b),
+                name: seasons[id]
             });
         }
         for (var i = 0; i < 12; ++i)
             out.push({
                 value: "m" + (i + 1),
-                label: Qt.locale().standaloneMonthName(i, Locale.LongFormat)
+                label: Qt.locale().standaloneMonthName(i, Locale.LongFormat),
+                name: Qt.locale().standaloneMonthName(i, Locale.LongFormat)
             });
         return out;
     }
 
-    readonly property var _addableYears: C.availableYears(periodId, _southern, archive.latest).filter(function (y) {
-        return cmp.years.indexOf(y) < 0;
-    })
+    readonly property int _periodIndex: {
+        var value = _picked !== "" ? _picked : periodId;
+        for (var i = 0; i < _periodModel.length; ++i)
+            if (_periodModel[i].value === value)
+                return i;
+        return 0;
+    }
 
     // The switch beside the chart heading, different for every metric.
     readonly property var _variants: {
+        var make = function (list, current) {
+            return list.map(function (v) {
+                return {
+                    key: v[0],
+                    label: v[1],
+                    on: v[0] === current
+                };
+            });
+        };
         if (metric === "temperature")
-            return [
-                {
-                    label: i18n("High"),
-                    on: tempField === "maxC",
-                    key: "maxC"
-                },
-                {
-                    label: i18n("Low"),
-                    on: tempField === "minC",
-                    key: "minC"
-                }
-            ];
+            return make(_byHour ? [["maxC", i18n("Temperature")], ["apparentMaxC", i18n("Feels like")]] : [["maxC", i18n("High")], ["minC", i18n("Low")], ["apparentMaxC", i18n("Feels like")]], _byHour && !_feels ? "maxC" : tempField);
         if (metric === "wind")
-            return [
-                {
-                    label: i18n("Wind"),
-                    on: windField === "windKmh",
-                    key: "windKmh"
-                },
-                {
-                    label: i18n("Gusts"),
-                    on: windField === "gustKmh",
-                    key: "gustKmh"
-                }
-            ];
-        return [
-            {
-                label: i18n("Monthly"),
-                on: !runningTotal,
-                key: "monthly"
-            },
-            {
-                label: i18n("Running total"),
-                on: runningTotal,
-                key: "total"
-            }
-        ];
+            return make([["windKmh", i18n("Wind")], ["gustKmh", i18n("Gusts")]], windField);
+        if (!_isTotal)
+            return [];
+        var bars = _byHour ? i18n("Total") : (_kind === "week" ? i18n("Daily") : i18n("Monthly"));
+        return make([["bars", bars], ["total", _byHour ? i18n("Hour by hour") : i18n("Running total")]], runningTotal ? "total" : "bars");
     }
 
     function _pickVariant(key) {
@@ -247,81 +301,96 @@ Item {
     }
 
     readonly property string _chartTitle: {
-        if (metric === "temperature") {
-            var t = tempField === "maxC" ? i18n("Daily high") : i18n("Daily low");
-            return _smoothed ? i18n("%1 · 7-day average", t) : t;
+        var name = "";
+        switch (metric) {
+        case "temperature":
+            if (_byHour)
+                return _feels ? i18n("Feels like, hour by hour") : i18n("Temperature, hour by hour");
+            name = _feels ? i18n("Daily feels-like high") : (tempField === "maxC" ? i18n("Daily high") : i18n("Daily low"));
+            break;
+        case "wind":
+            if (_byHour)
+                return windField === "windKmh" ? i18n("Wind, hour by hour") : i18n("Gusts, hour by hour");
+            name = windField === "windKmh" ? i18n("Daily strongest wind") : i18n("Daily strongest gust");
+            break;
+        case "humidity":
+            if (_byHour)
+                return i18n("Humidity, hour by hour");
+            name = i18n("Daily average humidity");
+            break;
+        case "pressure":
+            if (_byHour)
+                return i18n("Pressure, hour by hour");
+            name = i18n("Daily average pressure");
+            break;
+        case "cloud":
+            if (_byHour)
+                return i18n("Cloud cover, hour by hour");
+            name = i18n("Daily average cloud cover");
+            break;
+        default:
+            var what = metric === "rain" ? i18n("Precipitation") : (metric === "snow" ? i18n("Snowfall") : i18n("Sunshine"));
+            if (runningTotal)
+                return i18n("%1, running total", what);
+            var unit = hview._unitOf(_valueKind);
+            if (_byHour)
+                return i18n("%1 on the day · %2", what, unit);
+            return _kind === "week" ? i18n("%1 per day · %2", what, unit) : i18n("%1 per month · %2", what, unit);
         }
-        if (metric === "wind") {
-            var w = windField === "windKmh" ? i18n("Daily strongest wind") : i18n("Daily strongest gust");
-            return _smoothed ? i18n("%1 · 7-day average", w) : w;
-        }
-        if (metric === "rain") {
-            var unit = weatherRoot && weatherRoot._isImperial() ? i18n("in") : i18n("mm");
-            return runningTotal ? i18n("Precipitation, running total") : i18n("Precipitation per month · %1", unit);
-        }
-        return runningTotal ? i18n("Sunshine, running total") : i18n("Sunshine per month · %1", i18n("h"));
+        return _smoothed ? i18n("%1 · 7-day average", name) : name;
     }
 
     // ── Table ─────────────────────────────────────────────────────────────
-    // kind: how a value and a difference are written.
+    // [label, field of C.stats, kind of value]
     function _rowDefs() {
-        if (metric === "temperature")
+        var day = _byHour;
+        switch (metric) {
+        case "temperature":
+            if (_feels)
+                return (day ? [] : [[i18n("Average high"), "feelsHighC", "temp"], [i18n("Average low"), "feelsLowC", "temp"]]).concat([[i18n("Highest"), "feelsMaxC", "temp"], [i18n("Lowest"), "feelsMinC", "temp"]]);
+            if (day)
+                return [[i18n("Average"), "avgMeanC", "temp"], [i18n("High"), "warmestC", "temp"], [i18n("Low"), "coldestC", "temp"]];
             return [[i18n("Average"), "avgMeanC", "temp"], [i18n("Average high"), "avgMaxC", "temp"], [i18n("Average low"), "avgMinC", "temp"], [i18n("Warmest day"), "warmestC", "temp"], [i18n("Coldest night"), "coldestC", "temp"], [i18n("Days of %1 or more", hview._temp(C.HOT_C)), "hotDays", "count"], [i18n("Frost days"), "frostDays", "count"]];
-        if (metric === "rain")
+        case "rain":
+            if (day)
+                return [[i18n("Total"), "totalPrecipMm", "precip"], [i18n("Hours with rain"), "wetHours", "count"], [i18n("Wettest hour"), "wettestHourMm", "precip"]];
             return [[i18n("Total"), "totalPrecipMm", "precip"], [i18n("Wet days"), "wetDays", "count"], [i18n("Wettest day"), "wettestMm", "precip"]];
-        if (metric === "wind")
-            return [[i18n("Average daily strongest"), "avgWindKmh", "wind"], [i18n("Strongest wind"), "maxWindKmh", "wind"], [i18n("Strongest gust"), "maxGustKmh", "wind"]];
-        return [[i18n("Total"), "sunHours", "hours"], [i18n("Per day"), "sunPerDay", "hours"]];
-    }
-
-    function _valueText(v, kind) {
-        if (!hview._isNum(v))
-            return "--";
-        if (kind === "temp")
-            return hview._temp(v);
-        if (kind === "precip")
-            return hview._precip(v);
-        if (kind === "wind")
-            return hview._wind(v);
-        if (kind === "hours")
-            return hview._hours(v);
-        return String(Math.round(v));
+        case "snow":
+            if (day)
+                return [[i18n("Total"), "totalSnowCm", "snow"]];
+            return [[i18n("Total"), "totalSnowCm", "snow"], [i18n("Snow days"), "snowDays", "count"], [i18n("Biggest snowfall"), "snowiestCm", "snow"]];
+        case "wind":
+            return [[day ? i18n("Average") : i18n("Average daily strongest"), "avgWindKmh", "wind"], [i18n("Strongest wind"), "maxWindKmh", "wind"], [i18n("Strongest gust"), "maxGustKmh", "wind"]];
+        case "sun":
+            if (day)
+                return [[i18n("Total"), "sunHours", "hours"]];
+            return [[i18n("Total"), "sunHours", "hours"], [i18n("Per day"), "sunPerDay", "hours"]];
+        case "humidity":
+            return [[i18n("Average"), "avgHumidity", "percent"], [day ? i18n("Highest") : i18n("Most humid day"), "maxHumidity", "percent"], [day ? i18n("Lowest") : i18n("Driest day"), "minHumidity", "percent"]];
+        case "pressure":
+            return [[i18n("Average"), "avgPressureHpa", "pressure"], [i18n("Highest"), "maxPressureHpa", "pressure"], [i18n("Lowest"), "minPressureHpa", "pressure"]];
+        }
+        var cloud = [[i18n("Average"), "avgCloudPercent", "percent"]];
+        return day ? cloud : cloud.concat([[i18n("Clear days"), "clearDays", "count"], [i18n("Overcast days"), "overcastDays", "count"]]);
     }
 
     function _differenceText(d, kind) {
         if (!hview._isNum(d))
             return "--";
-        var size = Math.abs(d);
-        var text;
-        if (kind === "temp") {
-            // A difference, not a temperature: no 32° offset in Fahrenheit.
-            var t = (weatherRoot._tempUnit() === "F" ? size * 1.8 : size).toFixed(1);
-            if (Number(t) === 0)
-                return "=";
-            text = t + "°";
-        } else if (kind === "count") {
-            var c = Math.round(size * 10) / 10;
-            if (c === 0)
-                return "=";
-            text = String(c);
-        } else {
-            text = _valueText(size, kind);
-            // "▲ 0 km/h" says nothing: what rounds away to zero is equal.
-            if (size < 0.05 || text === _valueText(0, kind))
-                return "=";
-        }
-        return (d > 0 ? "▲ " : "▼ ") + text;
+        var amount = hview._gap(d, kind);
+        return amount === "" ? "=" : (d > 0 ? "▲ " : "▼ ") + amount;
     }
 
-    function _differenceColor(d, key) {
-        if (!hview._isNum(d) || Math.abs(d) < 0.05 || (metric === "rain" && _differenceText(d, key === "wetDays" ? "count" : "precip") === "="))
+    // Warm and cool for what has such a side: temperature, and what falls.
+    function _differenceColor(d, key, kind) {
+        if (!hview._isNum(d) || hview._gap(d, kind) === "")
             return Kirigami.Theme.textColor;
         if (metric === "temperature") {
             // More frost is colder, everything else that goes up is warmer.
             var warmer = key === "frostDays" ? d < 0 : d > 0;
             return warmer ? _warm : _cool;
         }
-        if (metric === "rain")
+        if (metric === "rain" || metric === "snow")
             return d > 0 ? _cool : _warm;
         return Kirigami.Theme.textColor;
     }
@@ -372,7 +441,7 @@ Item {
             });
             for (var k = 0; k < n; ++k)
                 out.push({
-                    text: _valueText(values[k], kind),
+                    text: hview._quantity(values[k], kind),
                     color: textColor,
                     bold: k === 0
                 });
@@ -380,7 +449,7 @@ Item {
                 var d = C.difference(values);
                 out.push({
                     text: _differenceText(d, kind),
-                    color: _differenceColor(d, key)
+                    color: _differenceColor(d, key, kind)
                 });
             }
         }
@@ -392,6 +461,8 @@ Item {
         var notes = [i18n("The same period in up to %1 years, side by side. The table compares the newest year with the others.", C.MAX_YEARS)];
         if (result) {
             var labels = result.labels;
+            if (result.hours)
+                notes.push(i18n("A single day is drawn hour by hour."));
             if (labels.length > 2)
                 notes.push(i18n("\"vs others\" is %1 against the average of the other years.", labels[0]));
             if (result.partial)
@@ -426,7 +497,7 @@ Item {
     Component.onCompleted: {
         var store = Cfg.of(Plasmoid.id);
         var m = store.historyCompareMetric;
-        if (m === "rain" || m === "wind" || m === "sun")
+        if (C.METRICS.indexOf(m) >= 0)
             metric = m;
         if (C.isPeriodId(store.historyComparePeriod))
             periodId = store.historyComparePeriod;
@@ -439,8 +510,28 @@ Item {
         Cfg.of(Plasmoid.id).historyCompareMetric = value;
     }
     function _setPeriod(value) {
-        periodId = value;
-        Cfg.of(Plasmoid.id).historyComparePeriod = value;
+        var id = value;
+        if (value === "week" || value === "day") {
+            // Keep the picked date; else a recent one the archive surely has.
+            var iso = _picked !== "" ? C.range(periodId, years[0], _southern).start : H.addDays(archive.latest, value === "week" ? -12 : -6);
+            id = C.anchorId(value, iso);
+        }
+        periodId = id;
+        Cfg.of(Plasmoid.id).historyComparePeriod = id;
+    }
+    function _pickDate(iso) {
+        _setPeriod(C.anchorId(_picked, iso));
+    }
+    function _toggleYear(year) {
+        var at = years.indexOf(year);
+        if (at >= 0 && years.length > 1)
+            _setYears(years.filter(function (y) {
+                return y !== year;
+            }));
+        else if (at < 0 && years.length < C.MAX_YEARS)
+            _setYears(years.concat([year]).sort(function (a, b) {
+                return b - a;
+            }));
     }
     function _setYears(list) {
         yearsText = list.join(",");
@@ -456,11 +547,12 @@ Item {
         function _precip(mm) {
             return cmp.hview._precip(mm);
         }
+        // (the hours of a day are labelled with their time)
         function _date(iso) {
-            return cmp._shortDate(iso);
+            return iso.length > 10 ? cmp.hview._time(iso) : cmp._shortDate(iso);
         }
         function _day(iso) {
-            return cmp._shortDate(iso);
+            return _date(iso);
         }
     }
 
@@ -507,100 +599,91 @@ Item {
                 }
             }
 
+            // Period, date (a week or a day), the years and "add", on one line;
+            // when there is no room for all the years they scroll sideways.
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
-                spacing: 6
+                Layout.fillWidth: true
+                Layout.maximumWidth: implicitWidth
+                spacing: 4
 
                 PlasmaComponents3.ComboBox {
-                    Layout.preferredWidth: 160
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * (cmp._picked !== "" ? 4.6 : 6.4)
                     model: cmp._periodModel
                     textRole: "label"
                     font: cmp.hview._f(11, false)
-                    currentIndex: {
-                        for (var i = 0; i < cmp._periodModel.length; ++i)
-                            if (cmp._periodModel[i].value === cmp.periodId)
-                                return i;
-                        return 0;
-                    }
+                    currentIndex: cmp._periodIndex
+                    // (the months of a season only in the open list)
+                    displayText: cmp._periodModel[cmp._periodIndex].name
+                    popup.width: Kirigami.Units.gridUnit * 10
                     onActivated: function (idx) {
                         cmp._setPeriod(cmp._periodModel[idx].value);
                     }
                 }
 
-                PlasmaComponents3.ComboBox {
-                    Layout.preferredWidth: 110
-                    enabled: cmp.years.length < C.MAX_YEARS
-                    model: cmp._addableYears.map(function (y) {
-                        return C.yearLabel(cmp.periodId, y, cmp._southern);
-                    })
-                    currentIndex: -1
-                    displayText: i18n("Add year")
+                PlasmaComponents3.Button {
+                    visible: cmp._picked !== ""
+                    text: cmp._dateText
                     font: cmp.hview._f(11, false)
-                    onActivated: function (idx) {
-                        var y = cmp._addableYears[idx];
-                        currentIndex = -1;
-                        cmp._setYears(cmp.years.concat([y]));
-                    }
-                }
-            }
-
-            // The years, on as many lines as the width needs.
-            GridLayout {
-                id: yearGrid
-                Layout.alignment: Qt.AlignHCenter
-                columnSpacing: 6
-                rowSpacing: 6
-                // (a chip: its name, the dot, the remove button and paddings)
-                readonly property real chipWidth: chipMetrics.advanceWidth(C.yearLabel(cmp.periodId, cmp.years[0], cmp._southern)) + Kirigami.Units.gridUnit + 29
-                columns: Math.max(1, Math.floor((column.width + columnSpacing) / (chipWidth + columnSpacing)))
-
-                FontMetrics {
-                    id: chipMetrics
-                    font: cmp.hview._f(11, false)
+                    Accessible.name: i18n("Choose the date")
+                    onClicked: datePopup.open()
                 }
 
-                Repeater {
+                ListView {
+                    id: yearStrip
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: contentWidth
+                    Layout.maximumWidth: contentWidth
+                    Layout.preferredHeight: Math.round(Kirigami.Units.gridUnit * 1.6)
+                    orientation: ListView.Horizontal
+                    boundsBehavior: Flickable.StopAtBounds
+                    clip: true
+                    spacing: 4
                     model: cmp.years
                     delegate: Rectangle {
                         id: chip
                         required property int index
                         required property var modelData
                         readonly property string label: C.yearLabel(cmp.periodId, modelData, cmp._southern)
-                        implicitWidth: chipRow.implicitWidth + 12
-                        implicitHeight: Math.max(chipRow.implicitHeight + 4, Kirigami.Units.gridUnit * 1.6)
+                        width: chipRow.implicitWidth + 10
+                        height: yearStrip.height
                         radius: 6
-                        color: Qt.alpha(Kirigami.Theme.textColor, 0.08)
+                        color: Qt.alpha(cmp._colors[index], 0.2)
+                        border.width: 1
+                        border.color: cmp._colors[index]
 
                         RowLayout {
                             id: chipRow
                             anchors.centerIn: parent
-                            spacing: 4
-                            Rectangle {
-                                Layout.preferredWidth: 9
-                                Layout.preferredHeight: 9
-                                radius: 5
-                                color: cmp._colors[chip.index]
-                            }
+                            spacing: 2
                             PlasmaComponents3.Label {
-                                text: chip.label
+                                // "25/26" rather than "2025/26": the row is short
+                                text: chip.label.indexOf("/") > 0 ? chip.label.substring(2) : chip.label
                                 font: cmp.hview._f(11, false)
                             }
                             PlasmaComponents3.ToolButton {
                                 visible: cmp.years.length > 1
-                                Layout.preferredWidth: Kirigami.Units.gridUnit
+                                Layout.preferredWidth: Math.round(Kirigami.Units.gridUnit * 0.8)
                                 Layout.preferredHeight: Kirigami.Units.gridUnit
                                 icon.name: "window-close"
-                                icon.width: Kirigami.Units.iconSizes.small * 0.75
-                                icon.height: Kirigami.Units.iconSizes.small * 0.75
+                                icon.width: Math.round(Kirigami.Units.iconSizes.small * 0.65)
+                                icon.height: Math.round(Kirigami.Units.iconSizes.small * 0.65)
                                 padding: 0
                                 display: PlasmaComponents3.AbstractButton.IconOnly
                                 Accessible.name: i18n("Remove %1", chip.label)
-                                onClicked: cmp._setYears(cmp.years.filter(function (y) {
-                                    return y !== chip.modelData;
-                                }))
+                                onClicked: cmp._toggleYear(chip.modelData)
                             }
                         }
                     }
+                }
+
+                PlasmaComponents3.ToolButton {
+                    icon.name: "list-add"
+                    display: PlasmaComponents3.AbstractButton.IconOnly
+                    Accessible.name: i18n("Choose years")
+                    PlasmaComponents3.ToolTip.text: i18n("Choose years")
+                    PlasmaComponents3.ToolTip.visible: hovered
+                    onClicked: yearPopup.open()
                 }
             }
 
@@ -629,10 +712,20 @@ Item {
                 text: i18n("No data is available for this period yet. The most recent days can take up to about five days to appear.")
             }
 
+            PlasmaComponents3.Label {
+                Layout.fillWidth: true
+                visible: cmp._dry
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+                font: cmp.hview._f(10, false)
+                text: cmp.metric === "snow" ? i18n("No snow fell in this period in any of these years.") : i18n("No precipitation in this period in any of these years.")
+            }
+
             // ── Chart ─────────────────────────────────────────────────
             Rectangle {
                 Layout.fillWidth: true
-                visible: cmp._hasData
+                visible: cmp._hasData && !cmp._dry
                 implicitHeight: chartColumn.implicitHeight + 16
                 radius: 8
                 color: Qt.alpha(Kirigami.Theme.textColor, 0.05)
@@ -721,7 +814,8 @@ Item {
                                         return cmp._valueFormat;
                                     });
                                     item.scaleMin = Qt.binding(function () {
-                                        return cmp._lineMetric ? NaN : 0;
+                                        // running totals start at zero, the rest fits the data
+                                        return cmp._isTotal ? 0 : NaN;
                                     });
                                     item.tempPlotH = Kirigami.Units.gridUnit * 8;
                                     item.days = Qt.binding(function () {
@@ -808,6 +902,109 @@ Item {
                 }
             }
 
+        }
+    }
+
+    // ── The date of a week or a day ───────────────────────────────────────
+    PlasmaComponents3.Popup {
+        id: datePopup
+        anchors.centerIn: QQC2.Overlay.overlay
+        modal: true
+        dim: false
+        padding: 10
+        closePolicy: PlasmaComponents3.Popup.CloseOnEscape | PlasmaComponents3.Popup.CloseOnPressOutside
+        width: 300
+        onAboutToShow: {
+            // The picked week or day in the latest year that has reached it
+            // (the newest year of the comparison can be long ago).
+            var last = parseInt(archive.latest.substring(0, 4), 10);
+            var r = C.range(cmp.periodId, last, cmp._southern);
+            if (r.start > archive.latest)
+                r = C.range(cmp.periodId, last - 1, cmp._southern);
+            datePicker.selectedDate = r.start;
+            datePicker.rangeStart = cmp._picked === "week" ? r.start : "";
+            datePicker.rangeEnd = cmp._picked === "week" ? r.end : "";
+            datePicker.showMonthOf(r.start);
+        }
+        contentItem: ColumnLayout {
+            spacing: 6
+            PlasmaComponents3.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: cmp._picked === "week" ? i18n("Select the first day of the week") : i18n("Select day")
+                font: cmp.hview._f(11, true)
+            }
+            HistoryDatePicker {
+                id: datePicker
+                Layout.fillWidth: true
+                // (only the month and the day count: five years back reach any of them)
+                minDate: H.isoOf(parseInt(archive.latest.substring(0, 4), 10) - 4, 0, 1)
+                maxDate: archive.latest
+                onPicked: function (iso) {
+                    cmp._pickDate(iso);
+                    datePopup.close();
+                }
+            }
+        }
+    }
+
+    // ── The years ─────────────────────────────────────────────────────────
+    PlasmaComponents3.Popup {
+        id: yearPopup
+        anchors.centerIn: QQC2.Overlay.overlay
+        modal: true
+        dim: false
+        padding: 10
+        closePolicy: PlasmaComponents3.Popup.CloseOnEscape | PlasmaComponents3.Popup.CloseOnPressOutside
+        width: 320
+        onAboutToShow: yearChoice.positionViewAtBeginning()
+        contentItem: ColumnLayout {
+            spacing: 6
+            PlasmaComponents3.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: i18n("Choose up to %1 years (%2 selected)", C.MAX_YEARS, cmp.years.length)
+                font: cmp.hview._f(11, true)
+            }
+            GridView {
+                id: yearChoice
+                Layout.fillWidth: true
+                Layout.preferredHeight: cellHeight * 7
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                cellWidth: Math.floor(width / 5)
+                cellHeight: Math.round(Kirigami.Units.gridUnit * 1.8)
+                model: C.availableYears(cmp.periodId, cmp._southern, archive.latest)
+                PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {}
+                delegate: Item {
+                    id: yearCell
+                    required property var modelData
+                    readonly property int at: cmp.years.indexOf(modelData)
+                    width: yearChoice.cellWidth
+                    height: yearChoice.cellHeight
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        radius: 5
+                        color: yearCell.at >= 0 ? Qt.alpha(cmp._colors[yearCell.at], 0.3) : Qt.alpha(Kirigami.Theme.textColor, yearHover.hovered ? 0.14 : 0.06)
+                        border.width: yearCell.at >= 0 ? 1 : 0
+                        border.color: yearCell.at >= 0 ? cmp._colors[yearCell.at] : "transparent"
+                        opacity: yearCell.at < 0 && cmp.years.length >= C.MAX_YEARS ? 0.4 : 1
+                        PlasmaComponents3.Label {
+                            anchors.centerIn: parent
+                            text: C.yearLabel(cmp.periodId, yearCell.modelData, cmp._southern)
+                            font: cmp.hview._f(10, yearCell.at >= 0)
+                        }
+                        HoverHandler {
+                            id: yearHover
+                            cursorShape: Qt.PointingHandCursor
+                        }
+                        TapHandler {
+                            onTapped: cmp._toggleYear(yearCell.modelData)
+                        }
+                    }
+                }
+            }
         }
     }
 }

@@ -17,7 +17,8 @@
 
 /**
  * LayoutGlyph.qml - the little pictogram of a forecast layout (rows / cards / strip / graphs)
- * or of a History metric (temp / rain / wind / sun)
+ * or of a History metric (temp / rain / snow / wind / sun / humidity /
+ * pressure / cloud)
  *
  * Drawn from plain shapes in one colour, so it matches the text next to it in
  * every colour scheme and does not depend on an icon theme having a fitting icon.
@@ -27,7 +28,8 @@ import QtQuick
 Item {
     id: glyph
 
-    // "rows" | "cards" | "strip" | "graphs" | "temp" | "rain" | "wind" | "sun"
+    // "rows" | "cards" | "strip" | "graphs" | "temp" | "rain" | "snow" | "wind"
+    // | "sun" | "humidity" | "pressure" | "cloud"
     property string kind: "rows"
     property color color: "white"
 
@@ -116,7 +118,7 @@ Item {
     // rectangles would darken where they meet once the tab is faded) ────
     Loader {
         anchors.fill: parent
-        active: ["temp", "rain", "wind", "sun"].indexOf(glyph.kind) >= 0
+        active: ["temp", "rain", "snow", "wind", "sun", "humidity", "pressure", "cloud"].indexOf(glyph.kind) >= 0
         sourceComponent: Canvas {
             id: ink
             property color color: glyph.color
@@ -163,6 +165,43 @@ Item {
                     c.lineTo(8, 10.5);
                     c.arc(8, 12.1, 1.6, -Math.PI / 2, Math.PI, false);
                     c.stroke();
+                } else if (glyph.kind === "snow") {
+                    for (var k = 0; k < 3; ++k) {
+                        var angle = k * Math.PI / 3 + Math.PI / 2;
+                        var dx = Math.cos(angle) * 6, dy = Math.sin(angle) * 6;
+                        c.moveTo(7 - dx, 7 - dy);
+                        c.lineTo(7 + dx, 7 + dy);
+                    }
+                    c.stroke();
+                } else if (glyph.kind === "humidity") {
+                    // an open drop with a level in it
+                    c.moveTo(7, 1.2);
+                    c.bezierCurveTo(9.3, 4.4, 11.4, 6.7, 11.4, 8.8);
+                    c.arc(7, 8.8, 4.4, 0, Math.PI, false);
+                    c.bezierCurveTo(2.6, 6.7, 4.7, 4.4, 7, 1.2);
+                    c.stroke();
+                    c.beginPath();
+                    c.arc(7, 8.8, 3, 0, Math.PI, false);
+                    c.closePath();
+                    c.fill();
+                } else if (glyph.kind === "pressure") {
+                    // a gauge and its needle
+                    c.arc(7, 7, 6, Math.PI * 0.75, Math.PI * 2.25, false);
+                    c.stroke();
+                    c.beginPath();
+                    c.moveTo(7, 7);
+                    c.lineTo(10, 4);
+                    c.stroke();
+                    c.beginPath();
+                    c.arc(7, 7, 1.5, 0, 2 * Math.PI, false);
+                    c.fill();
+                } else if (glyph.kind === "cloud") {
+                    c.moveTo(3.5, 11.5);
+                    c.arc(3.8, 8.9, 2.6, Math.PI / 2, Math.PI * 1.45, false);
+                    c.arc(7.2, 6.4, 3.3, Math.PI * 1.08, Math.PI * 1.92, false);
+                    c.arc(10.4, 8.7, 2.8, Math.PI * 1.55, Math.PI / 2, false);
+                    c.closePath();
+                    c.fill();
                 } else {
                     c.arc(7, 7, 2.8, 0, 2 * Math.PI, false);
                     c.fill();
